@@ -48,6 +48,7 @@ device_log() { :; }        # once this boot's log is open
 device_boot_mount() { return 1; }  # the boot partition readable at BOOT_DIR
 device_boot_unmount() { :; }       # and let go of again
 device_resident() { :; }   # just before Diatom starts
+device_display() { :; }    # before Diatom and the launcher find their display
 device_radios() { :; }     # in the background, once Diatom has started
 BACKLIGHT=
 WIFI_DOWN="it did not come up"
@@ -501,11 +502,11 @@ port_chain() {
 	sh "$ZYPEROS_DIR/eq-port.sh" "$1" > /tmp/zyperos_port_eq.conf &&
 		sh "$ZYPEROS_DIR/eq-port.sh" --after /tmp/zyperos_port_eq.conf > "$2"
 }
-run_port() {
-	local pid i rc
-	# Only a pid that is still a Diatom's: the file names the one that
-	# crashed until something starts another, and its number may be
-	# another process's by then
+# The resident Diatom ended, for a port or another display. Only a pid that
+# is still a Diatom's: the file names the one that crashed until something
+# starts another, and its number may be another process's by then
+stop_resident() {
+	local pid i
 	if diatom_running && read pid < /tmp/diatom.pid; then
 		kill "$pid" 2> /dev/null
 		i=0
@@ -515,6 +516,10 @@ run_port() {
 		done
 		diatom_running && kill -9 "$pid"
 	fi
+}
+run_port() {
+	local pid i rc
+	stop_resident
 	# MP4 too, for every program but one that keeps it playing (the
 	# request's fifth field, "mp4": your PICO-8, src/portmenu.h's
 	# port_keeps_mp4), as a Diatom game keeps it: it plays on, its sound in
@@ -760,10 +765,12 @@ now_s() {
 	NOW=${up%%.*}
 }
 
+device_display
 device_resident
 start_resident
 [ -e /tmp/zyperos_poweroff ] && rm -f /tmp/zyperos_poweroff
 [ -e /tmp/zyperos_reboot ] && rm -f /tmp/zyperos_reboot
+[ -e /tmp/zyperos_display ] && rm -f /tmp/zyperos_display
 
 # The radios (device.sh's): each handheld's own way of bringing them up
 device_radios &
@@ -913,6 +920,19 @@ while : ; do
 	# afresh, at once, as a start from off is
 	if [ -f /tmp/zyperos_restart ]; then
 		rm -f /tmp/zyperos_restart
+		FAILS=0
+		start_resident
+		continue
+	fi
+	# A TV came or went (src/platform.h, ZYPEROS_DISPLAY_FLAG). Diatom keeps
+	# the display it found at its start, so it ends too; device_display
+	# points the outputs at the display there is now, and both start again
+	# on it, the launcher where it was and a game it left continued, as
+	# after a power-off
+	if [ -f /tmp/zyperos_display ]; then
+		rm -f /tmp/zyperos_display
+		stop_resident
+		device_display
 		FAILS=0
 		start_resident
 		continue

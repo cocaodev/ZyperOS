@@ -406,6 +406,10 @@ bool status_clock(time_t t, char *out, size_t n);
 /* The power-off: the send-off, and everything it does around it */
 void anim_poweroff(app *a);
 void power_off_with(app *a, void (*anim)(app *a));
+/* The picture moving to the display there is now (plat_display_changed): the
+ * place kept and a game left running continued, as at a power-off, and the
+ * launcher ended for launch.sh to start again there (src/shelf_draw.c) */
+void display_handoff(app *a);
 void snap_off(void);
 
 /* Each system's display mode, core and sort order, loaded; a shelf sorted */
