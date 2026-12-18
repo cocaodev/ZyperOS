@@ -44,6 +44,7 @@ bool rg35xxsp_hdmi_uevent_is_hotplug(const char *buf, size_t len);
 typedef struct {
 	char hdmi[320];
 	char panel[320];
+	char card[32];           /* the DRM primary node of both connectors */
 	int  uevent_fd;          /* -1 until opened */
 } rg35xxsp_hdmi;
 

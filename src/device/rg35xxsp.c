@@ -622,7 +622,7 @@ static bool      video_thread_known;
  * Diatom and the launcher again on the other display. */
 static rg35xxsp_hdmi hdmi = { .uevent_fd = -1 };
 static bool out_tv;             /* this start's picture is on the TV: the panel forced off */
-static bool tv_at_start;        /* the port's status as this start found it */
+static bool display_pending;    /* an observed change, until this launcher ends */
 static bool tv_plugged;         /* and as of the last hotplug */
 
 static void hdmi_start(void)
@@ -632,12 +632,10 @@ static void hdmi_start(void)
 	if (looked) return;
 	looked = true;
 	if (!rg35xxsp_hdmi_open(&hdmi)) return;
-	tv_at_start = tv_plugged = rg35xxsp_hdmi_tv_plugged(&hdmi);
+	tv_plugged = rg35xxsp_hdmi_tv_plugged(&hdmi);
 	out_tv = rg35xxsp_hdmi_panel_off(&hdmi);
-	/* A TV that came after device_display looked and before this start: the
-	 * picture stays on the panel until it is taken out and put in again.
-	 * Said, not acted on: if the kernel refused device_display's write, a
-	 * handover would start the launcher again into the same state for ever */
+	/* A TV may change between device_display and SDL's start. Compare
+	 * with the output actually selected, not with the first cable read. */
 	fprintf(stderr, "hdmi: %s, the picture on the %s\n",
 	        tv_plugged ? "a TV on the port" : "nothing on the port", out_tv ? "TV" : "panel");
 }
@@ -659,27 +657,48 @@ static void hdmi_poll(void)
 bool plat_display_changed(void)
 {
 	hdmi_poll();
-	return tv_plugged != tv_at_start;
+	if (hdmi.hdmi[0] && hdmi.panel[0] && tv_plugged != out_tv) display_pending = true;
+	return display_pending;
 }
 
-/* SDL's mode for this display, by the rule Diatom drives it by (outmode.h):
- * `mode` comes in as the desktop's, the connector's preferred one, and goes
- * out as the one to drive. SDL does not say which modes are interlaced. */
+/* Select from the same DRM mode list as Diatom, then find that mode in
+ * SDL's list. SDL's desktop mode can be the current CRTC mode, and SDL
+ * does not expose the preferred or interlaced flags. */
 static void pick_mode(SDL_DisplayMode *mode)
 {
-	SDL_DisplayMode sm[64];
 	outmode m[64];
-	int i, k = 0, best;
-	const int n = SDL_GetNumDisplayModes(0);
+	displayback_panel panel;
+	int fd, n = -1, best;
 
-	for (i = 0; i < n && k < 64; i++) {
-		if (SDL_GetDisplayMode(0, i, &sm[k]) != 0) continue;
-		m[k] = (outmode){ sm[k].w, sm[k].h, sm[k].refresh_rate,
-		                  sm[k].w == mode->w && sm[k].h == mode->h &&
-		                  sm[k].refresh_rate == mode->refresh_rate, false };
-		k++;
+	if (!out_tv) return;
+	fd = open(hdmi.card, O_RDONLY | O_CLOEXEC);
+	if (fd >= 0) {
+		if (displayback_find(fd, &panel) == 0)
+			n = displayback_modes(fd, panel.connector, m, 64);
+		close(fd);
 	}
-	if ((best = outmode_pick(m, k)) >= 0) *mode = sm[best];
+	if ((best = outmode_pick(m, n)) >= 0) {
+		for (int i = 0; i < SDL_GetNumDisplayModes(0); i++) {
+			SDL_DisplayMode sm;
+
+			if (SDL_GetDisplayMode(0, i, &sm) == 0 && sm.w == m[best].w &&
+			    sm.h == m[best].h && sm.refresh_rate == m[best].hz) {
+				*mode = sm;
+				return;
+			}
+		}
+	}
+	fprintf(stderr, "hdmi: the DRM mode could not be matched in SDL; using its desktop mode\n");
+}
+
+/* A change while SDL is being brought up can leave it no connected
+ * display. Request the normal handover, before there is an app to save. */
+static bool video_route_changed(void)
+{
+	if (hdmi.hdmi[0] && hdmi.panel[0]) tv_plugged = rg35xxsp_hdmi_tv_plugged(&hdmi);
+	if (!plat_display_changed()) return false;
+	plat_request_display();
+	return true;
 }
 
 bool plat_video_init(void)
@@ -691,6 +710,7 @@ bool plat_video_init(void)
 	video_thread = pthread_self();
 	video_thread_known = true;
 	hdmi_start();
+	if (video_route_changed()) return false;
 
 	/* Linear, so the scale from 1024x768 to 640x480 is smooth rather than
 	 * dropping every third line. */
@@ -708,10 +728,12 @@ bool plat_video_init(void)
 	SDL_SetHint(SDL_HINT_KMSDRM_REQUIRE_DRM_MASTER, "0");
 	if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) {
 		fprintf(stderr, "video init: %s\n", SDL_GetError());
+		video_route_changed();
 		return false;
 	}
 	if (SDL_GetDesktopDisplayMode(0, &mode) != 0) {
 		fprintf(stderr, "display mode: %s\n", SDL_GetError());
+		video_route_changed();
 		return false;
 	}
 	/* The window's GL is OpenGL ES 2.0's, the renderer's (opengles2, above),
@@ -742,6 +764,7 @@ bool plat_video_init(void)
 	                       SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_SHOWN);
 	if (!win) {
 		fprintf(stderr, "window: %s\n", SDL_GetError());
+		video_route_changed();
 		return false;
 	}
 	/* The rate too, which the window's size does not say */
@@ -753,6 +776,7 @@ bool plat_video_init(void)
 	ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 	if (!ren) {
 		fprintf(stderr, "renderer: %s\n", SDL_GetError());
+		video_route_changed();
 		return false;
 	}
 	screen_tex = SDL_CreateTexture(ren, PLAT_TARGET_FORMAT, SDL_TEXTUREACCESS_TARGET,

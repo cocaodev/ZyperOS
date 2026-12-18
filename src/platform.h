@@ -275,8 +275,8 @@ bool plat_lights_power(bool on);   /* optional: true, nothing to power */
 /* The picture should move: a TV came on a display port, or went, since this
  * launcher started. The screens answer with display_handoff (src/app.h), and
  * launch.sh starts Diatom and the launcher again on the other display
- * (ZYPEROS_DISPLAY_FLAG). Read at each turn of the home, of a menu and of a
- * game; never blocks. */
+ * (ZYPEROS_DISPLAY_FLAG). Read by the screen or game that owns the current
+ * display; never blocks. */
 bool plat_display_changed(void);   /* optional: false, one display */
 void plat_input_quit(void);   /* required */
 void plat_input_poll(in_state *st);   /* required */

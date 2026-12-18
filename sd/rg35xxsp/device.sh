@@ -70,17 +70,21 @@ device_display() {
 		[ -e "$c/status" ] && { panel=$c; break; }
 	done
 	[ -n "$panel" ] || return 0
-	echo detect > "$hdmi/status" 2>> "$LOG"
-	read -r st < "$hdmi/status"
-	read -r was < "$panel/status"
+	echo detect > "$hdmi/status" 2>> "$LOG" || return 1
+	read -r st < "$hdmi/status" || return 1
+	read -r was < "$panel/status" || return 1
 	[ "$st" = connected ] && { want=off; light=4; }
 	case $want:$was in
 	on:connected|off:disconnected) ;;
 	*)
-		echo "$want" > "$panel/status" 2>> "$LOG"
+		echo "$want" > "$panel/status" 2>> "$LOG" || return 1
 		echo "$light" > "$BL_POWER" 2>> "$LOG"
 		;;
 	esac
-	read -r was < "$panel/status"
+	read -r was < "$panel/status" || return 1
 	echo "display: HDMI $st, the panel ${panel##*/} $was" >> "$LOG"
+	case $want:$was in
+	on:connected|off:disconnected) DISPLAY_ROUTE=$want ;;
+	*) echo "display: the panel did not take the requested state ($want)" >> "$LOG"; return 1 ;;
+	esac
 }

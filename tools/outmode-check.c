@@ -100,10 +100,14 @@ static void connectors(void)
 	ok(rg35xxsp_hdmi_open(&h), "the HDMI connector is found");
 	ok(!strcmp(h.hdmi, SYS "/card1-HDMI-A-1"), "  it is card1-HDMI-A-1");
 	ok(!strcmp(h.panel, SYS "/card1-DSI-1"), "  and the panel card1-DSI-1, on its card");
+	ok(!strcmp(h.card, "/dev/dri/card1"), "the primary DRM card, not the GPU");
 	ok(!rg35xxsp_hdmi_tv_plugged(&h) && !rg35xxsp_hdmi_panel_off(&h), "nothing on the port: the panel");
 	put(SYS "/card1-HDMI-A-1/status", "connected\n");
 	put(SYS "/card1-DSI-1/status", "disconnected\n");
 	ok(rg35xxsp_hdmi_tv_plugged(&h) && rg35xxsp_hdmi_panel_off(&h), "a TV, the panel forced off: the TV");
+	put(SYS "/card1-HDMI-A-1/status", "disconnected\n");
+	ok(!rg35xxsp_hdmi_tv_plugged(&h) && rg35xxsp_hdmi_panel_off(&h),
+	   "TV gone before the launcher starts: cable and selected output disagree");
 	put(SYS "/card1-HDMI-A-1/status", "unknown\n");
 	ok(!rg35xxsp_hdmi_tv_plugged(&h), "\"unknown\" is not a TV");
 }

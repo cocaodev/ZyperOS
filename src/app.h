@@ -612,6 +612,7 @@ void video_cycle_repeat(void);   /* Y on a video: MP4's Repeat, Off, One, All */
 typedef struct { const char *key; int glyph; } mp4_mode_name;
 extern const mp4_mode_name MP4_MODES[MUQ_MODES];
 void mp4_power(app *a);
+bool mp4_display_changed(app *a);
 typedef struct {
 	int          album;
 	bool         done;

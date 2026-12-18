@@ -2621,6 +2621,7 @@ void power_off_with(app *a, void (*anim)(app *a))
  * dark panel: it is not an end. */
 void display_handoff(app *a)
 {
+	if (!a->running) return;
 	dlq_stop_all();
 	xs_end();
 	snap_off();

@@ -190,15 +190,17 @@ written from; "chosen" means a value ZyperOS's tree or code sets, not a reading.
 
 The launcher and Diatom each draw on the first connected display, so there is
 only ever one. `device_display` (`sd/rg35xxsp/device.sh`) runs before both
-start: with a TV on the port it forces the panel's connector off and turns its
+start and before each launcher restart: with a TV on the port it forces the panel's connector off and turns its
 backlight off, and without one it forces the panel on again. The panel has no
-hotplug pin, so `detect` leaves it disconnected once it has been off.
+hotplug pin, so `detect` leaves it disconnected once it has been off. The
+launcher also checks for a cable change before SDL finds its connector.
 
 A TV plugged in or taken out is the kernel's hotplug uevent
 (`src/device/rg35xxsp_hdmi.h`). The launcher keeps its place and ends, a game
 saves its state and ends as at a power-off, and `launch.sh` starts both again
-on the other display. The mode is the TV's preferred one up to 1920x1080 at
-60 Hz (`src/outmode.h`, the same rule in both programs), and the launcher's
+on the other display. Charging comes back to the charging screen. The mode
+is the TV's preferred one up to 1920x1080 at 60 Hz (`src/outmode.h`, the same
+rule on the DRM connector's modes in both programs), and the launcher's
 4:3 canvas goes in its middle.
 
 Sound stays on the speaker: nothing opens the HDMI sound card yet.

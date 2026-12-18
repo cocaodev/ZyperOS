@@ -3,8 +3,8 @@
 #define ZYPEROS_OUTMODE_H
 
 /* The mode a display is driven at (where the canvas goes on it is
- * src/canvasfit.h's). Pure: no SDL, no DRM, so the launcher (its SDL display modes), Diatom (the
- * connector's DRM modes) and tools/outmode-check.c all run the same code.
+ * src/canvasfit.h's). Pure: no SDL, no DRM, so the launcher and Diatom
+ * (the connector's DRM modes) and tools/outmode-check.c run the same code.
  *
  * A panel lists one mode, and that one is taken, so nothing changes on one.
  * A TV on the HDMI port lists many, its EDID's preferred first: a 4K set

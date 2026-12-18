@@ -53,7 +53,7 @@ bool rg35xxsp_hdmi_open(rg35xxsp_hdmi *h)
 	struct dirent *e;
 	char card_of_hdmi[16] = "";
 
-	h->hdmi[0] = h->panel[0] = '\0';
+	h->hdmi[0] = h->panel[0] = h->card[0] = '\0';
 	h->uevent_fd = -1;
 	if (!d) return false;
 	while ((e = readdir(d))) {
@@ -80,10 +80,11 @@ bool rg35xxsp_hdmi_open(rg35xxsp_hdmi *h)
 		if (!h->panel[0]) snprintf(h->panel, sizeof h->panel, DRM_SYSFS "/%s", e->d_name);
 	}
 	closedir(d);
-	if (!h->hdmi[0]) {
-		fprintf(stderr, "hdmi: no HDMI connector under " DRM_SYSFS "\n");
+	if (!h->hdmi[0] || !h->panel[0]) {
+		fprintf(stderr, "hdmi: no HDMI and panel pair under " DRM_SYSFS "\n");
 		return false;
 	}
+	snprintf(h->card, sizeof h->card, "/dev/dri/%s", card_of_hdmi);
 	{
 		struct sockaddr_nl a;
 		int fd = socket(AF_NETLINK, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC,
