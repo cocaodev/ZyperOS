@@ -325,6 +325,37 @@ with `res/readme/rgb20s/systems.png` on its screen (or `RGB20S_SCREEN`), and
 the R36S's (the same 640x480 screen, keys and words) but `controls-tab.png`,
 which shows its own drawing.
 
+## R36S Plus
+
+`r36splus.glb`, `r36splus-poster.webp`, `r36splus-thumb.png` and
+`r36splus-music.png` are the R36S Plus, built by
+`tools/build-r36splus-model.py` from the measures of the launcher's own
+drawing of it, `src/device/r36splus_measures.h`, which the script reads: an
+inch tape on a tester's unit, and photos of it from every side beside an R36S.
+The photos are reference only: nothing is traced from them, and no maker's
+mark is on the model (the label on its back is blank). The same words on GUESS
+hold.
+
+It is that tester's yellow one with black keys and red stick caps, the colours
+of the maker's own pictures too. What the drawing leaves out is in the script:
+the back's swell behind each pair of shoulder keys (24.2 deep, where the thin
+part is 13.9 and the grip 20.2) with the trough between them, the battery's
+ribbed cover and its catch, the card slots, and the ports. All four corners
+are 5.8 round, by the maker's straight view; the drawing's 3.0 at the top is a
+guess.
+
+```sh
+blender -t 4 --background --python-exit-code 1 --python tools/build-r36splus-model.py -- --render
+```
+
+The poster is 960 x 1370 (`frame_mm = 155.55`), the same pose, studio and
+scale, with `res/readme/r36splus/systems.png` on its square screen (or
+`R36SPLUS_SCREEN`), and `res/readme/r36splus/nowplaying-cassette.png` for
+`r36splus-music.png`. The posters' AgX view washes the yellow out, so the
+shell is `c08000` in the model and comes out near the photos'
+(`R36SPLUS_SHELL` and `R36SPLUS_STICKS` set others: `ecece8` and `121315` are
+the white one).
+
 ## R36H
 
 `r36h.glb`, `r36h-poster.webp`, `r36h-thumb.png` and `r36h-music.png` are the
