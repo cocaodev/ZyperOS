@@ -257,6 +257,7 @@
         "thumb": "models/r36hpromax-thumb.png",
         "music": "models/r36hpromax-music.png",
         "poster_px": [1720, 880],
+        "screen_px": [[475, 147], [1206, 136], [1207, 718], [475, 708]],
         "frame_mm": 99.92,
         "label": "White R36H Pro Max",
         "studio": { "env": 0.97, "tone": 0.58, "softbox": 0.35, "coat": 0.2 }
