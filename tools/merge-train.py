@@ -89,9 +89,23 @@ What it found is kept (~/Library/Caches/ZyperOS/merge-train, a report and
 its record): the base, each PR's head, the train's tree, each part's verdict
 and time. --merge with the same main and heads as a gate that passed merges
 without running it again, so the gate can run before a test card is built
-and the merge after the card is tested. --merge refuses if main moved
-since, or a PR's head did, and stops at the first PR whose merge does not
-land the tree the gate checked.
+and the merge after the card is tested. --merge refuses if a PR's head
+moved since, and stops at the first PR whose merge does not land the tree
+the gate checked.
+
+If main moved since, --merge looks at what moved. The Board's files
+(RECHECKED below) are read by a few quick checks alone, a few seconds
+together, so when nothing else differs (a renamed file counts under both its
+names) the train merges its PRs again onto the new main, holds the result to
+the tree the gate checked, runs those checks on it, and merges, saying so in
+its report; main moving again is looked at again. Anything else that moved
+stops it: run it again. RECHECKED is held to the gate by every gate: the
+Linux half runs make check without the checks listed there, looks at which
+of those files were read all the same (their access times), then runs the
+listed ones, and a file read by a check that is not listed fails the train.
+It sees a file opened, not one only named (git ls-files), nor the checks
+only a Mac runs. A gate without that half (--no-docker), or kept from before
+it looked, has proved nothing of the list: then any move stops the train.
 
 Small trains: --merge takes SMALL (4) PRs a train at most (--small N), the
 rest in trains of their own after it, one after the other. A failed gate
@@ -151,6 +165,19 @@ LISTS = ("Makefile", "docs/building.md")
 # put back in the names' order
 AFTER = [(("python3", "tools/building-doc.py", "--write"), ("docs/building.md",))]
 
+# What may move on main while a gate runs, and each gated check that reads
+# it: the Board (its own tests are make check-board, not in the gate), the
+# script that reports to it and its pull request workflow. The one list of
+# them: the merges on a main that moved go by it (merge_on_github), the
+# Linux half proves it (reads_script), check-mergetrain holds its names
+RECHECKED = {
+    "portal/": ("check-design", "check-design-files", "check-writer-names", "check-db-close"),
+    "tools/board-report.py": ("check-writer-names", "check-db-close"),
+    ".github/workflows/pr-board.yml": ("check-writer-names",),
+}
+# The gate's part that says no other check read them
+PROOF = "the files RECHECKED lists, read by its checks alone"
+
 SLOTS = [Path("/tmp/zyperos-check-1"), Path("/tmp/zyperos-check-2")]
 # While a slot is waited for: who holds them said every SAY_EVERY s; the
 # train stops after SLOT_WAIT s (--slot-wait MIN)
@@ -178,8 +205,8 @@ class Stop(Exception):
     """The train stops here, said why"""
 
 
-def git(*args, cwd=ROOT, check=True, capture=True, env=None):
-    r = subprocess.run(["git", *args], cwd=cwd, text=True, env=env,
+def git(*args, cwd=None, check=True, capture=True, env=None):
+    r = subprocess.run(["git", *args], cwd=cwd or ROOT, text=True, env=env,
                        stdout=subprocess.PIPE if capture else None,
                        stderr=subprocess.PIPE if capture else None)
     if check and r.returncode:
@@ -500,6 +527,58 @@ def ci_commands(tree):
     return got
 
 
+def leave_out(line, checks):
+    """A make line with these checks in its CHECKS_SKIP too"""
+    m = re.search(r'\bCHECKS_SKIP=(?:"([^"]*)"|(\S*))', line)
+    names = " ".join(((m.group(1) or m.group(2) or "").split() if m else []) + list(checks))
+    new = 'CHECKS_SKIP="%s"' % names
+    return line[:m.start()] + new + line[m.end():] if m else line + " " + new
+
+
+def readers(paths=None):
+    """The checks RECHECKED lists for these paths (for all of them, None)"""
+    return sorted({c for at, checks in RECHECKED.items() for c in checks
+                   if paths is None or any(is_at(p, at) for p in paths)})
+
+
+def is_at(path, at):
+    return path.startswith(at) if at.endswith("/") else path == at
+
+
+READ = "merge train: read by a check not listed: "
+READS_END = "merge train: looked at who read the listed files"
+READS_UNSEEN = "merge train: no read is seen here"
+
+
+def reads_script(tree, line):
+    """make check's line as sh, in the gated tree's copy: RECHECKED's files
+    get an old access time, the checks run without the listed ones, the
+    files read since are said (READ), then the listed checks run. A file
+    system that keeps no access times would say none was read: the listed
+    checks read them all, so none read after those either is said too
+    (READS_UNSEEN). git goes by a file's other times, not the one set here
+    (core.trustctime), or its next look would read each one."""
+    paths = " ".join(p.rstrip("/") for p in RECHECKED if (tree / p).exists())
+    since = "find %s -type f -newerat 2000-01-02" % paths
+    run = "%s || rc=1; " % leave_out(line, readers())
+    listed = "python3 tools/check-run.py %s || rc=1; " % " ".join(readers())
+    if not paths:
+        return "rc=0; " + run + listed + "exit $rc"
+    return ("rc=0; git config core.trustctime false; "
+            "find %s -type f -exec touch -a -t 200001010000 {} +; " % paths + run +
+            "%s | sed 's|^|%s|'; " % (since, READ) + listed +
+            "[ -n \"$(%s)\" ] || echo '%s'; echo '%s'; exit $rc" % (since, READS_UNSEEN, READS_END))
+
+
+def unlisted_reads(log):
+    """The listed files a check that is not listed read, from the Linux
+    half's log; None when the look was not made to its end or saw nothing"""
+    lines = Path(log).read_text(errors="replace").splitlines()
+    if READS_END not in lines or READS_UNSEEN in lines:
+        return None
+    return [l[len(READ):] for l in lines if l.startswith(READ)]
+
+
 DOCKERFILE = """FROM ubuntu:24.04
 COPY ubuntu-setup.sh /tmp/ubuntu-setup.sh
 RUN bash /tmp/ubuntu-setup.sh && rm -rf /var/lib/apt/lists/* /tmp/ubuntu-setup.sh \\
@@ -563,7 +642,8 @@ def linux_half(tree, tmp, log):
     for job, line in ci_commands(tree):
         script = ("set -e; mkdir -p /home/ci/work && cd /home/ci/work && tar -xf /in/train.tar && "
                   "git init -q && git add -A && git -c user.name=train -c user.email=train@localhost "
-                  "commit -qm train && " + line)
+                  "commit -qm train && " +
+                  (reads_script(tree, line) if job == "check-linux" else line))
         t0 = time.time()
         print("merge train: %s in %s: %s" % (job, tag, line if len(line) < 90 else line[:87] + "..."),
               flush=True)
@@ -773,6 +853,13 @@ def gate(tree, tmp, name, docker):
                                       rc == 0, took, log))
                         print("merge train: %s %s in %.0f s" % (job, "passed" if rc == 0 else "FAILED", took),
                               flush=True)
+                read = unlisted_reads(log)
+                parts.append((PROOF, read == [], 0.0, log))
+                if read != []:
+                    print("merge train: FAILED: %s" % (
+                        "could not see who read the files RECHECKED lists (log %s)" % log if read is None else
+                        "a check RECHECKED does not list reads %s: add it there (tools/merge-train.py)" %
+                        some(read)), flush=True)
     finally:
         give_slot(slot)
     return parts
@@ -790,12 +877,14 @@ def alone_tree(tmp, base, pr, name):
     return tree
 
 
-def run_checks(tree, tmp, checks, where):
+def run_checks(tree, tmp, checks, where, prep=True):
     """The checks alone in tree, here (macOS) or in Ubuntu (Linux): whether
-    each failed, {check: bool}, and the log"""
+    each failed, {check: bool}, and the log. prep: what more than one check
+    builds, built first (RECHECKED's need none of it)"""
     tag = tree.name
     log = tmp / ("%s-%s.log" % (tag, "linux" if where == "Linux" else "mac"))
-    line = "make --no-print-directory check-prep && python3 tools/check-run.py " + " ".join(checks)
+    line = ("make --no-print-directory check-prep && " if prep else "") + "python3 tools/check-run.py " + \
+        " ".join(checks)
     if where == "Linux":
         image = ubuntu_image(tree)
         seccomp = seccomp_profile(tree, tmp)
@@ -891,13 +980,34 @@ def passed_before(base, prs):
     return None
 
 
+def passed_on_older(base, prs):
+    """The kept record of a gate that passed with these heads on an older
+    main, when what moved since is in RECHECKED alone (look_again then holds
+    the train's new tree to that gate's); the newest"""
+    heads = {str(pr["number"]): pr["headRefOid"] for pr in prs}
+    numbers = "-".join(str(p["number"]) for p in prs)
+    for p in sorted(KEPT.glob("*-%s.json" % numbers), key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            rec = json.loads(p.read_text())
+        except (OSError, ValueError):
+            continue
+        if rec.get("heads") != heads or rec.get("verdict") != "pass" or not proved(rec["parts"]):
+            continue
+        # Its train's tree is in no branch by now: git may have dropped it
+        if any(git("cat-file", "-e", str(rec.get(k)) + "^{tree}", check=False).returncode for k in ("base", "tree")):
+            continue
+        if not strays(changed(rec["base"], base)):
+            return rec
+    return None
+
+
 def keep(base, prs, name, tree_sha, notes, parts, verdict, merged=()):
     """The report (and, for a gate, its record: an integration alone never
     stands for a gate)"""
     KEPT.mkdir(parents=True, exist_ok=True)
     rec = {"base": base, "heads": {str(p["number"]): p["headRefOid"] for p in prs}, "name": name,
            "tree": tree_sha, "verdict": verdict, "when": time.strftime("%Y-%m-%d %H:%M"),
-           "parts": [{"what": w, "ok": ok, "s": round(s)} for w, ok, s, _ in parts]}
+           "parts": [{"what": w, "ok": ok, "s": round(s)} for w, ok, s, _ in parts], "merged": list(merged)}
     path = record_path(base, prs)
     if parts:
         path.with_suffix(".json").write_text(json.dumps(rec, indent=1))
@@ -915,9 +1025,67 @@ def keep(base, prs, name, tree_sha, notes, parts, verdict, merged=()):
     return path.with_suffix(".txt")
 
 
+# ---- a main that moved -------------------------------------------------------------
+
+def changed(a, b):
+    """The files that differ between two trees, a renamed one under both its
+    names"""
+    return [p for p in git("diff", "--name-only", "--no-renames", "-z", a, b).stdout.split("\0") if p]
+
+
+def strays(paths):
+    """Those RECHECKED does not list"""
+    return [p for p in paths if not any(is_at(p, at) for at in RECHECKED)]
+
+
+def some(paths):
+    return ", ".join(paths[:5]) + (" and %d more" % (len(paths) - 5) if len(paths) > 5 else "")
+
+
+def proved(parts):
+    """Whether a gate's parts (its own, or a record's) say RECHECKED held"""
+    return any((p["what"] if isinstance(p, dict) else p[0]).startswith(PROOF) and
+               (p["ok"] if isinstance(p, dict) else p[1]) for p in parts)
+
+
+def look_again(tree, was, main, gated, tmp):
+    """tree, the train's merges made again on a main that moved from was,
+    held to the gated tree: only files RECHECKED lists may differ, and their
+    checks pass on it. A line for the report; Stop otherwise."""
+    moved = changed(was, main)
+    differ = changed(gated, git("rev-parse", "HEAD^{tree}", cwd=tree).stdout.strip())
+    other = strays(moved + differ)
+    if other:
+        raise Stop("with the new main it differs from the tree the gate checked in %s; run again" %
+                   some(sorted(set(other))))
+    checks = readers(moved + differ)
+    failed, log = run_checks(tree, tmp, checks, "macOS", prep=False)
+    bad = [c for c in checks if failed[c]]
+    if bad:
+        raise Stop("main moved in %s, and on it with the train %s failed (log %s)" % (
+            some(moved), ", ".join(bad), log))
+    said = "main moved to %s in %s alone: %s passed on it with the train's PRs" % (
+        git("rev-parse", main).stdout.strip()[:12], some(moved), ", ".join(checks))
+    print("merge train: " + said, flush=True)
+    return said
+
+
+def merge_again(prs, was, main, gated, name, tmp):
+    """The PRs still to merge, merged again onto a main that moved
+    (integrate, in a worktree of its own) and looked at (look_again): the
+    train's commit after each, and a line for the report"""
+    tree = Path(tempfile.mkdtemp(prefix="again-", dir=tmp)) / "train"
+    git("worktree", "add", "-q", "--detach", str(tree), main)
+    try:
+        after = integrate(tree, prs, ["refs/train/%s/%d" % (name, p["number"]) for p in prs])[0] if prs else []
+        return after, look_again(tree, was, main, gated, tmp)
+    finally:
+        git("worktree", "remove", "--force", str(tree), check=False)
+
+
 # ---- merging on GitHub -----------------------------------------------------------
 
-def plan_update(main, head, target, cwd=ROOT):
+def plan_update(main, head, target, cwd=None):
     """Whether head merged onto main lands target's tree as it is: None if
     it does, else the files that would come out otherwise (a conflict in a
     list, a generated file stale). Stop when any of those is neither a list
@@ -937,7 +1105,7 @@ def plan_update(main, head, target, cwd=ROOT):
     return sorted(differ)
 
 
-def update_commit(main, head, target, branch, differ, cwd=ROOT):
+def update_commit(main, head, target, branch, differ, cwd=None):
     """main merged into a PR's branch, its tree the train's: the PR's head
     and main its parents, so the branch moves on and main merges it as it
     is"""
@@ -946,15 +1114,29 @@ def update_commit(main, head, target, branch, differ, cwd=ROOT):
                "them (%s)." % (branch, ", ".join(differ)), cwd=cwd).stdout.strip()
 
 
-def merge_on_github(prs, after, base_tree, repo):
+def merge_on_github(prs, after, base_tree, repo, name, tmp, listed):
     """Each PR merged on GitHub in order, each landing its train tree on
-    main. A PR whose own merge would land another tree (its lists needed
-    joining, or the generated files writing again) gets a merge of main into
-    its branch first whose tree is the train's, pushed to the branch. Lines
-    for the report."""
+    main. When main moved in files RECHECKED lists alone (and the gate
+    proved the list: listed), the PRs left are merged again on it first
+    (merge_again), as often as it moves; moved elsewhere, Stop. A PR whose
+    own merge would land another tree (its lists needed joining, or the
+    generated files writing again) gets a merge of main into its branch
+    first whose tree is the train's, pushed to the branch. Lines for the
+    report."""
     said = []
     want = base_tree
-    for pr, train in zip(prs, after):
+    gated = git("rev-parse", after[-1] + "^{tree}").stdout.strip()
+    left = list(zip(prs, after))
+
+    def moved(main, n):
+        other = strays(changed(want, main))
+        if other or not listed:
+            raise Stop("main (%s) is not the tree the gate checked before #%d: it moved%s; run again" % (
+                main[:12], n, " in " + some(other) if other else
+                ", and this gate did not prove which checks read what moved"))
+
+    while left:
+        pr, train = left[0]
         n = pr["number"]
         now = gh_json("pr", "view", str(n), "--json", "state,headRefOid,headRefName,headRepository")
         if now["state"] != "OPEN" or now["headRefOid"] != pr["headRefOid"]:
@@ -962,8 +1144,14 @@ def merge_on_github(prs, after, base_tree, repo):
                 n, now["state"].lower(), now["headRefOid"][:12], pr["headRefOid"][:12]))
         git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")
         main = git("rev-parse", "origin/main").stdout.strip()
-        if git("rev-parse", "origin/main^{tree}").stdout.strip() != want:
-            raise Stop("main (%s) is not the tree the gate checked before #%d: it moved; run again" % (main[:12], n))
+        if git("rev-parse", main + "^{tree}").stdout.strip() != want:
+            moved(main, n)
+            again, line = merge_again([p for p, _ in left], want, main, gated, name, tmp)
+            said.append(line)
+            left = [(p, t) for (p, _), t in zip(left, again)]
+            want = git("rev-parse", main + "^{tree}").stdout.strip()
+            # The checks took a while: main is looked at once more
+            continue
         target = git("rev-parse", train + "^{tree}").stdout.strip()
         head = pr["headRefOid"]
         try:
@@ -999,14 +1187,23 @@ def merge_on_github(prs, after, base_tree, repo):
             if git("rev-parse", "origin/main").stdout.strip() != main:
                 break
             time.sleep(3)
-        got = git("rev-parse", "origin/main^{tree}").stdout.strip()
-        if got != target:
-            raise Stop("#%d merged, but main's tree (%s) is not the train's (%s): look before merging more"
-                       % (n, got[:12], target[:12]))
-        print("merge train: #%d merged on GitHub; main %s, the tree the gate checked" % (
-            n, git("rev-parse", "origin/main").stdout.strip()[:12]), flush=True)
-        said.append("#%d merged on GitHub (main's tree the train's)" % n)
+        now_main = git("rev-parse", "origin/main").stdout.strip()
+        got = git("rev-parse", now_main + "^{tree}").stdout.strip()
+        left.pop(0)
         want = target
+        if got == target:
+            print("merge train: #%d merged on GitHub; main %s, the train's tree" % (n, now_main[:12]), flush=True)
+            said.append("#%d merged on GitHub (main's tree the train's)" % n)
+            continue
+        # Another merge landed beside this one
+        other = strays(changed(target, now_main))
+        if other or not listed:
+            raise Stop("#%d merged, but main's tree (%s) is not the train's (%s)%s: look before merging more"
+                       % (n, got[:12], target[:12], ", it differs in " + some(other) if other else ""))
+        print("merge train: #%d merged on GitHub; main %s, moved beside it" % (n, now_main[:12]), flush=True)
+        said.append("#%d merged on GitHub (main moved beside it)" % n)
+        if not left:
+            said.append(merge_again([], target, now_main, gated, name, tmp)[1])
     return said
 
 
@@ -1116,7 +1313,19 @@ def main():
                 parts = [(p["what"] + " (kept from %s)" % before["when"], p["ok"], p["s"], None)
                          for p in before["parts"]]
                 verdict = "pass"
-            else:
+            older = None if args.recheck or verdict == "pass" else passed_on_older(base, prs)
+            if older:
+                try:
+                    notes.append(look_again(tree, older["base"], base, older["tree"], tmp))
+                    print("merge train: these heads passed the gate at %s on main %s; not run again "
+                          "(--recheck runs it)" % (older["when"], older["base"][:12]), flush=True)
+                    parts = [(p["what"] + " (kept from %s)" % older["when"], p["ok"], p["s"], None)
+                             for p in older["parts"]]
+                    verdict = "pass"
+                except Stop as e:
+                    print("merge train: the gate kept from %s is not this train's: %s" % (older["when"], e),
+                          flush=True)
+            if verdict != "pass":
                 parts = gate(tree, tmp, name, not args.no_docker)
                 verdict = "pass" if all(ok for _, ok, _, _ in parts) else "FAIL"
         seen = register(name, parts) if verdict == "FAIL" else []
@@ -1148,7 +1357,8 @@ def main():
             print("merge train: the gate passed: " + "; ".join("%s %.0f s" % (w, s) for w, _, s, _ in parts))
 
         if args.merge:
-            merged = merge_on_github(prs, after, git("rev-parse", base + "^{tree}").stdout.strip(), repo)
+            merged = merge_on_github(prs, after, git("rev-parse", base + "^{tree}").stdout.strip(), repo,
+                                     name, tmp, proved(parts))
             report = keep(base, prs, name, tree_sha, notes, parts, verdict, merged)
             print("merge train: all %d merged; report %s" % (len(prs), report))
         elif args.push:

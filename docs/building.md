@@ -421,7 +421,7 @@ something once broke in a way nothing noticed:
 | `check-menus` | what each menu CONTAINS in a given state, with no renderer and no device |
 | `check-menushots` | a menu's open, close and swap at their ends as the launcher draws them, byte for byte, and a picture halfway through each (builds the host launcher; skips without SDL2) |
 | `check-menusnap` | a menu's panel kept whole for the next screen to draw it leaving: every row's text copied, its marks kept, nothing past the bounds |
-| `check-mergetrain` | `tools/merge-train.py`'s merges in a scratch repository: two branches that each add a check to the Makefile's `.PHONY` and `CHECKS` and a row here merge with both kept, a name in the middle or at the start of a list too, and a row added beside one the other PR rewrote (both, the rewrite kept); a rule's body of plain words, one row written two ways, prose by the rows and any other file stop the train at that PR, the train as it was; the table written again after the merges (`tools/building-doc.py`, a stand-in); and `--merge`'s step played here: the second PR on a main with the first would not land the train's tree, main merged into its branch with that tree does, a difference outside the lists refused; and the flake register: the checks a gate's logs say failed, each with its log's first FAIL line (a time limit's own words for one stopped there), put in `failures.tsv` with the train and the date, one that failed before within 14 days said "SEEN BEFORE: root-fix required" with the earlier dates; and a check slot waited for, who holds both said while it waits, the train stopped at the wait's end saying who held them |
+| `check-mergetrain` | `tools/merge-train.py`'s merges in a scratch repository: two branches that each add a check to the Makefile's `.PHONY` and `CHECKS` and a row here merge with both kept, a name in the middle or at the start of a list too, and a row added beside one the other PR rewrote (both, the rewrite kept); a rule's body of plain words, one row written two ways, prose by the rows and any other file stop the train at that PR, the train as it was; the table written again after the merges (`tools/building-doc.py`, a stand-in); and `--merge`'s step played here: the second PR on a main with the first would not land the train's tree, main merged into its branch with that tree does, a difference outside the lists refused; and the flake register: the checks a gate's logs say failed, each with its log's first FAIL line (a time limit's own words for one stopped there), put in `failures.tsv` with the train and the date, one that failed before within 14 days said "SEEN BEFORE: root-fix required" with the earlier dates; and a check slot waited for, who holds both said while it waits, the train stopped at the wait's end saying who held them; and a main that moved during the gate: in the files `RECHECKED` lists alone, the pull requests merged again on it, those files' checks run there and all merged; moved elsewhere, in both, by a rename across the two, or with a listed check failing, refused; and `RECHECKED` itself, each path in the repository and each check in the gate, with the Linux half's look at which other checks read them |
 | `check-messages` | result holds and the real input loop with a fake clock, and the source guard that keeps every result site off blocking delays |
 | `check-model` | the handhelds' 3D models (src/device/td_model.h): every key once, and the GKD Pixel 2's key places, views and kept boxes as the drawing had them before they were data, and the Brick's, the Smart Pro's, the R36S's and the BatleXP G350's as measured; built with every handheld's profile, so a handheld in config/handhelds with a model of its own and no measures in `tools/model-check.c`'s FACTS fails |
 | `check-modeswitch` | a USB Wi-Fi adapter that starts as a CD drive with its Windows driver on it (an RTL8821CU's `0bda:1a2b`) switched to the Wi-Fi device as usb_modeswitch_data's udev rule does it, with no udev: every board with usbrole and Wi-Fi from a USB adapter (the Pixel 2's, the R36S's and the G350's) takes usb_modeswitch_data, a board with neither (the Brick's and the Smart Pro's) none; usbrole's rule (`ur_switch_event`, `ur_switch_config`) replayed on the kernel's events of such a plug, only the whole device's bind (its interfaces made) and only an id the dispatcher has a config for, plain, with an attribute or in its override folder; and usbrole runs the rule's own program, `/lib/udev/usb_modeswitch "/<name>"`, with SIGCHLD at its default, at each bind and for each device there when it starts |
@@ -885,7 +885,7 @@ Docker takes longer than on the Mac. `--merge` on the same main with the same he
 that passed merges without running it again (`--recheck` runs it anyway),
 so the gate can run beside the test card and the merge come after.
 `--merge` refuses a draft, a PR whose head moved since the gate, or a main
-that moved; it merges each PR at the head the gate took
+that moved in anything but the Board's files (below); it merges each PR at the head the gate took
 (`--match-head-commit`), and checks after each that main's tree is the
 train's. A PR whose own merge would not land that tree (its lists needed
 joining, or a generated file writing again) first gets main merged into its
@@ -893,6 +893,25 @@ branch, with the train's tree, pushed to that branch; a PR from another
 repository that needs this is left to a hand. Nothing else is pushed, and
 never to main. `--no-check` for the merges alone, `--keep` keeps the
 worktree.
+
+The Board (`portal/`), its reporter (`tools/board-report.py`) and its pull
+request workflow (`.github/workflows/pr-board.yml`) may be merged while a
+gate runs. No file of the repository is outside the gate
+(`check-writer-names` reads all its text), but those are read by four quick
+checks alone, a few seconds together: `RECHECKED` in `tools/merge-train.py`
+lists each path and its checks. When main moved in those paths and nothing
+else, `--merge` merges its pull requests again onto the new main, holds the
+result to the tree the gate checked (only listed files may differ, a renamed
+one counted under both its names), runs their checks on it, looks at main
+once more and merges; the report says what moved and what ran. A pull request
+that changes any other file too goes in a train or waits for its end: merged
+during a gate, it stops the train as before. The gate keeps the list true:
+its Linux half runs `make check` without the listed checks, looks at which of
+those files were read all the same (their access times), then runs the listed
+ones; a file another check read fails the train until that check is listed.
+It sees files opened, not names listed (`git ls-files`), and not the checks
+only a Mac runs. A gate without that half (`--no-docker`) proves nothing of
+the list, so any move of main stops its merges.
 
 ## Devices
 

@@ -10,4 +10,8 @@ CHECKS += check-mergetrain
 #| logs say failed, each with its log's first FAIL line (a time limit's own words for one stopped
 #| there), put in `failures.tsv` with the train and the date, one that failed before within 14 days
 #| said "SEEN BEFORE: root-fix required" with the earlier dates; and a check slot waited for, who
-#| holds both said while it waits, the train stopped at the wait's end saying who held them
+#| holds both said while it waits, the train stopped at the wait's end saying who held them; and a
+#| main that moved during the gate: in the files `RECHECKED` lists alone, the pull requests merged
+#| again on it, those files' checks run there and all merged; moved elsewhere, in both, by a rename
+#| across the two, or with a listed check failing, refused; and `RECHECKED` itself, each path in the
+#| repository and each check in the gate, with the Linux half's look at which other checks read them
