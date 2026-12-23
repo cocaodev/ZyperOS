@@ -171,6 +171,7 @@
         "thumb": "models/r36h-thumb.png",
         "music": "models/r36h-music.png",
         "poster_px": [1480, 800],
+        "screen_px": [[426, 177], [1025, 169], [1026, 645], [426, 637]],
         "frame_mm": 90.83,
         "label": "Green R36H",
         "studio": { "env": 0.96, "tone": 0.58, "softbox": 0.35, "coat": 0.2 }
@@ -200,6 +201,7 @@
         "thumb": "models/r46h-thumb.png",
         "music": "models/r46h-music.png",
         "poster_px": [1640, 880],
+        "screen_px": [[458, 172], [1153, 162], [1154, 715], [458, 706]],
         "frame_mm": 99.92,
         "label": "White R46H",
         "studio": { "env": 0.97, "tone": 0.58, "softbox": 0.35, "coat": 0.2 }
