@@ -20,6 +20,7 @@
 #include "r36hpromax_buttons.h"
 #include "r36hpromax_input.h"
 #include "r36hpromax_gpio.h"
+#include "pwron_chips.h"
 #include "../i18n_ids.h"   /* S_XFER_CABLE_A_TO_C */
 #include "r36s_levels.h"     /* R36S_BOOST_VOL_CELLS */
 #include "../sidelights.h"   /* LP_BAR ... */
@@ -81,6 +82,7 @@ const device_profile device_profile_r36hpromax = {
 	 * Not yet tried with a card in TF2 on one */
 	.card_slots = 2,
 	.slot2_name = "TF2",
+	.pwron = &PWRON_RK817,
 	.no_charge_limit = true,
 	.screen_colors = true,
 	/* The R36S's light line; its case has one light beside the glass. Its
@@ -91,6 +93,7 @@ const device_profile device_profile_r36hpromax = {
 	 * its overlay powers (LDO9, 3.3 V); it joined a network on a unit */
 	.wifi = DEV_WIFI_BUILTIN,
 	.thermal_zones = r36hpromax_zones,
+	.throttle = DEV_THROTTLE_PX30(85),
 	.batt_empty_mv = 0,
 	.gpio = R36HPROMAX_GPIO,
 	.n_gpio = (int)(sizeof R36HPROMAX_GPIO / sizeof R36HPROMAX_GPIO[0]),
