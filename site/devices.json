@@ -171,6 +171,7 @@
         "thumb": "models/r36splus-thumb.png",
         "music": "models/r36splus-music.png",
         "poster_px": [960, 1370],
+        "screen_px": [[148, 140], [766, 118], [767, 775], [148, 771]],
         "frame_mm": 155.55,
         "label": "Yellow R36S Plus",
         "studio": { "env": 0.96, "tone": 0.8, "softbox": 0.35, "coat": 0.2 }
