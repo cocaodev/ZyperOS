@@ -30,6 +30,7 @@ import * as maint from "./maint.js";
 import * as claims from "./claims.js";
 import { webhook } from "./github.js";
 import { updatesPage, mailUpdates } from "./notify.js";
+import { releasePart } from "./release.js";
 import * as media from "./media.js";
 import { importDrafts, draftsPage, saveDraft } from "./imports.js";
 import { setPlan, versionPage } from "./plans.js";
@@ -358,7 +359,7 @@ const board = {
 
   // Daily: claims that ran out, and the 3-day warnings
   // One timer, every 15 minutes (the account's plan limits how many): each
-  // tick lets ZyperBot read what is new, tells #mod-log what it could not
+  // tick does a part of a release that is out, lets ZyperBot read what is new, tells #mod-log what it could not
   // decide, and asks for the README's numbers when they are an hour old; the 09:00 UTC tick also runs the daily jobs
   async scheduled(event, env, ctx) {
     try { await this.tick(event, env, ctx); } finally { await writeReads(env); }
@@ -380,18 +381,21 @@ const board = {
     // The rest can wait a day, and does when the day's reads are saved: nobody
     // waits for it now, and each job takes up what is due when it runs again
     if (await saving(env)) return;
+    const at = new Date(event.scheduledTime || Date.now()), daily = at.getUTCHours() === 9 && at.getUTCMinutes() < 15;
+    // A release's work, a part at each tick (src/release.js). Not with the daily
+    // jobs, which have enough requests of their own
+    const part = !daily && await releasePart(env).catch(e => { console.error("release", e.message); return true; });
     await translatePending(env).catch(e => console.error("translate", e.message));
     // ZyperBot reads what is in English now (src/zyperbot.js)
     await zyperbot.reviewPending(env, ctx).catch(e => console.error("zyperbot", e.message));
     // What it could not decide, in the staff channel
     await discord.tellPending(env).catch(e => console.error("review notice", e.message));
     await mailUpdates(env).catch(e => console.error("updates by email", e.message));
-    const at = new Date(event.scheduledTime || Date.now());
-    await readme.refreshCommunity(env, at.getTime()).catch(e => console.error("community numbers", e.message));
+    // Up to 33 requests, and long answers to read: not in a release's tick
+    if (!part) await readme.refreshCommunity(env, at.getTime()).catch(e => console.error("community numbers", e.message));
     // The votes that begin to count with time (src/trust.js)
     await countSeasoned(env.DB).catch(e => console.error("votes", e.message));
     // Once a day, whether the numbers kept on some of the items are right (src/kept.js)
-    const daily = at.getUTCHours() === 9 && at.getUTCMinutes() < 15;
     if (daily) await checkKept(env.DB).catch(e => console.error("kept numbers", e.message));
     // The Control Room's alarms that went on or off (src/alarms.js)
     // from tables read in the last 5 minutes when a page or a report did

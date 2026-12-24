@@ -1,12 +1,13 @@
 // GitHub's webhook: PRs link to requests ("Fixes zyperos.com/board/12" or
 // "Part of ..."), a merge moves them, and a release that has the merge marks
 // them Ready to test (an rc) or Released (a final). Nobody types a status.
-import { onPrMerged, onShipped, endSeason } from "./bones.js";
-import { createRun } from "./runs.js";
-import { json } from "./http.js";
-import { now, addEvent, putSetting, getSetting } from "./db.js";
+// The request writes a release down; its items move on the timer (src/release.js).
+import { onPrMerged, onShipped } from "./bones.js";
+import { json, outside } from "./http.js";
+import { now, addEvent, viaTool, putSetting, getSetting } from "./db.js";
 import { touch } from "./claims.js";
-import { notify } from "./notify.js";
+import { notify, heldNotice, releaseSays } from "./notify.js";
+import { COUNTS, cmp, label, writeDown, isMoving } from "./release.js";
 import { en } from "./i18n.js";
 import { RELEASE_IMAGES } from "./gen/devices.js";
 
@@ -16,12 +17,6 @@ export function parseLinks(body) {
   for (const m of String(body || "").matchAll(LINK)) out.push({ n: Number(m[2]), rel: m[1].toLowerCase() === "fixes" ? "fixes" : "part" });
   return out;
 }
-
-// Only v1.2.3 and v1.2.3-rc.4 count; test/, cores-, kit and backup tags do not
-const COUNTS = /^v(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/;
-const key = tag => { const m = tag.match(COUNTS); return [+m[1], +m[2], +m[3], m[4] == null ? Infinity : +m[4]]; };
-const cmp = (a, b) => { const x = key(a), y = key(b); for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
-const label = tag => tag.slice(1);
 
 async function verify(req, env, body) {
   if (!env.GITHUB_WEBHOOK_SECRET) return false;
@@ -34,14 +29,15 @@ async function verify(req, env, body) {
   return d === 0;
 }
 
-const gh = (env, path, init = {}) => fetch(`https://api.github.com/repos/${env.REPO || "tarikbc/ZyperOS"}${path}`,
+const gh = (env, path, init = {}) => outside(env, `https://api.github.com/repos/${env.REPO || "tarikbc/ZyperOS"}${path}`,
   { headers: { Authorization: "Bearer " + env.GITHUB_TOKEN, Accept: "application/vnd.github+json", "User-Agent": "zyper-board" }, ...init });
 
-// A GET for the timer's numbers: its JSON, or null for no answer. A slow
-// GitHub must not hold the timer
+// A slow GitHub must not hold the timer
+const inTime = env => AbortSignal.timeout(Number(env.GITHUB_TIMEOUT_MS) || 5000);
+// A GET for the timer's numbers: its JSON, or null for no answer
 async function timedGet(env, path) {
   try {
-    const r = await gh(env, path, { signal: AbortSignal.timeout(Number(env.GITHUB_TIMEOUT_MS) || 5000) });
+    const r = await gh(env, path, { signal: inTime(env) });
     return r.status === 204 ? [] : r.ok ? await r.json() : null;
   } catch { return null; }
 }
@@ -97,10 +93,13 @@ async function countedReleases(env) {
     .map(x => ({ tag: x.tag_name, pre: !!x.prerelease, at: Date.parse(x.published_at || 0) || 0 })).sort((a, b) => cmp(a.tag, b.tag));
 }
 
+// One word of the answer counts here, and the whole of it has up to 250 commits
+// and the text of 300 changed files. GitHub gives the files on the first page
+// only, so the second one, of one commit, is the smallest answer with the word
 async function contains(env, sha, tag, cache) {
   const k = sha + "@" + tag;
   if (!(k in cache)) {
-    const r = await gh(env, `/compare/${sha}...${encodeURIComponent(tag)}`);
+    const r = await gh(env, `/compare/${sha}...${encodeURIComponent(tag)}?per_page=1&page=2`, { signal: inTime(env) });
     if (!r.ok && r.status !== 404) throw new Error("GitHub compare: " + r.status);
     cache[k] = r.ok && ["ahead", "identical"].includes((await r.json()).status);
   }
@@ -115,22 +114,31 @@ async function fixes(db, id) {
   return { shas: rows.map(x => x.merge_sha), mergedAt: Math.max(...rows.map(x => x.merged_at || 0)) };
 }
 
-// Move a request only from where it is expected to be, in one statement, so
-// two deliveries at once cannot both move it (and tell people twice)
-async function moveIf(db, id, status, from, eventText, extra = {}) {
-  const keys = Object.keys(extra);
-  const r = await db.prepare(`UPDATE requests SET status = ?, updated_at = ?${keys.map(k => `, ${k} = ?`).join("")}
-    WHERE id = ? AND status IN (${from.map(() => "?").join(",")}) RETURNING id`).bind(status, now(), ...keys.map(k => extra[k]), id, ...from).first();
-  if (r) await addEvent(db, id, eventText);
-  return !!r;
+// Move a request only from where it is expected to be, so two deliveries at
+// once cannot both move it (and tell people twice). The move, its line in the
+// history and, with held ({ v, text }), what its followers will read of the
+// release are one transaction: all of them, or none. The move is the last
+// statement, since the others ask if it is still to come
+async function moveIf(db, id, status, from, eventText, extra = {}, held = null) {
+  const keys = Object.keys(extra), t = now(), marks = from.map(() => "?").join(",");
+  const out = await db.batch([
+    db.prepare(`INSERT INTO events (request_id, text, person_id, created_at, step, via) SELECT id, ?, NULL, ?, ?, ? FROM requests WHERE id = ? AND status IN (${marks})`).bind(eventText, t, status, viaTool(), id, ...from),
+    ...(held ? [heldNotice(db, id, held.v, held.text, from, t)] : []),
+    db.prepare(`UPDATE requests SET status = ?, updated_at = ?${keys.map(k => `, ${k} = ?`).join("")} WHERE id = ? AND status IN (${marks}) RETURNING id`).bind(status, t, ...keys.map(k => extra[k]), id, ...from),
+  ]);
+  return out.at(-1).results.length > 0;
 }
 
 // Move a firmware request on to the first rc and the first final, among
 // `rels`, that have all its fixes. Releases made before the last fix merged
-// cannot have it, so GitHub is not asked about them.
-async function advance(env, ctx, id, rels, cache) {
+// cannot have it, so GitHub is not asked about them. While that release's items
+// still move (src/release.js), its people hear of all of them in one message.
+// work: the version whose work this is, which may have been cut short in this
+// item: then it is moved, and what comes after the move is done again
+export async function advance(env, ctx, id, rels, cache, work = null) {
   const db = env.DB;
-  const r = await db.prepare("SELECT id, status, area, ready_in FROM requests WHERE id = ?").bind(id).first();
+  const r = await db.prepare("SELECT id, status, area, ready_in, released_in FROM requests WHERE id = ?").bind(id).first();
+  if (work && r && r.status === "released" && r.released_in === work) return onShipped(env, ctx, id, work, { again: true });
   if (!r || r.area !== "firmware" || !["accepted", "progress", "ready"].includes(r.status)) return;
   const f = await fixes(db, id);
   if (!f) return;
@@ -141,15 +149,13 @@ async function advance(env, ctx, id, rels, cache) {
     for (const s of f.shas) if (!(await contains(env, s, x.tag, cache))) { all = false; break; }
     if (all) { if (x.pre) rc = x.tag; else fin = x.tag; }
   }
-  if (fin) {
-    if (await moveIf(db, id, "released", ["accepted", "progress", "ready"], en("Released in {v}", { v: label(fin) }), { released_in: label(fin), ready_in: r.ready_in || (rc && cmp(rc, fin) < 0 ? label(rc) : null) })) {
-      await notify(env, ctx, id, en("Released in {v}.", { v: label(fin) }), { to: "followers", origin: true });
-      await onShipped(env, ctx, id, label(fin));
-    }
-  } else if (rc) {
-    if (await moveIf(db, id, "ready", ["accepted", "progress"], en("Ready to test in {v}", { v: label(rc) }), { ready_in: label(rc) }))
-      await notify(env, ctx, id, en("Ready to test in {v}. Install it, then tell us if it works.", { v: label(rc) }), { to: "followers", origin: true });
-  }
+  if (!fin && !rc) return;
+  const v = label(fin || rc), text = releaseSays(v, !fin), held = work || await isMoving(env, v) ? { v, text } : null;
+  const moved = fin ? await moveIf(db, id, "released", ["accepted", "progress", "ready"], en("Released in {v}", { v }), { released_in: v, ready_in: r.ready_in || (rc && cmp(rc, fin) < 0 ? label(rc) : null) }, held)
+    : await moveIf(db, id, "ready", ["accepted", "progress"], en("Ready to test in {v}", { v }), { ready_in: v }, held);
+  if (!moved) return;
+  if (!held) await notify(env, ctx, id, text, { to: "followers", origin: true });
+  if (fin) await onShipped(env, ctx, id, v);
 }
 
 // After a Fixes PR merges or closes, or a request's area changes: a site or
@@ -168,13 +174,6 @@ export async function settle(env, ctx, id, state = { rels: null, cache: {} }) {
   }
   state.rels = state.rels || await countedReleases(env);
   await advance(env, ctx, id, state.rels, state.cache);
-}
-
-// The versions a bug's form offers: the newest final, and the newest rc when it is newer
-async function keepVersions(db, rels) {
-  const fin = rels.filter(x => !x.pre).at(-1), rc = rels.filter(x => x.pre).at(-1);
-  const v = [fin, rc && (!fin || cmp(rc.tag, fin.tag) > 0) ? rc : null].filter(Boolean).map(x => label(x.tag));
-  if (v.length) await putSetting(db, "versions", v.join(","));
 }
 
 async function onPull(env, ctx, p, action) {
@@ -254,25 +253,6 @@ export async function linkPr(env, ctx, u, id, rel) {
   if (rel === "fixes") await settle(env, ctx, id, { rels: null, cache: {} });
 }
 
-// GitHub sends "published" and also "prereleased" or "released" for one
-// release; only "published" counts. Only the new release is asked about:
-// older ones were checked when each fix merged.
-async function onRelease(env, ctx, rel) {
-  if (!rel || rel.draft || !COUNTS.test(rel.tag_name)) return;
-  const all = await countedReleases(env);
-  const me = { tag: rel.tag_name, pre: !!rel.prerelease, at: Date.parse(rel.published_at || "") || now() };
-  if (!all.some(x => x.tag === me.tag)) all.push(me), all.sort((a, b) => cmp(a.tag, b.tag));
-  await keepVersions(env.DB, all);
-  const waiting = (await env.DB.prepare(`SELECT DISTINCT r.id FROM requests r JOIN prs p ON p.request_id = r.id
-    WHERE r.area = 'firmware' AND r.status IN ('accepted', 'progress', 'ready') AND p.rel = 'fixes'`).all()).results;
-  const cache = {};
-  for (const w of waiting) await advance(env, ctx, w.id, [me], cache);
-  // A final release ends the season (its own bones in it)
-  if (!me.pre) await endSeason(env, ctx, label(me.tag));
-  // An rc's "Please test" list becomes its test run
-  else await createRun(env, label(me.tag), rel.body || "");
-}
-
 // What GitHub tells changes the Control Room: null when it does not, "read"
 // for what only its read of GitHub shows (a check began or ended, and they
 // come by the hundred), and "alarms" for what can light or end an alarm of
@@ -287,25 +267,28 @@ function changes(ev, p) {
 // When GitHub last told of a change, for the two answers that are kept: its
 // own read (below) and the alarms (alarmsForReport in src/control-room.js)
 export const CHANGED = "control_room_changed";
-const markChanged = (env, alarms, t = now()) => env.DB.prepare(`INSERT INTO settings (key, value) VALUES (?1, json_object('read', ?2, 'alarms', ?3))
+export const markChanged = (env, alarms, t = now()) => env.DB.prepare(`INSERT INTO settings (key, value) VALUES (?1, json_object('read', ?2, 'alarms', ?3))
   ON CONFLICT(key) DO UPDATE SET value = json_object('read', ?2, 'alarms', MAX(?3, COALESCE(json_extract(value, '$.alarms'), 0)))`).bind(CHANGED, t, alarms ? t : 0).run();
 
 export async function webhook(req, env, ctx) {
   const body = await req.text();
   if (!(await verify(req, env, body))) return json({ error: "bad signature" }, 401);
   const id = req.headers.get("X-GitHub-Delivery") || "";
-  const fresh = await env.DB.prepare("INSERT OR IGNORE INTO webhook_deliveries (id, received_at) VALUES (?, ?)").bind(id, now()).run();
-  if (!fresh.meta.changes) return json({ ok: true, seen: true });
+  const ev = req.headers.get("X-GitHub-Event"), seen = env.DB.prepare("INSERT OR IGNORE INTO webhook_deliveries (id, received_at) VALUES (?, ?)").bind(id, now());
+  // A release's number is kept with its work, in one transaction (src/release.js),
+  // and one told again is read again, since that changes nothing: Redeliver sends
+  // the same number, and is how a person has the items tried again that did not move
+  if (ev !== "release" && !(await seen.run()).meta.changes) return json({ ok: true, seen: true });
   try {
-    const ev = req.headers.get("X-GitHub-Event"), p = JSON.parse(body || "{}");
+    const p = JSON.parse(body || "{}");
     if (ev === "pull_request" && p.pull_request) await onPull(env, ctx, p.pull_request, p.action);
-    if (ev === "release" && p.action === "published") await onRelease(env, ctx, p.release);
+    if (ev === "release" && !(p.action === "published" && await writeDown(env, p.release, seen))) await seen.run();
     const says = changes(ev, p);
     if (says) await markChanged(env, says === "alarms");
   } catch (e) {
     // Not done: free the delivery so GitHub's Redeliver can bring it back.
     // The reason goes to the Worker's log, not into the answer.
-    console.error("github webhook", req.headers.get("X-GitHub-Event"), e && e.message || e);
+    console.error("github webhook", ev, e && e.message || e);
     await env.DB.prepare("DELETE FROM webhook_deliveries WHERE id = ?").bind(id).run();
     return json({ error: "Not done. Redeliver it from GitHub." }, 500);
   }
