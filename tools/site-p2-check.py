@@ -20,6 +20,8 @@ takes one built already (--site), serves it from this process and plays it:
 - Reduce Motion: nothing moves until the visitor starts, and the game plays
 - a dark page: the valley at night, on both screens
 - each of the site's languages has its page for the phone
+- from a small phone to a wide screen: no sideways scroll, the phone whole on
+  the screen, every part of the play page inside it
 
 --shots DIR keeps pictures of the section as it goes. Needs Google Chrome
 (CHROME= names another), as tools/play-check.py.
@@ -436,8 +438,34 @@ def languages(tab, base):
         check(ok and lang == code and said, f'{code}: the phone\'s page is in {code} ("{said}")')
 
 
+def sizes(tab, base):
+    print('sizes: phones, a tablet and computers', flush=True)
+    for name, w, h, scale, phone in (('a small phone', 320, 568, 2, True), ('a phone', 360, 740, 3, True), ('a large phone', 430, 932, 3, True),
+                                     ('a tablet', 768, 1024, 2, True), ('a small laptop', 1024, 700, 1, False), ('a wide screen', 1680, 1000, 1, False)):
+        tab.dt.call('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=scale, mobile=phone)
+        tab.open(base + '/index.html')
+        ok = to_section(tab)
+        m = tab.js(f"""(() => {{ const d = {INSIDE}.document, f = {PAGE}.getBoundingClientRect(), s = {SECTION}.getBoundingClientRect();
+            const parts = [...d.querySelectorAll('#pad > *, #view, .bar')].filter(e => e.getBoundingClientRect().width)
+                .map(e => e.getBoundingClientRect());
+            const c = d.getElementById('screen').getBoundingClientRect();
+            return {{ wide: document.documentElement.scrollWidth, view: innerWidth, left: f.left, right: f.right, fw: f.width, fh: f.height,
+                out: parts.filter(r => r.left < -0.5 || r.top < -0.5 || r.right > d.documentElement.clientWidth + 0.5 || r.bottom > d.documentElement.clientHeight + 0.5).length,
+                pixel: c.width * devicePixelRatio / 288, room: c.width / d.documentElement.clientWidth,
+                pad: d.getElementById('dpad').getBoundingClientRect().width }}; }})()""") if ok else None
+        if not check(bool(m), f'{name} ({w} wide): the demo loads'):
+            continue
+        check(m['wide'] <= m['view'], f'{name}: the page has no sideways scroll ({m["wide"]} of {m["view"]})')
+        check(m['left'] >= 0 and m['right'] <= m['view'], f'{name}: the phone is whole on the screen')
+        check(m['out'] == 0, f'{name}: every part of the play page is inside the phone ({m["fw"]:.0f} by {m["fh"]:.0f})')
+        whole = abs(m['pixel'] - round(m['pixel'])) < 0.01
+        check(whole or m['room'] > 0.9, f'{name}: a game pixel is whole, or the picture has the phone\'s width ({m["pixel"]:.2f})')
+        check(m['pad'] >= 96, f'{name}: the d-pad is a thumb\'s size ({m["pad"]:.0f} px)')
+        tab.shot('size-' + name.replace(' ', '-'), clip_of(tab, '.p2-stage', 8))
+
+
 CASES = [('lazy', lazy, 'laptop'), ('page', page_is_real, 'laptop'), ('keyboard', keyboard, 'laptop'), ('pause', pause, 'laptop'),
-         ('touch', touches, 'phone'), ('still', still, 'laptop'), ('dark', dark, 'laptop'), ('languages', languages, 'laptop')]
+         ('touch', touches, 'phone'), ('still', still, 'laptop'), ('dark', dark, 'laptop'), ('languages', languages, 'laptop'), ('sizes', sizes, 'phone')]
 
 
 def main():

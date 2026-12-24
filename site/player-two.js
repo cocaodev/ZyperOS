@@ -62,7 +62,7 @@
   // middle are from his paws, how far a step and a stride carry him, how
   // near a bubble has to be, and where his halo floats
   const DOGS = [
-    { art: 'sh-', w: 64, h: 50, nose: 22, top: 30, mid: 17, walk: 23, run: 42, shadow: 22, reach: 17, halo: [17, 43], low: [16, 19] },
+    { art: 'sh-', w: 76, h: 54, nose: 22, top: 30, mid: 17, walk: 23, run: 42, shadow: 22, reach: 17, halo: [17, 43], low: [16, 19] },
     { art: 'zy-', w: 48, h: 42, nose: 14, top: 21, mid: 13, walk: 12, run: 22, shadow: 17, reach: 15, halo: [12, 34], low: [12, 19] },
   ];
   // Each player's four toys, in their order: where the bubble is. Player 2's

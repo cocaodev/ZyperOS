@@ -26,7 +26,7 @@ the color whoever draws him gives it, as Zyper's is.
 import math
 import sys
 
-COLS, ROWS = 64, 50
+COLS, ROWS = 76, 54
 GROUND = ROWS - 2            # the row his paws stand over
 # His coat, a deep red gold as in his photographs, its shade (the far legs,
 # his ears), and the lighter feathering; ink, tongue and outline are Zyper's own (design/tools/zyperdef.py)

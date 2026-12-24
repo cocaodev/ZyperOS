@@ -245,6 +245,10 @@ def shurastey(ix):
     index = lambda rows: [[ix[key.get(v, v)] if v else 0 for v in r] for r in rows]
     out = {"sh-" + name: index(shurasteydef.pose(**args)) for name, args in shurasteydef.frames(1.0).items()
            if not name.startswith("sit")}
+    # No frame may reach its grid's edge: a cell of him would be cut there
+    cut = [n for n, rows in out.items() if any(rows[0]) or any(r[0] or r[-1] for r in rows)]
+    if cut:
+        raise SystemExit("genfetch: Shurastey reaches the edge of his grid in " + ", ".join(cut[:6]))
     return out
 
 
