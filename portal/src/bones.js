@@ -73,9 +73,10 @@ export async function checkRank(env, ctx, personId) {
   const i = await rankFor(env.DB, personId), name = RANKS[i].name;
   if (!p || p.rank_role === name) return;
   const before = RANKS.findIndex(r => r.name === p.rank_role);
-  await env.DB.prepare("UPDATE people SET rank_role = ? WHERE id = ?").bind(name, personId).run();
-  await syncRole(env, ctx, personId);
+  // Kept last: cut short before that, the next look sees the difference and does it again
+  await syncRole(env, ctx, personId, name);
   if (i >= 3 && i > before) await queueShout(env, ctx, personId, "rank", name, `is a **${name}** now!`);
+  await env.DB.prepare("UPDATE people SET rank_role = ? WHERE id = ?").bind(name, personId).run();
 }
 
 export async function award(env, personId, kind, ref, amount, { held = false, ctx = null } = {}) {
