@@ -10,4 +10,7 @@ CHECKS += check-mergetrain
 #| logs say failed, each with its log's first FAIL line (a time limit's own words for one stopped
 #| there), put in `failures.tsv` with the train and the date, one that failed before within 14 days
 #| said "SEEN BEFORE: root-fix required" with the earlier dates; and a check slot waited for, who
-#| holds both said while it waits, the train stopped at the wait's end saying who held them
+#| holds both said while it waits, the train stopped at the wait's end saying who held them;
+#| and each half of a gate held to the tree's own list of checks, played with a stand-in for Docker:
+#| a half that ends early with 0 fails it with the missing checks' names, a `CHECKS_SKIP` or
+#| `CHECK_SHARD` left in the shell is taken out

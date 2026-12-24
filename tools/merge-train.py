@@ -69,6 +69,13 @@ this user's cache has none for the pinned commit and patches
 check-gblink and check-link-core run in the gate and do not skip; the
 report names each check that said it skipped (check-run's "skip" lines).
 
+Each half is held to the tree's own list of checks, asked of its Makefile
+before the gate (CHECKS, without what the Linux job's command leaves out): a
+check with no line of its own in the half's log, or a count at the run's end
+that is not the list's, fails the gate, whatever status the run ended with.
+CHECKS_SKIP and CHECK_SHARD in the train's own environment are taken out, and
+that is said.
+
 A failed preflight stops the train there, every failure of it said at
 once with its check's log: five of seven failed trains of one night were
 checks that fail in under three seconds, each found only at the end of a
@@ -547,6 +554,52 @@ def seccomp_profile(tree, tmp):
     return path
 
 
+def to_run(tree, line="make check"):
+    """The checks this make line has to run in the tree: make's own CHECKS
+    without the line's CHECKS_SKIP. Asked of the tree, not of the run"""
+    m = re.search(r'\bCHECKS_SKIP=(?:"([^"]*)"|(\S*))', line)
+    env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL") + SMALLER}
+    r = subprocess.run(["make", "-s", "--no-print-directory", "-f", "Makefile", "-f", "-", "say-the-checks"] +
+                       (["CHECKS_SKIP=" + (m.group(1) or m.group(2) or "")] if m else []), cwd=tree, env=env, text=True,
+                       input="say-the-checks:\n\t@echo $(filter-out $(CHECKS_SKIP),$(CHECKS))\n", capture_output=True)
+    if r.returncode or not r.stdout.split():
+        raise Stop("could not read the tree's list of checks from its Makefile: %s" %
+                   ((r.stderr.strip().splitlines() or ["it is empty"])[-1]))
+    return r.stdout.split()
+
+
+def ran_all(where, want, log):
+    """A gate's part: every check that had to run has its own line in the
+    log, passed or failed, and the run's own count ("ran: N of M checks", one
+    for each run in the log) is the list's. A run that ends with 0 is not
+    believed without: a check that never started has failed nothing"""
+    text = Path(log).read_text(errors="replace") if Path(log).is_file() else ""
+    seen = set(re.findall(r"^(?:ok  |FAIL) (\S+) +[\d.]+ s", text, re.M))
+    counts = [(int(a), int(b)) for a, b in re.findall(r"^ran: (\d+) of (\d+) checks$", text, re.M)]
+    ran, of = sum(a for a, _ in counts), sum(b for _, b in counts)
+    never = [c for c in want if c not in seen]
+    ok = not never and ran == of == len(want)
+    what = "every check on the list ran (%s): %d of %d" % (where, ran, len(want)) if ok else \
+        "NOT every check on the list ran (%s): the list has %d, the run said %s; %s" % (
+            where, len(want), "%d of %d" % (ran, of) if counts else "no count",
+            "no line for " + ", ".join(never[:5]) + (" and %d more" % (len(never) - 5) if len(never) > 5 else "")
+            if never else "each has its line")
+    print("merge train: " + ("" if ok else "FAILED: ") + what, flush=True)
+    return (what, ok, 0.0, log)
+
+
+# What makes a make check smaller, from the environment of whoever starts the
+# train: a gate's own command sets what it leaves out, nothing else does
+SMALLER = ("CHECKS_SKIP", "CHECK_SHARD")
+
+
+def whole():
+    for k in SMALLER:
+        if k in os.environ:
+            print("merge train: %s=%s in the environment is not the gate's: taken out" % (k, os.environ.pop(k)),
+                  flush=True)
+
+
 def linux_half(tree, tmp, log):
     """The Linux jobs' commands in Ubuntu 24.04, on a copy of the tree
     (Docker Desktop's mounts are no place to build: the tree goes in
@@ -724,6 +777,11 @@ def gate(tree, tmp, name, docker):
     """make check here, then the Linux half; each part's (what, ok, s,
     log)"""
     parts = []
+    whole()
+    # What each half has to run, asked of the tree before either starts
+    want = {"macOS": to_run(tree)}
+    if docker:
+        want["Ubuntu"] = to_run(tree, next(line for job, line in ci_commands(tree) if job == "check-linux"))
     slot = take_slot(name, "make check" + (", the Linux job and check-device-compile in Docker" if docker else ""))
     try:
         parts.append(gblink_core(tree, tmp))
@@ -761,6 +819,7 @@ def gate(tree, tmp, name, docker):
                                                        time.time() - t0), flush=True)
         for l in skipped:
             print("merge train:   skipped  %s" % l, flush=True)
+        parts.append(ran_all("macOS", want["macOS"], log))
         if docker:
             if not shutil.which("docker") or subprocess.run(["docker", "info"], capture_output=True).returncode:
                 parts.append(("the Linux job in Docker: Docker is not running (--no-docker leaves it out)",
@@ -773,6 +832,7 @@ def gate(tree, tmp, name, docker):
                                       rc == 0, took, log))
                         print("merge train: %s %s in %.0f s" % (job, "passed" if rc == 0 else "FAILED", took),
                               flush=True)
+                parts.append(ran_all("Ubuntu", want["Ubuntu"], log))
     finally:
         give_slot(slot)
     return parts
@@ -808,18 +868,22 @@ def run_checks(tree, tmp, checks, where):
                   "commit -qm train && " + line)
         LINUX_TIMES.mkdir(parents=True, exist_ok=True)
         with open(log, "w") as f:
-            subprocess.run(["docker", "run", "--rm", "--init", "-u", "ci",
+            r = subprocess.run(["docker", "run", "--rm", "--init", "-u", "ci",
                             "-e", "CHECK_JOBS=" + (os.environ.get("CHECK_JOBS") or "4"),
                             "-e", "CHECK_TIMES_FILE=/times/check-times.tsv",
                             "--security-opt", "seccomp=%s" % seccomp,
                             "-v", "%s:/in:ro" % box, "-v", "%s:/times" % LINUX_TIMES,
                             image, "bash", "-c", script], stdout=f, stderr=subprocess.STDOUT)
+        rc = r.returncode
     else:
-        run_group(["sh", "-c", line], tree, log)
+        rc = run_group(["sh", "-c", line], tree, log)
     failed = failures(log)
     text = Path(log).read_text(errors="replace")
-    # A check that never ran (its build failed) counts as failed
-    return {c: c in failed or ("ok   " + c) not in text for c in checks}, log
+    # A check with no line of its own, whole name, never ran and counts as
+    # failed (its build failed, the run died); so do all of a run that failed
+    # and names none
+    passed = set(re.findall(r"^ok   (\S+) +[\d.]+ s", text, re.M))
+    return {c: c in failed or c not in passed or (rc != 0 and not failed) for c in checks}, log
 
 
 def culprits(base, prs, name, tmp, parts):
