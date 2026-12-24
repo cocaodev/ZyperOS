@@ -1143,11 +1143,19 @@
  "{a} of {b} busy": "{a}/{b} 사용 중",
  "{a} of {b} busy. The oldest waits {age}.": "{a}/{b} 사용 중. 가장 오래된 것은 {age} 대기 중.",
  "{a} of {b} items merged": "항목 {b}개 중 {a}개 병합",
+ "{a} of {b} items done": "항목 {b}개 중 {a}개 완료",
+ "Items of {v} done": "{v}의 완료된 항목",
+ "Need a person": "사람이 필요함",
+ "Messages still to go": "남은 메시지",
+ "{v}: {a} of {b} items done, nothing new for {age}": "{v}: 항목 {b}개 중 {a}개 완료, {age}째 새 소식 없음",
  "{a} of {b} merged": "{a}/{b} 병합",
  "{a} of {b} stations run alone.": "공정 {b}개 중 {a}개가 혼자 돌아가요.",
  "{age} ago": "{age} 전",
  "{check}, {n} times": {
   "other": "{check}, {n}번"
+ },
+ "Its last step failed {n} times.": {
+  "other": "마지막 단계가 {n}번 실패했어요."
  },
  "{n} for you": "내 차례 {n}개",
  "{n} GB": "{n}GB",
@@ -1164,6 +1172,13 @@
  },
  "{version} has the test build rc.{n}": "{version} 테스트 빌드 rc.{n} 있음",
  "{version} is out for {age}": "{version} 출시 {age} 경과",
+ "{v} is out. The Board works on its items.": "{v} 출시됨. Board가 해당 항목을 처리하고 있어요.",
+ "The Board moves a few of them each 15 minutes.": "Board는 15분마다 몇 개씩 옮겨요.",
+ "Its last step is next: the season's end, or the test run.": "다음은 마지막 단계예요: 시즌 종료 또는 테스트 실행.",
+ "Its items moved. The messages to their followers go out now.": "항목을 모두 옮겼어요. 팔로워에게 보내는 메시지가 지금 나가요.",
+ "{v} is out. Its items begin to move within 15 minutes.": "{v} 출시됨. 15분 안에 해당 항목을 옮기기 시작해요.",
+ "{v} is out: {a} of {b} items done.": "{v} 출시됨: 항목 {b}개 중 {a}개 완료.",
+ "The Board could not move these items of {v}: {list}. To try them again, press Redeliver for the release in the webhook's deliveries on GitHub.": "Board가 {v}의 다음 항목을 옮기지 못했어요: {list}. 다시 시도하려면 GitHub의 웹훅 전송 기록에서 해당 릴리스의 Redeliver를 누르세요.",
  "{version} is the newest release": "{version}: 최신 출시",
  "A branch's name links its pull request to the item": "브랜치 이름으로 풀 리퀘스트를 항목에 연결",
  "A check is not steady": "불안정한 검사가 있음",
@@ -1515,6 +1530,12 @@
  "{n} new posts": {
   "other": "새 글 {n}개"
  },
+ "{v} is ready to test, with news on {n} posts": {
+  "other": "{v} 테스트 가능, {n}개 글에 새 소식이 있어요"
+ },
+ "{v} is out, with news on {n} posts": {
+  "other": "{v} 출시, {n}개 글에 새 소식이 있어요"
+ },
  "{name} is silent, so its sessions are not here.": "{name}에서 응답이 없어 그 세션은 여기에 없어요.",
  "A merge train waits behind its job in the build queue.": "머지 트레인이 빌드 대기열에서 이 세션의 작업 뒤에 있어요.",
  "Alarm": "알람",
@@ -1560,8 +1581,10 @@
  "At this rate it does not stop before that.": "이 속도라면 그 전에는 멈추지 않아요.",
  "The number comes from {w} writes.": "이 숫자는 {w}번의 쓰기로 모였어요.",
  "The day's reads run out": "오늘의 읽기가 얼마 남지 않았어요",
+ "A release's items stand still": "출시의 항목이 멈춰 있어요",
  "{n} million rows read, of {all} million": "읽은 행: {all}백만 중 {n}백만",
  "Live updates are paused until {time}, to save the database's reads. Open the page again to see what is new.": "데이터베이스 읽기를 아끼려고 실시간 업데이트를 {time}까지 멈췄어요. 새 내용을 보려면 페이지를 다시 여세요.",
+ "This waits until {time}, since the Board saves its database's reads.": "Board가 데이터베이스 읽기를 아끼고 있어서 {time}까지 기다려요.",
  "#{id}, votes: {a}, counted {b}": "#{id}, 투표: {a}, 다시 세면 {b}",
  "#{id}, comments: {a}, counted {b}": "#{id}, 댓글: {a}, 다시 세면 {b}",
  "#{id}, interested: {a}, counted {b}": "#{id}, 관심: {a}, 다시 세면 {b}",

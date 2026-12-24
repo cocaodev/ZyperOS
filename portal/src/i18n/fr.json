@@ -1165,12 +1165,21 @@
  "{a} of {b} busy": "{a} sur {b} occupées",
  "{a} of {b} busy. The oldest waits {age}.": "{a} sur {b} occupées. La plus ancienne attend depuis {age}.",
  "{a} of {b} items merged": "{a} éléments sur {b} fusionnés",
+ "{a} of {b} items done": "{a} éléments sur {b} terminés",
+ "Items of {v} done": "Éléments de la {v} terminés",
+ "Need a person": "Besoin d’une personne",
+ "Messages still to go": "Messages à envoyer",
+ "{v}: {a} of {b} items done, nothing new for {age}": "{v} : {a} éléments sur {b} terminés, rien de nouveau depuis {age}",
  "{a} of {b} merged": "{a} sur {b} fusionnés",
  "{a} of {b} stations run alone.": "{a} postes sur {b} tournent seuls.",
  "{age} ago": "il y a {age}",
  "{check}, {n} times": {
   "one": "{check}, {n} fois",
   "other": "{check}, {n} fois"
+ },
+ "Its last step failed {n} times.": {
+  "one": "Sa dernière étape a échoué une fois.",
+  "other": "Sa dernière étape a échoué {n} fois."
  },
  "{n} for you": "{n} pour vous",
  "{n} GB": "{n} GB",
@@ -1190,6 +1199,13 @@
  },
  "{version} has the test build rc.{n}": "La {version} a la version de test rc.{n}",
  "{version} is out for {age}": "La {version} est sortie il y a {age}",
+ "{v} is out. The Board works on its items.": "La {v} est sortie. Le Board traite ses éléments.",
+ "The Board moves a few of them each 15 minutes.": "Le Board en déplace quelques-uns toutes les 15 minutes.",
+ "Its last step is next: the season's end, or the test run.": "Reste sa dernière étape : la fin de la saison, ou la campagne de tests.",
+ "Its items moved. The messages to their followers go out now.": "Ses éléments ont été déplacés. Les messages à leurs abonnés partent maintenant.",
+ "{v} is out. Its items begin to move within 15 minutes.": "La {v} est sortie. Ses éléments commencent à être déplacés d’ici 15 minutes.",
+ "{v} is out: {a} of {b} items done.": "La {v} est sortie : {a} éléments sur {b} terminés.",
+ "The Board could not move these items of {v}: {list}. To try them again, press Redeliver for the release in the webhook's deliveries on GitHub.": "Le Board n'a pas pu déplacer ces éléments de la {v} : {list}. Pour réessayer, cliquez sur Redeliver pour la release dans les envois du webhook sur GitHub.",
  "{version} is the newest release": "La {version} est la dernière version publiée",
  "A branch's name links its pull request to the item": "Le nom d’une branche relie sa pull request à l’élément",
  "A check is not steady": "Un test est instable",
@@ -1567,6 +1583,14 @@
   "one": "{n} nouvelle publication",
   "other": "{n} nouvelles publications"
  },
+ "{v} is ready to test, with news on {n} posts": {
+  "one": "La {v} est prête à tester, avec du nouveau sur {n} publication",
+  "other": "La {v} est prête à tester, avec du nouveau sur {n} publications"
+ },
+ "{v} is out, with news on {n} posts": {
+  "one": "La {v} est sortie, avec du nouveau sur {n} publication",
+  "other": "La {v} est sortie, avec du nouveau sur {n} publications"
+ },
  "{name} is silent, so its sessions are not here.": "{name} ne répond plus, donc ses sessions ne sont pas ici.",
  "A merge train waits behind its job in the build queue.": "Un train de fusion attend derrière sa tâche dans la file de builds.",
  "Alarm": "Alarme",
@@ -1612,8 +1636,10 @@
  "At this rate it does not stop before that.": "À ce rythme, il ne s'arrêtera pas avant.",
  "The number comes from {w} writes.": "Le nombre vient de {w} écritures.",
  "The day's reads run out": "Les lectures du jour s'épuisent",
+ "A release's items stand still": "Les éléments d’une sortie n’avancent plus",
  "{n} million rows read, of {all} million": "{n} millions de lignes lues, sur {all} millions",
  "Live updates are paused until {time}, to save the database's reads. Open the page again to see what is new.": "Les mises à jour en direct sont en pause jusqu'au {time}, pour économiser les lectures de la base de données. Ouvre de nouveau la page pour voir les nouveautés.",
+ "This waits until {time}, since the Board saves its database's reads.": "Cela attend jusqu'au {time}, car le Board économise les lectures de sa base de données.",
  "#{id}, votes: {a}, counted {b}": "#{id}, votes : {a}, comptés {b}",
  "#{id}, comments: {a}, counted {b}": "#{id}, commentaires : {a}, comptés {b}",
  "#{id}, interested: {a}, counted {b}": "#{id}, intéressés : {a}, comptés {b}",

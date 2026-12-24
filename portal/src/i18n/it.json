@@ -1165,12 +1165,21 @@
  "{a} of {b} busy": "{a} di {b} occupati",
  "{a} of {b} busy. The oldest waits {age}.": "{a} di {b} occupati. Il job più vecchio aspetta da {age}.",
  "{a} of {b} items merged": "{a} di {b} richieste unite",
+ "{a} of {b} items done": "{a} di {b} richieste fatte",
+ "Items of {v} done": "Richieste della {v} fatte",
+ "Need a person": "Serve una persona",
+ "Messages still to go": "Messaggi ancora da inviare",
+ "{v}: {a} of {b} items done, nothing new for {age}": "{v}: {a} di {b} richieste fatte, niente di nuovo da {age}",
  "{a} of {b} merged": "{a} di {b} unite",
  "{a} of {b} stations run alone.": "Stazioni che vanno da sole: {a} di {b}.",
  "{age} ago": "{age} fa",
  "{check}, {n} times": {
   "one": "{check}, {n} volta",
   "other": "{check}, {n} volte"
+ },
+ "Its last step failed {n} times.": {
+  "one": "Il suo ultimo passo è fallito una volta.",
+  "other": "Il suo ultimo passo è fallito {n} volte."
  },
  "{n} for you": "{n} per te",
  "{n} GB": "{n} GB",
@@ -1190,6 +1199,13 @@
  },
  "{version} has the test build rc.{n}": "La {version} ha la versione di prova rc.{n}",
  "{version} is out for {age}": "La {version} è disponibile da {age}",
+ "{v} is out. The Board works on its items.": "La {v} è disponibile. Il Board sta lavorando alle sue richieste.",
+ "The Board moves a few of them each 15 minutes.": "Il Board ne sposta alcune ogni 15 minuti.",
+ "Its last step is next: the season's end, or the test run.": "Manca l'ultimo passo: la fine della stagione, o la sessione di test.",
+ "Its items moved. The messages to their followers go out now.": "Le sue richieste sono state spostate. I messaggi ai loro follower partono ora.",
+ "{v} is out. Its items begin to move within 15 minutes.": "La {v} è disponibile. Le sue richieste iniziano a spostarsi entro 15 minuti.",
+ "{v} is out: {a} of {b} items done.": "La {v} è disponibile: {a} di {b} richieste fatte.",
+ "The Board could not move these items of {v}: {list}. To try them again, press Redeliver for the release in the webhook's deliveries on GitHub.": "Il Board non è riuscito a spostare queste richieste della {v}: {list}. Per riprovare, premi Redeliver per la release nelle consegne del webhook su GitHub.",
  "{version} is the newest release": "La {version} è la versione più recente",
  "A branch's name links its pull request to the item": "Il nome del branch collega la sua pull request alla richiesta",
  "A check is not steady": "Un controllo è instabile",
@@ -1567,6 +1583,14 @@
   "one": "{n} nuovo post",
   "other": "{n} nuovi post"
  },
+ "{v} is ready to test, with news on {n} posts": {
+  "one": "La {v} è pronta da provare, con novità in 1 post",
+  "other": "La {v} è pronta da provare, con novità in {n} post"
+ },
+ "{v} is out, with news on {n} posts": {
+  "one": "La {v} è disponibile, con novità in 1 post",
+  "other": "La {v} è disponibile, con novità in {n} post"
+ },
  "{name} is silent, so its sessions are not here.": "{name} tace, quindi le sue sessioni non sono qui.",
  "A merge train waits behind its job in the build queue.": "Un treno di merge aspetta dietro il suo lavoro nella coda di build.",
  "Alarm": "Allarme",
@@ -1612,8 +1636,10 @@
  "At this rate it does not stop before that.": "A questo ritmo non si fermerà prima di allora.",
  "The number comes from {w} writes.": "Il numero viene da {w} scritture.",
  "The day's reads run out": "Le letture del giorno stanno finendo",
+ "A release's items stand still": "Le richieste di un rilascio sono ferme",
  "{n} million rows read, of {all} million": "{n} milioni di righe lette, su {all} milioni",
  "Live updates are paused until {time}, to save the database's reads. Open the page again to see what is new.": "Gli aggiornamenti in tempo reale sono in pausa fino a {time}, per risparmiare le letture del database. Apri di nuovo la pagina per vedere le novità.",
+ "This waits until {time}, since the Board saves its database's reads.": "Questo aspetta fino al {time}, perché il Board sta risparmiando le letture del suo database.",
  "#{id}, votes: {a}, counted {b}": "#{id}, voti: {a}, contati {b}",
  "#{id}, comments: {a}, counted {b}": "#{id}, commenti: {a}, contati {b}",
  "#{id}, interested: {a}, counted {b}": "#{id}, interessati: {a}, contati {b}",
