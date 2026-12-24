@@ -237,7 +237,7 @@ make desk          # the GKD Pixel 2; make desk-brick or make desk-r36s for the 
 
 The first run builds the launcher, Diatom and a NES core, and makes a sample card with a game on each system. The arrows are the d-pad, X Z S A are A B X Y, Q W E R are L1 R1 L2 R2, Return is START, Right Shift SELECT and Esc MENU; Option shows each key's letter, and F1 lists the rest. Linux works too ([Building](docs/building.md#work-on-the-ui-without-a-device)).
 
-**The [ZyperOS Simulator](docs/simulator.md)** is the whole system in QEMU on a Mac with Apple silicon: the boot, the first start, the battery, the charger and the side lights. `tools/qemu-run.sh fetch` downloads the latest release's image and checks it against the release's `SHA256SUMS`, or plastron builds it in Docker (`make -C plastron qemu`, [how](docs/qemu.md#setting-it-up)).
+**The [ZyperOS Simulator](https://zyperos.com/docs/contributing/simulator/)** is the whole system in QEMU on a Mac with Apple silicon: the boot, the first start, the battery, the charger and the side lights. `tools/qemu-run.sh fetch` downloads the latest release's image and checks it against the release's `SHA256SUMS`, or plastron builds it in Docker (`make -C plastron qemu`, [how](https://zyperos.com/docs/contributing/qemu/#setting-it-up)).
 
 ```sh
 brew install qemu
