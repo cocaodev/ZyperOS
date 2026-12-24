@@ -1312,6 +1312,87 @@
       "still_sha256": "ab70250b06fbabc482e843d67872431295120d044d4378cdea48a201906316e6"
     },
     {
+      "key": "ADD",
+      "name": "Add your games",
+      "description": "A blank cartridge hops and lands; its lime plus swells and two sparks flash",
+      "cell": 256,
+      "cols": 6,
+      "rows": 1,
+      "unique": 6,
+      "duration_ms": 1820,
+      "kind": "system",
+      "static": false,
+      "expected_poses": 6,
+      "pixel": true,
+      "grid": 256,
+      "motion_bounds": [
+        48,
+        26,
+        182,
+        200
+      ],
+      "frames": [
+        {
+          "tile": 0,
+          "ms": 1400
+        },
+        {
+          "tile": 1,
+          "ms": 70
+        },
+        {
+          "tile": 2,
+          "ms": 100
+        },
+        {
+          "tile": 3,
+          "ms": 60
+        },
+        {
+          "tile": 4,
+          "ms": 90
+        },
+        {
+          "tile": 5,
+          "ms": 100
+        }
+      ],
+      "still_time_ms": 0,
+      "decoded_atlas_bytes": 1572864,
+      "inputs": [
+        "pixel/ADD/palette.txt",
+        "pixel/ADD/case.txt",
+        "pixel/ADD/scene.json",
+        "pixel/ADD/poses/down.txt",
+        "pixel/ADD/poses/land.txt",
+        "pixel/ADD/poses/pop.txt",
+        "pixel/ADD/poses/rest.txt",
+        "pixel/ADD/poses/top.txt",
+        "pixel/ADD/poses/up.txt"
+      ],
+      "renderers": [
+        "../../tools/systemart-pixel.py"
+      ],
+      "input_sha256": {
+        "pixel/ADD/palette.txt": "b272f9c85e23daa964324f202d9eca3a13e30360548b883bed18f40da622323b",
+        "pixel/ADD/case.txt": "53f918f80960386a0ba9544587f653372601cebe8f86758e1d4732de2d708906",
+        "pixel/ADD/scene.json": "27f63022f74ca8adf964f717f85fa960390d4ca68326c92edd9b84dd8260ff62",
+        "pixel/ADD/poses/down.txt": "2a9919c020dfffd8e0e4eecb7daebf49a53a797afbb3c73dd97e79259b3e41fc",
+        "pixel/ADD/poses/land.txt": "37c5b5197bd09c2ef98829b5937c4aed783784d57dfd2ce742904492d0ccc4f2",
+        "pixel/ADD/poses/pop.txt": "2e250c69e63dfa9caaaf55edecb3949cb726f7d23774e377b9f8fdda297bd811",
+        "pixel/ADD/poses/rest.txt": "f41f90d606a872890ba0f2a72234ddba576732c71c00d25f17730c461f0b25ad",
+        "pixel/ADD/poses/top.txt": "33cd06e2dcdc5a83ea88048b19070007fab0eff9bc7131b7cbbafe1a9db7c30e",
+        "pixel/ADD/poses/up.txt": "6c8a1daa40bbdb9e4c5864b87c678c92056e063200c4e25a942bc9127adc7feb"
+      },
+      "renderer_sha256": {
+        "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
+      },
+      "atlas": "ADD.png",
+      "still": "ADD-still.png",
+      "atlas_sha256": "324d19d8c3db0811fbfd736680b24ab22371e08d4296dfc564dd7197ecfe6733",
+      "still_sha256": "c31d94969306d7705df4200ea8c4d86dc8a9addec6aee9d17de22425b8535559"
+    },
+    {
       "key": "ALLGAMES",
       "name": "All Games",
       "description": "In a crate of games the disc turns half a turn while the tall cartridge comes up, falls back and settles",
@@ -7423,51 +7504,120 @@
     },
     {
       "key": "SCREENSHOTS",
-      "name": "Screenshots",
-      "description": "The camera's flash fires (a placeholder drawn by script)",
+      "name": "Album",
+      "description": "Two prints, a picture and a video: the front one is pulled out and goes behind, the other comes forward, and back again",
       "cell": 256,
-      "cols": 2,
-      "rows": 1,
-      "unique": 2,
-      "duration_ms": 800,
+      "cols": 8,
+      "rows": 2,
+      "unique": 12,
+      "duration_ms": 3140,
       "kind": "system",
       "static": false,
-      "placeholder": true,
-      "expected_poses": 2,
+      "expected_poses": 12,
+      "pixel": true,
+      "grid": 256,
       "motion_bounds": [
-        8,
-        56,
-        112,
-        88
+        22,
+        40,
+        186,
+        184
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 400
+          "ms": 1300
         },
         {
           "tile": 1,
-          "ms": 400
+          "ms": 70
+        },
+        {
+          "tile": 2,
+          "ms": 70
+        },
+        {
+          "tile": 3,
+          "ms": 70
+        },
+        {
+          "tile": 4,
+          "ms": 70
+        },
+        {
+          "tile": 5,
+          "ms": 90
+        },
+        {
+          "tile": 6,
+          "ms": 1100
+        },
+        {
+          "tile": 7,
+          "ms": 70
+        },
+        {
+          "tile": 8,
+          "ms": 70
+        },
+        {
+          "tile": 9,
+          "ms": 70
+        },
+        {
+          "tile": 10,
+          "ms": 70
+        },
+        {
+          "tile": 11,
+          "ms": 90
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 524288,
+      "decoded_atlas_bytes": 4194304,
       "inputs": [
-        "placeholders/screenshots-card.py"
+        "pixel/SCREENSHOTS/palette.txt",
+        "pixel/SCREENSHOTS/case.txt",
+        "pixel/SCREENSHOTS/scene.json",
+        "pixel/SCREENSHOTS/poses/a1.txt",
+        "pixel/SCREENSHOTS/poses/a2.txt",
+        "pixel/SCREENSHOTS/poses/a3.txt",
+        "pixel/SCREENSHOTS/poses/a4.txt",
+        "pixel/SCREENSHOTS/poses/a5.txt",
+        "pixel/SCREENSHOTS/poses/b1.txt",
+        "pixel/SCREENSHOTS/poses/b2.txt",
+        "pixel/SCREENSHOTS/poses/b3.txt",
+        "pixel/SCREENSHOTS/poses/b4.txt",
+        "pixel/SCREENSHOTS/poses/b5.txt",
+        "pixel/SCREENSHOTS/poses/rest.txt",
+        "pixel/SCREENSHOTS/poses/turned.txt"
       ],
       "renderers": [
-        "placeholders/screenshots-card.py"
+        "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "placeholders/screenshots-card.py": "d643210ec63d5ae5287721e5a8133cc20a69ee1dfac8027a56dab5679c978a03"
+        "pixel/SCREENSHOTS/palette.txt": "a804087bc412811f6e1a946c8a3ec4e60578df45ee60cc43d933451b91bda485",
+        "pixel/SCREENSHOTS/case.txt": "e947e004c873a89942f059fd27466d7783f7a7aaa0fe63fdd94b7e389162f5f1",
+        "pixel/SCREENSHOTS/scene.json": "88e03be71fda46ead3096a16e7a45132c7e3284605f652f1afd682df17925ebd",
+        "pixel/SCREENSHOTS/poses/a1.txt": "66364b9fe190f68dcd0ae9987a91487a4da802e65baace23e456837abbfc6d13",
+        "pixel/SCREENSHOTS/poses/a2.txt": "4539809efed791cdbcc2b5e3feb2e306bc02c9f1631bebf0babd650b7cbd9b96",
+        "pixel/SCREENSHOTS/poses/a3.txt": "159e9846aa574c7a653214b2e331f28f68185296cb1a305a2e7114af535ccc4d",
+        "pixel/SCREENSHOTS/poses/a4.txt": "d2817dbda1f49c38ebf99930cc80978fa279a4e347b111dfb01fefaffc9a3eaf",
+        "pixel/SCREENSHOTS/poses/a5.txt": "76d74ac144382e6d8d3e8f966a6b5cfebf1bf301ae3ebf59087a0cb9d35fa815",
+        "pixel/SCREENSHOTS/poses/b1.txt": "caa6187dbb2a0f916f8a6d7e357a25479665233b64aaa70d706b008572a5434f",
+        "pixel/SCREENSHOTS/poses/b2.txt": "92fc3cf677a767f6ea43c305303f091a48effdc8a4f9af883b56af7875291330",
+        "pixel/SCREENSHOTS/poses/b3.txt": "880a4079ccc23ecc21e527ae758942faa597ee5e738f291fee9ac6c395184eb8",
+        "pixel/SCREENSHOTS/poses/b4.txt": "b224b933f535bb1222809377cf96e37676df74f423ce4ffa15876c0895bb1cbf",
+        "pixel/SCREENSHOTS/poses/b5.txt": "e7583997da1afbf56c2dd48083a2eba632476f87ec698b523644ef5dcf5bda6f",
+        "pixel/SCREENSHOTS/poses/rest.txt": "3b2a60d66632da660037a6f03f71122de7f5d6e6181e3ac9ed5b1bc91f5fb621",
+        "pixel/SCREENSHOTS/poses/turned.txt": "a7f5e12a21b55e662a839ad798de677a2991ba40f6591fd704e8669576ce3ce1"
       },
       "renderer_sha256": {
-        "placeholders/screenshots-card.py": "d643210ec63d5ae5287721e5a8133cc20a69ee1dfac8027a56dab5679c978a03"
+        "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "SCREENSHOTS.png",
       "still": "SCREENSHOTS-still.png",
-      "atlas_sha256": "3b8cd2b6149e480ff1eb03f02503c3f112253b3a4451324c0827fa8f21189f50",
-      "still_sha256": "b00c819d3ba430ecfde22f29a1344246f0a8c7c1761749f767a694b5bd8b9efb"
+      "atlas_sha256": "389270c53e30ef17987ba36dd92a34f7f6169d346887b896b955a13da9c93fc2",
+      "still_sha256": "d86823f1988a3ba178234b790f599fce4d466af95db54b86040001c4925ba760"
     },
     {
       "key": "SCUMMVM",
@@ -9141,6 +9291,6 @@
       "still_sha256": "30c5b082a7f4d28fddd11d98a720b9dd5dba391061db79c9910b3146be4675c3"
     }
   ],
-  "total_png_bytes": 3259482,
+  "total_png_bytes": 3273879,
   "largest_decoded_atlas_bytes": 12582912
 }

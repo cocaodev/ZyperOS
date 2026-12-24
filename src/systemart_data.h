@@ -313,7 +313,8 @@ static const sa_frame SA_FRAMES_SAVES[] = {
 };
 
 static const sa_frame SA_FRAMES_SCREENSHOTS[] = {
-    { 0, 400 }, { 1, 400 },
+    { 0, 1300 }, { 1, 70 }, { 2, 70 }, { 3, 70 }, { 4, 70 }, { 5, 90 }, { 6, 1100 }, { 7, 70 },
+    { 8, 70 }, { 9, 70 }, { 10, 70 }, { 11, 90 },
 };
 
 static const sa_frame SA_FRAMES_SCUMMVM[] = {
@@ -435,7 +436,7 @@ static const sa_asset SA_ASSETS[] = {
     { "ROMS", "system-icons/ROMS.png", "system-icons/ROMS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_ROMS },
     { "SATURN", "system-icons/SATURN.png", "system-icons/SATURN-still.png", 256, 2, 14, 34, 34, 24, 165, 188, 6000, SA_FRAMES_SATURN },
     { "SAVES", "system-icons/SAVES.png", "system-icons/SAVES-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_SAVES },
-    { "SCREENSHOTS", "system-icons/SCREENSHOTS.png", "system-icons/SCREENSHOTS-still.png", 256, 2, 1, 2, 8, 56, 112, 88, 800, SA_FRAMES_SCREENSHOTS },
+    { "SCREENSHOTS", "system-icons/SCREENSHOTS.png", "system-icons/SCREENSHOTS-still.png", 256, 2, 6, 12, 22, 40, 186, 182, 3140, SA_FRAMES_SCREENSHOTS },
     { "SCUMMVM", "system-icons/SCUMMVM.png", "system-icons/SCUMMVM-still.png", 256, 2, 1, 2, 50, 168, 25, 33, 800, SA_FRAMES_SCUMMVM },
     { "SEGACD", "system-icons/SEGACD.png", "system-icons/SEGACD-still.png", 256, 2, 16, 50, 30, 106, 160, 115, 6000, SA_FRAMES_SEGACD },
     { "SG1000", "system-icons/SG1000.png", "system-icons/SG1000-still.png", 256, 3, 1, 4, 30, 158, 82, 48, 2200, SA_FRAMES_SG1000 },
