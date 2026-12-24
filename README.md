@@ -208,7 +208,7 @@ Each system's games go in its folder under `Roms/`, and EmulationStation's folde
 
 ZyperOS is C and SDL2: the launcher and the card's scripts here, [`diatom/`](diatom/), the libretro frontend that starts once at boot (its own Makefile, under the Mozilla Public License 2.0), [`installer/`](installer/), ZyperOS Installer (Rust and Tauri), and [`plastron/`](plastron/), the Linux under it, built with Buildroot in Docker, under the GNU GPL version 3. [Building](docs/building.md) covers the toolchain, the card, QEMU, the simulator, releasing, developer mode and the checks.
 
-- **Every change starts on the Board.** Pick an item or post one, and put `Fixes zyperos.com/board/123` in your pull request: the item moves when it is merged. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
+- **Every change starts on the Board.** Pick an item or post one, and put `Fixes zyperos.com/board/123` in your pull request: the item moves when it is merged. [Contributing to ZyperOS](https://zyperos.com/docs/contributing/pull-requests/) has the rest.
 - **Help test:** items [Ready to test](https://zyperos.com/board?f=ready) wait for someone with that handheld to say Works for me or Still broken.
 
 ### Work on it with your coding tool
