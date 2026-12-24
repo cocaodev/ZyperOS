@@ -19,14 +19,16 @@
                     (gh pr merge N --merge), each still at the head the gate
                     took; a PR that needed its lists joined gets main merged
                     into its branch first, as the train joined them, so main
-                    ends at the tree the gate checked
+                    ends at the tree the gate checked; stopped between two of
+                    them, the same with the numbers left goes on from there,
+                    the gate not run again when they make the tree it passed
     python3 tools/merge-train.py --push 281 283 284
                     the gate, then the branch pushed and its own pull request
                     opened, which merged with a merge commit lands the PRs
                     together
     --no-check      the merges and the generated files, no gate
     --no-docker     the gate without its Linux half (make check alone)
-    --recheck       run the gate even when these heads on this main passed it
+    --recheck       run the gate even when the tree they make passed it
     --keep          the worktree stays (its path is printed)
     --name NAME     the train's branch (train-<numbers>, -2 and on if taken)
 
@@ -1060,17 +1062,22 @@ def record_path(base, prs):
     return KEPT / ("%s-%s" % (base[:12], "-".join(str(p["number"]) for p in prs)))
 
 
-def passed_before(base, prs):
-    """The kept record of a gate that passed on this main with these heads"""
-    p = record_path(base, prs).with_suffix(".json")
-    try:
-        rec = json.loads(p.read_text())
-    except (OSError, ValueError):
-        return None
-    heads = {str(pr["number"]): pr["headRefOid"] for pr in prs}
-    if rec.get("base") == base and rec.get("heads") == heads and rec.get("verdict") == "pass":
-        return rec
-    return None
+def records(pattern="*.json"):
+    """The kept records, the newest first"""
+    for p in sorted(KEPT.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            yield json.loads(p.read_text())
+        except (OSError, ValueError):
+            continue
+
+
+def passed_before(tree_sha):
+    """The kept record of a gate that passed on this very tree: the same
+    heads on the same main again, or, after a train that stopped between two
+    of its merges, the PRs left on the main it had come to. The newest gate
+    of the tree speaks for it"""
+    rec = next((r for r in records() if r.get("tree") == tree_sha), None)
+    return rec if rec and rec.get("verdict") == "pass" else None
 
 
 def passed_on_older(base, prs):
@@ -1079,11 +1086,7 @@ def passed_on_older(base, prs):
     the train's new tree to that gate's); the newest"""
     heads = {str(pr["number"]): pr["headRefOid"] for pr in prs}
     numbers = "-".join(str(p["number"]) for p in prs)
-    for p in sorted(KEPT.glob("*-%s.json" % numbers), key=lambda p: p.stat().st_mtime, reverse=True):
-        try:
-            rec = json.loads(p.read_text())
-        except (OSError, ValueError):
-            continue
+    for rec in records("*-%s.json" % numbers):
         if rec.get("heads") != heads or rec.get("verdict") != "pass" or not proved(rec["parts"]):
             continue
         # Its train's tree is in no branch by now: git may have dropped it
@@ -1320,7 +1323,7 @@ def main():
     mode.add_argument("--push", action="store_true", help="after the gate, push the train and open its pull request")
     ap.add_argument("--no-check", action="store_true", help="no gate")
     ap.add_argument("--no-docker", action="store_true", help="the gate without its Linux half")
-    ap.add_argument("--recheck", action="store_true", help="the gate even if these heads passed it on this main")
+    ap.add_argument("--recheck", action="store_true", help="the gate even if this tree passed it")
     ap.add_argument("--keep", action="store_true", help="keep the worktree")
     ap.add_argument("--name", help="the branch (train-<numbers>)")
     ap.add_argument("--base", default="main", help="the branch the train is for (main)")
@@ -1395,9 +1398,9 @@ def main():
 
         parts, verdict = [], "not checked (--no-check)"
         if not args.no_check:
-            before = None if args.recheck else passed_before(base, prs)
-            if before and before.get("tree") == tree_sha:
-                print("merge train: these heads on this main passed the gate at %s; not run again "
+            before = None if args.recheck else passed_before(tree_sha)
+            if before:
+                print("merge train: this very tree passed the gate at %s; not run again "
                       "(--recheck runs it)" % before["when"], flush=True)
                 parts = [(p["what"] + " (kept from %s)" % before["when"], p["ok"], p["s"], None)
                          for p in before["parts"]]

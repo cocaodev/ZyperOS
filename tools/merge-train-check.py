@@ -49,6 +49,9 @@ GitHub, no network):
   the listed ones are not, and access times that do not move are said
 - another worktree's fetch holding the shared refs/remotes/origin/main: the
   train reads main from a ref of its own, merges, and leaves none behind
+- a train that stopped between two of its merges: the PRs left go on from
+  there, the gate kept, as they make the tree it passed; another tree, or
+  one that failed since, has its gate run
 - the language pictures shared between the two halves: the real list's two
   parts, asked of the tree before the gate; a gate played with stand-ins for
   make and Docker gives each half its own part, through make and the runner
@@ -570,7 +573,9 @@ def moved_kept(tmp):
         m.move(PAGE)
         sh(m.d, 'git', 'fetch', '-q', 'origin')
         now = sh(m.d, 'git', 'rev-parse', 'origin/main')
-        check(mt.passed_before(now, m.prs) is None, 'a kept gate is not one of the new main')
+        check(mt.passed_before(m.gated)['heads'] == {'1': m.refs[0], '2': m.refs[1]} and
+              mt.passed_before(sh(m.d, 'git', 'rev-parse', now + '^{tree}')) is None,
+              'a kept gate is its own tree\'s, not the new main\'s')
         rec = mt.passed_on_older(now, m.prs)
         check(rec is not None and rec['tree'] == m.gated, 'but found as one whose main moved in listed files only')
         m.move(CODE)
@@ -608,7 +613,35 @@ def moved_shared_ref(tmp):
     lock.unlink()
 
 
-MOVED = [moved_shared_ref, moved_as_it_was, moved_inside, moved_one_check, moved_stray,
+def moved_go_on(tmp):
+    # The gate passed for both, the train stopped after the first one's merge
+    m = Moved(tmp, 'go-on')
+    ran, passes = [], [True]
+
+    def gate(tree, tmp_, name, docker):
+        ran.append(sh(tree, 'git', 'rev-parse', 'HEAD^{tree}'))
+        return [('make check', passes[0], 1.0, None), (mt.PROOF, True, 0.0, None)]
+    rc, out = m.run('1', '2', gate=gate)
+    check(rc == 0 and ran == [m.gated], f'the gate run for both ({rc}, {ran})')
+    m.prs, m.after = m.prs[:1], m.after[:1]
+    said, err = m.merge()
+    check(err is None and m.merged() == ['1'], f'the first one merged alone ({err})')
+    rc, out = m.run('--merge', '2', gate=gate)
+    check(rc == 0 and m.merged() == ['1', '2'] and ran == [m.gated] and 'this very tree passed the gate' in out,
+          f'the one left goes on from there, the gate not run again ({rc}, {out[-300:]})')
+    m = Moved(tmp, 'go-on-moved')
+    ran.clear()
+    m.run('1', '2', gate=gate)
+    m.move(CODE)
+    rc, out = m.run('1', '2', gate=gate)
+    check(rc == 0 and len(ran) == 2 and ran[1] != ran[0], f'another tree: the gate runs ({rc}, {len(ran)})')
+    passes[0] = False
+    m.run('--recheck', '--no-bisect', '1', '2', gate=gate)
+    rc, out = m.run('--no-bisect', '1', '2', gate=gate)
+    check(rc == 1 and len(ran) == 4, f'the tree failed since it passed: the gate runs ({rc}, {len(ran)})')
+
+
+MOVED = [moved_shared_ref, moved_go_on, moved_as_it_was, moved_inside, moved_one_check, moved_stray,
          moved_twice, moved_then_out, moved_race, moved_bad,
          moved_unproved, moved_kept]
 
