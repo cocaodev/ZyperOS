@@ -17,6 +17,7 @@
 #endif
 
 #include "../../diatom/include/diatom_deskfb.h"
+#include "../textadd.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -1114,7 +1115,7 @@ static void held_json(char *out, size_t cap)
 	out[0] = '\0';
 	for (int b = 0; b < IN_COUNT; b++)
 		if ((g_held >> b & 1) && btn_name(b))
-			used += (size_t)snprintf(out + used, used < cap ? cap - used : 0, "%s\"%s\"", used ? "," : "", btn_name(b));
+			text_addf(out, cap, &used, "%s\"%s\"", used ? "," : "", btn_name(b));
 }
 
 static char g_focus_screen[96] = "", g_focus_name[96] = "";
@@ -1163,7 +1164,7 @@ static void trail_json(char *out, size_t cap)
 
 	out[0] = '\0';
 	for (int i = 0; i < g_ntrail; i++)
-		used += (size_t)snprintf(out + used, used < cap ? cap - used : 0, "%s%d", i ? "," : "", g_trail[i]);
+		text_addf(out, cap, &used, "%s%d", i ? "," : "", g_trail[i]);
 	g_ntrail = 0;
 }
 
@@ -1264,8 +1265,8 @@ static void ctl_event(const SDL_Event *e, in_state *st)
 		size_t used = 0;
 		unsigned n = g_nlat < 16 ? g_nlat : 16;
 		for (unsigned i = 0; i < n; i++)
-			used += (size_t)snprintf(lat + used, sizeof lat - used, "%s%.1f", i ? "," : "",
-			                         g_lat[(g_nlat - n + i) % 16]);
+			text_addf(lat, sizeof lat, &used, "%s%.1f", i ? "," : "",
+			          g_lat[(g_nlat - n + i) % 16]);
 		reply(fd, "{\"ok\":true,\"fps\":%.0f,\"frames\":%u,\"press_to_present_ms\":[%s],\"lib_reads\":%ld}",
 		      fps_last_second(), g_presents, lat, db_reads(db_lib()));
 	} else if (!strcmp(verb, "zoom") && atof(a1) > 0) {

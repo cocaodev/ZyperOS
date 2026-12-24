@@ -46,6 +46,7 @@
 #include "device/desk.h"
 #endif
 #include "zyperdraw.h"
+#include "textadd.h"
 
 #include <SDL.h>
 #include <SDL_image.h>
@@ -1549,18 +1550,18 @@ static void game_facts(const dl_game *g, char *l1, size_t n1, char *l2, size_t n
 	size_t o = 0, m = 0;
 	int k;
 
-	if (g->st[DLK_COVERS] == GS_HAVE) o += (size_t)snprintf(have + o, sizeof have - o, "%s", T(S_DOWNLOADS_HAS_COVER));
-	if (g->st[DLK_VIDEOS] == GS_HAVE && o < sizeof have)
-		o += (size_t)snprintf(have + o, sizeof have - o, "%s%s", o ? " \xc2\xb7 " : "", T(S_DOWNLOADS_HAS_VIDEO));
-	if (g->st[DLK_NAMES] == GS_HAVE && o < sizeof have)
-		o += (size_t)snprintf(have + o, sizeof have - o, "%s%s", o ? " \xc2\xb7 " : "", T(S_DOWNLOADS_HAS_NAMES));
-	if (g->st[DLK_ACH] == GS_HAVE && o < sizeof have)
-		o += (size_t)snprintf(have + o, sizeof have - o, "%s%s", o ? " \xc2\xb7 " : "", T(S_DOWNLOADS_HAS_ACHIEVEMENTS));
-	if (g->st[DLK_CHEATS] == GS_HAVE && o < sizeof have)
-		o += (size_t)snprintf(have + o, sizeof have - o, "%s%s", o ? " \xc2\xb7 " : "", T(S_DOWNLOADS_KIND_CHEATS));
+	if (g->st[DLK_COVERS] == GS_HAVE) text_addf(have, sizeof have, &o, "%s", T(S_DOWNLOADS_HAS_COVER));
+	if (g->st[DLK_VIDEOS] == GS_HAVE)
+		text_addf(have, sizeof have, &o, "%s%s", o ? " \xc2\xb7 " : "", T(S_DOWNLOADS_HAS_VIDEO));
+	if (g->st[DLK_NAMES] == GS_HAVE)
+		text_addf(have, sizeof have, &o, "%s%s", o ? " \xc2\xb7 " : "", T(S_DOWNLOADS_HAS_NAMES));
+	if (g->st[DLK_ACH] == GS_HAVE)
+		text_addf(have, sizeof have, &o, "%s%s", o ? " \xc2\xb7 " : "", T(S_DOWNLOADS_HAS_ACHIEVEMENTS));
+	if (g->st[DLK_CHEATS] == GS_HAVE)
+		text_addf(have, sizeof have, &o, "%s%s", o ? " \xc2\xb7 " : "", T(S_DOWNLOADS_KIND_CHEATS));
 	for (k = 0; k < DLK_KINDS; k++)
-		if (g->st[k] == GS_MISS && m < sizeof miss)
-			m += (size_t)snprintf(miss + m, sizeof miss - m, "%s%s", m ? ", " : "", T(MISS[k]));
+		if (g->st[k] == GS_MISS)
+			text_addf(miss, sizeof miss, &m, "%s%s", m ? ", " : "", T(MISS[k]));
 	snprintf(l1, n1, "%s", o ? have : T(S_DOWNLOADS_NOTHING_YET));
 	/* lists of facts: each part said drawn, for the shots' check */
 	for (k = 0; k < DLK_KINDS; k++) if (g->st[k] == GS_MISS) ui_fit_drawn(T(MISS[k]));

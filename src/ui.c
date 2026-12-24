@@ -15,6 +15,7 @@
 #include "platform.h"  /* PLAT_TARGET_FORMAT, a render target's format */
 #include "ds/button.h"  /* which glyph a button name draws on this handheld */
 #include "folderart.h" /* a folder's card and row, in pixel art */  /* the PlayStation's shapes, drawn in running text */
+#include "textadd.h"
 
 #include <SDL_image.h>
 #include <math.h>
@@ -1583,7 +1584,8 @@ static void fit_say(const char *what, const char *head, const char *s)
 {
 	if (fit_away) return;
 	static unsigned said[4096];
-	char line[1100], *o = line;
+	char line[1100], *o;
+	size_t at = 0;
 	unsigned h = 5381;
 	int i;
 
@@ -1594,8 +1596,8 @@ static void fit_say(const char *what, const char *head, const char *s)
 	for (i = (int)(h % 4096); said[i] && said[i] != h; i = (i + 1) % 4096) {}
 	if (said[i]) return;
 	said[i] = h;
-	o += snprintf(line, sizeof line, "%s", head);
-	for (; *s && o < line + sizeof line - 3; s++) {
+	text_addf(line, sizeof line, &at, "%s", head);
+	for (o = line + at; *s && o < line + sizeof line - 3; s++) {
 		if (*s == '\n') { *o++ = '\\'; *o++ = 'n'; }
 		else *o++ = *s;
 	}
