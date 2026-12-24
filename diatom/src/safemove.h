@@ -23,6 +23,13 @@
  * Each step needs the ones before it on the card, so one that fails ends it
  * there. exFAT and ext4 take the same calls.
  *
+ * A file the rename replaces is held open until the last of them. Closed, the
+ * rename would give its place on the card back at once: on FAT32 that is
+ * written in another sector than the folder's, and a card that writes that
+ * one first, with the power gone between them, has the old name on a place
+ * marked free: the file cannot be read, and Linux makes the card read-only.
+ * Held, the place is given back at the close.
+ *
  * No SDL and no other file of ours, so the small checks that link one source
  * need nothing more. */
 #include <errno.h>
@@ -111,7 +118,7 @@ static inline int safemove_move(int from_dir, const char *from, int to_dir, cons
                                 int synced)
 {
 	struct stat st, a, b;
-	int fd = -1, r = SAFEMOVE_UNSYNCED;
+	int fd = -1, old = -1, r = SAFEMOVE_UNSYNCED;
 
 	if (fstatat(from_dir, from, &st, AT_SYMLINK_NOFOLLOW)) return SAFEMOVE_NOT;
 	/* A link, a FIFO or a device has no bytes of its own to write */
@@ -123,8 +130,13 @@ static inline int safemove_move(int from_dir, const char *from, int to_dir, cons
 			return SAFEMOVE_NOT;
 		}
 	}
+	/* The one it replaces, held (above). Where there is none, or it cannot
+	 * be opened (a link, no permission, no descriptor left), the rename is
+	 * made all the same, and that one's place is not held */
+	if (!fresh) old = openat(to_dir, to, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
 	if (fresh ? safemove_rename_new(from_dir, from, to_dir, to)
 	          : renameat(from_dir, from, to_dir, to)) {
+		safemove_close(old);
 		safemove_close(fd);
 		return SAFEMOVE_NOT;
 	}
@@ -133,6 +145,7 @@ static inline int safemove_move(int from_dir, const char *from, int to_dir, cons
 	    !fstat(from_dir, &a) && !fstat(to_dir, &b) &&
 	    ((a.st_dev == b.st_dev && a.st_ino == b.st_ino) || !SAFEMOVE_FSYNC(from_dir)))
 		r = SAFEMOVE_DONE;
+	safemove_close(old);
 	safemove_close(fd);
 	return r;
 }

@@ -18,7 +18,7 @@ static int checked_no_replace(int from_dir, const char *from, int to_dir, const 
 #define SAFEMOVE_NO_REPLACE checked_no_replace
 #include "../src/leftover.h"
 
-static struct { ino_t ino; bool moved; } g_log[16];
+static struct { ino_t ino; bool moved, held; } g_log[16];
 static int g_n, g_fail, g_bad;
 static const char *g_from;   /* the old name: gone once renamed */
 static bool g_off;           /* the leftovers' moves are not recorded */
@@ -33,6 +33,18 @@ static int checked_no_replace(int from_dir, const char *from, int to_dir, const 
 	return safemove_no_replace(from_dir, from, to_dir, to);
 }
 
+static ino_t g_old;          /* the file a rename replaces */
+
+static bool held(ino_t ino)
+{
+	struct stat st;
+	int fd;
+
+	for (fd = 3; fd < 64; fd++)
+		if (!fstat(fd, &st) && st.st_ino == ino) return true;
+	return false;
+}
+
 static int recorded_fsync(int fd)
 {
 	struct stat st;
@@ -41,6 +53,7 @@ static int recorded_fsync(int fd)
 	if (g_n >= 16 || fstat(fd, &st)) abort();
 	g_log[g_n].ino = st.st_ino;
 	g_log[g_n].moved = g_from && access(g_from, F_OK) != 0;
+	g_log[g_n].held = g_old && held(g_old);
 	if (++g_n == g_fail) {
 		errno = EIO;
 		return -1;
@@ -243,11 +256,21 @@ int main(void)
 		unlink("a/x");
 	}
 
-	/* Over a file that is there */
+	/* Over a file that is there: held open until the last folder is
+	 * written, so its place on the card is not given back before the new
+	 * name is there, and closed after. The same where a flush fails */
 	put("b/y", "old");
+	g_old = ino("b/y");
 	put("a/x", "new");
 	start("a/x", 0);
 	CHECK(safe_rename("a/x", "b/y") == SAFEMOVE_DONE && holds("b/y", "new") && g_n == 4);
+	CHECK(g_log[1].held && g_log[2].held && g_log[3].held && !held(g_old));
+	put("b/y", "old");
+	g_old = ino("b/y");
+	put("a/x", "new");
+	start("a/x", 3);
+	CHECK(safe_rename("a/x", "b/y") == SAFEMOVE_UNSYNCED && g_log[2].held && !held(g_old));
+	g_old = 0;
 
 	/* A folder moves the same way */
 	CHECK(!mkdir("a/d", 0755));
