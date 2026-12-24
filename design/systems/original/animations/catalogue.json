@@ -2047,24 +2047,24 @@
       ],
       "input_sha256": {
         "pixel/COLLECTIONS/palette.txt": "a55ade552d23a2a68841922ef30ebceef7cf7aa8b7b0ac9f3c14edf4def42635",
-        "pixel/COLLECTIONS/case.txt": "b1c9c6d4904a13bb766effa28babafe2f4acafec5b2e5ef6c31520d16695ce1b",
+        "pixel/COLLECTIONS/case.txt": "b03c07b201c495bb03ca18c564f256fe944bfc8c58036cbf8c7074fe6b712ef8",
         "pixel/COLLECTIONS/scene.json": "4614fe1aa914316dd6fc4c52ca37bbe793ed0c119eea88a519f208a20b52d11d",
-        "pixel/COLLECTIONS/poses/a1.txt": "08e39ec126fefbdc1635e2e8e7570465dde840972d46121368acb3b957bb2256",
-        "pixel/COLLECTIONS/poses/a2.txt": "86e9da63a01126c5018467e290cc0352c109abc0f81cef05d51b4506b97580cf",
-        "pixel/COLLECTIONS/poses/a3.txt": "8762f8c4cb59af46f3434ef9ebde288aec414f000c2fc3b900823e973fe29d02",
-        "pixel/COLLECTIONS/poses/b1.txt": "e752a7a7f71081ab251cab63122e533e0d90aaa55a6a2544c706dea4d0f43628",
-        "pixel/COLLECTIONS/poses/b2.txt": "5029d02ae093d709a52d2819ed7a2665658918018b6f79a1112d6654cc3fde3d",
-        "pixel/COLLECTIONS/poses/c1.txt": "f8180370b49f820b00f3bad4fc16e414db09b76659e337c6da7d7f82ec5f2a50",
-        "pixel/COLLECTIONS/poses/c2.txt": "bede662ee2e5816c8d344cce2ec72e3342f3af37fe882e933c622df57c2ada41",
-        "pixel/COLLECTIONS/poses/rest.txt": "f6b5ee7069725bb1308bd810abba4c51c6d7d12b977986ffe3b2838684289a76"
+        "pixel/COLLECTIONS/poses/a1.txt": "16e3f8f0e209ac407032e84bca96f50afeb53e8b5c8500bbe3fd2650bda4f997",
+        "pixel/COLLECTIONS/poses/a2.txt": "fd33cc484288b86f20338ef0378a3e1a01630dae6519c773086c96ef840dfff4",
+        "pixel/COLLECTIONS/poses/a3.txt": "0544257a722fb1af6c2fa55fac3eb8131a83b7c45ca49d651dae179228a4af53",
+        "pixel/COLLECTIONS/poses/b1.txt": "82d02f530e111e8c6fe976387b8378ac558f608ab8d23d097c7f4506b244537b",
+        "pixel/COLLECTIONS/poses/b2.txt": "b7fbe007d6ef7ce8f678d931d82f2d151033b9afcf41f44a3058f22c37b00d5e",
+        "pixel/COLLECTIONS/poses/c1.txt": "ee38d4e10120d2278d873965cd8ae3823b409d29700b473f61aa7d00f450d1c1",
+        "pixel/COLLECTIONS/poses/c2.txt": "61564db58e46e02d69f7b20182e835f4aa456f299dd386e28031e2cca5d6d817",
+        "pixel/COLLECTIONS/poses/rest.txt": "405641fa5ebfdde83d2b6a94265dfcec741dd23b78bdb1dc6c8a5d6020235986"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "COLLECTIONS.png",
       "still": "COLLECTIONS-still.png",
-      "atlas_sha256": "f7f3114433104b1473f552527487b89db64fc8d48cea901eb435da27fa107e13",
-      "still_sha256": "c23854292747e34922101189f06d67ef7c29b3cd3662a707cef5733c12f5257f"
+      "atlas_sha256": "5152c19207add485cc64c739c3d83f306fec69444b0e2b99bad91a3be440ec93",
+      "still_sha256": "cd80ed05d5cb8edf0abcba7c39a18bb858428446335639a8ce4088b473b907af"
     },
     {
       "key": "DC",
@@ -8967,6 +8967,6 @@
       "still_sha256": "30c5b082a7f4d28fddd11d98a720b9dd5dba391061db79c9910b3146be4675c3"
     }
   ],
-  "total_png_bytes": 3245708,
+  "total_png_bytes": 3246008,
   "largest_decoded_atlas_bytes": 12582912
 }

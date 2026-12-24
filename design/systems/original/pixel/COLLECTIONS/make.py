@@ -27,9 +27,9 @@ def cart(s, x, y, t, label):
         px = x + (W - 34) // 2 + 6 * i; s.rect(px, y + H - 10, px + 3, y + H - 4, 'sun'); s.rect(px + 3, y + H - 10, px + 3, y + H - 4, 'sunlo')
 def night(s, x0, y0, x1, y1):
     s.rect(x0, y0, x1, y1, 'sky')
-    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2                                               # a star
-    s.rect(cx - 1, cy - 6, cx + 1, cy + 5, 'sun'); s.rect(cx - 6, cy - 1, cx + 6, cy + 1, 'sun'); s.rect(cx - 3, cy - 3, cx + 3, cy + 3, 'sun')
-    for dx, dy in ((-9, -6), (10, -4), (-11, 6), (9, 7)): s.put(cx + dx, cy + dy, 'paper')
+    cx, cy = (x0 + x1) // 2, y0 + 5                                                       # a star, high on the label: the stack hides the rest
+    s.rect(cx, cy - 4, cx, cy + 4, 'sun'); s.rect(cx - 4, cy, cx + 4, cy, 'sun'); s.rect(cx - 1, cy - 2, cx + 1, cy + 2, 'sun'); s.rect(cx - 2, cy - 1, cx + 2, cy + 1, 'sun')
+    for dx, dy in ((-11, -3), (-7, 2), (9, -2), (14, 3), (-15, 3)): s.put(cx + dx, cy + dy, 'paper')
 def listed(s, x0, y0, x1, y1):
     s.rect(x0, y0, x1, y1, 'paper'); s.rect(x0, y1 - 1, x1, y1, 'paperlo')
     for i in range(5):                                                                    # a list: a mark and a line, five times
