@@ -231,7 +231,7 @@ static void players_own(void)
 	           fan = { .src = AS_SG, .kind = AK_FAN, .by = "Midgarsormr" }, got;
 	struct stat was;
 	covers c;
-	char small[700];
+	char small[700], twin[1700];
 
 	printf("the player's own cover, and others tried:\n");
 	lay(&c, "Own", REAL, NULL, NULL);
@@ -259,6 +259,14 @@ static void players_own(void)
 	media_meanwhile = c.dest;
 	CHECK(stat(c.dest, &was) == 0 && !mf_file_shrunk(c.dest, small, &was) && !media_meanwhile &&
 	      holds(c.dest, "the player's own, meanwhile"), "nor over one that came while its record was written");
+	put(small, "s1");
+	snprintf(twin, sizeof twin, "%.*s.%s.zyperos-kept", (int)(strrchr(c.dest, '/') + 1 - c.dest), c.dest, strrchr(c.dest, '/') + 1);
+	put(twin, "the player's own, meanwhile");
+	same_time(c.dest, twin);
+	CHECK(stat(c.dest, &was) == 0 && mf_file_shrunk(c.dest, small, &was) && holds(c.dest, "s1"), "one with its data kept is made smaller");
+	CHECK(holds(twin, "the player's own, meanwhile"), "and what is kept stays");
+	snprintf(twin + strlen(twin), 2, "2");
+	CHECK(holds(twin, "the player's own, meanwhile"), "with the other name of it kept too");
 
 	/* One put there by hand over a source's: the record is not its */
 	lay(&c, "Own", "the first", NULL, NULL);
@@ -559,6 +567,12 @@ static void fetched(void)
 	CHECK(!mf_file_there(dest), "and is no cover");
 	put(got, "\x89PNGnew");
 	CHECK(mf_file_landed(got, dest) == 1 && holds(dest, "\x89PNGnew") && stat(aside, &st) != 0, "and gives its name up too");
+	put(dest, "Fetched (USA).png\n");
+	put(aside, "Fetched (USA).png\n");
+	same_time(dest, aside);
+	put(got, "\x89PNGnew");
+	CHECK(mf_file_landed(got, dest) == 1 && holds(dest, "\x89PNGnew") && kept_away("Fetched (USA).png\n") == 2,
+	      "one that may share its data with a kept file stays kept beside it");
 	put(dest, "../Fetched.png");
 	CHECK(!mf_link_target(dest, name, sizeof name) && mf_file_there(dest), "a path is no name");
 	unlink(dest);

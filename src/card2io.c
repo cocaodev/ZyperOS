@@ -246,14 +246,15 @@ static int parent_fd(const char *path, const char **leaf)
 	return at_root(dir);
 }
 
-int card2io_spare(const char *left, const char *name)
+/* One of src/leftover.h's answers for `left` beside `name`, each in its folder */
+static int beside(int (*ask)(int, const char *, int, const char *), const char *left, const char *name)
 {
 	const char *leaf, *other;
 	int dir, ndir, r, err;
 
 	if ((dir = parent_fd(left, &leaf)) < 0) return errno == ENOENT ? 0 : -1;
 	if ((ndir = parent_fd(name, &other)) < 0) return done(dir, -1);
-	r = leftover_spare_at(dir, leaf, ndir, other);
+	r = ask(dir, leaf, ndir, other);
 	err = errno;
 	close(ndir);
 	close(dir);
@@ -261,10 +262,16 @@ int card2io_spare(const char *left, const char *name)
 	return r;
 }
 
-int card2io_drop(const char *left, const char *name)
+int card2io_spare(const char *left, const char *name) { return beside(leftover_spare_at, left, name); }
+int card2io_drop(const char *left, const char *name) { return beside(leftover_drop_at, left, name); }
+
+int card2io_apart(const char *path)
 {
-	if (card2io_spare(left, name) < 0) return -1;
-	return card2io_unlink(left) && errno != ENOENT ? -1 : 0;
+	const char *leaf;
+	int dir = parent_fd(path, &leaf);
+
+	if (dir < 0) return errno == ENOENT ? 0 : -1;
+	return done(dir, leftover_apart_at(dir, leaf));
 }
 
 bool card2io_place(const char *got, const char *part, const char *dest)
@@ -334,16 +341,16 @@ int card2io_aside(const char *path, char *out, size_t n)
 {
 	const char *leaf;
 	char kept[NAME_MAX + 1];
-	int dir = parent_fd(path, &leaf), r = -1, i;
+	int dir = parent_fd(path, &leaf);
 
 	if (dir < 0) return -1;
-	for (i = 1; i <= 9; i++) {
-		if (!leftover_kept_name(kept, sizeof kept, leaf, i) ||
-		    snprintf(out, n, "%.*s%s", (int)(strlen(path) - strlen(leaf)), path, kept) >= (int)n) {
-			errno = ENAMETOOLONG;
-			break;
-		}
-		if ((r = safemove_new_at(dir, leaf, dir, kept)) >= 0 || errno != EEXIST) break;
+	/* src/leftover.h's names for what no sweep looks at */
+	if (!leftover_free_name(dir, leaf, kept, sizeof kept) &&
+	    (errno != ENAMETOOLONG || !leftover_free_name(dir, NULL, kept, sizeof kept)))
+		return done(dir, -1);
+	if (snprintf(out, n, "%.*s%s", (int)(strlen(path) - strlen(leaf)), path, kept) >= (int)n) {
+		errno = ENAMETOOLONG;
+		return done(dir, -1);
 	}
-	return done(dir, r < 0 ? -1 : 0);
+	return done(dir, safemove_new_at(dir, leaf, dir, kept) < 0 ? -1 : 0);
 }

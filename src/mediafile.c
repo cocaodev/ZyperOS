@@ -285,6 +285,7 @@ bool mf_file_shrunk(const char *path, const char *tmp, const struct stat *was)
 	char folder[256], stem[512];
 	art_source as, before;
 	struct stat st;
+	int apart = -1;
 	bool ok;
 	FILE *f;
 
@@ -306,8 +307,11 @@ bool mf_file_shrunk(const char *path, const char *tmp, const struct stat *was)
 	}
 	/* Looked at again: File Transfer knows no lock of ours, and can have put
 	 * the player's own there while the record was written. Renamed over it
-	 * and not with it moved aside, so a power cut always finds a cover */
-	ok = ok && same_file(path, was) && card2io_rename_out(tmp, path) >= 0;
+	 * and not with it moved aside, so a power cut always finds a cover; but
+	 * for one that may share its data with a kept name (src/leftover.h),
+	 * which leaves its name free, for nobody's else to be renamed over */
+	ok = ok && same_file(path, was) && (apart = card2io_apart(path)) >= 0 &&
+	     (apart ? card2io_rename_new(tmp, path) : card2io_rename_out(tmp, path)) >= 0;
 	pthread_mutex_unlock(&g_files);
 	return ok;
 }
@@ -389,14 +393,17 @@ static bool video_there(const char *path)
 
 /* `got` at `dest`, where a file that is nobody's has the name: an empty one,
  * or a link's text. It is moved aside, not written over, and looked at again
- * there: File Transfer can have put the player's own in its place since. */
+ * there: File Transfer can have put the player's own in its place since. One
+ * that may share its data with a kept name stays kept (src/leftover.h). */
 static int land_instead(const char *got, const char *part, const char *dest, bool (*there)(const char *))
 {
 	char aside[MF_FILE_PATH + 32];
 	struct stat st;
 	int r;
 
-	if (card2io_lstat(dest, &st) || !S_ISREG(st.st_mode) || card2io_aside(dest, aside, sizeof aside)) return -1;
+	if (card2io_lstat(dest, &st) || !S_ISREG(st.st_mode) || (r = card2io_apart(dest)) < 0) return -1;
+	if (r) return card2io_place_new(got, part, dest);
+	if (card2io_aside(dest, aside, sizeof aside)) return -1;
 	if (there(aside)) {
 		card2io_rename_new(aside, dest);   /* or hidden beside a third one */
 		return 0;
