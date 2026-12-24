@@ -35,3 +35,4 @@ N #fce0bf
 O #d6343a  a key that is down
 P #c81f2c  a key that is down
 Q #8b161f  a key that is down
+R #d45451  a key that is down

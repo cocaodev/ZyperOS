@@ -1405,3 +1405,17 @@ cell 113 198 b
 cell 113 199 b
 cell 113 200 b
 row 201 113 117 b
+# the power switch: a short knob with travel; at the left it is on, 10 cells to the right it is off
+row 129 73 75 h
+cell 75 129 K
+cell 76 129 d
+row 129 77 87 a
+rect 73 130 75 133 d
+col 75 130 133 K
+col 76 130 133 d
+rect 77 130 79 133 a
+rect 79 130 87 133 b
+row 133 73 75 d
+cell 75 133 K
+cell 76 133 d
+row 133 77 87 a

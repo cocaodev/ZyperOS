@@ -1,22 +1,23 @@
-a #121521
-b #111528
-c #10152e
-d #262735
+a #0e1224
+b #121520
+c #10142c
+d #141832
 e #484859
-f #55505a
-g #656372
-h #716e7d
-i #8c8893
-j #a09ca4
-k #a4b19b
-l #b8b4ba
-m #c8bfc6
+f #545059
+g #686676
+h #737280
+i #a19da5
+j #a4b19b
+k #b1acb4
+l #bbb8be
+m #c9bfc5
 n #cec4ca
-o #dad1d4
-p #e4dddc
-q #ede6e6
-r #fbf4ed
-0 #aab09c  panel
-1 #2b3229  ink
-2 #8c947f  ink, first step
-3 #5d6656  ink, second step
+o #d5cbd0
+p #dcd3d5
+q #e5dddc
+r #eee6e6
+s #f2ecea
+t #fbf4ef
+u #5d6656  the screen
+v #8c947f  the screen
+w #2b3229  the screen

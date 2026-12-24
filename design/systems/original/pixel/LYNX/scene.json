@@ -3,10 +3,10 @@
  "name": "Atari Lynx",
  "description": "The backlight flickers and lights; INSERT GAME blinks, as with no card in; the light goes off",
  "region": [
-  44,
-  54,
-  40,
-  27
+  88,
+  107,
+  78,
+  54
  ],
  "still": "text",
  "frames": [

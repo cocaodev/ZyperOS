@@ -3,10 +3,10 @@
  "name": "Nintendo DS",
  "description": "Both screens light; the name shows on the top screen, the warning on the touch screen, and the touch line blinks",
  "region": [
-  42,
-  24,
-  44,
-  84
+  85,
+  47,
+  87,
+  167
  ],
  "still": "warn",
  "frames": [

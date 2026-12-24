@@ -4,19 +4,19 @@
   "description": "The tray comes out of the front to its stop, the disc is changed, the tray is pushed and goes back in; the access light reads the disc",
   "cell": 256,
   "cols": 8,
-  "rows": 3,
-  "unique": 24,
+  "rows": 4,
+  "unique": 28,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 24,
+  "expected_poses": 28,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
     49,
     109,
     109,
-    78
+    83
   ],
   "frames": [
     {
@@ -133,39 +133,59 @@
     },
     {
       "tile": 21,
-      "ms": 240
-    },
-    {
-      "tile": 0,
-      "ms": 90
+      "ms": 200
     },
     {
       "tile": 22,
+      "ms": 300
+    },
+    {
+      "tile": 21,
+      "ms": 80
+    },
+    {
+      "tile": 23,
+      "ms": 80
+    },
+    {
+      "tile": 21,
+      "ms": 80
+    },
+    {
+      "tile": 23,
+      "ms": 80
+    },
+    {
+      "tile": 24,
+      "ms": 360
+    },
+    {
+      "tile": 25,
+      "ms": 200
+    },
+    {
+      "tile": 0,
+      "ms": 100
+    },
+    {
+      "tile": 26,
+      "ms": 160
+    },
+    {
+      "tile": 0,
+      "ms": 100
+    },
+    {
+      "tile": 27,
       "ms": 110
     },
     {
       "tile": 0,
       "ms": 80
-    },
-    {
-      "tile": 22,
-      "ms": 110
-    },
-    {
-      "tile": 0,
-      "ms": 140
-    },
-    {
-      "tile": 23,
-      "ms": 220
-    },
-    {
-      "tile": 0,
-      "ms": 940
     }
   ],
   "still_time_ms": 0,
-  "decoded_atlas_bytes": 6291456,
+  "decoded_atlas_bytes": 8388608,
   "inputs": [
     "pixel/3DO/palette.txt",
     "pixel/3DO/case.txt",
@@ -190,48 +210,56 @@
     "pixel/3DO/poses/out5.txt",
     "pixel/3DO/poses/out5b.txt",
     "pixel/3DO/poses/over.txt",
-    "pixel/3DO/poses/play-a.txt",
-    "pixel/3DO/poses/play-b.txt",
-    "pixel/3DO/poses/play-c.txt",
+    "pixel/3DO/poses/play-fire+gas.txt",
+    "pixel/3DO/poses/play-gas.txt",
+    "pixel/3DO/poses/play-left+gas.txt",
+    "pixel/3DO/poses/play-pause.txt",
+    "pixel/3DO/poses/play-right+brake.txt",
+    "pixel/3DO/poses/play-right+gas.txt",
+    "pixel/3DO/poses/play-up+fire.txt",
     "pixel/3DO/poses/read.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/3DO/palette.txt": "78f7cada1d8b646d90141afc1ec3c65e9c850adea2d9165a321f5f966df69fd2",
+    "pixel/3DO/palette.txt": "970d207d3097ffba4c6c171cacc874ccb8a1c7426ff8ed6663e9af7e035d74dd",
     "pixel/3DO/case.txt": "e48afcf18785272bc419f6607b40b356b0cd91e41d0ad65a4edf00a3edef10b9",
-    "pixel/3DO/scene.json": "eb0e579689a8ae4e08ffc36a0540d227fc36671485b32a395c4c753fb7820780",
-    "pixel/3DO/poses/closed.txt": "e1f915061c700d1a88f9c85d08973918ac14ef46bff8d68868f01fd996d25612",
-    "pixel/3DO/poses/disc1.txt": "61ef5a27ee52c64ee5ffe8a28e8e054d634713dc176d9878ec5c003c88fe9d20",
-    "pixel/3DO/poses/disc2.txt": "f51e40aebe3ae21deb8b7ec964dcb274a92fd1d2483b45178d3b032d9acd9204",
-    "pixel/3DO/poses/disc3.txt": "79346589d14e950928edc95aafed68fe0a3a59600d954be5f94d255a0277a2dc",
-    "pixel/3DO/poses/disc4.txt": "8ac670087a7550497fdceabc54e8aad56ae4fb29d810862e5b1f5544cc0ec5ee",
-    "pixel/3DO/poses/disc5.txt": "9eab702f3318133b006ae6fc6c23c2f5bb637753b15a021d439d1b94eac099ef",
-    "pixel/3DO/poses/gripb.txt": "52c982ec7dcab1fbef9f90c4851fc82dc9aed2e6c663cb72035749d4e31c5bc8",
-    "pixel/3DO/poses/key.txt": "a17cb5c59cda199d5ebf5247776bd44aeea1882a2cf7d1f32249058f55735cdc",
-    "pixel/3DO/poses/new.txt": "bf1da8ec89a22978388582f2a6ee21f41abea44e8ff921bdd190019038ce3043",
-    "pixel/3DO/poses/new!.txt": "300380577aeff94be14ad97477cf9bda8a9b9f783b6e27e5cd00b6ca50940185",
-    "pixel/3DO/poses/open.txt": "d68975df1763d52d0f7d4b54432ad94e310c3613d75e47f4316cac32778396db",
-    "pixel/3DO/poses/out1.txt": "53064b6e32901479f399edf670e845059b2707c9d0e67f76bbf6e51a03b7ee83",
-    "pixel/3DO/poses/out2.txt": "ee6e1e15c202500f2d832efb1862c32530e9b034acc7a75ebcb5cd3d11dbaa78",
-    "pixel/3DO/poses/out3.txt": "fe1c4f0ee58be80ed846d96f2dc756a2dd8778d80da93e63f98346ae23e62bb6",
-    "pixel/3DO/poses/out3b.txt": "ba6c51626866172c7026fac2d4fde7380817d3ce5313dee50e7582db3204805f",
-    "pixel/3DO/poses/out4.txt": "1be351e3b26c6f08845ddfdf6db6120c792fd3956fb0559fb7065bc3d447c77e",
-    "pixel/3DO/poses/out4b.txt": "81da7ff8a70fc998838453f078a9ef5302af1200d8219a12fc666d31440bcb1d",
-    "pixel/3DO/poses/out5.txt": "6a95cf55cdc2281b8a7fdb45f60739067b0ab510d59fb1e623cdce8f47696284",
-    "pixel/3DO/poses/out5b.txt": "c5b593f3ca85d994edd6da68945929287a066ad1fa79027a17bd9440f9803d88",
-    "pixel/3DO/poses/over.txt": "5b0fbec48d8bddbbdb770160056225a05571d52e16851bad378bf5b1a0fc136b",
-    "pixel/3DO/poses/play-a.txt": "37deb5f44988a5e4011a0012c46f14a65eebe8e64070f443078259b8fd4bec2d",
-    "pixel/3DO/poses/play-b.txt": "53a68b29e59e4425316b89e4f9e909484d4a634992251fd35734740b1a273ead",
-    "pixel/3DO/poses/play-c.txt": "7df52da0f0e3e9fef4dd53d819591daa531fbca0804ddbe54ac5549960cd3817",
-    "pixel/3DO/poses/read.txt": "c87d1e49a1ba0cdb80da4f8c77042d95c52a05d37c6733064aafb2dbd656e7a3"
+    "pixel/3DO/scene.json": "907a4b8d6e0a6a4e77843c24c757c9f8a1e4af0ad9d7eba83820f9a5db7916b5",
+    "pixel/3DO/poses/closed.txt": "42523bee8a87c59a2cb4e0d61b8573900eca8eee3dca222c3570245be2c8df30",
+    "pixel/3DO/poses/disc1.txt": "2632b37ffb1aa6a17a00b65ce428024aa54ec3ab58cf3c0439268deb517aeb53",
+    "pixel/3DO/poses/disc2.txt": "514b66c8799277f1369d56f973a1221fd99dc6ec612a19c52735c42edc4e296b",
+    "pixel/3DO/poses/disc3.txt": "87d03a4192ae8e45b2cbd0cfcf12b543f8557a18d9cbc18364da5d3a66c42c38",
+    "pixel/3DO/poses/disc4.txt": "a8d1a97556e42d92172959bb7216eebc2ae7fe001b22407961e6e9a429982d71",
+    "pixel/3DO/poses/disc5.txt": "826ec974bd0f19965a948576096e87596d2729485597683cd3c0777447e270db",
+    "pixel/3DO/poses/gripb.txt": "a781dc62d3aa2d0e7a2069ced7092de69b7b8e958629e8a73b6e12000d323a9a",
+    "pixel/3DO/poses/key.txt": "929cbc84c69875dc97c14eaff0317342557590b3128b5a4f31372bf4a2dbbcab",
+    "pixel/3DO/poses/new.txt": "8830f5116ef4f0f0665dca83aa545ea77903cad8a2ca5dbf06fc8f566dde5871",
+    "pixel/3DO/poses/new!.txt": "20c4f1f6e62f2ad222b3d66efcc2723325b2dc772c00dd56dafa6e9b2569b850",
+    "pixel/3DO/poses/open.txt": "407b6fb0a969038aa4753da4e170f38160d8acf0bbca30fac0f28c4fb44ab3d2",
+    "pixel/3DO/poses/out1.txt": "7a01d9318f11d6cf16730491053da554faea24f0c2d355091af936b3fe3caa30",
+    "pixel/3DO/poses/out2.txt": "6eaaa72a848267e8b13967c26048d207fd3c3efa1a842b886388c10fc75766f8",
+    "pixel/3DO/poses/out3.txt": "c299eae53efcc381136a4c29f8ec6c0314444fd2c6ef12fa9a8908ca3193ff4b",
+    "pixel/3DO/poses/out3b.txt": "09db3439bc0dd1620d96628884cfb6c311b1c6531afafeb3f1c84c9ca0c4ec5f",
+    "pixel/3DO/poses/out4.txt": "9c74ac8199a44ac55c773848596c17072439da55b294c1ce26f1924ea976100c",
+    "pixel/3DO/poses/out4b.txt": "ebee8702cfbb4b1ae5c803636b252576216551115c61f778681ac3c5d8bb6e89",
+    "pixel/3DO/poses/out5.txt": "84834779d046456ebca1acef5e75f3f0120d1e26e7d1f0f904a0e1c684ce4f74",
+    "pixel/3DO/poses/out5b.txt": "a350f98be404cdc5416c139891cfe8d1d68b066233b08724265d3f059347b297",
+    "pixel/3DO/poses/over.txt": "69d96ea3af275134962c675e1a6b7f4fddb12ac95149a3655af4e4c3ae4bd642",
+    "pixel/3DO/poses/play-fire+gas.txt": "710bf4e5bb158b0cdbb69852aef578599434425475bb67841e98df05555f7697",
+    "pixel/3DO/poses/play-gas.txt": "1be6f35b057f225a27a8c137ecdd8494f26987e0f4b6e15fed3ac1a8523557b7",
+    "pixel/3DO/poses/play-left+gas.txt": "fa95d463e3531b0bca81b746e9beb99d2b125ab385f57417e2ad804ac6ee5195",
+    "pixel/3DO/poses/play-pause.txt": "4f388417bcd67519c1cf44f5311117703471781bb986413c6c4167b461b43e3a",
+    "pixel/3DO/poses/play-right+brake.txt": "bffeadcdaf1489152a9a730077021e241c535d6216d27dc1c5c92a91385d5352",
+    "pixel/3DO/poses/play-right+gas.txt": "effc633b21d56d9a7747327b0ed847ff17ce78f921eddad2f56f807e77ea3916",
+    "pixel/3DO/poses/play-up+fire.txt": "5ce972e5c663e033467dceec74b0e1c7b95b910ae81809508b058abf05a1863f",
+    "pixel/3DO/poses/read.txt": "56f6320fb809a80dd1055fc2fff316b57e3a65bca8048325844220849e7139fe"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "3DO.png",
   "still": "3DO-still.png",
-  "atlas_sha256": "40e5a1dfcbb06b5b1e2b1b6a87064680575e88480fa84bb436c2cccb24f109a4",
+  "atlas_sha256": "0edcedc4674e4ab12524034720b2da445433df13898f13c0257f52c1656082b5",
   "still_sha256": "45cdf50371b0d916c6719b37dcda53f0a9336319621878e6bf91dfaced441b32"
 }

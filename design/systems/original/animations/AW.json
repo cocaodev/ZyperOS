@@ -204,7 +204,7 @@
     "pixel/AW/poses/l8.txt": "88ae95533694245b53bf59b529500b8c6056453ada44391037dcd1d8fe45f43c",
     "pixel/AW/poses/l9.txt": "d5c0080783a4aebf6a59c3ad59ec9957d04e5b13b72b4776d5d33fb6427278b6",
     "pixel/AW/poses/seated.txt": "e72cb30f6175f8f67c81aadfb913692dc1d04f7a59509774b567c8aace8e167d",
-    "pixel/AW/poses/service.txt": "fecaa640f9f5f188499ec8a5b5edbe7a350601b03cc2686e74bd51f56cee2512",
+    "pixel/AW/poses/service.txt": "ba2afb8a53417459a83d4674d9bc41cb1f4a222070e9c327e8d6bd4d63fabab3",
     "pixel/AW/poses/test.txt": "1cf86b81605a9feaa8e54301d1892f80c2abcde73114d468ba46e67c6e3e7370"
   },
   "renderer_sha256": {
@@ -212,6 +212,6 @@
   },
   "atlas": "AW.png",
   "still": "AW-still.png",
-  "atlas_sha256": "5aaf1b680626134d1437a3370aae35ee237ce38aa8b945fb9b02345ab07da688",
+  "atlas_sha256": "45438fae1ba58e23b189da56bb951ea2d7c73f8d4672f4d8dfd9cf0556e448c6",
   "still_sha256": "da388ce64fb2a7b046e0437c911d380739a8e0b99e112b2826a6b6a35cdc92e1"
 }

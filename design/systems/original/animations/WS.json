@@ -11,12 +11,12 @@
   "static": false,
   "expected_poses": 4,
   "pixel": true,
-  "grid": 128,
+  "grid": 256,
   "motion_bounds": [
     104,
-    112,
-    60,
-    30
+    113,
+    61,
+    28
   ],
   "frames": [
     {
@@ -67,19 +67,19 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/WS/palette.txt": "dcc3c10440a45dd10d083389c39fadfd4da6148fc640c6e603558821e34daa60",
-    "pixel/WS/case.txt": "0f7c801c9277724ef6a18a975a3f595359e914cbe77b152836be5d878e09cd5f",
-    "pixel/WS/scene.json": "43a19355df6414099406f69b22467a9308553a8819826ce78be8644b9c5a9e04",
-    "pixel/WS/poses/blank.txt": "074e3894b7465974cd5bcc7cc3d830a29cc745a7c53f98b52f97f7f9f8ae210b",
-    "pixel/WS/poses/f1.txt": "d86a72f77e357f57e4dd8c9a14862ca0201f66ce763b655bbb3e952d82e63ac8",
-    "pixel/WS/poses/f2.txt": "4aeffa90b273916dbfc7cab661aebeed3247e2652c10df0867e93825cfde3458",
-    "pixel/WS/poses/mark.txt": "bbf15ea574c71ceccc0add19d5890121a648d28a9eef3108469aa41668ddedef"
+    "pixel/WS/palette.txt": "bfd7cc4a5580fae0313c17b10f3878360a87a0402824329fc1a22fb57d79f68c",
+    "pixel/WS/case.txt": "6acf5755543326dfa32ba7dd2ef40328bf5fa8a4384c28dd65150d57cbc08b1d",
+    "pixel/WS/scene.json": "4f2a7fb2ebee1a3e9c5db19a88397d50cc8d24c00c5bab79f51f21fd59af3603",
+    "pixel/WS/poses/blank.txt": "444b10abe806d32cf37226dd32dbd0cb60ea30e60da5511ccf998af946d20199",
+    "pixel/WS/poses/f1.txt": "79cc9013ff95a36e52660c246c7dab7cd57a0683d1c1d92186b5f729272d91d9",
+    "pixel/WS/poses/f2.txt": "5edffc2bb08b1009f36b4892c2ffad3c8c44025bfd4236ff5f642ce6319b0afc",
+    "pixel/WS/poses/mark.txt": "c5e8e8367eb97dbee17468238f3b6d81ed7b98476b3cbe79f4ec0f8117c27c74"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "WS.png",
   "still": "WS-still.png",
-  "atlas_sha256": "5d9eb1f1a4a6a72f70968cfc3dd4fe8b86fba0b8f3d29c498c6ac53e8fa33b11",
-  "still_sha256": "06e852c15ab889c62a8c702015f8503643fa80c77b79e2e70cecbf83e20c12f7"
+  "atlas_sha256": "3a2c01976c98e4e4eb1ca3ec2f59edb9a7f56276974ff5c29321d307cfe152b9",
+  "still_sha256": "82abb1a2ca1a30c0ab0c5aac2458901467386d386419c33ccf4f35bf750ab18c"
 }

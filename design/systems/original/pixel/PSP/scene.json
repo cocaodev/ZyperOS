@@ -3,10 +3,10 @@
  "name": "PlayStation Portable",
  "description": "The screen lights white with the maker's name; then the blue menu with its wave, which moves in three clear steps",
  "region": [
-  34,
-  48,
-  60,
-  30
+  68,
+  95,
+  121,
+  62
  ],
  "still": "wave1",
  "frames": [

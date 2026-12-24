@@ -3,10 +3,10 @@
  "name": "Vectrex",
  "description": "The beam draws the border and the name; then the built-in game: mines drift, the ship fires",
  "region": [
-  47,
-  33,
-  34,
-  42
+  94,
+  65,
+  67,
+  84
  ],
  "still": "title",
  "frames": [

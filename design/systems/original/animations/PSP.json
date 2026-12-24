@@ -11,12 +11,12 @@
   "static": false,
   "expected_poses": 6,
   "pixel": true,
-  "grid": 128,
+  "grid": 256,
   "motion_bounds": [
     68,
-    96,
-    120,
-    60
+    95,
+    121,
+    62
   ],
   "frames": [
     {
@@ -89,21 +89,21 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/PSP/palette.txt": "cf92dda881a4af48fc1bb1d9773a8e3fa52ae587df3bf599b6517d5cb7716ad3",
-    "pixel/PSP/case.txt": "8bf551c161578812d369e995938678b0ea6fe17d7e2afcb7f28c68d8c5ff9d03",
-    "pixel/PSP/scene.json": "53a41a378e6f08ed0c2ace8189cffafc9869b4f0fdaca570b1dc760309266877",
-    "pixel/PSP/poses/off.txt": "d995503818c82034a6973d3f6c1511ce6bb4821de3a382ded47aaffe6206235c",
-    "pixel/PSP/poses/sony.txt": "1f380e3a051d576688ba9b936efa0b5ad13bbb5be34b11e1dd0389d317b7de5f",
-    "pixel/PSP/poses/wave1.txt": "fe55554547a09090b1fa2aec5e7e2ed496bccb02a6564b96a4567a65538f6584",
-    "pixel/PSP/poses/wave2.txt": "f272f569229f96dfa69bc5e45a6294e0fc9efb168f0902c08fd4dc3679caa29d",
-    "pixel/PSP/poses/wave3.txt": "d66af3bf465951997a4a007089f4aa7287f1e1fc18666ddab6f5358b4b6b3a4a",
-    "pixel/PSP/poses/white.txt": "00b2398aa8ec63670ba4d59c3fba280a3e40a54037de204acbc89059604d5be3"
+    "pixel/PSP/palette.txt": "c29d7f741a94dbc104f8f787cf6f046a840abf9f011b7e9aea33f8584e300b7e",
+    "pixel/PSP/case.txt": "688b98489a8ba88cdb7f6af21b74400ec0f63119ad613a704fca2c5f6ea446bc",
+    "pixel/PSP/scene.json": "e52bf64d05a226cfeba394b89faec6c25796cc68a4251f96089e33bcf49df7ed",
+    "pixel/PSP/poses/off.txt": "a328f898c7b62163338e9520ea32ddaf9a0d33cc2c391533ae4fe83d0ea567ff",
+    "pixel/PSP/poses/sony.txt": "3eee926de6db7c7ab93b3a90ac5ddad214733cba5d80d369ab491dbe25e62a48",
+    "pixel/PSP/poses/wave1.txt": "6b3edf74bbeda56fa410d34c38fe5d599d03f8e47d730a72b930001445aee8ad",
+    "pixel/PSP/poses/wave2.txt": "c401ffa821de3c5ce13de7e3961d6dc29c3ee2c7f410fec204bde02b607c36eb",
+    "pixel/PSP/poses/wave3.txt": "a83a4e61300e42592a5c3e0b24d1e296ce28aa4a7e1202a1829e8f06809cfced",
+    "pixel/PSP/poses/white.txt": "f352a7fd4999a215dd3f8aa6033c89c123143a4833f62bc9df6a23bb6fe10c5f"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PSP.png",
   "still": "PSP-still.png",
-  "atlas_sha256": "818370328df262a8fbdd4790643e0c8a4f911a77629b17c71179250f5be5ad7a",
-  "still_sha256": "6f218c2381a690319d0ff17ac9923a5981a2ec252f65456e89d3959668b61d49"
+  "atlas_sha256": "48fc7a520a22bc522d0f184682657d8a1496bb439711d47720d4a16e67a5d194",
+  "still_sha256": "1f7559abdc9546c4440fe728f88347ee7076a1109e22321a052d2eb8fe608fc7"
 }

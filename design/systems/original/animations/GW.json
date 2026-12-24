@@ -11,12 +11,12 @@
   "static": false,
   "expected_poses": 7,
   "pixel": true,
-  "grid": 128,
+  "grid": 256,
   "motion_bounds": [
-    96,
-    112,
-    70,
-    46
+    95,
+    111,
+    72,
+    47
   ],
   "frames": [
     {
@@ -86,22 +86,22 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/GW/palette.txt": "500a8e584479ccbe8996e42f208e630b00a83524e079d1191aba0d3a86afd2de",
-    "pixel/GW/case.txt": "2b9199c7491f739b4913ad8abe4510fcdccfb58feeda3fc2ab61da5db99dda28",
-    "pixel/GW/scene.json": "61208f8634ecc58942d9c78fc62f660d803f72ae2b544d682deba7a81a4017fe",
-    "pixel/GW/poses/b0.txt": "c334aa92c6347ce472244fe397498d51ceb50651988db894468d015301f82622",
-    "pixel/GW/poses/b1.txt": "ae88c26932650502467fa62a695194aa2aa4340066612fcd555210b19037f82a",
-    "pixel/GW/poses/b2.txt": "541c2f313c32b17bd9df5cc0d47fcd4de05fb5f078843ee88e64d8f599aa2d64",
-    "pixel/GW/poses/b3.txt": "f7cf64d8ada28b23cb0d4826508fa9e56deea1c2cd8d3b806f09a67d95193092",
-    "pixel/GW/poses/b4.txt": "0c996d64e0776b3475c227a6e6898a844ba1c64112e6fb47adaf22959b2a1d71",
-    "pixel/GW/poses/b5.txt": "0ae49d61b41fcfab4d7a620e49d243580fc36aa029aa82672deccf553afd5dda",
-    "pixel/GW/poses/b6.txt": "575e6c3c00b4a0a94709d2e743fee6bf64a997daf6b19b2af0c22e5a6a6d79e0"
+    "pixel/GW/palette.txt": "62797e7c3adb2ccafd8c47977bf6b39d44e9369ef6c3f27df71cdb7fa236c94e",
+    "pixel/GW/case.txt": "391f590c328ddc9e1831c39fb3e79eca920d715e2b15250d1aaee1608581c051",
+    "pixel/GW/scene.json": "25a011acd4e1569ab3912191449169b78fc89de9300b78c32e7680c395c1ea91",
+    "pixel/GW/poses/b0.txt": "0437e0a72538ccb879b40823ccf76d40e831fd2aa91363fa9997fd9250007cd4",
+    "pixel/GW/poses/b1.txt": "fc7197ac79088358730d398966a61a58a77991e0f0d223279cbdb007ccd6b49b",
+    "pixel/GW/poses/b2.txt": "dfac0b2430298b3f89744d14099343d1c52dc08a44f4c551d6ae481993486b69",
+    "pixel/GW/poses/b3.txt": "574a7b365142e14714f52c98eae0a5df448a686c9688e1720e3c9641f6cf6214",
+    "pixel/GW/poses/b4.txt": "b68c7102ebf24039bc534e7c5be6f034dbdcb4bbc78f66521943087c77924584",
+    "pixel/GW/poses/b5.txt": "da481f1d4560f089043ec371a044f37e0fe731a9e8fc0d484a95cced560cb7eb",
+    "pixel/GW/poses/b6.txt": "186cd8daaaecbc332f78dd833298a83b55548f209a382c866839ac5e531e921b"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "GW.png",
   "still": "GW-still.png",
-  "atlas_sha256": "fd26df4d8683a6fb41e73ea677e5897e7328ffe0d45c8d16e28567b914ebbee2",
-  "still_sha256": "e2e4e65ca2c8e2e49ac0676456e88aee1dd3cf8ca974b738c31316e5ba926a15"
+  "atlas_sha256": "da363ba041c58e299f283e944a82d98b1f7212e34854f9ca56942e8866bb8e9e",
+  "still_sha256": "acecd8ab03b3bfae0573c522b482b9976bbafb86a15b0526f2916c8e1d498b3c"
 }

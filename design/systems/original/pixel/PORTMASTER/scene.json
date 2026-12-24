@@ -4,9 +4,9 @@
  "description": "The crane lowers its load and lifts it; the rope gets longer",
  "kind": "utility",
  "region": [
-  128,
+  127,
   92,
-  50,
+  51,
   58
  ],
  "still": "rest",

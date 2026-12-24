@@ -3,10 +3,10 @@
  "name": "Nintendo 64",
  "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
  "region": [
-  69,
+  65,
   22,
-  131,
-  172
+  135,
+  179
  ],
  "still": "seated",
  "frames": [

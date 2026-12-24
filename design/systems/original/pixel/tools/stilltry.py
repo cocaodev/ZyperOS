@@ -2,7 +2,7 @@
 """stilltry.py KEY [OUT.png x0 y0 x1 y1 [scale]]: try the clean-up and KEY's touch.txt on a copy of the built design (work/still/KEY).
 The design itself is not changed. With a box: the old drawing beside the result, with a ruler. Without: only the counts."""
 import os, sys, shutil
-here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); import polish, beside
+here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); import px, polish, beside
 S = os.path.join(here, '..')
 if __name__ == '__main__':
     key = sys.argv[1]; src = px.D(key); dst = os.path.join(px.WORK, 'still', key)

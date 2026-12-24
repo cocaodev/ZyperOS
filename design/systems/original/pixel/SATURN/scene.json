@@ -6,7 +6,7 @@
   34,
   24,
   165,
-  183
+  188
  ],
  "still": "closed",
  "frames": [
@@ -95,36 +95,56 @@
    200
   ],
   [
-   "on-a",
-   240
+   "on-down",
+   90
+  ],
+  [
+   "on-down+right",
+   80
+  ],
+  [
+   "on-right+px",
+   130
   ],
   [
    "closed",
    90
   ],
   [
-   "on-b",
-   110
+   "on-left",
+   260
+  ],
+  [
+   "on-right+kc",
+   130
   ],
   [
    "closed",
+   60
+  ],
+  [
+   "on-ka",
    80
   ],
   [
-   "on-b",
-   110
+   "on-kb",
+   80
+  ],
+  [
+   "on-kc",
+   80
   ],
   [
    "closed",
-   140
+   100
   ],
   [
-   "on-c",
-   220
+   "on-down+py",
+   130
   ],
   [
    "closed",
-   490
+   170
   ]
  ]
 }

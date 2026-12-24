@@ -167,36 +167,48 @@
    220
   ],
   [
-   "a",
-   200
+   "start",
+   80
   ],
   [
    "closed",
    80
   ],
   [
-   "b",
-   110
+   "right+run",
+   150
   ],
   [
-   "closed",
+   "right+run+jump",
+   90
+  ],
+  [
+   "right+run",
    80
   ],
   [
-   "b",
-   110
+   "right+run+jump",
+   220
+  ],
+  [
+   "left",
+   90
+  ],
+  [
+   "up+hit",
+   130
   ],
   [
    "closed",
-   110
+   90
   ],
   [
-   "c",
-   200
+   "right+jump",
+   100
   ],
   [
    "closed",
-   290
+   70
   ]
  ]
 }

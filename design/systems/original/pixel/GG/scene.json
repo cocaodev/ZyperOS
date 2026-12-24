@@ -3,10 +3,10 @@
  "name": "Sega Game Gear",
  "description": "The tube flickers and lights, brighter than the lens; a game's first word shows; the light goes off",
  "region": [
-  48,
-  51,
-  32,
-  25
+  96,
+  102,
+  64,
+  49
  ],
  "still": "sega",
  "frames": [

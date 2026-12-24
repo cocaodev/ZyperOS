@@ -6,7 +6,7 @@
   49,
   109,
   109,
-  78
+  83
  ],
  "still": "closed",
  "frames": [
@@ -123,36 +123,56 @@
    320
   ],
   [
-   "play-a",
-   240
+   "play-gas",
+   200
+  ],
+  [
+   "play-left+gas",
+   300
+  ],
+  [
+   "play-gas",
+   80
+  ],
+  [
+   "play-fire+gas",
+   80
+  ],
+  [
+   "play-gas",
+   80
+  ],
+  [
+   "play-fire+gas",
+   80
+  ],
+  [
+   "play-right+gas",
+   360
+  ],
+  [
+   "play-right+brake",
+   200
   ],
   [
    "closed",
-   90
+   100
   ],
   [
-   "play-b",
+   "play-up+fire",
+   160
+  ],
+  [
+   "closed",
+   100
+  ],
+  [
+   "play-pause",
    110
   ],
   [
    "closed",
    80
-  ],
-  [
-   "play-b",
-   110
-  ],
-  [
-   "closed",
-   140
-  ],
-  [
-   "play-c",
-   220
-  ],
-  [
-   "closed",
-   940
   ]
  ]
 }

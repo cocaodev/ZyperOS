@@ -1,6 +1,6 @@
 # a flight: the stick is pulled back and held; two shots and a long charge; a bomb; the other view
-cap half 66 185 80 199 depth=1 dim=0 spread=70
-cap pull 66 185 80 199 depth=2 dim=0 spread=70
+nudge half 64 183 82 200 0 1
+nudge pull 64 183 82 200 -1 2
 cap fire 88 169 98 180 color=75
 cap bomb 69 169 79 180 color=95
 cap view 99 166 108 175 color=75

@@ -42,3 +42,4 @@ S #23222f  a key that is down
 T #b8a180  a key that is down
 U #ff5a50  power light, bright
 V #3a1820  power light, off
+W #867a80  a key that is down

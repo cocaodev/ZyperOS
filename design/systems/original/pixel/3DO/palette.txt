@@ -28,3 +28,4 @@ F #93e81a
 2 #bfc6d4  disc
 3 #949cb0  disc, shade
 I #e2ff8a  access light, bright
+J #847e76  a key that is down

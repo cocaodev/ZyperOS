@@ -3,10 +3,10 @@
  "name": "Pokemon Mini",
  "description": "The name shows row by row in the panel's one ink, then the mini mark under it",
  "region": [
-  49,
-  46,
-  30,
-  17
+  99,
+  93,
+  58,
+  33
  ],
  "still": "full",
  "frames": [

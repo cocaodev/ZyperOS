@@ -11,10 +11,10 @@
   "static": false,
   "expected_poses": 13,
   "pixel": true,
-  "grid": 128,
+  "grid": 256,
   "motion_bounds": [
-    94,
-    54,
+    95,
+    55,
     66,
     76
   ],
@@ -96,28 +96,28 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/J2ME/palette.txt": "462a5d13731b1d54e3e7faabe3ee379a31909382ad80f062ab08f1ed28c92de9",
-    "pixel/J2ME/case.txt": "17465c8e48111f39e6557f764e212f3608b00a225bbc5fa8dfe5f5a69e0c179d",
-    "pixel/J2ME/scene.json": "6c99b47b3aeb549efe7e6f88fb67628fb96fae715ed450fa5862dcaac9402e40",
-    "pixel/J2ME/poses/lit.txt": "8f75339e2444a81c12e11d585c824d2bd5c27563570112645a1191e4fcab4db5",
-    "pixel/J2ME/poses/load1.txt": "aaf9949358dee6cdde162db6ea6b870eef3196f5e47fba53486195e1dc846029",
-    "pixel/J2ME/poses/load2.txt": "abcf0d1cfcbb8ec171d9d2a8ed8bd8eab748ec9db830ba82200b8fda380dd83c",
-    "pixel/J2ME/poses/load3.txt": "f8c23b439dcee9835fcd7c8b6f62d020996d549d13991937a7490f412e6c79b0",
-    "pixel/J2ME/poses/menu1.txt": "8ac65e20174c85d0943f3c4516c18f8e3f6c47e86821afedbcde5731f2cf6c5c",
-    "pixel/J2ME/poses/menu2.txt": "450e04849e61f09959ea7236843a10fc8158aeec492265671975912139e1bf59",
-    "pixel/J2ME/poses/menu3.txt": "3320e19ad3bc5442f1c3a60f2ff24be58f041cdf8dd83d4805ea402eb4594436",
-    "pixel/J2ME/poses/name.txt": "ee0c0db780a901e01ee1631d5e3b315b8f001dabc85a163102c1d94cf9de907e",
-    "pixel/J2ME/poses/off.txt": "64531f2be532aa896e87c4f05b24f34ad943a51acacfc70cd0b097a6cdd90bb1",
-    "pixel/J2ME/poses/snake1.txt": "8929bb2fca7dcd39073d2b79d9d1d301a21d91cc70b6c8929b4f6dbf66ede70b",
-    "pixel/J2ME/poses/snake2.txt": "31e9df12085d184e68693adabd9967a1fbffaf65f8a1c8e203e2da44fbb1a485",
-    "pixel/J2ME/poses/snake3.txt": "27779e220bba9ed74f06a401e06ba2d30655c4c6bcf00fc9fb0282edbad3db6d",
-    "pixel/J2ME/poses/snake4.txt": "713f8223846c8ee8bb3582b70aa791082f1bb7f2ff7f61af55d9a4c478a754b2"
+    "pixel/J2ME/palette.txt": "13722759802dcacf77c6168609c03623d6ef2f22ce6ce36bb7540dda475ebbcf",
+    "pixel/J2ME/case.txt": "cd59fb8cd4ea155622bc965e0fe51631496820f9947f080d394854dc597da2bd",
+    "pixel/J2ME/scene.json": "3ae75ba4cba49a90493b5bdeb99ca6f4850a9c3c526688e377f4a30b3fd593f1",
+    "pixel/J2ME/poses/lit.txt": "285b646333d5ecad191c97ef62ac14b37ec0a7d47c93f639b3b04f9529326ec5",
+    "pixel/J2ME/poses/load1.txt": "a09a5f8b78991b5d98866b6a4ee0c4186b231587371529bf4b917d665c914610",
+    "pixel/J2ME/poses/load2.txt": "018230155815606fdbe071b81ddc994cc9fd794d483e49af742f4271f64d45fa",
+    "pixel/J2ME/poses/load3.txt": "d613c02ab489cd38ed687bb71f2b2195d138c5c0ac8e8e1ccdb36a88587914c1",
+    "pixel/J2ME/poses/menu1.txt": "d935e3db4d9965bcb57c8329ceeefd1f48284aed14fc6678c545f5e972011017",
+    "pixel/J2ME/poses/menu2.txt": "12ef5a837c4368d777033492f114a51b0f2f718349dc1dc2cf298e8fc089d8a8",
+    "pixel/J2ME/poses/menu3.txt": "6ffe1fc94b82d30119f0b030673b250cf920e0a65aae109176ae1ca1a28082a5",
+    "pixel/J2ME/poses/name.txt": "2a547cc704e818dcc14c8a146f874c9ad57655e34b25912f00df4974564b4645",
+    "pixel/J2ME/poses/off.txt": "bca42030e16f75bd92b5f87ed04f7b20382b555083a161840138180fafa0690f",
+    "pixel/J2ME/poses/snake1.txt": "3f772ae65753509010f65edf4fefd1c5bedbe46ab484e8c3aabe74e5f3492cef",
+    "pixel/J2ME/poses/snake2.txt": "74a2451973a5220a749674db4967a77ed86b4b5d793f8b19cf4ba2012b29d7c2",
+    "pixel/J2ME/poses/snake3.txt": "837bab8eed287ff3e7225ebd77ff369b9978a81847ad41f6425cf42053a181fa",
+    "pixel/J2ME/poses/snake4.txt": "2bc572ebb403ef569ed389fdfae55e12beb36fcbe09514961ae174b38d13ab8b"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "J2ME.png",
   "still": "J2ME-still.png",
-  "atlas_sha256": "1aa33e5ae2d13956ad303038c967e61e7f50ad76b2f2822b4e94bb54eadae84e",
-  "still_sha256": "897dd5ac36fe69cf2a344430245fd623a4aeda76d2d743b38db3130247f9fa2a"
+  "atlas_sha256": "fea0c96d562ea10787fddf0335901ee26d20f1d3d23d2057216704202b382b7f",
+  "still_sha256": "73530b23f4de951bd11e36942af2525d45d035aac91ac4ada9274e295d31d1a9"
 }

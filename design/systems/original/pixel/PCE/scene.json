@@ -3,16 +3,20 @@
  "name": "PC Engine",
  "description": "The card is pulled out of the front slot, put back and pushed home; the power switch locks it",
  "region": [
-  37,
+  26,
   125,
-  151,
-  94
+  162,
+  96
  ],
  "still": "seated",
  "frames": [
   [
    "seated",
-   850
+   800
+  ],
+  [
+   "half",
+   50
   ],
   [
    "off",
@@ -99,60 +103,60 @@
    200
   ],
   [
-   "on-a",
-   240
+   "on-left",
+   320
   ],
   [
-   "seated",
+   "on-left+two",
    90
   ],
   [
-   "on-b",
-   110
-  ],
-  [
-   "seated",
+   "on-left",
    80
   ],
   [
-   "on-b",
-   110
+   "on-left+two",
+   90
   ],
   [
-   "seated",
-   140
-  ],
-  [
-   "on-c",
-   220
-  ],
-  [
-   "seated",
-   200
-  ],
-  [
-   "on-a",
-   200
-  ],
-  [
-   "seated",
-   100
-  ],
-  [
-   "on-c",
-   110
-  ],
-  [
-   "seated",
+   "on-left",
    80
   ],
   [
-   "on-c",
-   110
+   "on-left+two",
+   150
+  ],
+  [
+   "on-up",
+   320
+  ],
+  [
+   "on-up+two",
+   480
+  ],
+  [
+   "on-down",
+   190
+  ],
+  [
+   "on-down+two",
+   120
+  ],
+  [
+   "on-down",
+   150
   ],
   [
    "seated",
-   1050
+   190
+  ],
+  [
+   "on-one",
+   270
+  ],
+  [
+   "seated",
+   310
   ]
  ]
 }

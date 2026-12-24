@@ -4,19 +4,19 @@
   "description": "The lid springs up on its back hinge, the disc runs down; the lid is pushed shut",
   "cell": 256,
   "cols": 8,
-  "rows": 3,
-  "unique": 22,
+  "rows": 4,
+  "unique": 28,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 22,
+  "expected_poses": 28,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
     34,
     24,
     165,
-    183
+    188
   ],
   "frames": [
     {
@@ -105,39 +105,59 @@
     },
     {
       "tile": 19,
-      "ms": 240
+      "ms": 90
+    },
+    {
+      "tile": 20,
+      "ms": 80
+    },
+    {
+      "tile": 21,
+      "ms": 130
     },
     {
       "tile": 0,
       "ms": 90
     },
     {
-      "tile": 20,
-      "ms": 110
+      "tile": 22,
+      "ms": 260
+    },
+    {
+      "tile": 23,
+      "ms": 130
     },
     {
       "tile": 0,
+      "ms": 60
+    },
+    {
+      "tile": 24,
       "ms": 80
     },
     {
-      "tile": 20,
-      "ms": 110
+      "tile": 25,
+      "ms": 80
+    },
+    {
+      "tile": 26,
+      "ms": 80
     },
     {
       "tile": 0,
-      "ms": 140
+      "ms": 100
     },
     {
-      "tile": 21,
-      "ms": 220
+      "tile": 27,
+      "ms": 130
     },
     {
       "tile": 0,
-      "ms": 490
+      "ms": 170
     }
   ],
   "still_time_ms": 0,
-  "decoded_atlas_bytes": 6291456,
+  "decoded_atlas_bytes": 8388608,
   "inputs": [
     "pixel/SATURN/palette.txt",
     "pixel/SATURN/case.txt",
@@ -152,9 +172,15 @@
     "pixel/SATURN/poses/first-open.txt",
     "pixel/SATURN/poses/off.txt",
     "pixel/SATURN/poses/offsw.txt",
-    "pixel/SATURN/poses/on-a.txt",
-    "pixel/SATURN/poses/on-b.txt",
-    "pixel/SATURN/poses/on-c.txt",
+    "pixel/SATURN/poses/on-down.txt",
+    "pixel/SATURN/poses/on-down+py.txt",
+    "pixel/SATURN/poses/on-down+right.txt",
+    "pixel/SATURN/poses/on-ka.txt",
+    "pixel/SATURN/poses/on-kb.txt",
+    "pixel/SATURN/poses/on-kc.txt",
+    "pixel/SATURN/poses/on-left.txt",
+    "pixel/SATURN/poses/on-right+kc.txt",
+    "pixel/SATURN/poses/on-right+px.txt",
     "pixel/SATURN/poses/open+.txt",
     "pixel/SATURN/poses/open-a+.txt",
     "pixel/SATURN/poses/open-b+.txt",
@@ -171,35 +197,41 @@
   "input_sha256": {
     "pixel/SATURN/palette.txt": "a035a2661a6a1ececb7c8a2347f33d5138ab3fc9ea1a8ab08943cf0f3ab3eafc",
     "pixel/SATURN/case.txt": "f2b9826a8da10ca72c69abbdbca44e9b6d9d2b4ed550555393db00c55d0f9e97",
-    "pixel/SATURN/scene.json": "c2efa1fd0116499ebb591b9370f27d4ed8be663e9ad9e56bc5ee8b911ce2399a",
-    "pixel/SATURN/poses/back+.txt": "1714bb58f157b88d1f953fefd012a839688c37667bacea4d2fb93a87b9e40682",
-    "pixel/SATURN/poses/closed.txt": "0cdbeee20c82c965ff4d05d5d35b96f2ed910c6fc47c33c01431a65b64b56d85",
-    "pixel/SATURN/poses/down1+.txt": "e8f534e104913590ab8c565d13f564b505a14ea89f090b0db7c648485efc56ee",
-    "pixel/SATURN/poses/down2+.txt": "be3a4197ec302538dab3a518e0680e9a31799dbed7398bfa937f13d755e02a11",
-    "pixel/SATURN/poses/down3+.txt": "7189a3244a68fff5a277616a6347ffb5df98534b713638548be610bfec407145",
-    "pixel/SATURN/poses/down4+.txt": "6e23e23b4c48af5159fde8c8f8c336f486a130f31c9a5de36bb4dd89754c8886",
-    "pixel/SATURN/poses/down5+.txt": "57a7f50fec6d5ed9f096f319e07360ab403d4cb2e29415e2523afb8692549ba8",
-    "pixel/SATURN/poses/first-open.txt": "67716989fb1cbde72ca1e43220fa7c22e94e9e979c8429d981e1489d6a7abece",
-    "pixel/SATURN/poses/off.txt": "f2c11c39a622c89c4754c54d4aa97d934ad5497a5aac5bccf61a0bf5ccdc1812",
-    "pixel/SATURN/poses/offsw.txt": "aad8de3e7e1e5523f19a3d934a9db87fc22d342d16282c57e237cabce66f6e39",
-    "pixel/SATURN/poses/on-a.txt": "70e2d9daebd6173d79b949cb14e3c894ed3ba18e5d6fa77477da378ee9a97cd3",
-    "pixel/SATURN/poses/on-b.txt": "c004f3ba5802efaac6e4709d17757b3513718cfe4e00c06aa74a670fcb59803c",
-    "pixel/SATURN/poses/on-c.txt": "430f125761677b2ba3204c52dbd3190ea92e7d063e706680486d6933f93bd375",
-    "pixel/SATURN/poses/open+.txt": "a2d7e27d64a9e9e6a55e8a03f24e5cc670471b79b2ac1ea3ad10eeed8b52d17e",
-    "pixel/SATURN/poses/open-a+.txt": "bdd6dea6495c9fd7ca0c33c950a4096e16a8dcad3e58f395c1340e27f11ef273",
-    "pixel/SATURN/poses/open-b+.txt": "cfa3e9a4928589d9e07db6851b02a3bf92aadf49606a5a3ead823269fd7f8362",
-    "pixel/SATURN/poses/over+.txt": "829682bda048a6ea5e420489bfcf9671ae5594e966ed152e5975fa43f40a2fa6",
-    "pixel/SATURN/poses/pop+.txt": "d3e13881bef7a7cad35e2a104a42a017e4e71f1d76df7bdf29caa54fe636bbd1",
-    "pixel/SATURN/poses/sw.txt": "d26a8de8273170192ce9714232ea14a706232b7bf7a88e5b39a39b35ca758b49",
-    "pixel/SATURN/poses/up1+.txt": "74f270913416dfbb70cf9ec027574acdde87d2a8c3b853157e20b8248d6cdfba",
-    "pixel/SATURN/poses/up2+.txt": "88fd46ba11b207be28fc58b9866911992ef9259d1c9bf63d1a6ff78b278e3eec",
-    "pixel/SATURN/poses/up3+.txt": "2fdf2fd9fff9a9e98e900681b96e593b8d951f2426e3ae877e6b5854469aefcc"
+    "pixel/SATURN/scene.json": "93ff9bce2c96128d530de313e6831f93727cbed0d722fc18be476ffd837995dc",
+    "pixel/SATURN/poses/back+.txt": "af52b7f0f2ae4a9e8ab7f60980b8d28dd2dab729614fb25274adc3a1ac42d606",
+    "pixel/SATURN/poses/closed.txt": "56de0bea587644305d822d50c4577e95336b7530e314d14bd3e7f1005d714a54",
+    "pixel/SATURN/poses/down1+.txt": "c4089b6c63fbb5f773f5aa2a88581ff285d8dbeca1d2bf5c1207ea2404aea7f7",
+    "pixel/SATURN/poses/down2+.txt": "649b912eaaf912a5fc38fa20484d90ff519b0ebaede81a880e52d50ce44f3a43",
+    "pixel/SATURN/poses/down3+.txt": "25c73a758512e3c7372fd392487ca88c45b03e0e53687ea2182437522572c47d",
+    "pixel/SATURN/poses/down4+.txt": "4ac3512220b90b2b91578f98e3fc60dd7e0b98b76cebe96144a93bec12e46c8f",
+    "pixel/SATURN/poses/down5+.txt": "1ea7c535c14ccec896f4aba509755affccff566a2b63368f16a441b79e464277",
+    "pixel/SATURN/poses/first-open.txt": "ae4edb0fb1332af2adaa2b69028ebf23702f790a1eaf1de567f287b9aeb1c1d1",
+    "pixel/SATURN/poses/off.txt": "f0d955b702c77f508ad854f1edac1eea926821badd0d8e8cdce1568624867fff",
+    "pixel/SATURN/poses/offsw.txt": "877ee5384c22c7dc59e38bfc3a66dab6f8e3a19a17e3085818b626e2fbedf460",
+    "pixel/SATURN/poses/on-down.txt": "40f1f3f07263b160bc3cca0fcf841c4efa7c2178c9c18f284a68d26d2a7fab2f",
+    "pixel/SATURN/poses/on-down+py.txt": "09cc7315a131712c3be30493c1ad6e4323a68f4b2318d9846fbe52173008a49b",
+    "pixel/SATURN/poses/on-down+right.txt": "4914cc585344310c2e4fd1db389333274aa595200e22b68f07893684c2edf19d",
+    "pixel/SATURN/poses/on-ka.txt": "ce72438820b822c801d069085a92f96143aa1d4ef07efd5e0bc250c06edffc03",
+    "pixel/SATURN/poses/on-kb.txt": "0269ca84c7b54c6415331e08eb657aa14bd1d06cc5d02cfa656372fd69a7fdb1",
+    "pixel/SATURN/poses/on-kc.txt": "f4e6c12fbeb5a5458fa03edc5b9999c85d19e0b2b9a5b1a537f5a2624f7e1f17",
+    "pixel/SATURN/poses/on-left.txt": "4e5594266641d4558b272b9710b942a947b6c83b0407d21dbe6d587552fdbbcd",
+    "pixel/SATURN/poses/on-right+kc.txt": "8cce33398d7d94b27df33730a3fb7e89e46fe08b22ba0884dce5e94cc583c8a7",
+    "pixel/SATURN/poses/on-right+px.txt": "2ba3093cfd8dcf791a2692c603ff5f0112f9bf98dec83073deb020ca0bb0f248",
+    "pixel/SATURN/poses/open+.txt": "28a80fb1e811c3a333c2272851a99319bbb32c4642a24dd376ef329a47b4325b",
+    "pixel/SATURN/poses/open-a+.txt": "b54350106987e0de836958de7719563cfc292f81247fd9749760a413d93ac31b",
+    "pixel/SATURN/poses/open-b+.txt": "a72fa830dfd89116a9ca1a6916877eca53e370f1f65c25c1c229e1b3a1bb60d1",
+    "pixel/SATURN/poses/over+.txt": "e03624e116fe5decb7db4cfcac50dc6c2706543b7fbe994478b873ee7219a622",
+    "pixel/SATURN/poses/pop+.txt": "44b10a446af42b7dbfae3cfd3c34f194fc4428cf79d59b036e3222c27965afe3",
+    "pixel/SATURN/poses/sw.txt": "513612b9be0a8ead20a99683abfe1d934eafb098701739bb476e7e96b79ca324",
+    "pixel/SATURN/poses/up1+.txt": "db36e736664e5149992766a90f172bcac699d9228885f39a5268a5f27cff1ad7",
+    "pixel/SATURN/poses/up2+.txt": "6a800ac7b99a494576f0443a2b2cf34660afcfc5a47e7bfba058e48431d992f7",
+    "pixel/SATURN/poses/up3+.txt": "7f44935ae97a053720f3daab437c857b1c1a842c6f7daef7581e0cbb500ffbfb"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "SATURN.png",
   "still": "SATURN-still.png",
-  "atlas_sha256": "9524089205302b1c2a2325892ef94b070a30bf961e91f207e93ad848aa755711",
+  "atlas_sha256": "a160260a895325bb0c7fec160ff49162c5f11f578243693d09933a8f8b652d90",
   "still_sha256": "215b6b2646b3f2e8dcd56f315b82880423a65f24e102f9a90b82d39c52f9e5df"
 }

@@ -3,10 +3,10 @@
  "name": "WonderSwan",
  "description": "The maker's mark comes up in three clear steps, holds, and goes",
  "region": [
-  52,
-  56,
-  30,
-  15
+  104,
+  113,
+  61,
+  28
  ],
  "still": "mark",
  "frames": [

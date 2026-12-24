@@ -1,30 +1,34 @@
-a #0b0e1b
-b #0d1122
-c #1c1e29
-d #292830
-e #352e27
-f #32333f
-g #3a3b47
-h #503828
-i #454652
-j #4a4b57
-k #545460
-l #61616e
-m #88817d
-n #878896
-o #9798a5
-p #c8bdb0
-q #c4c4d1
-r #f1e5d5
-A #f88b05
-B #e9800a
-C #d67d12
-D #b86a17
-E #89501a
-F #a35c17
-G #ca7317
-H #6a4425
-0 #2f3240  light off
-1 #5d6a80  first light
-2 #b9c6d4  lit
-3 #1e2a44  ink
+a #0a0d1b
+b #0d0f1a
+c #0c1022
+d #121423
+e #1a1c27
+f #242532
+g #292930
+h #30313d
+i #393a46
+j #454652
+k #4a4b57
+l #51515d
+m #565763
+n #5d5e6a
+o #656674
+p #888997
+q #9596a3
+r #a3a3af
+s #c4c4d1
+t #f4ebdc
+A #fa8b03
+B #f68a04
+C #f58502
+D #fa9105
+E #f98602
+F #f98d08
+G #f9930b
+H #f6910b
+I #f07e02
+J #ef8604
+K #f58c08
+u #b9c6d4  the screen
+v #5d6a80  the screen
+w #1e2a44  the screen

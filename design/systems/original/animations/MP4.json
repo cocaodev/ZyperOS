@@ -42,16 +42,16 @@
   ],
   "input_sha256": {
     "pixel/MP4/palette.txt": "88ff6b98529a415c72e10dac198886d6b262cc44dd774190b666829633212a7f",
-    "pixel/MP4/case.txt": "593cfa985569692435c1e32c4b855597d14cc0da41c68c24b62db86597378832",
-    "pixel/MP4/scene.json": "d5a97eea1d3021efce03a966934d6f067d9d93a8e63a6f33d5267ef67e55fef8",
-    "pixel/MP4/poses/move.txt": "ef7d6331d128455d8dabad221b58bb3cca62b5ab4ce0dc94bdc828b50997f7a0",
-    "pixel/MP4/poses/rest.txt": "2da4963d70c0870155b2c795580c879495514d9e15b514bf5df3472ee49a0ccd"
+    "pixel/MP4/case.txt": "19a194fbaf8983c5ee9adebeed3607a2ec3f5b49c0d3bbc56eabdd4cbc5cfd89",
+    "pixel/MP4/scene.json": "48aaf7a6904002ac7d737a4350536b25051ef5dc52085aa21e4102203aac4d41",
+    "pixel/MP4/poses/move.txt": "74937662045db78aa40cdbe7c3803262532296621a7443d89ff58b05383435b5",
+    "pixel/MP4/poses/rest.txt": "37e7ff31ba602185e366519955ab73f433d684e886bc3729ac63c07720b286ac"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "MP4.png",
   "still": "MP4-still.png",
-  "atlas_sha256": "a3f118e9a7b1dc385314f53703f51296ff5cbea5c30a4da54b1ea7ac0bf9e1c0",
-  "still_sha256": "0953c6b21c1a040d717b933110701607966f54bafeefba3c62e1fa2692e0dda0"
+  "atlas_sha256": "2e19fb0e2da21f9f0ee565a758a763c5e050835e3d0079d895d8759d8d01e811",
+  "still_sha256": "500ebae6255b1bcb9a4ff8882e9af76372d59c57d79b198e3a2adff6a4cd5dd1"
 }

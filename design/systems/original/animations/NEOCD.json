@@ -4,18 +4,18 @@
   "description": "The lid lifts on its back hinge, the disc runs down; the lid is pushed shut",
   "cell": 256,
   "cols": 8,
-  "rows": 3,
-  "unique": 21,
+  "rows": 4,
+  "unique": 26,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 21,
+  "expected_poses": 26,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    35,
+    34,
     31,
-    155,
+    156,
     191
   ],
   "frames": [
@@ -104,36 +104,52 @@
       "ms": 240
     },
     {
+      "tile": 19,
+      "ms": 180
+    },
+    {
+      "tile": 20,
+      "ms": 80
+    },
+    {
+      "tile": 21,
+      "ms": 120
+    },
+    {
+      "tile": 22,
+      "ms": 80
+    },
+    {
+      "tile": 21,
+      "ms": 80
+    },
+    {
+      "tile": 22,
+      "ms": 80
+    },
+    {
+      "tile": 23,
+      "ms": 150
+    },
+    {
+      "tile": 24,
+      "ms": 80
+    },
+    {
       "tile": 0,
       "ms": 90
     },
     {
-      "tile": 19,
+      "tile": 25,
       "ms": 110
     },
     {
       "tile": 0,
-      "ms": 80
-    },
-    {
-      "tile": 19,
-      "ms": 110
-    },
-    {
-      "tile": 0,
-      "ms": 140
-    },
-    {
-      "tile": 20,
-      "ms": 220
-    },
-    {
-      "tile": 0,
-      "ms": 470
+      "ms": 170
     }
   ],
   "still_time_ms": 0,
-  "decoded_atlas_bytes": 6291456,
+  "decoded_atlas_bytes": 8388608,
   "inputs": [
     "pixel/NEOCD/palette.txt",
     "pixel/NEOCD/case.txt",
@@ -146,9 +162,14 @@
     "pixel/NEOCD/poses/down4+.txt",
     "pixel/NEOCD/poses/down5+.txt",
     "pixel/NEOCD/poses/off.txt",
-    "pixel/NEOCD/poses/on-a.txt",
-    "pixel/NEOCD/poses/on-b.txt",
-    "pixel/NEOCD/poses/on-c.txt",
+    "pixel/NEOCD/poses/on-bomb.txt",
+    "pixel/NEOCD/poses/on-down+fire.txt",
+    "pixel/NEOCD/poses/on-fire.txt",
+    "pixel/NEOCD/poses/on-left.txt",
+    "pixel/NEOCD/poses/on-right.txt",
+    "pixel/NEOCD/poses/on-right+fire.txt",
+    "pixel/NEOCD/poses/on-up+fire.txt",
+    "pixel/NEOCD/poses/on-wing+opt.txt",
     "pixel/NEOCD/poses/open+.txt",
     "pixel/NEOCD/poses/open-a+.txt",
     "pixel/NEOCD/poses/open-b+.txt",
@@ -164,36 +185,41 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/NEOCD/palette.txt": "89c8a3f0e2a45c465ff3d3d0b231cc1ffe51182afc39a5d845ece3d5f006d882",
+    "pixel/NEOCD/palette.txt": "599e5403e6ace1d8116e1365866c6d049224c12767e5d1729c3d85aaec2373c4",
     "pixel/NEOCD/case.txt": "26ac436d3c564d76feb35dc1a16df392b9932c75b2cf97361b238ea84e66d3ad",
-    "pixel/NEOCD/scene.json": "8f13f87d2f5bef7d1b2656f3c5b861702d3661a5aa71ddbe4288804eb7b68a22",
-    "pixel/NEOCD/poses/back+.txt": "5eb52ee09f970f310d940473aa9059abd6bd9c17276627933403dd1a0fb3753a",
-    "pixel/NEOCD/poses/closed.txt": "85eaaf88bba5e7f2a6a15effea36ae0d60c8458ae18ce97ea4e9b8615dd347df",
-    "pixel/NEOCD/poses/down1+.txt": "16099aecd5941b6fbc867f54e534069c846bae916ecd93ff0026ec0c3937dfa1",
-    "pixel/NEOCD/poses/down2+.txt": "db6113a07ce1ed053f093579f69965c668641b20687fe6d0a14a63b040316a74",
-    "pixel/NEOCD/poses/down3+.txt": "1a1b9a869a70d8f492370fc25f0e5cecc4d71104d58a6c36711d5ebdcf60b4a8",
-    "pixel/NEOCD/poses/down4+.txt": "c813c862fe747c090b09adee2c4e03173f10815a7ce5f098e74f83a92bba664f",
-    "pixel/NEOCD/poses/down5+.txt": "26a46dfbf433f3e0d59810c583bcdf4c17b55847201cdc0df11938250a768c36",
-    "pixel/NEOCD/poses/off.txt": "ec2d785d605b661e481d98482f24f8909b0fe2abcb1717e998195149c9917a51",
-    "pixel/NEOCD/poses/on-a.txt": "7342d619e63d585b310ebe3830e015608e0c8440269a80d8cff24ae71c3539c1",
-    "pixel/NEOCD/poses/on-b.txt": "f472d9901e403ab39c0ac29f036d5643cec50c18ac9a1aac4b22b0c328950c90",
-    "pixel/NEOCD/poses/on-c.txt": "756df7f5b4b7a09b79595a40a8cc672128593611d1e02a8725f17a6a3bf7adda",
-    "pixel/NEOCD/poses/open+.txt": "2407e0445dc7a1d5e1767e0c1825c8ef3e680e8fcaf4606ec8ccb1f02c4f5ba4",
-    "pixel/NEOCD/poses/open-a+.txt": "c4aaa7c52f0e427d4c038d9208221b67795c005163de197cf8b347368286d1f2",
-    "pixel/NEOCD/poses/open-b+.txt": "8f42b9ce96c884d837969de390e542fef3a3855aaa9a754c89060d46e530a2aa",
-    "pixel/NEOCD/poses/over+.txt": "586616c5087616c6634bac17bc58cd94a18945b3bf2701cbf8bbf5772f5240ae",
-    "pixel/NEOCD/poses/pk.txt": "a619b271fc458a3573fd505c9fa21459edfb05159cd930e0b0773daa9b506bb5",
-    "pixel/NEOCD/poses/pk2.txt": "f8ef05b5d52138403639e2590de9eecf1b75ebd17d2b168d9fa830121f0357e5",
-    "pixel/NEOCD/poses/pop+.txt": "1e6d3b7759507ae3181ed589aad0e2a5efd8c6496bea59a25ff4d2c8d71a155f",
-    "pixel/NEOCD/poses/up1+.txt": "0af373b1a02312f4df58c90433824bec44bc155d5331dd1494ffdff934075176",
-    "pixel/NEOCD/poses/up2+.txt": "31db3e8ca77dbf464d66d2c8664078c88bc9eeb537da65821c1d297bd22f3703",
-    "pixel/NEOCD/poses/up3+.txt": "13c4cc6450b8adaea8756dd9551c541780dcddf41218959cb9056fcbacc93183"
+    "pixel/NEOCD/scene.json": "34efa9131ca46182a614f34f296b64f1a546899fa3cdd9f6f158a667b2d3e4c8",
+    "pixel/NEOCD/poses/back+.txt": "c0d76eae8912768169d59e25cb63d5d7cf6f82c8ad68b888a3b54f741d3c67c5",
+    "pixel/NEOCD/poses/closed.txt": "402ced57aea1027fea9429b27f05e370e41aceca55c7527bfc2a897f7843af93",
+    "pixel/NEOCD/poses/down1+.txt": "28e4d252b93b2374f07b0f22d32528a6fd5486ca7a5600c9e959ff2ab361db1d",
+    "pixel/NEOCD/poses/down2+.txt": "3df42e0d4382d43e7e553688e9855d68024f7aa10b35b37fc2361f4fb4830a95",
+    "pixel/NEOCD/poses/down3+.txt": "328d6d507e1edd59cecc60d874d80e4006bb4000ae9b16fe936526954c43d9d0",
+    "pixel/NEOCD/poses/down4+.txt": "1438a7670cc5bc58d9450740bf0be3cf8a4365a0660f3f1d4addb7e01dbb61c9",
+    "pixel/NEOCD/poses/down5+.txt": "0abfe87891482902611f9e8fb2178bf26850630b1edd1f74c65d0f555d5c9292",
+    "pixel/NEOCD/poses/off.txt": "285c0fc9ee3a2feaf09906d464c985ca19949950390384948a3c6a5ad314385b",
+    "pixel/NEOCD/poses/on-bomb.txt": "f71121ea68b0a6d32bd9cc24c863e9545bf3d4643a0c4a164329547b284a7e1d",
+    "pixel/NEOCD/poses/on-down+fire.txt": "6c42921940e364c05bb5bb82cf59002ce99a6bd2db43e5894dc28a027c87d0b2",
+    "pixel/NEOCD/poses/on-fire.txt": "54ffd1f1a1e67b43441327e3c8242b684845f9f9825cb9d5b07f02d430fc10c7",
+    "pixel/NEOCD/poses/on-left.txt": "cdd1791add2fcbe073488891e7cb7b897930c67c3eeec36a61bb8f5e372f6d8a",
+    "pixel/NEOCD/poses/on-right.txt": "6ba270c7bc2f71046d9cd6481e795f994d5f501f98562b18b812dce2cee8522d",
+    "pixel/NEOCD/poses/on-right+fire.txt": "5cceaf179161b72f30d28ee0d0ecb3e2ac04cb7639b988239f05fc1c527c04b7",
+    "pixel/NEOCD/poses/on-up+fire.txt": "f0edd4d7fd56b2609454536b77e7a34fe90c41d9f11fa973eedb2d6dd41e1983",
+    "pixel/NEOCD/poses/on-wing+opt.txt": "65fea0c051f29c734b9635473d129eeb427d853a435da2e19d5785e6a0e6967b",
+    "pixel/NEOCD/poses/open+.txt": "9d5a0e74b5a288f9be59118719e43bd08b9cdc136779b1502009b2ebf3c7e7b5",
+    "pixel/NEOCD/poses/open-a+.txt": "db4b45cb503e9cef6d2d17c8d55275f71dd6abf318a69b03572059930daa93f2",
+    "pixel/NEOCD/poses/open-b+.txt": "6fc6a7744705078b9c2f42420d3fe64a645200aabbf7fca43a54463ec7bb7a3e",
+    "pixel/NEOCD/poses/over+.txt": "1e4fc441ccdf5e306572d1f23a828a7f82171c8a26b58b6b86df12c558d3c8c6",
+    "pixel/NEOCD/poses/pk.txt": "37b2b0ddd23816b53c7a9d24d8a85d2cca31c831a0187db5502bc9057f8ccb00",
+    "pixel/NEOCD/poses/pk2.txt": "3b6a38c2a2e48b8ef3eec13517eac608932be57ff395c06bf30a4dfdc14735eb",
+    "pixel/NEOCD/poses/pop+.txt": "ca6555ca23b16b752cd7bff2739c4ace6e1cadbd2b363e7dc8bbb8d5524ecd06",
+    "pixel/NEOCD/poses/up1+.txt": "1ec5f3d5c8c9a9b57e0faee3388d212931db3ce6bbf7ba7bb09b02542c675ea6",
+    "pixel/NEOCD/poses/up2+.txt": "a9a2144b9c545553c39926d1b207cb9024f86b058a5466d02c4a0c98726be14a",
+    "pixel/NEOCD/poses/up3+.txt": "8f1d30773579ffd0b0ad006e0beb113b67ea4a7619b964f8f68ab6e37514db83"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "NEOCD.png",
   "still": "NEOCD-still.png",
-  "atlas_sha256": "e23e28a67d8e5bec36a1890317f0d7b232eb0e5f849d628ef43d9056705c8f2e",
+  "atlas_sha256": "34d1265e09e97591d37cc21b25a9a959e0e85014e25b2e2ca56e8f93aab8a70a",
   "still_sha256": "948bd475d760bf198248604997fe2cc482828b95e8cdd6d4e6736692873b379a"
 }

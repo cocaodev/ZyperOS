@@ -11,11 +11,11 @@
   "static": false,
   "expected_poses": 8,
   "pixel": true,
-  "grid": 128,
+  "grid": 256,
   "motion_bounds": [
     94,
-    66,
-    68,
+    65,
+    67,
     84
   ],
   "frames": [
@@ -87,23 +87,23 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/VECTREX/palette.txt": "16c613572ab2701a61dd653246eaed5e028076ebe7a92d615178df75be5bfb1a",
-    "pixel/VECTREX/case.txt": "9546d05c7544226911d452fa62e91a34d51477d74e459e915d2dfb44a56a36fe",
-    "pixel/VECTREX/scene.json": "39fa88ae6877cef433b9e40b09769b24a213edec36fed4d07e1601663f30c26c",
-    "pixel/VECTREX/poses/blank.txt": "ecf1ce8f096da24355290245231f7ffaa98e0f3737b513e1145221959447216d",
-    "pixel/VECTREX/poses/border.txt": "d740125c08100907bfd3e2ef41052042e30686dae9a158406a9405c958f342c1",
-    "pixel/VECTREX/poses/g1.txt": "2cd467eb973674fcf8462197c03953ceb5a848f64898353d07c7999a08fa855c",
-    "pixel/VECTREX/poses/g2.txt": "464c94f9fa976b75af12cbce0bf04debfa41c2406fdc8bba15f5b2f66df8d08b",
-    "pixel/VECTREX/poses/g3.txt": "9b666a907d0991b498e7a7129377bce7340a8dfb8b52b57319a4c853757b95a0",
-    "pixel/VECTREX/poses/g4.txt": "a842b6d583af89a425a2404f9cf69e64d186dd92b10d86695e50acf9b1eaae84",
-    "pixel/VECTREX/poses/title.txt": "afe8c6627b7d7ff735e8c45eca99843cfd623e4ecc11aefde8405c6cba6fa51b",
-    "pixel/VECTREX/poses/title2.txt": "7211c21be18160e42560eb13fe564ec14088b7863b94421ecd2996157dae86a7"
+    "pixel/VECTREX/palette.txt": "f0089ce53b4b3eafaf9c703fe7ffde5c66c4838ef5c22dbd5746fc2fae0862d9",
+    "pixel/VECTREX/case.txt": "812aa83080c2512a80a59bc74351eb63d2545b51f9e436178a0fc2cf4522df3c",
+    "pixel/VECTREX/scene.json": "58d7fee7be4a7aa85176e0249d438224fe73e8a7ae803eebe49a0bd3e4167f9d",
+    "pixel/VECTREX/poses/blank.txt": "8b1b7b87f1e48842ec1928ea30fb777501bcc5aa2a865c8e91bc20a569b91917",
+    "pixel/VECTREX/poses/border.txt": "819c3577d15f590d9fc0708f5b56456e1d1d0ca3dee914c8ed2ed5485bfc9792",
+    "pixel/VECTREX/poses/g1.txt": "9582d6b198db814a8c2499c3074df1a435feacbae0532f01fc744d29200ceab0",
+    "pixel/VECTREX/poses/g2.txt": "32f032be03511f9c5e6914b87dafb1f14cb9e77e3f517ffd7ab066df153a0095",
+    "pixel/VECTREX/poses/g3.txt": "e778f221907ea49503c3757391a6d3bd2b8b40324df9ed22ec8e59fe4ea7d59b",
+    "pixel/VECTREX/poses/g4.txt": "c99aa60460ab854ea3e6af9f460cf6356eaecbe88f370e64541cfcfacd611516",
+    "pixel/VECTREX/poses/title.txt": "8a09b7d7d9ca0f6a9d98de7f73844d811c50fb05ab3cc19b33d029b425ff1f1d",
+    "pixel/VECTREX/poses/title2.txt": "5b5b4162e62c948ab19656cfe5fa644126854a1c72adab278667ea6a6bdf01a7"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "VECTREX.png",
   "still": "VECTREX-still.png",
-  "atlas_sha256": "e00a4102b6bdcc8c89340b6e4c060bbae1c53df996edadce45017a3445a7fd13",
-  "still_sha256": "eaf8aea65722dc4e8ce131a44b4e509ad233b25109b6597745713430e78c50f8"
+  "atlas_sha256": "34c8823a0d41c040a02c5743f7fdc09729cac421fddb97a490d50fc4bffd0dab",
+  "still_sha256": "1fd88ed678efae7a8d2eb2f5e392c3c2fc96be700245f2fd77c07fe07653c160"
 }

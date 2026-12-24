@@ -3,10 +3,10 @@
  "name": "Virtual Boy",
  "description": "The Game Pak is pulled out of the slot under the visor, put back and pushed home; the power switch on the controller",
  "region": [
-  43,
+  42,
   113,
-  94,
-  85
+  95,
+  87
  ],
  "still": "seated",
  "frames": [
@@ -95,60 +95,56 @@
    200
   ],
   [
-   "on-a",
-   240
+   "on-lup",
+   520
   ],
   [
-   "seated",
-   90
-  ],
-  [
-   "on-b",
-   110
-  ],
-  [
-   "seated",
-   80
-  ],
-  [
-   "on-b",
-   110
-  ],
-  [
-   "seated",
+   "on-lup+rright",
    140
   ],
   [
-   "on-c",
-   220
+   "on-lup",
+   90
   ],
   [
-   "seated",
-   200
+   "on-lup+rright",
+   140
   ],
   [
-   "on-a",
-   200
+   "on-lright",
+   300
   ],
   [
-   "seated",
-   100
+   "on-lright+rdown",
+   420
   ],
   [
-   "on-c",
+   "on-lright+keya",
    110
   ],
   [
-   "seated",
+   "on-lright",
    80
   ],
   [
-   "on-c",
+   "on-lright+keya",
    110
   ],
   [
+   "on-keyb",
+   320
+  ],
+  [
    "seated",
-   1100
+   200
+  ],
+  [
+   "on-start",
+   160
+  ],
+  [
+   "seated",
+   300
   ]
  ]
 }

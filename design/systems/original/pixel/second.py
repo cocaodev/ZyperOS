@@ -31,6 +31,7 @@ def extra(d, P, case, moves):
     """KEY/play.txt: the console's own keys and what its player does. Lines:
       cap NAME x0 y0 x1 y1 [depth=1] [wide=1] [spread=26] [color=0]   a key that goes down (the key under the middle of the box; wide: all the box)
       lean NAME x0 y0 x1 y1 N        a stick that leans N cells at its top (the last row of the box is its foot)
+      nudge NAME x0 y0 x1 y1 DX DY   a stick seen from above: its cap moves DX, DY cells inside its ring (the box holds the ring)
       phrase NAME MS NAME MS ...     the play, in order; rest is the still; A+B is two movements at a time. More phrase lines go on.
     -> the phrase, or None"""
     path = os.path.join(d, 'play.txt'); phrase = []
@@ -41,9 +42,14 @@ def extra(d, P, case, moves):
         nums = [int(v) for v in t[2:] if v.lstrip('-').isdigit()]; kw = {k: int(v) for k, v in (w.split('=') for w in t[2:] if '=' in w)}
         if t[0] == 'cap': moves[t[1]] = [P.cap(case, tuple(nums[:4]), **kw)]
         elif t[0] == 'lean': moves[t[1]] = [stick(case, tuple(nums[:4]), nums[4])]
+        elif t[0] == 'nudge': moves[t[1]] = [acts.nudge(case, P.pal, tuple(nums[:4]), nums[4], nums[5])]
         elif t[0] == 'phrase': phrase += [(t[i], int(t[i + 1])) for i in range(1, len(t), 2)]
         else: raise SystemExit('play.txt: ' + line)
     return phrase or None
+def played(d, P, case, m, default, pre=''):
+    """-> the play (play.txt's phrase, or the default) and its poses, for a console that composes its own loop."""
+    play = extra(d, P, case, m) or default
+    return [('rest' if n == 'rest' else pre + n, ms) for n, ms in play], {pre + n: sum((m[p] for p in n.split('+')), []) for n, _ in play if n != 'rest'}
 # ---- the console's own controls: power off, the game out and in, power on with its light, then play ----
 LONG = [('a', 240), ('rest', 90), ('b', 110), ('rest', 80), ('b', 110), ('rest', 140), ('c', 220), ('rest', 200), ('a', 200), ('rest', 100), ('c', 110), ('rest', 80), ('c', 110)]
 PADS = [LONG, LONG[:7], [('a', 200), ('rest', 80), ('b', 110), ('rest', 80), ('b', 110), ('rest', 110), ('c', 200)], [('a', 200), ('rest', 80), ('b', 110), ('rest', 90), ('c', 180)]]
@@ -74,7 +80,10 @@ def power(d, moves, play=None, sw_on=None, sw_off=None, key=None, lamp=None, dar
     off = [f for f in (sw_off, dark) if f]; on = [f for f in (sw_on, lamp) if f]; poses = {}; pre = []; post = []
     if off:
         if key: pre.append(('pk', 110)); poses['pk'] = [key]
-        elif sw_off and dark: pre.append(('offsw', 80)); poses['offsw'] = [sw_off]            # the light is still on for a moment
+        elif sw_off and dark:
+            if half: pre.append(('halfon', 50)); poses['halfon'] = [half]                      # the knob on its way
+            pre.append(('offsw', 80)); poses['offsw'] = [sw_off]                              # the light is still on for a moment
+        elif sw_off and half: pre.append(('half', 50)); poses['half'] = [half]
         pre.append(('off', 150)); poses['off'] = off
     if key and not off: pre.append(('pk', 110)); poses['pk'] = [key]                          # no light to show it: the key alone says that power goes off
     for n, ms in first: pre.append(('first-' + n, ms)); poses['first-' + n] = off + moves[n]
@@ -121,21 +130,20 @@ def segacd(d, P, case):
     ready = lambda g: acts.fill(g, (145, 157, 151, 162), green); access = lambda g: acts.fill(g, (187, 157, 190, 162), red)
     led = P.lamp(case, (154, 99, 162, 106), '#ff4a44', 'light, on', sat=20, inner=True)
     acts.bake(d, [ready, led])                                                                # it is on, as it is when one plays: READY and the power light are lit
-    poses = {'reset': m['reset'], 'read': [access]}; poses.update({n: m[n] for n in 'abc'})
-    post = [('rest', 180), ('read', 90), ('rest', 70), ('read', 90), ('rest', 110), ('read', 320), ('rest', 220)] + PADS[2]
+    play, poses = played(d, P, case, m, PADS[2]); poses.update({'reset': m['reset'], 'read': [access]})
+    post = [('rest', 180), ('read', 90), ('rest', 70), ('read', 90), ('rest', 110), ('read', 320), ('rest', 220)] + play
     acts.compose(d, pre=[('reset', 130), ('rest', 110)], post=post, poses=poses)
 def _3do(d, P, case):
     m = dict(a=[P.key(case, (48, 179, 57, 187))], b=[P.key(case, (114, 177, 125, 188))], c=[P.key(case, (126, 173, 137, 184))])
     key = P.key(case, (142, 122, 153, 130)); dx, dy = -21, 16                                  # the key is on the tray's own front: it goes out with it
     def moved(g):
         for (x, y) in key.cells: g[y + dy][x + dx] = P.darker(g[y + dy][x + dx])
-    poses = {'key': [key]}; poses.update({'play-' + n: f for n, f in m.items()})
-    post = [('rest' if n == 'rest' else 'play-' + n, ms) for n, ms in PADS[1]]
+    post, poses = played(d, P, case, m, PADS[1], 'play-'); poses['key'] = [key]
     acts.compose(d, pre=[('key', 130)], post=post, poses=poses, cut={'new': (130, [moved])})
 def nes(d, P, case):
     m = dict(a=[K(P, case, (25, 102, 29, 105))], b=[K(P, case, (58, 102, 63, 107))], c=[K(P, case, (50, 102, 55, 107))], reset=[P.cap(case, (93, 143, 117, 153), wide=True)])
-    seq = [('rest', 200), ('reset', 120), ('rest', 180)] + PADS[2]
-    acts.compose(d, post=seq, poses=m)
+    play, poses = played(d, P, case, m, PADS[2]); poses['reset'] = m['reset']
+    acts.compose(d, post=[('rest', 200), ('reset', 120), ('rest', 180)] + play, poses=poses)
 def n64(d, P, case):
     m = dict(a=[K(P, case, (22, 86, 25, 89))], b=[K(P, case, (49, 90, 53, 93))], c=[K(P, case, (45, 85, 48, 90))], reset=[P.cap(case, (181, 83, 202, 99))]); box = (130, 128, 148, 140)
     def fwd(g):                                                                               # the power switch toward the front: its cells go 3 rows down and 2 left in their well
@@ -162,12 +170,12 @@ def snes(d, P, case):
     power(d, m, sw_on=slid((84, 131, 131, 150)), first=[('eject', 130)], mid={'l1': m['eject'], 'l2': m['eject']}, after_on=[('reset', 130), ('rest', 140)])
 def _gen(d, P, case, m, box, dx, col, led, reset):
     m = dict(m, reset=[P.cap(case, reset)])
-    power(d, m, sw_off=acts.slide(case, box, dx, col=col), lamp=P.lamp(case, led, '#ff5a50', 'power light, bright', sat=20, inner=True), dark=P.lamp(case, led, '#3a1820', 'power light, off', sat=20, inner=True),
+    power(d, m, sw_off=acts.slide(case, box, dx, col=col), half=acts.slide(case, box, dx // 2, col=col), lamp=P.lamp(case, led, '#ff5a50', 'power light, bright', sat=20, inner=True), dark=P.lamp(case, led, '#3a1820', 'power light, off', sat=20, inner=True),
           after_on=[('reset', 120), ('rest', 140)])
 def genesis(d, P, case):
-    _gen(d, P, case, dict(a=[K(P, case, (30, 103, 33, 106))], b=[K(P, case, (61, 98, 66, 103))], c=[K(P, case, (55, 102, 60, 106))]), (76, 122, 92, 127), 4, 94, (151, 129, 161, 139), (74, 138, 96, 148))
+    _gen(d, P, case, dict(a=[K(P, case, (30, 103, 33, 106))], b=[K(P, case, (61, 98, 66, 103))], c=[K(P, case, (55, 102, 60, 106))]), (75, 122, 84, 126), 13, 74, (151, 129, 161, 139), (74, 138, 96, 148))
 def _32x(d, P, case):
-    _gen(d, P, case, dict(a=[K(P, case, (24, 103, 28, 106))], b=[K(P, case, (55, 97, 60, 103))], c=[P.key(case, (96, 200, 110, 214), look=3)]), (68, 129, 83, 134), 3, 84, (146, 134, 155, 143), (62, 137, 85, 149))
+    _gen(d, P, case, dict(a=[K(P, case, (24, 103, 28, 106))], b=[K(P, case, (55, 97, 60, 103))], c=[P.key(case, (96, 200, 110, 214), look=3)]), (68, 129, 77, 134), 10, 86, (146, 134, 155, 143), (62, 137, 85, 149))
 def sms(d, P, case):
     box = (38, 200, 49, 221); cnt = {}
     for y in range(box[1], box[3]):
@@ -183,14 +191,17 @@ def sms(d, P, case):
     power(d, m, play=play, key=P.cap(case, (31, 157, 54, 168)), lamp=tint('#ff6a6a', 'power light, bright'), dark=tint('#6a1e2a', 'power light, off'))
 def neogeo(d, P, case):
     box = BOX['NEOGEO']; L, R = stick(case, box, -6), stick(case, box, 6); A, B = K(P, case, (47, 98, 53, 102)), K(P, case, (52, 93, 58, 97))
-    def on(g):                                                                                # the power switch at its other end
-        for y in range(141, 147):
-            knob = case[y][51:63]
-            for x in range(51, 58): g[y][x] = case[y][65 + x - 51]
-            g[y][58] = g[y][59] = 'a'
-            for i, ch in enumerate(knob): g[y][60 + i] = ch
+    def at(s):                                                                                # the power switch's knob s cells along its track (9 = on)
+        def fn(g):
+            for y in range(141, 147):
+                knob = case[y][51:63]; floor = case[y][68]
+                for x in range(51, 72): g[y][x] = floor if (x <= 51 + s - 3 or x >= 63 + s + 2) else 'a'
+                if s == 9:
+                    for x in range(51, 58): g[y][x] = case[y][65 + x - 51]
+                for i, ch in enumerate(knob): g[y][51 + s + i] = ch
+        return fn
     m = {'left': [L], 'right': [R], 'right-a': [R, A], 'key-b': [B], 'reset': [P.cap(case, (73, 102, 88, 111))]}
-    power(d, m, play=STICK[:8], sw_on=on, after_on=[('reset', 120), ('rest', 140)])
+    power(d, m, play=STICK[:8], sw_on=at(9), half=at(4), after_on=[('reset', 120), ('rest', 140)])
 def coleco(d, P, case):
     m = dict(a=[K(P, case, (24, 89, 28, 93))], b=[K(P, case, (20, 95, 24, 98))], c=[K(P, case, (21, 100, 25, 103))], reset=[P.cap(case, (207, 100, 220, 113))])
     power(d, m, sw_on=acts.slide(case, (137, 108, 145, 113), 0, -5), after_on=[('reset', 130), ('rest', 140)])

@@ -3,9 +3,9 @@
  "name": "Neo Geo CD",
  "description": "The lid lifts on its back hinge, the disc runs down; the lid is pushed shut",
  "region": [
-  35,
+  34,
   31,
-  155,
+  156,
   191
  ],
  "still": "closed",
@@ -91,36 +91,52 @@
    200
   ],
   [
-   "on-a",
+   "on-up+fire",
    240
+  ],
+  [
+   "on-down+fire",
+   180
+  ],
+  [
+   "on-fire",
+   80
+  ],
+  [
+   "on-right",
+   120
+  ],
+  [
+   "on-right+fire",
+   80
+  ],
+  [
+   "on-right",
+   80
+  ],
+  [
+   "on-right+fire",
+   80
+  ],
+  [
+   "on-left",
+   150
+  ],
+  [
+   "on-bomb",
+   80
   ],
   [
    "closed",
    90
   ],
   [
-   "on-b",
+   "on-wing+opt",
    110
   ],
   [
    "closed",
-   80
-  ],
-  [
-   "on-b",
-   110
-  ],
-  [
-   "closed",
-   140
-  ],
-  [
-   "on-c",
-   220
-  ],
-  [
-   "closed",
-   470
+   170
   ]
  ]
 }

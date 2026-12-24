@@ -780,3 +780,10 @@ rect 136 164 138 166 a
 cell 135 164 a
 # pad: one tone per face
 row 154 160 175 d
+# the power switch: a short knob with travel; at the left over ON, 13 cells to the right over OFF
+rect 74 122 98 126 a
+col 75 122 126 l
+rect 76 122 78 126 j
+rect 78 122 80 126 d
+rect 80 122 82 126 b
+rect 82 122 84 126 K

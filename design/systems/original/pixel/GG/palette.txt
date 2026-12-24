@@ -1,30 +1,37 @@
-a #0d0f18
-b #101222
-c #171824
-d #292836
-e #363644
-f #444555
-g #4b4c5d
-h #545363
-i #575458
-j #5d5c6b
-k #706f83
-l #858192
-m #9996a8
-n #aaa8a2
-o #aea8b9
-p #cdcdd4
-q #ede4d6
-r #f3efe5
-A #1878f3
-B #0a59c1
-C #90c2fc
-D #0b9154
-E #b4393d
-F #e13c3f
-G #175a41
-H #0b3f8a
-0 #333747  tube off
-1 #6c7896  tube, first light
-2 #c7d4e6  tube lit
-3 #2f55c8  word
+a #0b0c15
+b #0e101c
+c #0f1121
+d #131423
+e #171824
+f #1c1d2c
+g #292836
+h #363644
+i #444557
+j #4b4b5d
+k #545363
+l #5b5a6a
+m #626170
+n #79778a
+o #868496
+p #9b97a9
+q #aea9ba
+r #cdcdd4
+s #f5eee1
+t #f6f3ec
+A #1777f4
+B #0a5bc4
+C #92c2fc
+D #0752b7
+E #e13d40
+F #0b9455
+G #0e73f3
+H #308cf9
+I #2380f8
+J #0b8c52
+K #0d61d3
+L #9fcafc
+M #126de4
+N #0a4ca4
+u #6c7896  the screen
+v #c7d4e6  the screen
+w #2f55c8  the screen

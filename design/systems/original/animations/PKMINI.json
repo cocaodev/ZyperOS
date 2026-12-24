@@ -11,12 +11,12 @@
   "static": false,
   "expected_poses": 5,
   "pixel": true,
-  "grid": 128,
+  "grid": 256,
   "motion_bounds": [
-    98,
-    92,
-    60,
-    34
+    99,
+    93,
+    58,
+    33
   ],
   "frames": [
     {
@@ -64,20 +64,20 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/PKMINI/palette.txt": "05ad18a62ba73706234e7199c81492354ef92c1ab469fea85629705598d3b713",
-    "pixel/PKMINI/case.txt": "d7c46ada35154af469c1c9b91e35ea4c6df191101e151baa1b3d6b85db94ed45",
-    "pixel/PKMINI/scene.json": "0f40202803eb3afbb7d1d97ad292fde09a2518304b6456d0d2e4f55c93225c72",
-    "pixel/PKMINI/poses/blank.txt": "4aabc31fb52948f4e721d7f8a2bc1ee0b7ea6b057ce4838a03b478d64cbda4a3",
-    "pixel/PKMINI/poses/full.txt": "b2e5b0740965de652c9dc598806ff6df41ae41097569ba9649af0aa86e267aec",
-    "pixel/PKMINI/poses/r1.txt": "5b7dbaefd44bf557f73f9762b1c449cf3700e97fcc2cb2f69598d2987738f53b",
-    "pixel/PKMINI/poses/r2.txt": "220ad953dc21c8ced2217d8132ca3ec523064b45c12865b673cc8ce8162f70ad",
-    "pixel/PKMINI/poses/word.txt": "f766e6414d199890bee68a09b6c2889ddd6fcc3bf6412f8b5c6b7238c14ca13e"
+    "pixel/PKMINI/palette.txt": "f2175dc7f7b3941fbd721da5a3f390898f2e4f305186aa4011ecf7fff8d8b5c6",
+    "pixel/PKMINI/case.txt": "e2ad538eefdac9fbdd98b1c1899db604d43e08cef85f2c6a4e95757349c90273",
+    "pixel/PKMINI/scene.json": "9614c7593fbf33f7332fc7514ef2a12bff81f101ac583986449cadea754feef1",
+    "pixel/PKMINI/poses/blank.txt": "28d0925dea5583c416487b357bf6ace46d97918d71f4f87eadf2970a85a83361",
+    "pixel/PKMINI/poses/full.txt": "adcd4f4a0e1e7fc45d40b5eae13205f7b457c3674d246d39cae7b79a907c8eb2",
+    "pixel/PKMINI/poses/r1.txt": "20a2d0f0054908c708507b2ea56d6b939058ec4b76af990914b3d0ed587caafa",
+    "pixel/PKMINI/poses/r2.txt": "fec26c9911cce65b54aea2782b346ee73f92b6009fe98b751c2547b35f008e78",
+    "pixel/PKMINI/poses/word.txt": "8a7b400e576d03dfb7df7732255a461b9835b09afd480c1e2f89767fbd194cde"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PKMINI.png",
   "still": "PKMINI-still.png",
-  "atlas_sha256": "20c334bf422e9263997642f5975904e99ec7edb66ba39cc5dc8aa3c163ccf1a5",
-  "still_sha256": "7cf34a6df06bdbd1ed0e52698c1d13c1fbabeef78c29b47947adfc30b549319c"
+  "atlas_sha256": "6ddebae2bddfc021ba9e507a608da0265d325024270964cf15c40d46cd6862d3",
+  "still_sha256": "34cf0b7840f99cdb10f88d516b1f98c5f2c1ca434d922ebc0d14e0c679e6b4be"
 }

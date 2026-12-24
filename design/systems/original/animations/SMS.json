@@ -227,10 +227,10 @@
     "pixel/SMS/poses/l4+.txt": "55d19f965ca65269682a02a2709a42ffaa3431e36e2f08cf85b982f55d7598dd",
     "pixel/SMS/poses/l5+.txt": "1423482a0922ff2922a900d8076b58a10fe1d6a752289d70ead64a941d8e7150",
     "pixel/SMS/poses/off.txt": "5b5812e2c38960b2301c0d95c54d79fd96707ac92733fdc59c2963a4227cc46a",
-    "pixel/SMS/poses/on-pad.txt": "a475c085406a4af68c1650dac712d68447d809593156325316cb8c08f4379818",
-    "pixel/SMS/poses/on-pad+jump.txt": "866f4abfb964c9dd25b6fc795aee23bb8cfe1e644bfddae01a58e56dc7a1fea8",
+    "pixel/SMS/poses/on-pad.txt": "da92875390811ca53d7466281390f5ce272f317c5555908a77fd9287c8bdeb80",
+    "pixel/SMS/poses/on-pad+jump.txt": "91a583a6c017f720c7d792e5c08cec82c9dcf39b13dd41fe18b571db33c4100b",
     "pixel/SMS/poses/on-pause.txt": "cc9e3dce3375a7598ea09da8e1b9ca38eaf0392b11c0f308f19e522b63fdccd5",
-    "pixel/SMS/poses/on-punch.txt": "8e9a9ea18acce5750fb3cf1de89c6eebbe4c33cde7c97553ffb4b3f817a35ef3",
+    "pixel/SMS/poses/on-punch.txt": "096209a72926eff5f29cf7fac01fd6e7b26f0fa633a164d2c2eba3eb33cb886f",
     "pixel/SMS/poses/pk.txt": "76caa0af31fe467388aff10a40d14a4fd1a80959d227a45323dbd2cd25dd3a94",
     "pixel/SMS/poses/pk2.txt": "e725ce66667021141477ab106b93eb214a98cbe4e5fb374edcd097f32c14298c",
     "pixel/SMS/poses/seated.txt": "c86b0035cdf0d46f856a54f7c6dbbcc5fd2aec789abd695820101709d4ae4ac5"
@@ -240,6 +240,6 @@
   },
   "atlas": "SMS.png",
   "still": "SMS-still.png",
-  "atlas_sha256": "603791e133d4a695143ef8a0fe9fc5127c1ee7f4785863da7473c1424ce378e7",
+  "atlas_sha256": "6f31213808913a4f72ee2f69e02e104885f18874ee1ec6f7999094c4a8de2bea",
   "still_sha256": "713975683c6ea656b0a25cd96c77228504090a314846f561a6c98d0dccb693ea"
 }

@@ -5,18 +5,18 @@
   "cell": 256,
   "cols": 8,
   "rows": 3,
-  "unique": 18,
+  "unique": 22,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 18,
+  "expected_poses": 22,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    43,
+    42,
     113,
-    94,
-    85
+    95,
+    87
   ],
   "frames": [
     {
@@ -105,59 +105,55 @@
     },
     {
       "tile": 15,
-      "ms": 240
+      "ms": 520
     },
     {
-      "tile": 0,
+      "tile": 16,
+      "ms": 140
+    },
+    {
+      "tile": 15,
       "ms": 90
     },
     {
       "tile": 16,
-      "ms": 110
-    },
-    {
-      "tile": 0,
-      "ms": 80
-    },
-    {
-      "tile": 16,
-      "ms": 110
-    },
-    {
-      "tile": 0,
       "ms": 140
     },
     {
       "tile": 17,
-      "ms": 220
+      "ms": 300
     },
     {
-      "tile": 0,
-      "ms": 200
+      "tile": 18,
+      "ms": 420
     },
     {
-      "tile": 15,
-      "ms": 200
-    },
-    {
-      "tile": 0,
-      "ms": 100
-    },
-    {
-      "tile": 17,
+      "tile": 19,
       "ms": 110
     },
     {
-      "tile": 0,
+      "tile": 17,
       "ms": 80
     },
     {
-      "tile": 17,
+      "tile": 19,
       "ms": 110
     },
     {
+      "tile": 20,
+      "ms": 320
+    },
+    {
       "tile": 0,
-      "ms": 1100
+      "ms": 200
+    },
+    {
+      "tile": 21,
+      "ms": 160
+    },
+    {
+      "tile": 0,
+      "ms": 300
     }
   ],
   "still_time_ms": 0,
@@ -180,42 +176,50 @@
     "pixel/VB/poses/l5+.txt",
     "pixel/VB/poses/l6+.txt",
     "pixel/VB/poses/off.txt",
-    "pixel/VB/poses/on-a.txt",
-    "pixel/VB/poses/on-b.txt",
-    "pixel/VB/poses/on-c.txt",
+    "pixel/VB/poses/on-keyb.txt",
+    "pixel/VB/poses/on-lright.txt",
+    "pixel/VB/poses/on-lright+keya.txt",
+    "pixel/VB/poses/on-lright+rdown.txt",
+    "pixel/VB/poses/on-lup.txt",
+    "pixel/VB/poses/on-lup+rright.txt",
+    "pixel/VB/poses/on-start.txt",
     "pixel/VB/poses/seated.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/VB/palette.txt": "94648bb84e9debcbe1293d2bbc8595923b3a92c5defdf5d8ec64bfe401ab9685",
+    "pixel/VB/palette.txt": "2f5452f98fddfd02d609641618b1afedac2c564ccb58110c1e813be5d857c149",
     "pixel/VB/case.txt": "6a0ea93b1f4038703198887131a34c87caec130f64b268f5e15edf3d7aca4262",
-    "pixel/VB/scene.json": "cd0360079718728ec8969ddd1faf9099f9ce61f1d5850157f259b8d64188a791",
-    "pixel/VB/poses/deep+.txt": "0f4ba42fc1551824a6d238f904112b2b18abc9a604e745bfb46e2b1c5a634834",
-    "pixel/VB/poses/l1+.txt": "20b6ef427e40541dd7944c3a25a312fc55bf386a3718f0ea65fb1afe6946c62b",
-    "pixel/VB/poses/l12+.txt": "feb9c0f3b44f1d86b44d6e80a206eaad8664db5c00d8b48c516524ad6408ed5b",
-    "pixel/VB/poses/l17+.txt": "95e1488ffb25909fe68ef442bae1a4ba977f2625857773337350284ff9a571f5",
-    "pixel/VB/poses/l18+.txt": "56ee7c24ecc0db954c1a7bedf6893a6b491b784dd8411a03270522811e44b35f",
-    "pixel/VB/poses/l19+.txt": "d9f22120ce0544197553151ac22fb717e56718b3d6d86bd6f222536e7b47966d",
-    "pixel/VB/poses/l2+.txt": "7f5eaf6ddba50b61f149587cf7264deb743e49de45667cb5f3f325318767ef5b",
-    "pixel/VB/poses/l20+.txt": "1ce8931ab6f86cbe11524652ee8fba24f91d6bc936c5add7c95d748b2f6abe20",
-    "pixel/VB/poses/l21+.txt": "7f3dd298b5b17121b1c96171cce83d1aaa877428c5b3258e5e32054177a87ff0",
-    "pixel/VB/poses/l3+.txt": "c59b09ac2e8a7acf673d25ff9d1cfa4bab160597af49d8cd98a8a5551a22f824",
-    "pixel/VB/poses/l4+.txt": "909de59ce80bb4ba56f22d047f187ab83567cad93376810ed7f8ac9ab1852aeb",
-    "pixel/VB/poses/l5+.txt": "419f48a3f58637352f539a6151306c8125f967c798d1cdd2367d985f128288be",
-    "pixel/VB/poses/l6+.txt": "3e4d92aca71efbd45c99c082dfec98e4c184015cfec886b27eb59bdebaaa20a2",
-    "pixel/VB/poses/off.txt": "202661d2229b9459ebe009a45254a4cd981ebe3bab556f0c244659334f7c5354",
-    "pixel/VB/poses/on-a.txt": "f6f0dc8c7b528b8a0250d3db3453723c2ae3c6530ed2c6a023d14875a44d4e7f",
-    "pixel/VB/poses/on-b.txt": "6d3b4042aac1df77127756eaefa5c8bf1274af3ce6e8594835eff0869977140f",
-    "pixel/VB/poses/on-c.txt": "215e6cc8406663d576458967ac8019120d18221a1be7602e78d9e88d3232884a",
-    "pixel/VB/poses/seated.txt": "04fb118949db03052e4ef76a178f68aff4eeebdc16bd3ab005882d8fb47afe33"
+    "pixel/VB/scene.json": "f310874485bc08fc364d3bcc3b5ae10c0640bcf278b69c8cb95cb2a296bf2c88",
+    "pixel/VB/poses/deep+.txt": "93a50d9a3f16dd1de6be05022c83696e4bcc95a308dd4f7affad491cdf1befab",
+    "pixel/VB/poses/l1+.txt": "f65304914e248e628cd98c47ec8949536ba352509fed5e2d06712baaa38dcba9",
+    "pixel/VB/poses/l12+.txt": "93a344a0edeb2d289a26a06c3b6142ed70a789321f299c511207adba88d0da39",
+    "pixel/VB/poses/l17+.txt": "401176d0074a7c0dc1c3c015146f72abc04bbc7a90820d2c0335d9067a58d544",
+    "pixel/VB/poses/l18+.txt": "51d3bd81e0cf222b11f536fd0ffd62eeb5956fd09767abbfb501e65a0c8327d0",
+    "pixel/VB/poses/l19+.txt": "87d7df03581ac81b70f381fc66bca1f69a65e1e8f0977efee714df96cf2700d3",
+    "pixel/VB/poses/l2+.txt": "05e1611670d083f4d2f15ccbd4dff6b61b74bdec4bc327fa950b5b9e18142229",
+    "pixel/VB/poses/l20+.txt": "9952ae97942314059b7c83bb897d4ee9ffa5627236b16f5dcb62905c986e31eb",
+    "pixel/VB/poses/l21+.txt": "c54e6f9bb2ee8e9b3f1b244457ed00bd31902b3627c22d9dcd5bd55c6fde1001",
+    "pixel/VB/poses/l3+.txt": "f0c109626c79face1086118608635b7efaaaf2a2b09ae1241dfe9f80d1f055df",
+    "pixel/VB/poses/l4+.txt": "4b4eb27251572e7ada75833f970af8ce013614d08a1dcc8136238de8f0665ece",
+    "pixel/VB/poses/l5+.txt": "1b80ac29eb40d855170a0c7a25c46c22c88e256942e3ab59d01d059f9e78a495",
+    "pixel/VB/poses/l6+.txt": "d5c817433d038c2cd98c80f5fbe8ce01601f7dbc093f2e3a6647707c336d3360",
+    "pixel/VB/poses/off.txt": "bf2d318667cfb101c18b299c1681c1624f40ab693094789dd3b5d3d4be960c6b",
+    "pixel/VB/poses/on-keyb.txt": "c52aaae2a837223f640b9d746bd39c7f19dd49c408d92e5457af695f9643fb75",
+    "pixel/VB/poses/on-lright.txt": "1314bed7cf3dd359ef0214d82dc4d6558943c436d40111006dd61caaa13d7cdc",
+    "pixel/VB/poses/on-lright+keya.txt": "819209c68483cf0c5def155f55ac7b6fcf038b162dabc25912bfe54544a9c90e",
+    "pixel/VB/poses/on-lright+rdown.txt": "4cda64adb18c35eb82b3a68080f5bbe341a607f77f85da185e514d057751bdfd",
+    "pixel/VB/poses/on-lup.txt": "cb921fa50194bfd1a044e3c2fe92d3e1b806d6a64ef5e07b11b209eea3a23841",
+    "pixel/VB/poses/on-lup+rright.txt": "11e4116b967dba7cdc626cdfa275e95c05c51ca732e98d0997d79745009159ca",
+    "pixel/VB/poses/on-start.txt": "f8d2b69ff0b0b53a06974a5515b21926e6c804c46d31faec6653eb93c649b856",
+    "pixel/VB/poses/seated.txt": "f97f9a5ee4a608906ae0795d178ce616ef422aa1859416e743adb34aeeab459d"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "VB.png",
   "still": "VB-still.png",
-  "atlas_sha256": "43a37830ea6820c84f73e168818ac9d4310efa2ad102597e2fad0a2ac0afc3ac",
+  "atlas_sha256": "565f853d842f5d4ed10f74922da778cf3dc394859ef0cd966e3668efd6eafe3a",
   "still_sha256": "96919a50f0630e8b8f081e349bf456013aa1b979fb542ba3f3c668e0e66a831c"
 }

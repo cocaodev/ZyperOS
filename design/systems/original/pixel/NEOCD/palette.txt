@@ -39,6 +39,6 @@ L #702f29
 8 #dc4545  key A, shade
 M #ff5a4a  power light, bright
 N #4a1c24  power light, off
-O #ab3a37  a key that is down
-P #238147  a key that is down
-Q #186d3a  a key that is down
+O #bc901c  a key that is down
+P #1f8a49  a key that is down
+Q #22679b  a key that is down

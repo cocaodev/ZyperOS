@@ -48,6 +48,29 @@ def slide(case, box, dx, dy=0, col=None):
         for j, row in enumerate(cut):
             for i, ch in enumerate(row): g[y0 + j + dy][x0 + i + dx] = ch
     return fn
+def nudge(case, pal, box, dx, dy):
+    """-> a movement: a stick seen from above. Its cap (the cells round the box's middle, out to the dark outline) moves by whole
+    cells inside its ring; the ring shows where the cap was."""
+    x0, y0, x1, y1 = box; cx, cy = (x0 + x1) // 2, (y0 + y1) // 2; lum = lambda L: sum(pal[L][:3]) / 3.0; ring = set()
+    for ax, ay in ((1, 0), (-1, 0), (0, 1), (0, -1)):                           # outward from the middle: the cap, its dark outline, then the ring
+        x, y, dark = cx, cy, False
+        while x0 <= x < x1 and y0 <= y < y1:
+            d = lum(case[y][x]) < 60
+            if dark and not d: ring.add(case[y][x]); break
+            dark = dark or d; x += ax; y += ay
+    cap, todo = {(cx, cy)}, [(cx, cy)]
+    while todo:
+        x, y = todo.pop()
+        for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if p not in cap and x0 <= p[0] < x1 and y0 <= p[1] < y1 and case[p[1]][p[0]] not in ring: cap.add(p); todo.append(p)
+    def behind(x, y):                                                           # the ring's cell beside the cap, on the side the cap leaves
+        sx, sy = (dx > 0) - (dx < 0), (dy > 0) - (dy < 0)
+        while (x, y) in cap: x -= sx; y -= sy
+        return case[y][x]
+    def fn(g):
+        for (x, y) in cap: g[y][x] = behind(x, y)
+        for (x, y) in cap: g[y + dy][x + dx] = case[y][x]
+    return fn
 def stamp(case, src, at):
     """-> a movement: the cells of the box src are drawn again with their corner at `at` (a lever in its other place)."""
     x0, y0, x1, y1 = src
@@ -160,7 +183,8 @@ class Pal:
         r = s._darker(L, k); s.made[(L, k)] = r; return r
     def _darker(s, L, k):
         c = s.pal[L]; t = tuple(int(round(v * k)) for v in c); lum = lambda v: 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]
-        ch = lambda v: max(v) - min(v); ok = [o for o in s.pal if abs(ch(s.pal[o]) - ch(t)) <= 14] or list(s.pal)        # a grey key does not go brown
+        ch = lambda v: max(v) - min(v); warm = lambda v: v[0] - v[2]
+        ok = [o for o in s.pal if abs(ch(s.pal[o]) - ch(t)) <= 14 and (ch(t) < 10 or warm(s.pal[o]) * warm(t) > 0)] or list(s.pal)        # a grey key does not go brown, a tan key does not go blue
         best = min(ok, key=lambda o: sum((a - b) ** 2 for a, b in zip(s.pal[o], t)))
         if sum((a - b) ** 2 for a, b in zip(s.pal[best], t)) <= 26 ** 2 and lum(s.pal[best]) < lum(c) - 6: return best
         same = [o for o in s.pal if s.pal[o] == t]                              # the shade is a color the design has: no second letter for it

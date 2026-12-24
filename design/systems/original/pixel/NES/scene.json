@@ -135,36 +135,48 @@
    180
   ],
   [
-   "a",
-   200
+   "right",
+   150
   ],
   [
-   "on",
+   "right+keyb",
+   220
+  ],
+  [
+   "right+keyb+keya",
+   130
+  ],
+  [
+   "right+keyb",
+   100
+  ],
+  [
+   "right+keyb+keya",
    80
   ],
   [
-   "b",
-   110
+   "right+keyb",
+   160
   ],
   [
-   "on",
+   "right+keyb+keya",
+   260
+  ],
+  [
+   "right",
    80
   ],
   [
-   "b",
+   "on",
+   140
+  ],
+  [
+   "start",
    110
   ],
   [
    "on",
-   110
-  ],
-  [
-   "c",
-   200
-  ],
-  [
-   "on",
-   580
+   40
   ]
  ]
 }

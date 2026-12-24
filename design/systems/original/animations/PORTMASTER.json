@@ -13,9 +13,9 @@
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    128,
+    127,
     92,
-    50,
+    51,
     58
   ],
   "frames": [
@@ -41,17 +41,17 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/PORTMASTER/palette.txt": "ed531e40d92d64d3f0dbb923613d6d731f16c05a80a0af3bd4701ab8ce171d40",
-    "pixel/PORTMASTER/case.txt": "8875e96d651af69be32af5235ba39cd714f19eb2e9ec35d9893c81e13ed6726d",
-    "pixel/PORTMASTER/scene.json": "f8747e230732188854562f9dd6512ef3815189add509c18d7b48102759414fb6",
-    "pixel/PORTMASTER/poses/move.txt": "f9e8a0b70add4432cf6e164e3e1ec581dff10966c4d99b689671743804a97989",
-    "pixel/PORTMASTER/poses/rest.txt": "cb9ea2460fedca39f41a25ebe1ee8780b5ee5922f0c41aad1e30ce20ef96209f"
+    "pixel/PORTMASTER/palette.txt": "71761495ad4b56d868338aea7e1155f73fdb4e61b6eab5577f223a14b6fb3ff6",
+    "pixel/PORTMASTER/case.txt": "23b3d4cc085fe3d6ce3774c3fedf7bed097e99293e80cf01f26d2727b64967c7",
+    "pixel/PORTMASTER/scene.json": "881b38ad186ce9d331a997a04a900dfb30803c73ffd57d94b5c6540bf21fa59c",
+    "pixel/PORTMASTER/poses/move.txt": "d33bf91fd488dba68d7d2d38c31d9719c215c99db3cc8ef07cf6cf6063a49313",
+    "pixel/PORTMASTER/poses/rest.txt": "fb6700897e494df0f58290f5e6b5a2c8282e78c1bee28079605a02fccc0e67e6"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PORTMASTER.png",
   "still": "PORTMASTER-still.png",
-  "atlas_sha256": "09b8e62214c8b1e4b64567ec637c8640a9a4f2636bf879d416639ba195e4b20c",
-  "still_sha256": "973c7e8a5ee0c54aedc1c1029c73232332fea45fe0a8e5b08b2f9a91fbfc396c"
+  "atlas_sha256": "cac71817f6be1aaa230f371e58aa01455ea178c1c2cad4946f0500c4ce71e91b",
+  "still_sha256": "cbc5251ba89ab85c80279062a70eb1e1154a34d499eb4801ca22ddc563758e8d"
 }

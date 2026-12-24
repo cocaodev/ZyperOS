@@ -11,12 +11,12 @@
   "static": false,
   "expected_poses": 5,
   "pixel": true,
-  "grid": 128,
+  "grid": 256,
   "motion_bounds": [
-    84,
-    48,
-    88,
-    168
+    85,
+    47,
+    87,
+    167
   ],
   "frames": [
     {
@@ -76,20 +76,20 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/NDS/palette.txt": "4191f535be3f8fee5dc95465213eaf2b57dbab069525f000923f3eee1a5e0566",
-    "pixel/NDS/case.txt": "f9a57971a52e326ffccebc3264a55cc375b4b38c7779b7ee21745a03d926c702",
-    "pixel/NDS/scene.json": "fdae059c3ad2b15524789ed06eff998cec64cc156bebc9aba6b2618d784ab4f6",
-    "pixel/NDS/poses/lit.txt": "311521ce9799bd2f8fac42d0ee6ea05be0ae2464cecaabc72b6e1a8d5becb292",
-    "pixel/NDS/poses/logo.txt": "e8a469d8713f75b345faddee9c0a81dac879fabce82f38de38e27f213e180788",
-    "pixel/NDS/poses/off.txt": "8261e41ee87a5f163ffc61bd435db68652bdcdc21386d9f08b8d5e96db0b51d6",
-    "pixel/NDS/poses/wait.txt": "acd3878c679b6175f4f6d47aceeb069bd8862f18039aa4486050d49ac8f8697c",
-    "pixel/NDS/poses/warn.txt": "fdaaa057d62fe7ffe9155a3fc4d50198aee1ebe87c87e4ba5b55deeca3ad8d0d"
+    "pixel/NDS/palette.txt": "ef07acc87640e50f231e97b833a9467b4017bccf8fced34f42ae80ebbd3b9637",
+    "pixel/NDS/case.txt": "84330f3eb1d112d4fcd968c02ff9f7193507a7d92ee36c3d80c52c4bbe187fa5",
+    "pixel/NDS/scene.json": "d5c547802843930e4e7180a5f938f64967134d5ae5817bc7558be75c8f63e9b1",
+    "pixel/NDS/poses/lit.txt": "0f7f645fbf13ef656a5e7d855407ff37532b05fa049bdece62b91649e11431d7",
+    "pixel/NDS/poses/logo.txt": "19ed95065d5b53b68da73d26e264f69e4b67d1fbee28dc44b9191e1b6b94bde3",
+    "pixel/NDS/poses/off.txt": "e8667cfc4c5cba6708a10dc93d630c92b04ac6ccbd38a8eccbe61bcae7b8c2ac",
+    "pixel/NDS/poses/wait.txt": "c7d961c242ce56ee799183b3ebf50ca2144fb60640eb21c079e8440102666983",
+    "pixel/NDS/poses/warn.txt": "f0054e865c1606d5f5a8d891a7b7fd59834b2cc84fa3ee1204abb2936a28f154"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "NDS.png",
   "still": "NDS-still.png",
-  "atlas_sha256": "6bd36841f73e97dd048762616a0f6c8e69cd02076c145036901db860c825afa5",
-  "still_sha256": "55ab62e571c0a4dec56dfc1577711beedc5a6d916eb06854a8146d058bd739b4"
+  "atlas_sha256": "7ec6c92ef507e219cea8059d89f42cd0f623b10aedd3f4b87693090371f43473",
+  "still_sha256": "c081b814b523f743e041d90bfd4033a2590b90db52f59286a333eefb0e2f31c7"
 }

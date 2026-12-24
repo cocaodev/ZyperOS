@@ -3,10 +3,10 @@
  "name": "Neo Geo Pocket Color",
  "description": "On black, NEO GEO lands letter by letter in colors; then the whole name on white, COLOR in its colors, and the maker's name",
  "region": [
-  43,
-  48,
-  41,
-  36
+  87,
+  95,
+  82,
+  73
  ],
  "still": "full",
  "frames": [

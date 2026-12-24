@@ -23,20 +23,21 @@ typedef struct {
 #define SA_MAX_ATLAS_RGBA_BYTES 4194304u
 
 static const sa_frame SA_FRAMES_32X[] = {
-    { 0, 770 }, { 1, 80 }, { 2, 150 }, { 3, 100 }, { 4, 70 }, { 5, 60 }, { 6, 60 }, { 7, 60 },
-    { 8, 60 }, { 9, 80 }, { 10, 70 }, { 11, 210 }, { 12, 280 }, { 11, 210 }, { 10, 80 }, { 12, 60 },
-    { 13, 60 }, { 14, 60 }, { 15, 60 }, { 16, 170 }, { 17, 70 }, { 18, 60 }, { 2, 150 }, { 19, 90 },
-    { 0, 200 }, { 20, 120 }, { 0, 140 }, { 21, 180 }, { 0, 60 }, { 22, 180 }, { 0, 60 }, { 21, 260 },
-    { 23, 160 }, { 24, 80 }, { 23, 80 }, { 24, 80 }, { 25, 220 }, { 0, 260 }, { 22, 90 }, { 26, 120 },
-    { 0, 590 },
+    { 0, 720 }, { 1, 50 }, { 2, 80 }, { 3, 150 }, { 4, 100 }, { 5, 70 }, { 6, 60 }, { 7, 60 },
+    { 8, 60 }, { 9, 60 }, { 10, 80 }, { 11, 70 }, { 12, 210 }, { 13, 280 }, { 12, 210 }, { 11, 80 },
+    { 13, 60 }, { 14, 60 }, { 15, 60 }, { 16, 60 }, { 17, 170 }, { 18, 70 }, { 19, 60 }, { 3, 150 },
+    { 20, 50 }, { 21, 90 }, { 0, 200 }, { 22, 120 }, { 0, 140 }, { 23, 180 }, { 0, 60 }, { 24, 180 },
+    { 0, 60 }, { 23, 260 }, { 25, 160 }, { 26, 80 }, { 25, 80 }, { 26, 80 }, { 27, 220 }, { 0, 260 },
+    { 24, 90 }, { 28, 120 }, { 0, 540 },
 };
 
 static const sa_frame SA_FRAMES_3DO[] = {
     { 0, 770 }, { 1, 130 }, { 2, 100 }, { 3, 70 }, { 4, 60 }, { 5, 60 }, { 6, 70 }, { 7, 80 },
     { 8, 460 }, { 9, 80 }, { 10, 70 }, { 11, 260 }, { 12, 70 }, { 13, 60 }, { 14, 270 }, { 15, 130 },
     { 16, 110 }, { 17, 60 }, { 18, 60 }, { 19, 60 }, { 3, 70 }, { 2, 90 }, { 0, 200 }, { 20, 90 },
-    { 0, 70 }, { 20, 90 }, { 0, 110 }, { 20, 320 }, { 21, 240 }, { 0, 90 }, { 22, 110 }, { 0, 80 },
-    { 22, 110 }, { 0, 140 }, { 23, 220 }, { 0, 940 },
+    { 0, 70 }, { 20, 90 }, { 0, 110 }, { 20, 320 }, { 21, 200 }, { 22, 300 }, { 21, 80 }, { 23, 80 },
+    { 21, 80 }, { 23, 80 }, { 24, 360 }, { 25, 200 }, { 0, 100 }, { 26, 160 }, { 0, 100 }, { 27, 110 },
+    { 0, 80 },
 };
 
 static const sa_frame SA_FRAMES_A2600[] = {
@@ -144,11 +145,12 @@ static const sa_frame SA_FRAMES_GBC[] = {
 };
 
 static const sa_frame SA_FRAMES_GENESIS[] = {
-    { 0, 770 }, { 1, 80 }, { 2, 150 }, { 3, 100 }, { 4, 70 }, { 5, 60 }, { 6, 60 }, { 7, 60 },
-    { 8, 60 }, { 9, 80 }, { 10, 70 }, { 11, 210 }, { 8, 280 }, { 11, 210 }, { 10, 80 }, { 8, 60 },
-    { 7, 60 }, { 6, 60 }, { 12, 60 }, { 13, 170 }, { 5, 70 }, { 14, 60 }, { 2, 150 }, { 15, 90 },
-    { 0, 200 }, { 16, 120 }, { 0, 140 }, { 17, 420 }, { 0, 110 }, { 18, 200 }, { 19, 80 }, { 18, 60 },
-    { 19, 80 }, { 18, 60 }, { 19, 80 }, { 18, 90 }, { 17, 360 }, { 20, 210 }, { 17, 180 }, { 0, 490 },
+    { 0, 720 }, { 1, 50 }, { 2, 80 }, { 3, 150 }, { 4, 100 }, { 5, 70 }, { 6, 60 }, { 7, 60 },
+    { 8, 60 }, { 9, 60 }, { 10, 80 }, { 11, 70 }, { 12, 210 }, { 9, 280 }, { 12, 210 }, { 11, 80 },
+    { 9, 60 }, { 8, 60 }, { 7, 60 }, { 13, 60 }, { 14, 170 }, { 6, 70 }, { 15, 60 }, { 3, 150 },
+    { 16, 50 }, { 17, 90 }, { 0, 200 }, { 18, 120 }, { 0, 140 }, { 19, 420 }, { 0, 110 }, { 20, 200 },
+    { 21, 80 }, { 20, 60 }, { 21, 80 }, { 20, 60 }, { 21, 80 }, { 20, 90 }, { 19, 360 }, { 22, 210 },
+    { 19, 180 }, { 0, 440 },
 };
 
 static const sa_frame SA_FRAMES_GG[] = {
@@ -217,25 +219,26 @@ static const sa_frame SA_FRAMES_NDS[] = {
 static const sa_frame SA_FRAMES_NEOCD[] = {
     { 0, 770 }, { 1, 110 }, { 2, 150 }, { 3, 60 }, { 4, 60 }, { 5, 60 }, { 6, 70 }, { 7, 90 },
     { 8, 100 }, { 9, 120 }, { 10, 170 }, { 11, 1900 }, { 12, 120 }, { 13, 90 }, { 14, 80 }, { 15, 70 },
-    { 16, 60 }, { 2, 150 }, { 17, 110 }, { 0, 200 }, { 18, 240 }, { 0, 90 }, { 19, 110 }, { 0, 80 },
-    { 19, 110 }, { 0, 140 }, { 20, 220 }, { 0, 470 },
+    { 16, 60 }, { 2, 150 }, { 17, 110 }, { 0, 200 }, { 18, 240 }, { 19, 180 }, { 20, 80 }, { 21, 120 },
+    { 22, 80 }, { 21, 80 }, { 22, 80 }, { 23, 150 }, { 24, 80 }, { 0, 90 }, { 25, 110 }, { 0, 170 },
 };
 
 static const sa_frame SA_FRAMES_NEOGEO[] = {
-    { 0, 850 }, { 1, 150 }, { 2, 100 }, { 3, 70 }, { 4, 60 }, { 5, 60 }, { 6, 60 }, { 7, 60 },
-    { 8, 60 }, { 9, 60 }, { 10, 80 }, { 11, 70 }, { 12, 210 }, { 13, 280 }, { 12, 210 }, { 11, 80 },
-    { 13, 60 }, { 14, 60 }, { 15, 60 }, { 16, 60 }, { 17, 60 }, { 18, 60 }, { 19, 170 }, { 20, 70 },
-    { 21, 60 }, { 1, 150 }, { 0, 200 }, { 22, 120 }, { 0, 140 }, { 23, 50 }, { 24, 540 }, { 25, 150 },
-    { 26, 90 }, { 27, 50 }, { 0, 210 }, { 28, 80 }, { 29, 80 }, { 30, 80 }, { 31, 130 }, { 0, 190 },
-    { 32, 180 }, { 23, 50 }, { 0, 390 },
+    { 0, 800 }, { 1, 50 }, { 2, 150 }, { 3, 100 }, { 4, 70 }, { 5, 60 }, { 6, 60 }, { 7, 60 },
+    { 8, 60 }, { 9, 60 }, { 10, 60 }, { 11, 80 }, { 12, 70 }, { 13, 210 }, { 14, 280 }, { 13, 210 },
+    { 12, 80 }, { 14, 60 }, { 15, 60 }, { 16, 60 }, { 17, 60 }, { 18, 60 }, { 19, 60 }, { 20, 170 },
+    { 21, 70 }, { 22, 60 }, { 2, 150 }, { 1, 50 }, { 0, 200 }, { 23, 120 }, { 0, 140 }, { 24, 50 },
+    { 25, 540 }, { 26, 150 }, { 27, 90 }, { 28, 50 }, { 0, 210 }, { 29, 80 }, { 30, 80 }, { 31, 80 },
+    { 32, 130 }, { 0, 190 }, { 33, 180 }, { 24, 50 }, { 0, 340 },
 };
 
 static const sa_frame SA_FRAMES_NES[] = {
     { 0, 700 }, { 1, 350 }, { 2, 70 }, { 3, 60 }, { 4, 60 }, { 5, 80 }, { 6, 200 }, { 7, 70 },
     { 8, 140 }, { 9, 100 }, { 10, 60 }, { 11, 60 }, { 12, 60 }, { 13, 80 }, { 14, 220 }, { 15, 280 },
     { 14, 200 }, { 12, 70 }, { 11, 60 }, { 10, 60 }, { 9, 110 }, { 8, 150 }, { 16, 60 }, { 6, 240 },
-    { 4, 70 }, { 3, 60 }, { 2, 60 }, { 1, 300 }, { 0, 200 }, { 17, 120 }, { 0, 180 }, { 18, 200 },
-    { 0, 80 }, { 19, 110 }, { 0, 80 }, { 19, 110 }, { 0, 110 }, { 20, 200 }, { 0, 580 },
+    { 4, 70 }, { 3, 60 }, { 2, 60 }, { 1, 300 }, { 0, 200 }, { 17, 120 }, { 0, 180 }, { 18, 150 },
+    { 19, 220 }, { 20, 130 }, { 19, 100 }, { 20, 80 }, { 19, 160 }, { 20, 260 }, { 18, 80 }, { 0, 140 },
+    { 21, 110 }, { 0, 40 },
 };
 
 static const sa_frame SA_FRAMES_NGP[] = {
@@ -253,11 +256,11 @@ static const sa_frame SA_FRAMES_OPENBOR[] = {
 };
 
 static const sa_frame SA_FRAMES_PCE[] = {
-    { 0, 850 }, { 1, 150 }, { 2, 100 }, { 3, 70 }, { 4, 60 }, { 5, 60 }, { 6, 60 }, { 7, 80 },
-    { 8, 70 }, { 9, 210 }, { 10, 280 }, { 9, 210 }, { 8, 80 }, { 6, 60 }, { 5, 60 }, { 4, 60 },
-    { 11, 170 }, { 12, 70 }, { 13, 60 }, { 1, 150 }, { 14, 50 }, { 0, 200 }, { 15, 240 }, { 0, 90 },
-    { 16, 110 }, { 0, 80 }, { 16, 110 }, { 0, 140 }, { 17, 220 }, { 0, 200 }, { 15, 200 }, { 0, 100 },
-    { 17, 110 }, { 0, 80 }, { 17, 110 }, { 0, 1050 },
+    { 0, 800 }, { 1, 50 }, { 2, 150 }, { 3, 100 }, { 4, 70 }, { 5, 60 }, { 6, 60 }, { 7, 60 },
+    { 8, 80 }, { 9, 70 }, { 10, 210 }, { 11, 280 }, { 10, 210 }, { 9, 80 }, { 7, 60 }, { 6, 60 },
+    { 5, 60 }, { 12, 170 }, { 13, 70 }, { 14, 60 }, { 2, 150 }, { 1, 50 }, { 0, 200 }, { 15, 320 },
+    { 16, 90 }, { 15, 80 }, { 16, 90 }, { 15, 80 }, { 16, 150 }, { 17, 320 }, { 18, 480 }, { 19, 190 },
+    { 20, 120 }, { 19, 150 }, { 0, 190 }, { 21, 270 }, { 0, 310 },
 };
 
 static const sa_frame SA_FRAMES_PICO8[] = {
@@ -295,8 +298,9 @@ static const sa_frame SA_FRAMES_ROMS[] = {
 static const sa_frame SA_FRAMES_SATURN[] = {
     { 0, 670 }, { 1, 80 }, { 2, 150 }, { 3, 130 }, { 4, 60 }, { 5, 60 }, { 6, 60 }, { 7, 70 },
     { 8, 90 }, { 9, 100 }, { 10, 120 }, { 11, 170 }, { 12, 1900 }, { 13, 120 }, { 14, 90 }, { 15, 80 },
-    { 16, 70 }, { 17, 60 }, { 2, 150 }, { 18, 90 }, { 0, 200 }, { 19, 240 }, { 0, 90 }, { 20, 110 },
-    { 0, 80 }, { 20, 110 }, { 0, 140 }, { 21, 220 }, { 0, 490 },
+    { 16, 70 }, { 17, 60 }, { 2, 150 }, { 18, 90 }, { 0, 200 }, { 19, 90 }, { 20, 80 }, { 21, 130 },
+    { 0, 90 }, { 22, 260 }, { 23, 130 }, { 0, 60 }, { 24, 80 }, { 25, 80 }, { 26, 80 }, { 0, 100 },
+    { 27, 130 }, { 0, 170 },
 };
 
 static const sa_frame SA_FRAMES_SAVES[] = {
@@ -316,8 +320,9 @@ static const sa_frame SA_FRAMES_SEGACD[] = {
     { 5, 90 }, { 7, 90 }, { 8, 60 }, { 9, 60 }, { 10, 60 }, { 11, 60 }, { 12, 80 }, { 13, 420 },
     { 14, 80 }, { 15, 70 }, { 16, 260 }, { 17, 70 }, { 18, 60 }, { 19, 380 }, { 20, 110 }, { 21, 60 },
     { 22, 60 }, { 23, 60 }, { 24, 60 }, { 7, 80 }, { 5, 140 }, { 4, 60 }, { 3, 60 }, { 2, 70 },
-    { 0, 180 }, { 25, 90 }, { 0, 70 }, { 25, 90 }, { 0, 110 }, { 25, 320 }, { 0, 220 }, { 26, 200 },
-    { 0, 80 }, { 27, 110 }, { 0, 80 }, { 27, 110 }, { 0, 110 }, { 28, 200 }, { 0, 290 },
+    { 0, 180 }, { 25, 90 }, { 0, 70 }, { 25, 90 }, { 0, 110 }, { 25, 320 }, { 0, 220 }, { 26, 80 },
+    { 0, 80 }, { 27, 150 }, { 28, 90 }, { 27, 80 }, { 28, 220 }, { 29, 90 }, { 30, 130 }, { 0, 90 },
+    { 31, 100 }, { 0, 70 },
 };
 
 static const sa_frame SA_FRAMES_SG1000[] = {
@@ -351,9 +356,9 @@ static const sa_frame SA_FRAMES_TIC80[] = {
 static const sa_frame SA_FRAMES_VB[] = {
     { 0, 850 }, { 1, 150 }, { 2, 100 }, { 3, 70 }, { 4, 60 }, { 5, 60 }, { 6, 60 }, { 7, 80 },
     { 8, 70 }, { 9, 210 }, { 10, 280 }, { 9, 210 }, { 8, 80 }, { 10, 60 }, { 5, 60 }, { 11, 60 },
-    { 12, 170 }, { 13, 70 }, { 14, 60 }, { 1, 150 }, { 0, 200 }, { 15, 240 }, { 0, 90 }, { 16, 110 },
-    { 0, 80 }, { 16, 110 }, { 0, 140 }, { 17, 220 }, { 0, 200 }, { 15, 200 }, { 0, 100 }, { 17, 110 },
-    { 0, 80 }, { 17, 110 }, { 0, 1100 },
+    { 12, 170 }, { 13, 70 }, { 14, 60 }, { 1, 150 }, { 0, 200 }, { 15, 520 }, { 16, 140 }, { 15, 90 },
+    { 16, 140 }, { 17, 300 }, { 18, 420 }, { 19, 110 }, { 17, 80 }, { 19, 110 }, { 20, 320 }, { 0, 200 },
+    { 21, 160 }, { 0, 300 },
 };
 
 static const sa_frame SA_FRAMES_VECTREX[] = {
@@ -374,8 +379,8 @@ static const sa_frame SA_FRAMES_WSC[] = {
 };
 
 static const sa_asset SA_ASSETS[] = {
-    { "32X", "system-icons/32X.png", "system-icons/32X-still.png", 256, 2, 14, 41, 34, 8, 151, 205, 6000, SA_FRAMES_32X },
-    { "3DO", "system-icons/3DO.png", "system-icons/3DO-still.png", 256, 3, 8, 36, 49, 109, 109, 78, 6000, SA_FRAMES_3DO },
+    { "32X", "system-icons/32X.png", "system-icons/32X-still.png", 256, 2, 15, 43, 34, 8, 151, 205, 6000, SA_FRAMES_32X },
+    { "3DO", "system-icons/3DO.png", "system-icons/3DO-still.png", 256, 3, 10, 41, 49, 109, 109, 83, 6000, SA_FRAMES_3DO },
     { "A2600", "system-icons/A2600.png", "system-icons/A2600-still.png", 256, 2, 11, 43, 40, 48, 167, 143, 6000, SA_FRAMES_A2600 },
     { "A5200", "system-icons/A5200.png", "system-icons/A5200-still.png", 256, 2, 11, 40, 12, 38, 201, 183, 6000, SA_FRAMES_A5200 },
     { "A7800", "system-icons/A7800.png", "system-icons/A7800-still.png", 256, 2, 14, 41, 35, 4, 163, 208, 6000, SA_FRAMES_A7800 },
@@ -393,47 +398,47 @@ static const sa_asset SA_ASSETS[] = {
     { "GB", "system-icons/GB.png", "system-icons/GB-still.png", 256, 8, 4, 30, 109, 79, 33, 26, 6000, SA_FRAMES_GB },
     { "GBA", "system-icons/GBA.png", "system-icons/GBA-still.png", 256, 4, 12, 47, 91, 101, 75, 50, 3900, SA_FRAMES_GBA },
     { "GBC", "system-icons/GBC.png", "system-icons/GBC-still.png", 256, 5, 6, 32, 102, 81, 50, 25, 6000, SA_FRAMES_GBC },
-    { "GENESIS", "system-icons/GENESIS.png", "system-icons/GENESIS-still.png", 256, 2, 11, 40, 54, 35, 136, 183, 6000, SA_FRAMES_GENESIS },
-    { "GG", "system-icons/GG.png", "system-icons/GG-still.png", 256, 4, 1, 9, 96, 102, 64, 50, 6000, SA_FRAMES_GG },
-    { "GW", "system-icons/GW.png", "system-icons/GW-still.png", 256, 4, 2, 12, 96, 114, 64, 40, 6000, SA_FRAMES_GW },
-    { "J2ME", "system-icons/J2ME.png", "system-icons/J2ME-still.png", 256, 4, 4, 13, 94, 54, 66, 76, 6000, SA_FRAMES_J2ME },
-    { "LYNX", "system-icons/LYNX.png", "system-icons/LYNX-still.png", 256, 2, 2, 11, 88, 108, 80, 54, 6000, SA_FRAMES_LYNX },
+    { "GENESIS", "system-icons/GENESIS.png", "system-icons/GENESIS-still.png", 256, 2, 12, 42, 54, 35, 136, 183, 6000, SA_FRAMES_GENESIS },
+    { "GG", "system-icons/GG.png", "system-icons/GG-still.png", 256, 4, 1, 9, 96, 102, 64, 49, 6000, SA_FRAMES_GG },
+    { "GW", "system-icons/GW.png", "system-icons/GW-still.png", 256, 4, 2, 12, 95, 114, 65, 42, 6000, SA_FRAMES_GW },
+    { "J2ME", "system-icons/J2ME.png", "system-icons/J2ME-still.png", 256, 4, 4, 13, 95, 55, 66, 76, 6000, SA_FRAMES_J2ME },
+    { "LYNX", "system-icons/LYNX.png", "system-icons/LYNX-still.png", 256, 2, 2, 11, 88, 107, 78, 54, 6000, SA_FRAMES_LYNX },
     { "MAME", "system-icons/MAME.png", "system-icons/MAME-still.png", 256, 1, 2, 2, 13, 93, 183, 78, 800, SA_FRAMES_MAME },
     { "MP4", "system-icons/MP4.png", "system-icons/MP4-still.png", 256, 2, 1, 2, 170, 83, 69, 103, 800, SA_FRAMES_MP4 },
     { "MSX2", "system-icons/MSX2.png", "system-icons/MSX2-still.png", 256, 2, 12, 43, 47, 54, 170, 98, 6000, SA_FRAMES_MSX2 },
     { "MUSIC", "system-icons/MUSIC.png", "system-icons/MUSIC-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_MUSIC },
-    { "N64", "system-icons/N64.png", "system-icons/N64-still.png", 256, 2, 12, 41, 69, 22, 131, 172, 6000, SA_FRAMES_N64 },
+    { "N64", "system-icons/N64.png", "system-icons/N64-still.png", 256, 2, 12, 41, 65, 22, 135, 179, 6000, SA_FRAMES_N64 },
     { "NAOMI", "system-icons/NAOMI.png", "system-icons/NAOMI-still.png", 256, 2, 11, 35, 24, 43, 137, 121, 6000, SA_FRAMES_NAOMI },
-    { "NDS", "system-icons/NDS.png", "system-icons/NDS-still.png", 256, 3, 2, 10, 84, 48, 88, 168, 6000, SA_FRAMES_NDS },
-    { "NEOCD", "system-icons/NEOCD.png", "system-icons/NEOCD-still.png", 256, 2, 11, 28, 35, 31, 155, 191, 6000, SA_FRAMES_NEOCD },
-    { "NEOGEO", "system-icons/NEOGEO.png", "system-icons/NEOGEO-still.png", 256, 2, 17, 43, 50, 5, 142, 199, 6000, SA_FRAMES_NEOGEO },
-    { "NES", "system-icons/NES.png", "system-icons/NES-still.png", 256, 3, 7, 39, 51, 71, 113, 143, 6000, SA_FRAMES_NES },
-    { "NGP", "system-icons/NGP.png", "system-icons/NGP-still.png", 256, 5, 2, 11, 100, 114, 54, 46, 7000, SA_FRAMES_NGP },
-    { "NGPC", "system-icons/NGPC.png", "system-icons/NGPC-still.png", 256, 3, 4, 13, 86, 96, 82, 72, 7000, SA_FRAMES_NGPC },
+    { "NDS", "system-icons/NDS.png", "system-icons/NDS-still.png", 256, 3, 2, 10, 85, 47, 87, 167, 6000, SA_FRAMES_NDS },
+    { "NEOCD", "system-icons/NEOCD.png", "system-icons/NEOCD-still.png", 256, 2, 13, 32, 34, 31, 156, 191, 6000, SA_FRAMES_NEOCD },
+    { "NEOGEO", "system-icons/NEOGEO.png", "system-icons/NEOGEO-still.png", 256, 2, 17, 45, 50, 5, 142, 199, 6000, SA_FRAMES_NEOGEO },
+    { "NES", "system-icons/NES.png", "system-icons/NES-still.png", 256, 2, 11, 42, 51, 71, 113, 143, 6000, SA_FRAMES_NES },
+    { "NGP", "system-icons/NGP.png", "system-icons/NGP-still.png", 256, 5, 2, 11, 100, 113, 54, 47, 7000, SA_FRAMES_NGP },
+    { "NGPC", "system-icons/NGPC.png", "system-icons/NGPC-still.png", 256, 3, 4, 13, 87, 95, 82, 73, 7000, SA_FRAMES_NGPC },
     { "OPENBOR", "system-icons/OPENBOR.png", "system-icons/OPENBOR-still.png", 256, 2, 1, 2, 59, 51, 140, 168, 800, SA_FRAMES_OPENBOR },
-    { "PCE", "system-icons/PCE.png", "system-icons/PCE-still.png", 256, 2, 9, 36, 37, 125, 151, 94, 6000, SA_FRAMES_PCE },
+    { "PCE", "system-icons/PCE.png", "system-icons/PCE-still.png", 256, 2, 11, 37, 26, 125, 162, 96, 6000, SA_FRAMES_PCE },
     { "PICO8", "system-icons/PICO8.png", "system-icons/PICO8-still.png", 256, 2, 1, 2, 153, 92, 42, 44, 800, SA_FRAMES_PICO8 },
-    { "PKMINI", "system-icons/PKMINI.png", "system-icons/PKMINI-still.png", 256, 3, 2, 7, 98, 92, 60, 34, 6000, SA_FRAMES_PKMINI },
+    { "PKMINI", "system-icons/PKMINI.png", "system-icons/PKMINI-still.png", 256, 3, 2, 7, 99, 93, 58, 33, 6000, SA_FRAMES_PKMINI },
     { "PORTS", "system-icons/PORTS.png", "system-icons/PORTS-still.png", 256, 2, 1, 2, 65, 37, 121, 191, 800, SA_FRAMES_PORTS },
     { "PS1", "system-icons/PS1.png", "system-icons/PS1-still.png", 256, 2, 12, 30, 51, 11, 150, 167, 6000, SA_FRAMES_PS1 },
-    { "PSP", "system-icons/PSP.png", "system-icons/PSP-still.png", 256, 2, 3, 13, 68, 96, 120, 60, 6000, SA_FRAMES_PSP },
+    { "PSP", "system-icons/PSP.png", "system-icons/PSP-still.png", 256, 2, 3, 13, 68, 95, 121, 62, 6000, SA_FRAMES_PSP },
     { "RECENTS", "system-icons/RECENTS.png", "system-icons/RECENTS-still.png", 256, 2, 1, 2, 120, 80, 32, 40, 800, SA_FRAMES_RECENTS },
     { "ROMS", "system-icons/ROMS.png", "system-icons/ROMS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_ROMS },
-    { "SATURN", "system-icons/SATURN.png", "system-icons/SATURN-still.png", 256, 2, 11, 29, 34, 24, 165, 183, 6000, SA_FRAMES_SATURN },
+    { "SATURN", "system-icons/SATURN.png", "system-icons/SATURN-still.png", 256, 2, 14, 34, 34, 24, 165, 188, 6000, SA_FRAMES_SATURN },
     { "SAVES", "system-icons/SAVES.png", "system-icons/SAVES-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_SAVES },
     { "SCREENSHOTS", "system-icons/SCREENSHOTS.png", "system-icons/SCREENSHOTS-still.png", 256, 2, 1, 2, 8, 56, 112, 88, 800, SA_FRAMES_SCREENSHOTS },
     { "SCUMMVM", "system-icons/SCUMMVM.png", "system-icons/SCUMMVM-still.png", 256, 2, 1, 2, 50, 168, 25, 33, 800, SA_FRAMES_SCUMMVM },
-    { "SEGACD", "system-icons/SEGACD.png", "system-icons/SEGACD-still.png", 256, 2, 15, 47, 30, 106, 160, 113, 6000, SA_FRAMES_SEGACD },
+    { "SEGACD", "system-icons/SEGACD.png", "system-icons/SEGACD-still.png", 256, 2, 16, 50, 30, 106, 160, 113, 6000, SA_FRAMES_SEGACD },
     { "SG1000", "system-icons/SG1000.png", "system-icons/SG1000-still.png", 256, 3, 1, 4, 30, 158, 82, 48, 2200, SA_FRAMES_SG1000 },
     { "SMS", "system-icons/SMS.png", "system-icons/SMS-still.png", 256, 2, 11, 39, 31, 31, 176, 192, 6000, SA_FRAMES_SMS },
     { "SNES", "system-icons/SNES.png", "system-icons/SNES-still.png", 256, 2, 11, 37, 32, 59, 165, 169, 6000, SA_FRAMES_SNES },
     { "STATES", "system-icons/STATES.png", "system-icons/STATES-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_STATES },
     { "TIC80", "system-icons/TIC80.png", "system-icons/TIC80-still.png", 256, 2, 1, 2, 59, 72, 138, 62, 800, SA_FRAMES_TIC80 },
-    { "VB", "system-icons/VB.png", "system-icons/VB-still.png", 256, 3, 6, 35, 43, 113, 94, 85, 6000, SA_FRAMES_VB },
-    { "VECTREX", "system-icons/VECTREX.png", "system-icons/VECTREX-still.png", 256, 4, 2, 12, 94, 66, 68, 84, 10240, SA_FRAMES_VECTREX },
+    { "VB", "system-icons/VB.png", "system-icons/VB-still.png", 256, 3, 8, 34, 42, 113, 95, 87, 6000, SA_FRAMES_VB },
+    { "VECTREX", "system-icons/VECTREX.png", "system-icons/VECTREX-still.png", 256, 4, 2, 12, 94, 65, 67, 84, 10240, SA_FRAMES_VECTREX },
     { "VIDEOS", "system-icons/VIDEOS.png", "system-icons/VIDEOS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_VIDEOS },
-    { "WS", "system-icons/WS.png", "system-icons/WS-still.png", 256, 4, 1, 8, 104, 112, 60, 30, 6000, SA_FRAMES_WS },
-    { "WSC", "system-icons/WSC.png", "system-icons/WSC-still.png", 256, 4, 1, 8, 104, 112, 60, 30, 6000, SA_FRAMES_WSC },
+    { "WS", "system-icons/WS.png", "system-icons/WS-still.png", 256, 4, 1, 8, 104, 113, 61, 28, 6000, SA_FRAMES_WS },
+    { "WSC", "system-icons/WSC.png", "system-icons/WSC-still.png", 256, 4, 1, 8, 101, 109, 66, 32, 6000, SA_FRAMES_WSC },
 };
 #define SA_ASSET_COUNT (sizeof SA_ASSETS / sizeof SA_ASSETS[0])
 

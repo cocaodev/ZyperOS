@@ -3,10 +3,10 @@
  "name": "Java phone",
  "description": "The light goes on, the maker's name shows; the menu, a choice, a loader, and a snake game that moves in clear steps",
  "region": [
-  47,
-  27,
-  33,
-  38
+  95,
+  55,
+  66,
+  76
  ],
  "still": "menu1",
  "frames": [
