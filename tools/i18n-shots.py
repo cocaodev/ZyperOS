@@ -16,6 +16,10 @@
                                                 job, one part a runner; a merge
                                                 train, half in Ubuntu and half
                                                 on the Mac)
+    python3 tools/i18n-shots.py --english       every screen in English alone, a
+                                                tenth of the shots: what does
+                                                not fit in it, and the strings
+                                                no shot draws
     python3 tools/i18n-shots.py --parts 2       what each of two parts shoots,
                                                 a line each, and that together
                                                 they are every screen; shoots
@@ -3331,6 +3335,8 @@ def check():
     ap.add_argument("--keep", type=Path, help="keep the frames in DIR/<code>/, or DIR/<device>/<code>/ "
                     "for more than one handheld")
     ap.add_argument("--lang", action="append", help="this language only (more than once for more)")
+    ap.add_argument("--english", action="store_true", help="every screen in English alone, judged as the whole run "
+                    "judges English: the strings no shot draws too (make check-i18n-shots SHOTS_ENGLISH=1)")
     ap.add_argument("--strict", action="store_true", help="fail on the pseudo-locale's too")
     ap.add_argument("--coverage", action="store_true", help="list the strings no shot draws")
     ap.add_argument("--write-unshot", action="store_true",
@@ -3350,6 +3356,8 @@ def check():
                     "makes them once a gate), and leave it")
     ap.add_argument("only", nargs="*", help="shot names (default: all)")
     args = ap.parse_args()
+    if args.english and (args.lang or args.part or args.only):
+        ap.error("--english is every screen in English: no --lang, --part or shot names with it")
     if args.parts is not None:
         if args.parts < 1:
             ap.error("--parts takes a number of parts, 1 or more")
@@ -3373,7 +3381,7 @@ def check():
         print("FAIL no build-native/zyperos: make native first", file=sys.stderr)
         return 1
     shots = shot_list(args.only)
-    langs = args.lang or (i18n.CODES + [i18n.PSEUDO])
+    langs = ["en"] if args.english else args.lang or (i18n.CODES + [i18n.PSEUDO])
     # English is shot too whatever --lang asks: a language's cuts are read
     # against English's on the same handheld, and with no English run to
     # read them against they went unsaid (--lang vi --lang ko passed where

@@ -512,7 +512,8 @@ def declarations(cr):
         os.environ['CHECKRUN_TEST_FLAG'] = '1'
         check(cr.slots_wanted(cr.declared('heavy-d'), 2) == 1, 'declarations: and heavy with it')
         os.environ.pop('CHECKRUN_TEST_FLAG', None)
-        for bad in ('slot: 1', 'slots: some', 'limit: soon', 'handhelds: yes', 'headless: maybe', 'skips: windows', 'skips'):
+        for bad in ('slot: 1', 'slots: some', 'limit: soon', 'short', 'short: 3 s', 'handhelds: yes', 'headless: maybe',
+                    'skips: windows', 'skips'):
             declare(cr, 'light-bad', bad)
             trace = tmp / 'trace'
             trace.write_text('')
@@ -656,6 +657,22 @@ def limits_and_preflight(cr):
             cr.add_to_record(cr.RECORD_FILE, {'light-1': float(k)})
         check(cr.read_record(cr.RECORD_FILE)['light-1'] == [6.0, 5.0, 4.0, 3.0, 2.0],
               'the record: the last five, the newest first')
+
+        # A run of a part of a check's work, its flag set, is no time of it
+        cr.RECORD_FILE.write_text('light-1\t400\nlight-hh\t400\n')
+        cr.TIMES.unlink(missing_ok=True)
+        declare(cr, 'light-1', 'short: ONLY_A_PART')
+        for flag in ('1', ''):
+            os.environ['ONLY_A_PART'] = flag
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = cr.main(['light-1', 'light-hh'])
+            got = {c: len(v) for c, v in cr.read_record(cr.RECORD_FILE).items()}
+            last = set(cr.read_times(cr.TIMES))
+            check(rc == 0 and got == ({'light-1': 1, 'light-hh': 2} if flag else {'light-1': 2, 'light-hh': 3})
+                  and ('light-1' in last) == (not flag),
+                  f'the record: {"a part of a check is not its time" if flag else "the whole of it is"} ({got}, {sorted(last)})')
+        os.environ.pop('ONLY_A_PART')
+        (cr.DECL_DIR / 'light-1.mk').unlink()
 
         # The preflight: slow-1 usually 300 s, light-1 1 s, fast-fails 0.5 s,
         # new-1 never timed

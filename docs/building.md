@@ -1041,8 +1041,10 @@ shot what. What only one of the two systems would show, in a picture the
 other shot, is not seen by the gate; in the 26 gates that shot both whole
 from 2026-12-15 on, the two gave another verdict once, for one pixel in
 English. CI's parts shoot every picture in Ubuntu. `--no-docker` shoots them
-all on the Mac, and a failed check's look for its pull request shoots them
-all too: another tree's list is dealt otherwise.
+all on the Mac. A failed check's look for its pull request shoots them all
+too, as another tree's list is dealt otherwise, but in English alone
+(`make check-i18n-shots SHOTS_ENGLISH=1`, a tenth of them) when all that
+failed was English's own: a string no shot draws, or an English shot.
 
 What it found is kept in `~/Library/Caches/ZyperOS/merge-train/` (the base,
 each head, the train's tree, each part's verdict and time), and the report's

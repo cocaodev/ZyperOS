@@ -2474,10 +2474,13 @@ check-strings:
 # has not (Strength, with no GPU shaders) is said, not failed.
 # CHECK_SHARD=I/N (CI's parts, tools/check-run.py) shoots the I-th of N
 # parts of the screens; so does SHOTS_PART=I/N, which leaves the other
-# checks whole (a merge train's halves, tools/merge-train.py)
+# checks whole (a merge train's halves, tools/merge-train.py).
+# SHOTS_ENGLISH=1 shoots every screen in English alone, a tenth of it: what
+# does not fit in English, and the strings no shot draws
 SHOTS_PART ?=
+SHOTS_ENGLISH ?=
 check-i18n-shots:
-	@python3 tools/i18n-shots.py $(addprefix --part ,$(or $(CHECK_SHARD),$(SHOTS_PART)))
+	@python3 tools/i18n-shots.py $(if $(SHOTS_ENGLISH),--english,$(addprefix --part ,$(or $(CHECK_SHARD),$(SHOTS_PART))))
 
 # Border's two lists, a system's menu's and a game's, on every handheld
 # (config/handhelds, i18n-shots' DEVICES) and in both themes: each held by

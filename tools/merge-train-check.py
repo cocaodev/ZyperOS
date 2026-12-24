@@ -33,7 +33,8 @@ GitHub, no network):
 - a failed train, PR by PR: the failed check run again on main alone and on
   main with each PR alone (a stand-in for the check here: a word in a file);
   the PR whose tree fails it named and left out; one main fails too, or one
-  no PR fails alone, leaves out nothing
+  no PR fails alone, leaves out nothing; the language pictures asked in
+  English alone when English's own are all that failed, whole otherwise
 - main moved during the gate, the merges on GitHub played here (a bare
   repository for GitHub, a stand-in for gh): moved only in the files
   RECHECKED lists, their checks run on the PRs merged again on the new
@@ -349,7 +350,7 @@ def bisect(tmp):
         # The check, stood in: it fails where the word is, and on main too
         # when main_fails
         main_fails = [False]
-        mt.run_checks = lambda tree, tmp_, checks, where: (
+        mt.run_checks = lambda tree, tmp_, checks, where, english=False: (
             {c: main_fails[0] or 'BAD' in (tree / 'docs/building.md').read_text() for c in checks}, None)
         said, bad = mt.culprits(base, prs, 't', tmp, parts)
         check(bad == [2] and any('check-x (macOS) fails with #2 alone' in l for l in said),
@@ -361,10 +362,42 @@ def bisect(tmp):
         check(bad == [] and any('fails on main alone too' in l for l in said),
               f'bisect: a check main fails too leaves out nothing ({said})')
         main_fails[0] = False
-        mt.run_checks = lambda tree, tmp_, checks, where: ({c: False for c in checks}, None)
+        mt.run_checks = lambda tree, tmp_, checks, where, english=False: ({c: False for c in checks}, None)
         said, bad = mt.culprits(base, prs, 't', tmp, parts)
         check(bad == [] and any('a flake, or two PRs together' in l for l in said),
               f'bisect: a check no PR fails alone leaves out nothing ({said})')
+
+        # The language pictures: in English alone when English is all that
+        # failed (each line one a train failed for), whole when not
+        undrawn = ('FAIL tour.menu.now: drawn in no shot and not in tools/i18n-unshot.txt: add a shot to '
+                   'tools/i18n-shots.py (a text of it must be drawn in each language), or list it there with the reason')
+        english = 'FAIL smartpro:en/player2-same: cheevolist.heading: 1 px past its box (x 372..705): 2P'
+        other = 'FAIL pixel2:fr/menu-strength: menu.strength: 4 px past its box (x 372..705): Force'
+        note = 'note r36s:xx/menu-clock: tight: [[abc] 23, 10:08'
+        for what, body, want in (('a string no shot draws', [note, undrawn], True), ('an English shot', [english], True),
+                                 ('both', [undrawn, english, note], True), ('another language\'s shot', [other], False),
+                                 ('English\'s and another\'s', [undrawn, other], False),
+                                 ('no reason in its log', ['Traceback (most recent call last):'], False)):
+            log.write_text('FAIL check-i18n-shots     9.0 s\nFAIL check-x               1.0 s\n\n'
+                           '=== check-i18n-shots (i.log) ===\n%s\n\n=== check-x (x.log) ===\n%s\n\n'
+                           '2 checks in 9.0 s with 2 at a time; slowest: check-i18n-shots 9.0 s\n' % (
+                               '\n'.join(body), other))
+            asked = []
+            mt.run_checks = lambda tree, tmp_, checks, where, english=False: (
+                asked.append(english) or {c: c == mt.SHOTS and 'int a = 2' in (tree / 'src/a.c').read_text()
+                                          for c in checks}, None)
+            said, bad = mt.culprits(base, prs, 't', tmp, parts)
+            check(asked == [want] * 3 and bad == [1] and any('in English alone' in l for l in said) == want,
+                  f'bisect: {what}: main and each PR asked {"in English alone" if want else "whole"} ({asked}, {bad})')
+        # What it runs, a stand-in for the runner saying what it was given
+        mt.run_checks = old[1]
+        tree = tmp / 'english'
+        (tree / 'tools').mkdir(parents=True)
+        (tree / 'tools/check-run.py').write_text('import os, sys\n'
+                                                 'print("given", os.environ.get("SHOTS_ENGLISH"), *sys.argv[1:])\n')
+        got = [mt.run_checks(tree, tmp, ['check-i18n-shots'], 'macOS', prep=False, english=e)[1].read_text().strip()
+               for e in (True, False)]
+        check(got == ['given 1 check-i18n-shots', 'given None check-i18n-shots'], f'bisect: the runner told so ({got})')
     finally:
         mt.ROOT, mt.run_checks = old
 

@@ -141,7 +141,10 @@ rest in trains of their own after it, one after the other. A failed gate
 is looked into PR by PR (--no-bisect leaves it): each failed check runs
 again where it failed (here, or in Ubuntu) on main alone and on main with
 each PR alone; a PR whose tree fails it, where main's does not, is its
-cause, said in the report and left out, and with --merge a train of the
+cause, said in the report and left out (check-i18n-shots in English alone,
+a tenth of its pictures, when all it failed was English's own: a string no
+shot draws, or an English shot; whole, its look took five to seven hours on
+2026-12-20 and 2026-12-24), and with --merge a train of the
 rest runs from the start, the whole gate again. A check main fails too, or
 one no PR fails alone (a flake, or two PRs together), leaves out nothing:
 its cause is a root fix, never a run again until it passes. Each tree runs
@@ -916,6 +919,28 @@ def run_group(cmd, cwd, log):
             raise
 
 
+def check_logs(text):
+    """Each failed check's own log in a check-run's output, by its name"""
+    got = {}
+    for m in re.finditer(r"^=== (\S+) \(.*\) ===$", text, re.M):
+        got[m.group(1)] = re.split(r"^=== \S+ \(.*\) ===$|^\d+ checks in [\d.]+ s", text[m.end():], maxsplit=1,
+                                   flags=re.M)[0]
+    return got
+
+
+# A failure of SHOTS that English alone shows: one of an English shot, or a
+# string no shot draws, which is read from the English shots
+ENGLISHS = re.compile(r"^FAIL (?:(?:[\w-]+:)?en/|\S+: drawn in no shot )")
+
+
+def shots_english(log):
+    """Whether all SHOTS failed for in a log is English's own, so English
+    alone (SHOTS_ENGLISH=1) asks the same of another tree"""
+    text = Path(log).read_text(errors="replace") if log and Path(log).is_file() else ""
+    bad = [l for l in check_logs(text).get(SHOTS, "").splitlines() if l.startswith("FAIL ")]
+    return bool(bad) and all(ENGLISHS.match(l) for l in bad)
+
+
 def failures(log):
     """The checks tools/check-run.py says failed in a log, each with its
     log's first FAIL line (for one stopped at its time limit, or measured with
@@ -925,12 +950,11 @@ def failures(log):
     got = {}
     for m in re.finditer(r"^FAIL (\S+)\s+[\d.]+ s(?:  \(waited [^)]*\))?(?:  \((.*)\))?\s*$", text, re.M):
         got.setdefault(m.group(1), m.group(2) or "")
-    sections = {m.group(1): m.end() for m in re.finditer(r"^=== (\S+) \(.*\) ===$", text, re.M)}
+    logs = check_logs(text)
     for name, said in got.items():
         if said.startswith("timed out") or said.startswith(calm.BESIDE) and not said.endswith(calm.ALSO):
             continue
-        body = text[sections[name]:] if name in sections else ""
-        body = re.split(r"^=== \S+ \(.*\) ===$|^\d+ checks in [\d.]+ s", body, maxsplit=1, flags=re.M)[0]
+        body = logs.get(name, "")
         line = next((l.strip() for l in body.splitlines() if "FAIL" in l), None)
         if said.startswith(calm.BESIDE):
             got[name] = said + (": " + line if line else "")
@@ -1092,16 +1116,17 @@ def alone_tree(tmp, base, pr, name):
     return tree
 
 
-def run_checks(tree, tmp, checks, where, prep=True):
+def run_checks(tree, tmp, checks, where, prep=True, english=False):
     """The checks alone in tree, here (macOS) or in Ubuntu (Linux): whether
     each failed, {check: bool}, and the log. prep: what more than one check
     builds, built first (RECHECKED's need none of it). The language pictures
     are shot whole: another tree has another list, whose parts are dealt
-    otherwise, so the picture that failed may be in the other part of it"""
+    otherwise, so the picture that failed may be in the other part of it;
+    or, english, every one of them in English alone"""
     tag = tree.name
     log = tmp / ("%s-%s.log" % (tag, "linux" if where == "Linux" else "mac"))
-    line = ("make --no-print-directory check-prep && " if prep else "") + "python3 tools/check-run.py " + \
-        " ".join(checks)
+    line = ("make --no-print-directory check-prep && " if prep else "") + ("SHOTS_ENGLISH=1 " if english else "") + \
+        "python3 tools/check-run.py " + " ".join(checks)
     if where == "Linux":
         image = ubuntu_image(tree)
         seccomp = seccomp_profile(tree, tmp)
@@ -1140,7 +1165,7 @@ def culprits(base, prs, name, tmp, parts):
     numbers. Nothing is run twice to see it pass: each tree runs each
     check once, and a check main fails too, or no PR fails alone (a flake,
     or two PRs together), drops nothing"""
-    asked = {}
+    asked, english = {}, {}
     for what, ok, _, log in parts:
         if ok or not log:
             continue
@@ -1149,6 +1174,8 @@ def culprits(base, prs, name, tmp, parts):
             for c, line in failures(log).items():
                 if not line.startswith(calm.BESIDE):
                     asked.setdefault(where, []).append(c)
+                    if c == SHOTS:
+                        english[where] = english.get(where, True) and shots_english(log)
     if not asked:
         return ["no check of its own failed (a build, Docker, a small job beside a timing check): "
                 "nothing to look for"], []
@@ -1159,7 +1186,10 @@ def culprits(base, prs, name, tmp, parts):
             trees[p["number"] if p else 0] = alone_tree(tmp, base, p, name)
         for where, checks in asked.items():
             checks = list(dict.fromkeys(checks))
-            on_main, _ = run_checks(trees[0], tmp, checks, where)
+            en = english.get(where, False)
+            on_main, _ = run_checks(trees[0], tmp, checks, where, english=en)
+            if en:
+                said.append("%s (%s): only English's own failures, so asked in English alone" % (SHOTS, where))
             for c in [c for c in checks if on_main[c]]:
                 said.append("%s fails on main alone too (%s): no PR is its cause" % (c, where))
             checks = [c for c in checks if not on_main[c]]
@@ -1167,7 +1197,7 @@ def culprits(base, prs, name, tmp, parts):
                 continue
             found = {c: [] for c in checks}
             for p in prs:
-                got, log = run_checks(trees[p["number"]], tmp, checks, where)
+                got, log = run_checks(trees[p["number"]], tmp, checks, where, english=en and SHOTS in checks)
                 for c in checks:
                     if got[c]:
                         found[c].append(p["number"])

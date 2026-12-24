@@ -122,7 +122,10 @@ times.tsv), and this user's record of the last RECORD passing runs of each
 check on this computer, in any worktree (check-times.tsv in the same cache
 folder as the slots; CHECK_TIMES_FILE moves it); on CI, CI's table. A check's
 usual time is the middle of its record, else its last run's, else CI's.
-tools/merge-train.py gives its Docker half a record of its own, as a check
+A check that says "#@ short: FLAG" does a part of its work with that make
+variable set (check-i18n-shots with SHOTS_ENGLISH, a tenth of it): such a
+run's time is kept nowhere, or five of them would put the limit of a whole
+run under what it takes. tools/merge-train.py gives its Docker half a record of its own, as a check
 in Ubuntu on this Mac's Docker takes longer than here.
 
 --preflight [S] (make preflight) runs only the checks whose usual time is
@@ -345,6 +348,9 @@ def declaration_problems(check, decl):
                     raise ValueError
             except ValueError:
                 bad.append(f'{where}: "#@ limit: {value}" is not a number of seconds')
+        elif word == 'short':
+            if value is True or not re.fullmatch(r'[A-Z][A-Z0-9_]*', value):
+                bad.append(f'{where}: "#@ short: {value}" is not a make variable')
         elif word == 'handhelds':
             if value is not True:
                 bad.append(f'{where}: "#@ handhelds" takes no value')
@@ -359,7 +365,7 @@ def declaration_problems(check, decl):
                 bad.append(f'{where}: "#@ skips: {value}" is not "mac", "linux" or "mac linux"')
         else:
             bad.append(f'{where}: "#@ {word}" is not something a check says of itself '
-                       f'(slots, limit, handhelds, headless, quiet, skips)')
+                       f'(slots, limit, short, handhelds, headless, quiet, skips)')
     return bad
 
 
@@ -1003,10 +1009,12 @@ def main(argv=None):
     # This run's times over the last ones: a run of a few checks keeps the
     # rest's. A timed-out check's last time stays: its limit is no time of
     # its own. The record keeps only passing runs
-    before.update(took)
+    # and a run of a part of a check's work ("#@ short") is no time of it
+    kept = {c: t for c, t in took.items() if not (decl[c].get('short') and flag_set(decl[c]['short']))}
+    before.update(kept)
     try:
         TIMES.write_text(''.join(f'{c}\t{before[c]:.2f}\n' for c in sorted(before)))
-        add_to_record(RECORD_FILE, {c: t for c, t in took.items() if c not in failed})
+        add_to_record(RECORD_FILE, {c: t for c, t in kept.items() if c not in failed})
     except OSError as e:
         print(f'check-run: the times of this run not kept: {e}', flush=True)
     for check in sorted(failed, key=checks.index):
