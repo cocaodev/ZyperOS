@@ -57,6 +57,7 @@ GitHub, no network):
   alone, none with these heads once a gate with them failed after it, and one
   git dropped objects of is passed over
 - two runs of the same PRs started together: a name and refs each
+- every screen in English before make check: a failure stops the gate there
 - the language pictures shared between the two halves: the real list's two
   parts, asked of the tree before the gate; a gate played with stand-ins for
   make and Docker gives each half its own part, through make and the runner
@@ -1008,19 +1009,24 @@ SHARED = {
     'Makefile': 'SHOTS_PART ?=\nCHECKS_SKIP ?=\nCHECKS = check-i18n-shots check-one check-two\n'
                 'preflight:\n\t@true\ncheck:\n\t@echo "given:$(SHOTS_PART):"; '
                 'python3 tools/check-run.py $(filter-out $(CHECKS_SKIP),$(CHECKS))\n'
-                'check-i18n-shots:\n\t@python3 tools/i18n-shots.py $(addprefix --part ,$(SHOTS_PART))\n'
+                'check-i18n-shots:\n\t@python3 tools/i18n-shots.py '
+                '$(if $(SHOTS_ENGLISH),--english,$(addprefix --part ,$(SHOTS_PART)))\n'
                 'check-one check-two:\n\t@cat portal/a.js > /dev/null\n',
     'tools/check-run.py': 'import pathlib, shutil, subprocess, sys\nlogs = pathlib.Path("build-native/check-logs")\n'
                           'shutil.rmtree(logs, ignore_errors=True)\nlogs.mkdir(parents=True)\n'
                           'rc = 0\nfor c in sys.argv[1:]:\n'
                           '    with open(logs / (c + ".log"), "w") as f:\n'
-                          '        rc |= subprocess.call(["make", "--no-print-directory", c], stdout=f)\n'
-                          '    print("ok   %s  0.1 s" % c)\n'
+                          '        bad = subprocess.call(["make", "--no-print-directory", c], stdout=f)\n'
+                          '    rc |= bad\n'
+                          '    print("%s %s  1.0 s" % ("FAIL" if bad else "ok  ", c))\n'
+                          '    if bad: print("\\n=== %s (x) ===" % c); print((logs / (c + ".log")).read_text())\n'
                           'print("ran: %d of %d checks" % ((len(sys.argv) - 1,) * 2))\nsys.exit(rc)\n',
     'tools/i18n-shots.py': 'import pathlib, sys\na = sys.argv[1:]\nline = "shots: part %s: the shots of %s, sum ab%s"\n'
                            'says = pathlib.Path("says")\n'
                            'if a[:1] == ["--parts"]:\n'
                            '    for i in (1, 2): print(line % ("%d/2" % i, i, i))\n'
+                           'elif a[:1] == ["--english"]:\n'
+                           '    if pathlib.Path("undrawn").exists(): sys.exit(print("FAIL title: drawn in no shot and not") or 1)\n'
                            'elif says.exists(): print(says.read_text())\n'
                            'elif a: print(line % (a[1], a[1][0], a[1][0]))\n',
     'portal/a.js': 'a\n',
@@ -1062,7 +1068,8 @@ def shared(tmp):
         sh(tree, 'git', 'init', '-q')
         with contextlib.redirect_stdout(io.StringIO()):
             parts = mt.gate(tree, d / 'tmp', 'train-shared', docker)
-        given = [l for l in (d / 'tmp/make-check.log').read_text().splitlines() if l.startswith('given:')]
+        log = d / 'tmp/make-check.log'
+        given = [l for l in log.read_text().splitlines() if l.startswith('given:')] if log.exists() else None
         return parts, [p for p in parts if p[0].startswith(mt.SHOTS_PROOF)], given
 
     old = {k: getattr(mt, k) for k in ('take_slot', 'gblink_core', 'linux_half', 'ci_commands', 'RECHECKED')}
@@ -1078,6 +1085,17 @@ def shared(tmp):
         check(all(ok for _, ok, _, _ in parts) and len(shots) == 1 and given == ['given:2/2:'] and
               'Linux part 1/2: the shots of 1; macOS part 2/2: the shots of 2; together the whole list' in shots[0][0],
               f'each half shoots its own part, and the report says which ({[p[:2] for p in parts]}, {given})')
+        parts, shots, given = gate('english', undrawn='')
+        check([p[1] for p in parts] == [True, True, False] and parts[-1][0].startswith('make check-i18n-shots') and
+              given is None, f'a string no shot draws: English first fails, make check not run ({[p[:2] for p in parts]})')
+        kept, mt.KEPT, mt.FAILURES = (mt.KEPT, mt.FAILURES), top / 'kept', top / 'kept/failures.tsv'
+        try:
+            mt.register('train-shared', parts)
+            row = (top / 'kept/failures.tsv').read_text().splitlines()[-1].split('\t')
+        finally:
+            mt.KEPT, mt.FAILURES = kept
+        check(row[0] == mt.SHOTS and row[3:] == ['macOS English first', 'FAIL title: drawn in no shot and not'] and
+              mt.shots_english(parts[-1][3]), f'put in the register, and its look asked in English alone ({row})')
         parts, shots, given = gate('alone', docker=False)
         check(all(ok for _, ok, _, _ in parts) and not shots and given == ['given::'],
               f'without the Linux half, this one shoots them all ({given})')

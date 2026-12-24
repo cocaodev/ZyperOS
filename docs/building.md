@@ -1046,6 +1046,15 @@ too, as another tree's list is dealt otherwise, but in English alone
 (`make check-i18n-shots SHOTS_ENGLISH=1`, a tenth of them) when all that
 failed was English's own: a string no shot draws, or an English shot.
 
+English comes first everywhere. The check judges it in its first minutes and
+stops there if it fails, the other languages not shot, and a train shoots it
+between its preflight and `make check`, which it does not start when a screen
+fails. A pull request that adds or changes a text, or a screen, runs
+`make check-i18n-shots SHOTS_ENGLISH=1` before it is ready: a few minutes for
+what failed four of the five trains the pictures stopped from 2026-12-15 to
+2026-12-24, a string no shot draws. `make preflight` runs the whole check for
+it, English first too.
+
 What it found is kept in `~/Library/Caches/ZyperOS/merge-train/` (the base,
 each head, the train's tree, each part's verdict and time), and the report's
 path is printed. Every check that fails a train is added to `failures.tsv`

@@ -1314,7 +1314,7 @@ def made_headless():
     check(got == 'dummy', f'headless from make: make check-checkrun\'s environment has the dummy driver ({got})')
 
 
-def i18n_parts():
+def i18n_tool():
     spec = importlib.util.spec_from_file_location('i18n_shots', ROOT / 'tools' / 'i18n-shots.py')
     s = importlib.util.module_from_spec(spec)
     argv, sys.argv = sys.argv, ['i18n-shots']
@@ -1322,6 +1322,11 @@ def i18n_parts():
         spec.loader.exec_module(s)
     finally:
         sys.argv = argv
+    return s
+
+
+def i18n_parts():
+    s = i18n_tool()
     names = list(s.shot_list())
     english = len(s.DEVICES)
     runs = english * len(s.i18n.CODES + [s.i18n.PSEUDO])
@@ -1352,6 +1357,97 @@ def i18n_parts():
     lone = min(t for t in takes[0] if t[1] == 'en')
     check('%s:%s/%s is not in the first part' % lone in s.parts_problems(names, pairs, [takes[0] - {lone}, whole]),
           'i18n, halves: English missing in the first part is named')
+
+
+def i18n_english_first():
+    """tools/i18n-shots.py's run with stand-ins for the launcher and the
+    pool: a shot run is one whose result was asked for"""
+    import concurrent.futures
+    import contextlib
+    import io
+    s = i18n_tool()
+    shot = []
+
+    class Later:
+        def __init__(self, fn, *args):
+            self.fn, self.args = fn, args
+
+        def result(self):
+            return self.fn(*self.args)
+
+    class Pool:
+        def __init__(self, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def submit(self, fn, *args):
+            return Later(fn, *args)
+
+        def shutdown(self, **kw):
+            pass
+
+    class Strings(dict):
+        names = ['title', 'button']
+
+        def ids(self, text):
+            return {text}
+
+        def label(self, text):
+            return text
+
+    def run(argv=(), undrawn=False, **bad):
+        # bad: a language's (notes, failures) as the first handheld
+        def pool_run(r):
+            device, code, _, first = r
+            shot.append((device, code))
+            notes, failures = bad.get(code, ([], [])) if first else ([], [])
+            return (device, code, list(notes), list(failures), {}, {'title'} | (set() if undrawn else {'button'}),
+                    [], {}, {'home'})
+        stand = {'pool_run': pool_run, 'make_cards': lambda top: None, 'strings_of': lambda code: Strings(),
+                 'read_unshot': set}
+        old = {k: getattr(s, k) for k in stand}
+        pool, call, argv0 = concurrent.futures.ProcessPoolExecutor, s.subprocess.call, sys.argv
+        for k, v in stand.items():
+            setattr(s, k, v)
+        concurrent.futures.ProcessPoolExecutor, s.subprocess.call = Pool, lambda *a, **k: 0
+        sys.argv = ['i18n-shots', '--binary', __file__, *argv]
+        shot.clear()
+        s.STOP = None
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                rc = s.check()
+        finally:
+            concurrent.futures.ProcessPoolExecutor, s.subprocess.call, sys.argv = pool, call, argv0
+            for k, v in old.items():
+                setattr(s, k, v)
+        return rc, {c for _, c in shot}, len(shot), out.getvalue()
+    langs = set(s.i18n.CODES + [s.i18n.PSEUDO])
+    n = len(s.DEVICES)
+    rc, codes, k, out = run()
+    check(rc == 0 and codes == langs and k == n * len(langs), f'i18n, English first: it fits, so every language is shot ({rc}, {k})')
+    cut = 'en/home: title: 4 px past its box'
+    for what, args, said in (('a screen it does not fit', {'en': ([cut], [])}, 'FAIL %s:%s' % (s.DEVICES[0], cut)),
+                             ('a shot that fails', {'en': ([], ['en/home: no frame'])}, 'en/home: no frame'),
+                             ('a string no shot draws', {'undrawn': True}, 'FAIL button: drawn in no shot')):
+        rc, codes, k, out = run(**args)
+        check(rc == 1 and codes == {'en'} and k == n and said in out and 'the other languages were not shot' in out,
+              f'i18n, English first: {what} stops the run after it, and is said ({rc}, {k})')
+    rc, codes, k, out = run(fr=(['fr/home: title: cut'], []))
+    check(rc == 1 and codes == langs and 'fr/home: title: cut' in out, f'i18n, English first: another language\'s failure is found after it ({rc}, {k})')
+    rc, codes, k, out = run(['--part', '1/2'], undrawn=True)
+    check(rc == 1 and codes == {'en'} and 'shots: part' not in out, 'i18n, English first: the first part stops too, and does not say it shot its part')
+    rc, codes, k, out = run(['--part', '2/2'], undrawn=True)
+    check(rc == 0 and codes == langs and 'shots: part 2/2' in out, 'i18n, English first: the second has not all of English, and looks for no string')
+    rc, codes, k, out = run(['--lang', 'fr'], en=([cut], []))
+    check(rc == 1 and codes == {'en', 'fr'}, 'i18n, English first: a language asked for is shot all the same')
+    rc, codes, k, out = run(['--english'], undrawn=True)
+    check(rc == 1 and codes == {'en'} and 'button: drawn in no shot' in out, 'i18n, --english: the strings no shot draws too')
 
 
 def skips(cr):
@@ -1386,6 +1482,7 @@ def main():
     skips(cr)
     skips_said(cr)
     i18n_parts()
+    i18n_english_first()
     declarations(cr)
     slots(cr)
     limits_and_preflight(cr)

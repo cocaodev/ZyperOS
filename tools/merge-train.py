@@ -49,7 +49,8 @@ the train at that PR, which then needs main merged in by hand.
 The gate is the CI the PRs would have had, here and once for all: a fresh
 worktree, so a fresh build-native/ (no object of another tree's), make
 preflight on this Mac first (every check whose usual time is under a minute,
-on every core: a few minutes), then make check on this Mac, and the Linux
+on every core: a few minutes), every screen in English on every handheld
+(tools/i18n-shots.py --english), then make check on this Mac, and the Linux
 job's own commands (read from
 .github/workflows/check.yml: check-linux's make check with its CHECKS_SKIP,
 and the devices job's make check-device-compile) in ubuntu:24.04 set up by
@@ -977,6 +978,7 @@ def register(name, parts, when=None):
         if ok or not log:
             continue
         where = ("macOS preflight" if what.startswith("make preflight") else
+                 "macOS English first" if what.startswith("make " + SHOTS) else
                  "macOS" if what.startswith("make check") else
                  "Linux" if what.startswith("check-linux") else
                  "Linux devices" if what.startswith("devices") else None)
@@ -1059,6 +1061,21 @@ def gate(tree, tmp, name, docker):
                 print("merge train:   FAIL %s: %s (log %s)" % (check, line, tree / "build-native/check-logs" /
                                                                 ("%s.log" % check)), flush=True)
             print("merge train: the preflight failed: make check and the Linux half not run", flush=True)
+            return parts
+        # Then every screen in English on every handheld, a tenth of the
+        # language pictures: four of the five trains they failed since
+        # 2026-12-15 failed for a string no shot draws, which this half's
+        # part does not look for and the Linux half's would say an hour later
+        print("merge train: every screen in English, before make check", flush=True)
+        t0 = time.time()
+        failed, log = run_checks(tree, tmp, [SHOTS], "macOS", prep=False, english=True)
+        ok = not failed[SHOTS]
+        parts.append(("make %s (macOS), in English first" % SHOTS, ok, time.time() - t0, log))
+        print("merge train: every screen in English %s in %.0f s" % ("passed" if ok else "FAILED", time.time() - t0),
+              flush=True)
+        if not ok:
+            print("merge train: English failed: %s (log %s): make check and the Linux half not run" % (
+                failures(log).get(SHOTS, "it did not run"), log), flush=True)
             return parts
         log = tmp / "make-check.log"
         print("merge train: make check (CHECK_JOBS=%s), log %s" % (os.environ.get("CHECK_JOBS") or "all", log),
