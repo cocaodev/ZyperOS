@@ -46,6 +46,7 @@ LIGHT = os.environ.get('CHECK_LIGHT_LOCK') or str(CACHE / 'light/light.lock')
 BOX = 'CHECK_TIMING_BOX'        # the shared folder, in a container
 LEAD = 20.0
 BESIDE = 'a small job kept its place beside it: '       # what on() says of one
+ALSO = '; and it failed of itself'       # said after it, of a check that did
 LOOK = 0.2
 
 

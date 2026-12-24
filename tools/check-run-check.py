@@ -882,6 +882,14 @@ def calm_said(cr):
         check(rc == 1 and all_ran and bad in ([('quiet-1', named)], [('quiet-2', named)]) and
               '\nran: 3 of 3 checks\n' in out and named in (tmp / f'logs/{bad[0][0]}.log').read_text(),
               f'a small job that stays: the check runs beside it and fails, the job named ({rc}, {out[-400:]})')
+        make, cr.MAKE = cr.MAKE, [sys.executable, '-c', 'raise SystemExit("FAIL: 3 is not 4")']
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                cr.main(['-j', '1', 'quiet-1'])
+        finally:
+            cr.MAKE = make
+        check(f'({named}; and it failed of itself)\n' in out.getvalue(),
+              f'a small job that stays beside a check that fails: both said ({out.getvalue()[:200]!r})')
         job.kill()
         job.wait()
         subprocess.call(['rm', '-rf', light])

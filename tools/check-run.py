@@ -851,6 +851,7 @@ def main(argv=None):
                     log.write(f'\ncheck-run: {check} {timed_out[check]}: its limit is {limits[check]:.0f} s; '
                               f'stopped with every process it started (its process group and those under it)\n')
             if beside:
+                beside += calm.ALSO if rc else ''
                 with open(LOGS / f'{check}.log', 'a') as log:
                     log.write(f'\ncheck-run: {check} measured time, and {beside}\n')
         finally:

@@ -917,18 +917,22 @@ def run_group(cmd, cwd, log):
 def failures(log):
     """The checks tools/check-run.py says failed in a log, each with its
     log's first FAIL line (for one stopped at its time limit, or measured with
-    a small job beside it, what its line said), in the order they failed"""
+    a small job beside it, what its line said, and then its own first FAIL line
+    if it failed of itself too), in the order they failed"""
     text = Path(log).read_text(errors="replace") if log and Path(log).is_file() else ""
     got = {}
     for m in re.finditer(r"^FAIL (\S+)\s+[\d.]+ s(?:  \(waited [^)]*\))?(?:  \((.*)\))?\s*$", text, re.M):
         got.setdefault(m.group(1), m.group(2) or "")
     sections = {m.group(1): m.end() for m in re.finditer(r"^=== (\S+) \(.*\) ===$", text, re.M)}
     for name, said in got.items():
-        if said.startswith(("timed out", calm.BESIDE)):
+        if said.startswith("timed out") or said.startswith(calm.BESIDE) and not said.endswith(calm.ALSO):
             continue
         body = text[sections[name]:] if name in sections else ""
         body = re.split(r"^=== \S+ \(.*\) ===$|^\d+ checks in [\d.]+ s", body, maxsplit=1, flags=re.M)[0]
         line = next((l.strip() for l in body.splitlines() if "FAIL" in l), None)
+        if said.startswith(calm.BESIDE):
+            got[name] = said + (": " + line if line else "")
+            continue
         got[name] = line or said or next((l.strip() for l in reversed(body.splitlines()) if l.strip()),
                                          "(its log says nothing)")
     return got
@@ -957,7 +961,8 @@ def register(name, parts, when=None):
         elif where:
             for c, line in failures(log).items():
                 if line.startswith(calm.BESIDE):
-                    said.append("%s (%s) measured time, and %s: look at that job, not at the check" % (c, where, line))
+                    said.append("%s (%s) measured time, and %s: look at that job%s" % (
+                        c, where, line, " first, then at the check" if calm.ALSO in line else ", not at the check"))
                 else:
                     rows.append((c, where, line))
     try:

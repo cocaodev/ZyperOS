@@ -284,13 +284,16 @@ def flakes(tmp):
         check(hung and '2026-12-10T08:00Z (train-3)' in hung[0] and '2026-12-01' not in hung[0],
               f'register: only the failures of the 14 days before count ({hung})')
         crowded = tmp / 'crowded.log'
-        crowded.write_text('FAIL check-timed   2.0 s  (%spython3 look.py (pid 7))\n\n=== check-timed (x) ===\nFAIL: 1 ms late\n'
-                           % mt.calm.BESIDE)
+        crowded.write_text('FAIL check-timed   2.0 s  (%spython3 look.py (pid 7))\nFAIL check-both   2.0 s  (%spython3 look.py (pid 7)%s)\n'
+                           '\n=== check-timed (x) ===\nok: no FAIL here\n\n=== check-both (x) ===\nFAIL: 3 is not 4\n'
+                           % (mt.calm.BESIDE, mt.calm.BESIDE, mt.calm.ALSO))
         parts, size = [('make check (macOS)', False, 1.0, crowded)], mt.FAILURES.stat().st_size
         said = mt.register('train-c', parts, when='2026-12-20T09:00Z')
         look = mt.culprits('b' * 40, [pr(1, 'a' * 40), pr(2, 'a' * 40)], 'train-c', tmp, parts)
-        check(mt.FAILURES.stat().st_size == size and len(said) == 1 and 'python3 look.py (pid 7)' in said[0] and
-              'SEEN' not in said[0] and look[1] == [] and 'nothing to look for' in look[0][0],
+        check(mt.FAILURES.stat().st_size == size and len(said) == 2 and
+              said[0].endswith('python3 look.py (pid 7): look at that job, not at the check') and
+              said[1].endswith('(pid 7); and it failed of itself: FAIL: 3 is not 4: look at that job first, then at the check') and
+              look[1] == [] and 'nothing to look for' in look[0][0],
               f'register: a check a small job was measured beside is not in it, nor looked for ({said}, {look})')
         said = mt.register('train-5', [('make check (macOS)', False, 1.0, log)], when='2027-01-30T08:00Z')
         check(said == [], f'register: none of them within 14 days, nothing said ({said})')
