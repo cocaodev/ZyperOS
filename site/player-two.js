@@ -57,7 +57,7 @@
   const W = 288, H = 216, GROUND = 188, STEP = 1 / 60;
   const LEFT_EDGE = 22, RIGHT_EDGE = W - 22, TOP = 48;
   const WALK = 52, RUN = 96, RUN_AFTER = 0.3, JUMP = 165, GRAVITY = 480, FLY = 84, GLIDE = 250, GLIDE_MAX = 105;
-  const WAG_MS = 285.6, RIPPLE_MS = 166.7, PARTY = 6;
+  const WAG_MS = 285.6, RIPPLE_MS = 166.7, PARTY = 6, CRAWL = 22, EGG = 5, DOZE = 0.6, STRETCH = 1, BREATH = 4;
   // The two dogs: each one's frames and their grid, where his nose and his
   // middle are from his paws, how far a step and a stride carry him, how
   // near a bubble has to be, and where his halo floats
@@ -161,7 +161,7 @@
   const centered = (s, x, y, flip, map, over) => blit(s, x - (s.w >> 1), y - (s.h >> 1), flip, map, over);
 
   /* ---- the players ---- */
-  const newPlayer = (i, x, face) => ({ i, dog: DOGS[i], x, y: GROUND, vx: 0, vy: 0, face, mode: 'ground', held: 0, dist: 0, land: 0, bark: 0, barked: -1, hop: 0, count: 0, next: 0, moved: false, flew: false, lie: false, up: false, sleep: 0, waking: 0, fast: 0, runs: false, shown: 0, pitch: 0 });
+  const newPlayer = (i, x, face) => ({ i, dog: DOGS[i], x, y: GROUND, vx: 0, vy: 0, face, mode: 'ground', held: 0, dist: 0, land: 0, bark: 0, barked: -1, hop: 0, count: 0, next: 0, moved: false, flew: false, lie: false, up: false, sleep: 0, waking: 0, fast: 0, runs: false, shown: 0, pitch: 0, duck: 0, down: 0, woke: 0 });
   const head = p => ({ x: p.x + p.face * p.dog.nose, y: p.y - p.dog.top });
 
   function bark(p) {
@@ -184,11 +184,11 @@
     if (input.bPress && bark(p)) p.moved = true;
     if (p.mode === 'ground') {
       p.held = input.x ? p.held + dt : 0;
-      const want = input.x * (p.held > RUN_AFTER ? RUN : WALK) * input.pace;
+      // Down, he lies; with a side as well he crawls, as in Try It
+      p.lie = input.y > 0;
+      const want = input.x * (p.lie ? CRAWL : p.held > RUN_AFTER ? RUN : WALK) * input.pace;
       p.vx += (want - p.vx) * Math.min(1, dt * 14);
-      p.lie = input.y > 0 && !input.x;
       p.up = input.y < 0 && !input.x;
-      if (p.lie) p.vx = 0;
       if (input.aPress) { p.mode = 'air'; p.vy = -JUMP; p.lie = p.up = false; p.moved = true; }
     } else if (p.mode === 'air') {
       // A held past the top of the jump, or pressed again in the air: the cape
@@ -216,6 +216,8 @@
       if (p.y >= GROUND) { p.y = GROUND; p.vy = 0; p.mode = 'ground'; p.flew = false; p.land = 0.09; p.held = RUN_AFTER; }
     }
     if (p.mode === 'ground') p.dist += Math.abs(p.vx) * dt;
+    // He goes down and comes up by steps, not at once
+    p.duck += ((p.mode === 'ground' && p.lie ? 1 : 0) - p.duck) * Math.min(1, dt * 16);
     // His gait and, off the ground, his nose's pitch are kept from step to
     // step, so neither is ever two or three frames of one pose in another: a
     // run shows once he has been at a run's speed for a tenth of a second,
@@ -232,7 +234,17 @@
   }
   function pose(p) {
     const now = elapsed * 1000;
-    if (p.mode === 'nap') return p.sleep > 1.1 ? (Math.floor(elapsed / 1.3) & 1 ? 'sleep1' : 'sleep0') : 'lie';
+    if (p.mode === 'nap') {
+      // Player 1 lies, lays his head down and sleeps. Zyper dozes off as in
+      // Try It: his head goes down over zyper-doze (out), his eyes shut at
+      // 60% of it, then he is curled up, a breath over zyper-sleep
+      if (!p.i) return p.sleep > 1.1 ? (Math.floor(elapsed / 1.3) & 1 ? 'sleep1' : 'sleep0') : p.sleep > 0.6 ? 'doze' : 'lie';
+      const u = p.sleep / DOZE;
+      if (u < 1) return u >= 0.6 ? 'dozeshut' : 'doze' + Math.round((1 - (1 - u) ** 5) * 7);
+      return 'nap' + Math.round((0.5 - 0.5 * Math.cos(2 * Math.PI * (p.sleep - DOZE) / BREATH)) * 4);
+    }
+    // Waking, Zyper's stretch: a play bow with a yawn, his hind legs back, up
+    if (p.woke > 0) return 'stretch' + Math.min(11, Math.floor((1 - p.woke / STRETCH) * 12));
     if (p.mode === 'fly' || (p.mode === 'air' && p.flew && p.vy < 40)) {
       const frame = Math.floor(now / (RIPPLE_MS / 6)) % 6;
       // Let go, he glides level until he falls (the jump's frames): a nose
@@ -244,8 +256,12 @@
     if (p.land > 0) return 'squash';
     if (p.bark > 0) return 'bark';
     if (p.waking > 0) return 'bow';
-    if (p.lie) return 'lie';
     const speed = Math.abs(p.vx);
+    if (p.i && p.duck > 0.15) {
+      if (p.duck < 0.85) return p.duck < 0.5 ? 'duck1' : 'duck2';
+      return speed > 3 ? 'crawl' + Math.floor(p.dist / 9 * 12) % 12 : 'lie';
+    }
+    if (p.lie) return 'lie';
     if (p.runs && speed > 5) return 'run' + Math.floor(p.dist / p.dog.run * 12) % 12;
     if (speed > 5) return 'walk' + Math.floor(p.dist / p.dog.walk * 12) % 12;
     if (p.up) return 'up';
@@ -370,7 +386,23 @@
       x: (pad & RIGHT ? 1 : 0) - (pad & LEFT ? 1 : 0), y: (pad & DOWN ? 1 : 0) - (pad & UP ? 1 : 0),
       a: Boolean(pad & A), aPress: Boolean(pad & A & ~lastPad), bPress: Boolean(pad & B & ~lastPad), pace: 1,
     };
+    // Zyper's secret, as in Try It: Down held for hold-egg and he falls
+    // asleep where he is. The push that put him to sleep does not wake him;
+    // any new one does, and he stretches over zyper-stretch before he plays on
+    const pressed = pad & ~lastPad;
     lastPad = pad;
+    if (you.mode === 'nap') {
+      you.sleep += dt;
+      if (pressed && !partyAt) { you.mode = 'ground'; you.woke = STRETCH; you.down = 0; }
+    } else if (you.mode === 'ground' && mine.y > 0 && !partyAt) {
+      you.down += dt;
+      if (you.down >= EGG) { you.mode = 'nap'; you.sleep = 0; you.vx = 0; you.down = 0; }
+    } else you.down = 0;
+    if (you.woke > 0) {
+      you.woke = Math.max(0, you.woke - dt);
+      mine.x = mine.y = 0; mine.a = mine.aPress = mine.bPress = false;
+    }
+    if (partyAt && you.mode === 'nap') { you.mode = 'ground'; you.woke = STRETCH; }
     // The visitor first: Player 1 answers what he did in this same step
     move(you, dt, mine);
     move(players[0], dt, playerOne(dt));
@@ -418,9 +450,10 @@
     }
     blit(s, p.x - p.dog.w / 2, p.y - (p.dog.h - 1) - hop, p.face < 0);
     // His halo, over his head wherever his head is
-    const lying = name === 'lie' || name === 'bow' || name[0] === 's' && name[1] === 'l';
+    const curled = /^(sleep|nap)/.test(name);
+    const lying = curled || /^(lie|bow|crawl|doze|duck2)/.test(name) || /^stretch[0-3]$/.test(name);
     const [hx, hy] = lying ? p.dog.low : p.dog.halo;
-    centered(S.halo, p.x + p.face * hx, p.y - (name[0] === 's' && name[1] === 'l' ? hy - 4 : hy) - hop + Math.round(Math.sin(elapsed * 2.4 + p.i * 2)));
+    centered(S.halo, p.x + p.face * hx, p.y - (curled ? hy - 4 : /^stretch/.test(name) && !lying ? hy - 5 : hy) - hop + Math.round(Math.sin(elapsed * 2.4 + p.i * 2)));
     if (p.mode === 'nap' && p.sleep > 1.4) {
       for (let z = 0; z < 3; z++) {
         const life = ((p.sleep - 1.4) / 2.4 + z / 3) % 1;

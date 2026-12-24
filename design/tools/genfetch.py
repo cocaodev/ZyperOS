@@ -173,13 +173,37 @@ POSES = r"""
 	P(.gait = ZY_BODY_STAND, .squash = 1, .yawn = 1, .pitch = 0.6f, .cape = 1, .wag = 1);
 	P(.gait = ZY_BODY_STAND, .squash = 1, .pitch = 1, .cape = 1, .wag = 1);
 	P(.gait = ZY_BODY_STAND, .squash = 1, .bow = 1, .yawn = 1, .cape = 1, .wag = 1);
+	/* Try It's other moves (src/stickhero.c). Lying down by steps, and the
+	 * crawl, a frame for each twelfth of a step */
+	P(.gait = ZY_BODY_STAND, .squash = 1, .duck = 0.34f, .cape = 1);
+	P(.gait = ZY_BODY_STAND, .squash = 1, .duck = 0.67f, .cape = 1);
+	for (i = 0; i < 12; i++) P(.phase = i * 2.0f / 12, .gait = ZY_BODY_CRAWL, .squash = 1, .duck = 1, .cape = 1);
+	/* His secret: dozing off, his head going down onto his paws, then his
+	 * eyes shut; and asleep, curled up, five steps of a breath */
+	for (i = 0; i < 8; i++) P(.gait = ZY_BODY_STAND, .squash = 1, .duck = 1, .sleep = i / 7.0f, .cape = 1);
+	P(.gait = ZY_BODY_STAND, .squash = 1, .duck = 1, .sleep = 1, .shut = true, .cape = 1);
+	for (i = 0; i < 5; i++) P(.gait = ZY_BODY_STAND, .squash = 1, .sleep = 1, .curled = true, .shut = true, .breath = i / 4.0f, .cape = 1);
+	/* Waking, his stretch at twelve moments of zyper-stretch: into a play
+	 * bow, yawning in it; then his hind legs stretched back; then up */
+	for (i = 0; i < 12; i++) {
+		const float s = (i + 0.5f) / 12;
+		const float bow = s < 0.3f ? ds_turn(s / 0.3f) : s < 0.48f ? 1.0f : s < 0.62f ? 1.0f - ds_turn((s - 0.48f) / 0.14f) : 0.0f;
+		const float reach = s < 0.48f ? 0.0f : s < 0.62f ? ds_turn((s - 0.48f) / 0.14f) : s < 0.8f ? 1.0f : 1.0f - ds_turn((s - 0.8f) / 0.2f);
+		const float yawn = s > 0.1f && s < 0.44f ? sinf(3.14159265f * (s - 0.1f) / 0.34f) : 0.0f;
+		P(.gait = ZY_BODY_STAND, .squash = 1, .bow = bow, .reach = reach, .yawn = yawn, .duck = s < 0.3f ? 1.0f - ds_turn(s / 0.3f) : 0.0f,
+		  .shut = yawn > 0.35f, .ear = 0.5f * yawn, .wag = s < 0.62f ? 1.0f : 0.4f, .cape = 1);
+	}
 """
 FRAMES = ([f"stand{i}" for i in range(8)] + [f"walk{i}" for i in range(12)] + [f"run{i}" for i in range(12)]
           + ["jump0", "jump1", "jump2", "squash", "lie"]
           + [f"flyu{i}" for i in range(6)] + [f"fly{i}" for i in range(6)] + [f"flyd{i}" for i in range(6)]
-          + ["sleep0", "sleep1", "bark", "up", "bow"])
+          + ["sleep0", "sleep1", "bark", "up", "bow"]
+          + ["duck1", "duck2"] + [f"crawl{i}" for i in range(12)] + [f"doze{i}" for i in range(8)] + ["dozeshut"]
+          + [f"nap{i}" for i in range(5)] + [f"stretch{i}" for i in range(12)])
 PROGRAM = r"""
+#include <math.h>
 #include <stdio.h>
+#include "design.h"
 #include "zyper.h"
 static unsigned now;
 static void put(const zy_body_pose *p)

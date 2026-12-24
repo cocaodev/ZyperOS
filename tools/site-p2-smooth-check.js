@@ -21,6 +21,9 @@
  *     visitor's own pad says so
  *   - no pose comes back within a tenth of a second of being left: a run of
  *     three frames in a walk, a nose down for one frame in a glide
+ *   - Try It's moves are in the game: every fourth game the visitor holds
+ *     Down until Zyper falls asleep (he dozes, then sleeps), and wakes him
+ *     with a push (he stretches); and the wandering visitor crawls
  *   - and every game ends with all eight toys
  *
  * --why prints each fault with its time. SITE: another copy of the site's
@@ -97,11 +100,18 @@ async function play(seed) {
 		pad(0);
 	};
 	const side = () => (rnd() < 0.5 ? LEFT : RIGHT);
+	let slept = false;
 	const wander = () => {
 		if (!seed) { run(0, 6); return; }
 		for (let k = 0; k < 4; k++) {
 			const what = rnd();
-			if (what < 0.35) {                           /* to Player 1's own place, and stands there */
+			if (seed % 4 === 1 && !slept) {              /* Down held past hold-egg: asleep; a push wakes him */
+				slept = true;
+				run(DOWN, 7.5);
+				run(DOWN | RIGHT, 0.1);
+				run(0, 1.4);
+			} else if (what < 0.2) { run(DOWN | side(), 0.9); run(0, 0.4); }   /* a crawl */
+			else if (what < 0.35) {                           /* to Player 1's own place, and stands there */
 				const to = game.state.players[0].x + (rnd() - 0.5) * 14;
 				for (let t = 0; t < 3 && Math.abs(game.state.players[1].x - to) > 2; t += STEP) run(game.state.players[1].x < to ? RIGHT : LEFT, STEP);
 				run(0, 0.6 + rnd());
@@ -156,18 +166,22 @@ function faults(seed, { log, score }) {
 			one = L[k].t;
 		}
 	}
+	const seen = new Set(log[1].map((r) => r.pose));
+	if (seed % 4 === 1) for (const pose of ['doze', 'nap', 'stretch']) if (!seen.has(pose)) out.push(`Zyper was to fall asleep and wake, and was never in his ${pose}`);
 	if (score !== 8) out.push(`the game ended with ${score} toys, not 8`);
 	return out.map((line) => `game ${seed}: ${line}`);
 }
 
 (async () => {
-	let bad = 0, steps = 0;
+	let bad = 0, steps = 0, crawls = 0;
 	for (let seed = 0; seed < GAMES; seed++) {
 		const played = await play(seed), found = faults(seed, played);
+		if (played.log[1].some((r) => r.pose === 'crawl')) crawls++;
 		steps += played.log[0].length;
 		bad += found.length;
 		if (why || found.length) for (const line of found.slice(0, why ? found.length : 4)) console.log('FAIL ' + line);
 	}
+	if (!crawls) { bad++; console.log('FAIL Zyper never crawled in any game'); }
 	console.log(`check-site-p2-smooth: ${GAMES} games, ${steps} steps, ${bad} faults`);
 	process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error('check-site-p2-smooth: ' + e.message); process.exit(1); });

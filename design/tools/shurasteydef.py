@@ -415,6 +415,7 @@ def frames(cape=1.0):
         for i in range(6):
             out[f"{name}{i}"] = dict(fore=(1.45, 1.3), hind=(-1.4, -1.25), lift=0, rock=rock, ear=1, tail=0.5, head=-0.1,
                                      cape=cape, cape_fly=1, ripple=i / 6)
+    out["doze"] = dict(lie=True, down=True, tail=0.35)
     out["sleep0"] = dict(lie=True, down=True, shut=True, mouth=0, tail=0.3)
     out["sleep1"] = dict(lie=True, down=True, shut=True, mouth=0, tail=0.3, breath=1)
     out["bark"] = dict(head=0.32, mouth=1.0, tail=0.85, cape=cape)
