@@ -727,8 +727,10 @@ def verdicts(cr):
             rc = cr.main(['-j', '2', *checks])
         return rc, out.getvalue(), {n for k, n in events(trace) if k == 'start'}
 
+    lost = {'light-2'}
+
     def no_process(cmd, *a, **kw):
-        if cmd[-1] in ('light-2', 'quiet-1'):
+        if cmd[-1] in lost:
             raise BlockingIOError(35, 'Resource temporarily unavailable')
         return popen(cmd, *a, **kw)
 
@@ -746,7 +748,15 @@ def verdicts(cr):
         rc, said, ran = run('light-1', 'quiet-1')
         check(rc == 0 and '\nran: 2 of 2 checks\n' in said, 'verdicts: a run says how many ran of how many')
 
+        # Alone it was green; with a timing check still to come, the run hung
         cr.subprocess.Popen = no_process
+        for rest in ((), ('quiet-1',)):
+            rc, said, ran = run('light-1', 'light-2', *rest)
+            check(rc == 1 and ran == {'light-1', *rest} and
+                  re.search(r'^FAIL light-2 .*Resource temporarily unavailable', said, re.M) and
+                  f'\nran: {1 + len(rest)} of {2 + len(rest)} checks\n' in said,
+                  f'verdicts: no process free for one check, {len(rest)} timing checks to come: red ({rc}, {sorted(ran)})')
+        lost.add('quiet-1')
         rc, said, ran = run('light-1', 'light-2', 'quiet-1', 'quiet-2')
         cr.subprocess.Popen = popen
         lines = [l for l in said.splitlines() if l.startswith('FAIL ')]

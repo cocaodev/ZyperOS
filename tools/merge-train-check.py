@@ -383,6 +383,27 @@ def counted(tmp):
         got, ok, _ = gate()
         check(ok and got == [('every check on the list ran (macOS): 4 of 4', True),
                              ('every check on the list ran (Ubuntu): 3 of 3', True)], f'counted: both halves whole ({got})')
+        prs = [pr(7, 'a' * 40)]
+        kept, mt.KEPT = mt.KEPT, here / 'kept'
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                parts = mt.gate(tree, here / 'tmp', 'train-counted', True)
+            mt.keep('b' * 40, prs, 'train-counted', 't', [], parts, 'pass')
+            rec = mt.passed_before('b' * 40, prs)
+            halves = [{k: p[k] for k in ('half', 'listed', 'ran', 'left_out', 'skipped', 'missing')}
+                      for p in (rec or {'parts': []})['parts'] if 'half' in p]
+            none = {'skipped': [], 'missing': []}
+            check(rec and rec['kind'] == 'full' and halves == [
+                {'half': 'macOS', 'listed': 4, 'ran': 4, 'left_out': [], **none},
+                {'half': 'Ubuntu', 'listed': 4, 'ran': 3, 'left_out': ['check-mac'], **none}],
+                f'counted: the record has both halves\' numbers ({halves})')
+            mt.keep('b' * 40, prs, 'train-counted', 't', [], [('kept', True, 0.0, None)], 'pass', kind='kept')
+            check(mt.passed_before('b' * 40, prs) == rec, 'counted: a merge that rests on it leaves the record as it is')
+            mt.keep('b' * 40, prs, 'train-counted', 't', [], [('make check (macOS)', True, 1.0, None)], 'pass')
+            check(mt.passed_before('b' * 40, prs) is None,
+                  'counted: a kept gate that did not count what ran is not believed')
+        finally:
+            mt.KEPT = kept
         for where, n in (('macOS', 4), ('Ubuntu', 3)):
             got, ok, _ = gate(CUT=where, CUTS='check-c \\|^ran:')
             bad = [w for w, fine in got if not fine]
