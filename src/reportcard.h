@@ -41,7 +41,7 @@ bool reportcard_remove(const char *card, const char *user);
  * its place, or gone where the one there is as new or newer; and the half of
  * one a power cut left at the top (its name and .new) gone. Those names, and
  * plain files; nothing else there is looked at. How many it found. Not
- * before the version is off trial (src/shelf_draw.c's tick_update_trial): one
+ * before the version is off trial (src/shelf_draw.c's tick_report_logs): one
  * that goes back by itself takes its folder with it. For a thread of its
  * own, as reportcard_keep; the two wait for each other. */
 int reportcard_tidy(const char *card);
