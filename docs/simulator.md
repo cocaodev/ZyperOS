@@ -45,7 +45,7 @@ Update, are `tools/qemu-run.sh start --uboot`, several times slower
   the one key map of `src/device/keymap.h`, desk mode's too, by the keys'
   places on a US keyboard. The pointer over a button shows its key on a
   small keycap beside it, and holding Option shows every one.
-- **Power.** POWER is ZyperOS's power button. When the VM is off (after Power
+- **Power.** POWER is ZyperOS's power button. When the VM is off (after Turn
   Off, or Auto Off), POWER turns it on again.
 - **The panel** (View > Hardware Panel, ⌘I, or the sidebar button under the
   device): the battery level, the charging cable, the headphones; what the

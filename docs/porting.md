@@ -506,8 +506,8 @@ surface too). A panel no handheld had before needs its own set, or the
 list shows a black picture: add its row to `DEV` in `tools/shaderdemo.c`
 (the 4:3 picture on the panel, the close-up at its pixels, Sharp-Shimmerless
 on the CPU or the GPU as its Diatom port draws it), set `.shaderdemo =
-"<W>x<H>"` in `src/device/<id>_build.c` (none carries 1024x768) and run
-`make device-files`, then `make shaderdemo`, look at them, and
+"<W>x<H>"` in `src/device/<id>_build.c` (a build with no such line carries
+1024x768) and run `make device-files`, then `make shaderdemo`, look at them, and
 `python3 tools/shaderdemo-check.py --write`. Look at the list on the
 computer:
 
