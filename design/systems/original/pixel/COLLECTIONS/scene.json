@@ -3,10 +3,10 @@
  "name": "Collections",
  "description": "Three cartridges in a stack lift one after the other, fall and settle",
  "region": [
-  50,
-  38,
-  156,
-  164
+  40,
+  34,
+  172,
+  176
  ],
  "still": "rest",
  "frames": [

@@ -399,7 +399,7 @@ static const sa_asset SA_ASSETS[] = {
     { "BIOS", "system-icons/BIOS.png", "system-icons/BIOS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_BIOS },
     { "BOOKS", "system-icons/BOOKS.png", "system-icons/BOOKS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_BOOKS },
     { "COLECO", "system-icons/COLECO.png", "system-icons/COLECO-still.png", 256, 2, 10, 37, 26, 49, 191, 139, 6000, SA_FRAMES_COLECO },
-    { "COLLECTIONS", "system-icons/COLLECTIONS.png", "system-icons/COLLECTIONS-still.png", 256, 2, 4, 8, 50, 38, 156, 164, 2040, SA_FRAMES_COLLECTIONS },
+    { "COLLECTIONS", "system-icons/COLLECTIONS.png", "system-icons/COLLECTIONS-still.png", 256, 2, 4, 8, 40, 34, 172, 176, 2040, SA_FRAMES_COLLECTIONS },
     { "DC", "system-icons/DC.png", "system-icons/DC-still.png", 256, 2, 12, 30, 50, 14, 146, 195, 6000, SA_FRAMES_DC },
     { "DOOM", "system-icons/DOOM.png", "system-icons/DOOM-still.png", 256, 1, 2, 2, 16, 75, 222, 124, 800, SA_FRAMES_DOOM },
     { "FAVORITES", "system-icons/FAVORITES.png", "system-icons/FAVORITES-still.png", 256, 2, 1, 2, 44, 57, 168, 161, 800, SA_FRAMES_FAVORITES },
