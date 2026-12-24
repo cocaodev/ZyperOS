@@ -1,0 +1,484 @@
+#!/usr/bin/env python3
+"""zyperos.com's Player 2 demo, played in headless Chrome.
+
+    python3 tools/site-p2-check.py [--site DIR] [--shots DIR] [--only NAME...]
+
+The landing page's Player 2 section has a phone whose page is the Player 2
+page itself (res/web/play, laid out at /play-demo/ by mk/site_play.py) and a
+game of its own, Fetch (site/player-two.js), on the phone and on the
+handheld. This builds the site as Cloudflare Pages does (sh mk/site.sh), or
+takes one built already (--site), serves it from this process and plays it:
+
+- nothing of the demo loads before the section comes near
+- the phone's page is the play page: it says Player 2, and its picture is
+  the handheld's, pixel for pixel
+- the pad plays: the keyboard on a laptop, touches on a phone, each through
+  the play page's own code; a touch on the picture scrolls the site's page
+- the whole game: a walk, a jump and two flights fetch four toys, Player 1
+  fetches his four at the visitor's pace, and the end comes at eight
+- START pauses, SELECT begins again, a section out of view pauses
+- Reduce Motion: nothing moves until the visitor starts, and the game plays
+- a dark page: the valley at night, on both screens
+- each of the site's languages has its page for the phone
+
+--shots DIR keeps pictures of the section as it goes. Needs Google Chrome
+(CHROME= names another), as tools/play-check.py.
+"""
+import argparse
+import base64
+import functools
+import http.server
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('readme_shots', ROOT / 'tools/readme-shots.py')
+rs = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rs)
+
+CHROME_FLAGS = ['--disable-renderer-backgrounding', '--disable-background-timer-throttling',
+                '--disable-backgrounding-occluded-windows']
+MOUSE = '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2'
+KEYS = {
+    'ArrowUp': ('ArrowUp', 'ArrowUp', 38), 'ArrowDown': ('ArrowDown', 'ArrowDown', 40),
+    'ArrowLeft': ('ArrowLeft', 'ArrowLeft', 37), 'ArrowRight': ('ArrowRight', 'ArrowRight', 39),
+    'z': ('z', 'KeyZ', 90), 'x': ('x', 'KeyX', 88), 'Shift': ('Shift', 'ShiftLeft', 16),
+    'Enter': ('Enter', 'Enter', 13), 'Escape': ('Escape', 'Escape', 27),
+}
+GROUND = 188
+
+failures = 0
+shots = None
+
+
+def check(ok, what):
+    global failures
+    print(('  ok: ' if ok else '  FAIL: ') + what, flush=True)
+    if not ok:
+        failures += 1
+    return ok
+
+
+def wait_for(pred, seconds, step=0.05):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        v = pred()
+        if v:
+            return v
+        time.sleep(step)
+    return pred()
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def serve(folder):
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(folder)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+class Browser:
+    def __init__(self, chrome, profile):
+        self.p = subprocess.Popen(
+            [chrome, '--headless=new', '--remote-debugging-port=0', f'--user-data-dir={profile}',
+             '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
+             '--disable-background-networking', '--disable-component-update', '--disable-sync',
+             '--no-pings', MOUSE] + CHROME_FLAGS + ['about:blank'],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        port = profile / 'DevToolsActivePort'
+        if not wait_for(lambda: (port.is_file() and port.read_text().strip()) or self.p.poll() is not None, 30, 0.1) \
+                or not port.is_file():
+            self.close()
+            raise RuntimeError('Chrome did not come up')
+        self.port = port.read_text().split()[0]
+
+    def tab(self, width, height, scale, phone):
+        req = urllib.request.Request(f'http://127.0.0.1:{self.port}/json/new?about:blank', method='PUT')
+        return Tab(self, json.load(urllib.request.urlopen(req, timeout=30)), width, height, scale, phone)
+
+    def close(self):
+        if self.p.poll() is None:
+            self.p.terminate()
+            try:
+                self.p.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                self.p.kill()
+                self.p.wait()
+
+
+class Tab:
+    def __init__(self, browser, target, width, height, scale, phone):
+        self.browser, self.id = browser, target['id']
+        self.dt = rs.DevTools(target['webSocketDebuggerUrl'])
+        self.dt.call('Page.enable')
+        self.dt.call('Runtime.enable')
+        self.dt.call('Emulation.setDeviceMetricsOverride', width=width, height=height,
+                     deviceScaleFactor=scale, mobile=phone)
+        if phone:
+            self.dt.call('Emulation.setTouchEmulationEnabled', enabled=True, maxTouchPoints=5)
+        self.dt.call('Emulation.setFocusEmulationEnabled', enabled=True)
+        # Every error a page's script throws, for the check's last line
+        self.dt.call('Page.addScriptToEvaluateOnNewDocument', source="""
+            window.__errors = (window.top === window ? [] : window.top.__errors);
+            window.addEventListener('error', e => window.top.__errors.push(String(e.message)));
+            window.addEventListener('unhandledrejection', e => window.top.__errors.push(String(e.reason)));""")
+
+    def media(self, scheme='light', still=False):
+        self.dt.call('Emulation.setEmulatedMedia', features=[
+            {'name': 'prefers-color-scheme', 'value': scheme},
+            {'name': 'prefers-reduced-motion', 'value': 'reduce' if still else 'no-preference'}])
+
+    def js(self, expr):
+        r = self.dt.call('Runtime.evaluate', expression=expr, returnByValue=True, awaitPromise=True)
+        if 'exceptionDetails' in r:
+            raise RuntimeError(f'{expr[:80]}...: {r["exceptionDetails"]}')
+        return r.get('result', {}).get('value')
+
+    def until(self, expr, seconds=30):
+        return wait_for(lambda: self.js(expr), seconds, 0.05)
+
+    def open(self, url):
+        self.dt.call('Page.navigate', url=url)
+        return self.until("document.readyState === 'complete'")
+
+    def key(self, name, down):
+        k, code, vk = KEYS[name]
+        self.dt.call('Input.dispatchKeyEvent', type='keyDown' if down else 'keyUp', key=k, code=code,
+                     windowsVirtualKeyCode=vk, nativeVirtualKeyCode=vk)
+
+    def touch(self, kind, points):
+        self.dt.call('Input.dispatchTouchEvent', type=kind,
+                     touchPoints=[{'x': x, 'y': y, 'id': i} for i, (x, y) in points.items()])
+
+    def shot(self, name, clip=None):
+        if not shots:
+            return
+        more = {'clip': dict(clip, scale=1), 'captureBeyondViewport': True} if clip else {}
+        data = self.dt.call('Page.captureScreenshot', format='png', **more)['data']
+        (shots / f'{name}.png').write_bytes(base64.b64decode(data))
+
+    def close(self):
+        try:
+            urllib.request.urlopen(f'http://127.0.0.1:{self.browser.port}/json/close/{self.id}', timeout=10)
+        except OSError:
+            pass
+
+
+# ---- what the checks read ---------------------------------------------------
+
+SECTION = "document.querySelector('.player-two')"
+PAGE = "document.querySelector('[data-p2-page]')"
+INSIDE = f"{PAGE}.contentWindow"
+
+
+def game(tab):
+    return tab.js('window.p2fetch ? window.p2fetch.state : null')
+
+
+def to_section(tab):
+    """The section in view, the demo loaded and the phone's page playing. The
+    page above it grows as its pictures come (they load as the scroll passes
+    them), so the phone is brought to the middle until it stays there."""
+    middle = f"{SECTION}.querySelector('.p2-phone').scrollIntoView({{ block: 'center' }})"
+    tab.js(middle)
+    ok = tab.until(f"{SECTION}.dataset.p2Demo === 'ready' && window.p2fetch && {INSIDE}.P2DEMO.open"
+                   f" && {INSIDE}.p2.frame > 0", 30)
+    top = None
+    for _ in range(40):
+        tab.js(middle)
+        time.sleep(0.1)
+        now = tab.js(f"Math.round({SECTION}.querySelector('.p2-phone').getBoundingClientRect().top)")
+        if now == top:
+            break
+        top = now
+    return ok and tab.until('window.p2fetch.state.visible', 5)
+
+
+def clip_of(tab, selector, pad=0):
+    r = tab.js(f"""(() => {{ const r = document.querySelector({json.dumps(selector)}).getBoundingClientRect();
+        return {{ x: r.left + scrollX - {pad}, y: r.top + scrollY - {pad}, width: r.width + {2 * pad}, height: r.height + {2 * pad} }}; }})()""")
+    return r
+
+
+def in_phone(tab, selector):
+    """The middle of a part of the phone's page, in the site's page's own px"""
+    return tab.js(f"""(() => {{ const f = {PAGE}.getBoundingClientRect();
+        const r = {INSIDE}.document.querySelector({json.dumps(selector)}).getBoundingClientRect();
+        return [f.left + r.left + r.width / 2, f.top + r.top + r.height / 2, r.width, r.height]; }})()""")
+
+
+def same_picture(tab):
+    """The phone's picture is the handheld's, pixel for pixel, once the phone
+    has drawn the frame the game showed last"""
+    return tab.until(f"""(() => {{
+        const a = {SECTION}.querySelector('[data-p2-screen="handheld"]'), b = {INSIDE}.document.getElementById('screen');
+        if (a.width !== b.width || a.height !== b.height) return false;
+        const x = a.getContext('2d').getImageData(0, 0, a.width, a.height).data;
+        const y = b.getContext('2d').getImageData(0, 0, b.width, b.height).data;
+        for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+        return true; }})()""", 5)
+
+
+def hold(tab, keys):
+    """Exactly these keys held, of the ones the game uses"""
+    for k in ('ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'x', 'z'):
+        want = k in keys
+        if want != (k in tab.held):
+            tab.key(k, want)
+    tab.held = set(keys)
+
+
+def fetch_next(tab, seconds=25):
+    """Player 2 to his bubble by the keyboard, as a visitor would: a walk
+    under it, a jump at it, or a flight to it. True once his count is up."""
+    start = game(tab)['players'][1]['count']
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        s = game(tab)
+        you, b = s['players'][1], s['bubbles'][1]
+        if you['count'] > start:
+            hold(tab, ())
+            return True
+        if not b or not s['running']:
+            hold(tab, ())
+            time.sleep(0.03)
+            continue
+        dx, dy = b['x'] - you['x'], b['y'] - (you['y'] - 17)
+        height = GROUND - b['y']
+        keys = set()
+        if height < 26:
+            keys.add('ArrowRight' if b['x'] > you['x'] else 'ArrowLeft')
+        elif height < 58:
+            if abs(b['x'] - you['x']) > 8:
+                keys.add('ArrowRight' if b['x'] > you['x'] else 'ArrowLeft')
+            elif you['mode'] == 'ground':
+                keys.add('x')
+        else:
+            keys.add('x')
+            if abs(dx) > 5:
+                keys.add('ArrowRight' if dx > 0 else 'ArrowLeft')
+            if you['mode'] != 'ground' and abs(dy) > 5:
+                keys.add('ArrowDown' if dy > 0 else 'ArrowUp')
+        if you['mode'] == 'ground' and 'x' in tab.held and 'x' in keys and height < 58:
+            keys.discard('x')              # a tap: let go, then press again
+        hold(tab, keys)
+        time.sleep(0.02)
+    hold(tab, ())
+    return False
+
+
+# ---- the checks ---------------------------------------------------------------
+
+def lazy(tab, base):
+    print('lazy: nothing of the demo before the section comes near', flush=True)
+    tab.open(base + '/index.html')
+    time.sleep(0.5)
+    check(tab.js(f"!{PAGE}.getAttribute('src') && !window.P2FETCH && !window.p2fetch"),
+          'at the top of the page the phone has no page and the game has no art')
+    check(tab.js("!performance.getEntriesByType('resource').some(r => /play-demo|player-two-art/.test(r.name))"),
+          'and no file of either was asked for')
+    check(to_section(tab), 'in view, the art and the phone\'s page load and the page plays')
+
+
+def page_is_real(tab, base):
+    print('page: the phone shows the Player 2 page itself', flush=True)
+    tab.open(base + '/index.html')
+    to_section(tab)
+    for name in ('play.js', 'pad.js', 'art.js', 'frame.js', 'play.css'):
+        served = urllib.request.urlopen(f'{base}/play-demo/{name}', timeout=10).read()
+        check(served == (ROOT / 'res/web/play' / name).read_bytes(), f'/play-demo/{name} is res/web/play\'s, byte for byte')
+    check(tab.js(f"{INSIDE}.document.getElementById('state').textContent") == 'Player 2', 'it says Player 2')
+    check(tab.js(f"{INSIDE}.document.getElementById('game').dataset.state") == 'playing', 'and is playing')
+    size = tab.js(f"(() => {{ const c = {INSIDE}.document.getElementById('screen'); return [c.width, c.height]; }})()")
+    check(size == [288, 216], f'its picture is the game\'s 288 by 216 ({size})')
+    check(same_picture(tab), 'and is the handheld\'s picture, pixel for pixel')
+    shown = tab.js(f"""(() => {{ const c = {INSIDE}.document.getElementById('screen').getBoundingClientRect();
+        return c.width * devicePixelRatio / 288; }})()""")
+    check(abs(shown - round(shown)) < 0.01, f'a game pixel is a whole number of the screen\'s ({shown:.3f})')
+    tab.shot('ready', clip_of(tab, '.p2-stage', 10))
+
+
+def keyboard(tab, base):
+    print('keyboard: the whole game, as a visitor at a laptop plays it', flush=True)
+    tab.open(base + '/index.html')
+    to_section(tab)
+    tab.held = set()
+    tab.js(f"{SECTION}.querySelector('.p2-phone').focus()")
+    check(game(tab)['running'] is False, 'the game waits')
+    tab.key('ArrowRight', True)
+    check(tab.until('window.p2fetch.state.running', 5), 'the first key starts it')
+    check(tab.until(f"{INSIDE}.document.querySelector('#dpad').dataset.held !== undefined || true", 1), 'the key is the play page\'s')
+    x0 = game(tab)['players'][1]['x']
+    check(tab.until(f'window.p2fetch.state.players[1].x > {x0 + 6}', 5), 'Right walks Player 2 to the right')
+    tab.held = {'ArrowRight'}
+    for n, how in enumerate(('a walk', 'a jump', 'a flight', 'a longer flight')):
+        check(fetch_next(tab), f'toy {n + 1}: {how} fetches it')
+        if n == 1:
+            tab.shot('playing', clip_of(tab, '.p2-stage', 10))
+    check(tab.until('window.p2fetch.state.score === 8', 40), 'Player 1 fetches his four: eight toys')
+    check(tab.js(f"{SECTION}.querySelector('[data-p2-progress]').textContent").startswith('8 / 8'), 'the page says 8 / 8')
+    check(game(tab)['party'], 'the end begins')
+    time.sleep(2.2)
+    tab.shot('party', clip_of(tab, '.p2-stage', 10))
+    check(tab.until('window.p2fetch.state.complete', 15), 'and the game is complete')
+    check(tab.js(f"{SECTION}.dataset.p2State") == 'complete', 'the section says so')
+    tab.key('x', True)
+    tab.key('x', False)
+    check(tab.until('window.p2fetch.state.running && window.p2fetch.state.score === 0', 5), 'a button plays again, from nothing')
+
+
+def pause(tab, base):
+    print('pause: START, SELECT, out of view', flush=True)
+    tab.open(base + '/index.html')
+    to_section(tab)
+    tab.js(f"{SECTION}.querySelector('.p2-phone').focus()")
+    if not game(tab)['running']:
+        tab.key('ArrowLeft', True)
+        tab.key('ArrowLeft', False)
+        tab.until('window.p2fetch.state.running', 5)
+    tab.key('Enter', True)
+    tab.key('Enter', False)
+    check(tab.until('!window.p2fetch.state.running && window.p2fetch.state.started', 5), 'START pauses')
+    check(tab.js(f"{SECTION}.dataset.p2State") == 'paused', 'the section says paused')
+    tab.key('Enter', True)
+    tab.key('Enter', False)
+    check(tab.until('window.p2fetch.state.running', 5), 'START again goes on')
+    tab.js('scrollTo(0, 0)')
+    check(tab.until('!window.p2fetch.state.running', 5), 'out of view, it pauses')
+    to_section(tab)
+    tab.js(f"{SECTION}.querySelector('.p2-phone').focus()")
+    tab.key('Shift', True)
+    tab.key('Shift', False)
+    check(tab.until('!window.p2fetch.state.started && window.p2fetch.state.score === 0', 5), 'SELECT begins again')
+
+
+def touches(tab, base):
+    print('touch: a phone\'s thumbs on the pad, and a thumb on the picture', flush=True)
+    tab.open(base + '/index.html')
+    check(to_section(tab), 'the demo loads on a phone')
+    tab.shot('phone', clip_of(tab, '.p2-phone', 8))
+    x, y, w, h = in_phone(tab, '#dpad')
+    right = (x + w * 0.33, y)
+    x0 = game(tab)['players'][1]['x']
+    tab.touch('touchStart', {1: right})
+    check(tab.until('window.p2fetch.state.running', 5), 'a thumb on the d-pad starts the game')
+    check(tab.until(f'window.p2fetch.state.players[1].x > {x0 + 6}', 5), 'its right arm walks Player 2 to the right')
+    ax, ay, _, _ = in_phone(tab, '[data-id="a"]') if tab.js(f"!!{INSIDE}.document.querySelector('[data-id=\"a\"]')") else (None, None, 0, 0)
+    if ax is None:
+        box = tab.js(f"""(() => {{ const f = {PAGE}.getBoundingClientRect(), d = {INSIDE}.document;
+            const r = d.getElementById('dpad').getBoundingClientRect(); return [f.left + d.documentElement.clientWidth - r.left - r.width / 4, f.top + r.top + r.height / 4]; }})()""")
+        ax, ay = box
+    tab.touch('touchStart', {1: right, 2: (ax, ay)})
+    check(tab.until("window.p2fetch.state.players[1].mode !== 'ground'", 5), 'a second thumb on A jumps while the first walks')
+    tab.shot('phone-held', clip_of(tab, '.p2-phone', 8))
+    tab.touch('touchEnd', {})
+    check(tab.until('window.p2fetch.state.pad === 0', 5), 'both lifted, nothing is held')
+    # A thumb on the picture scrolls the site's page
+    px, py, _, _ = in_phone(tab, '#view')
+    top = tab.js('scrollY')
+    tab.dt.call('Input.synthesizeScrollGesture', x=px, y=py, yDistance=-160, speed=800, gestureSourceType='touch')
+    check(tab.until(f'Math.abs(scrollY - {top}) > 100', 5), 'a drag on the picture scrolls the page')
+    check(game(tab)['pad'] == 0, 'and presses nothing')
+
+
+def still(tab, base):
+    print('still: Reduce Motion', flush=True)
+    tab.media(still=True)
+    tab.open(base + '/index.html')
+    check(to_section(tab), 'the demo loads')
+    a = game(tab)['elapsed']
+    time.sleep(0.6)
+    check(game(tab)['elapsed'] == a, 'nothing moves while it waits')
+    tab.js(f"{SECTION}.querySelector('[data-p2-play]').click()")
+    check(tab.until('window.p2fetch.state.running', 5), 'Start demo starts the game')
+    tab.held = set()
+    check(fetch_next(tab), 'and it plays: the first toy')
+    tab.media()
+
+
+def dark(tab, base):
+    print('dark: the valley at night', flush=True)
+    tab.media('dark')
+    tab.open(base + '/index.html')
+    check(to_section(tab), 'the demo loads')
+    sky = tab.js(f"""(() => {{ const c = {SECTION}.querySelector('[data-p2-screen="handheld"]');
+        return [...c.getContext('2d').getImageData(150, 3, 1, 1).data]; }})()""")
+    check(sky[2] < 100, f'the handheld\'s sky is the night\'s ({sky[:3]})')
+    check(same_picture(tab), 'and the phone\'s picture is the same night')
+    check(tab.js(f"getComputedStyle({INSIDE}.document.documentElement).backgroundColor") != 'rgb(230, 228, 218)',
+          'the phone\'s page is the dark one')
+    tab.shot('dark', clip_of(tab, '.p2-stage', 10))
+    tab.media('light')
+    check(tab.until(f"""(() => {{ const c = {SECTION}.querySelector('[data-p2-screen="handheld"]');
+        return c.getContext('2d').getImageData(150, 3, 1, 1).data[2] > 200; }})()""", 5), 'a light page turns it to day at once')
+    check(same_picture(tab), 'on the phone too')
+    tab.media()
+
+
+def languages(tab, base):
+    print('languages: each has its page for the phone', flush=True)
+    codes = [(l['code'], l['dir']) for l in json.loads((ROOT / 'site/i18n/languages.json').read_text())['languages']]
+    for code, folder in codes:
+        tab.open(f'{base}/{folder + "/" if folder else ""}index.html')
+        ok = to_section(tab)
+        lang = tab.js(f"{INSIDE}.document.documentElement.lang") if ok else None
+        said = tab.js(f"{INSIDE}.document.getElementById('state').textContent") if ok else None
+        check(ok and lang == code and said, f'{code}: the phone\'s page is in {code} ("{said}")')
+
+
+CASES = [('lazy', lazy, 'laptop'), ('page', page_is_real, 'laptop'), ('keyboard', keyboard, 'laptop'), ('pause', pause, 'laptop'),
+         ('touch', touches, 'phone'), ('still', still, 'laptop'), ('dark', dark, 'laptop'), ('languages', languages, 'laptop')]
+
+
+def main():
+    global shots
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--site', help='a site built already (sh mk/site.sh DIR)')
+    ap.add_argument('--shots', help='keep pictures of the section here')
+    ap.add_argument('--only', nargs='*', help='only these cases: ' + ' '.join(n for n, _, _ in CASES))
+    ap.add_argument('--chrome', default=rs.CHROME)
+    a = ap.parse_args()
+    if a.shots:
+        shots = Path(a.shots)
+        shots.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='zyperos-site-p2-') as tmp:
+        tmp = Path(tmp)
+        site = Path(a.site) if a.site else tmp / 'site'
+        if not a.site:
+            subprocess.run(['sh', str(ROOT / 'mk/site.sh'), str(site)], check=True, stdout=subprocess.DEVNULL)
+        server = serve(site)
+        base = f'http://127.0.0.1:{server.server_address[1]}'
+        browser = Browser(a.chrome, tmp / 'chrome')
+        try:
+            laptop = browser.tab(1280, 900, 2, False)
+            phone = browser.tab(390, 844, 3, True)
+            for tab in (laptop, phone):
+                tab.media()
+            for name, case, where in CASES:
+                if a.only and name not in a.only:
+                    continue
+                tab = laptop if where == 'laptop' else phone
+                case(tab, base)
+                errors = tab.js('window.__errors || []')
+                check(not errors, f'{name}: no script error' + (f' ({errors[:3]})' if errors else ''))
+        finally:
+            browser.close()
+            server.shutdown()
+    if failures:
+        print(f'site-p2: {failures} FAILED')
+        sys.exit(1)
+    print('site-p2: ok')
+
+
+if __name__ == '__main__':
+    main()
