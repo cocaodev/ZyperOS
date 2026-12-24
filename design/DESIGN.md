@@ -13809,9 +13809,11 @@ Wi-Fi. It turns Wi-Fi on and joins the saved network as Splore's question
 does (`wifi_join_saved`, 15 s at most), or with none saved opens MENU >
 Wi-Fi's list; online, the logs go as above. Not Now, no network joined, the
 phone's data declined, or no radio at all: the same pack is saved on the
-card, `zyperos-logs.tar.gz` in its top folder, one file replaced each time,
-and beside it in the handheld's folder `report-logs.txt`, the code's link
-(src/reportsend.h's `reportsend_save`). It is made on the pack's thread and
+card, `zyperos-logs.tar.gz` in the folder `ZyperOS/logs`, one file replaced
+each time, and in the handheld's folder `report-logs.txt`, the code's link
+(src/reportcard.h). One an older version left at the card's top moves there
+ten seconds into a start, as does one in the ZyperOS folder a System Update
+set aside; the newest is kept. It is made on the pack's thread and
 copied to the card there, a temporary renamed into place (src/atomic.h);
 leaving the screen does not stop it. A pack made now keeps the bug's logs
 however often the handheld restarts before they reach the Board. Then **X**
@@ -13822,8 +13824,9 @@ radio **USB File Transfer** while File Transfer has its way over the cable
 through the computer and opens the form with its ticket; once the Board has
 it the page asks the handheld to remove its copy, and back on this screen
 the line is **Logs sent**. **What It Sends** says **Logs**
-`zyperos-logs.tar.gz`, the file to find on the card (a row: the panel holds
-five and no more on an R36S family card with a Last Restart code).
+`ZyperOS/logs`, the folder to find them in on the card (a row: the panel
+holds five and no more on an R36S family card with a Last Restart code; the
+folder alone, as with the file's name it is wider than the panel).
 
 **What It Sends** (Y): a panel of rows, read-only as About's pages, no
 legend: **Handheld** (the profile's name), **Board** (where the kernel names
@@ -13835,8 +13838,10 @@ B or Y goes back; the logs go on meanwhile.
 on Y, **back** on B, **reward** when the Board has the logs.
 
 **Checks.** `check-reportlink`: the link, its values, the code's size, the
-kernel line's board, the Board's ticket. `check-menus`: the row, after
-About ZyperOS, live, plain. The i18n shots `report-off`, `report-sending`,
+kernel line's board, the Board's ticket. `check-reportcard`: the logs on
+the card, on a full one and one taken out, and an older copy moved.
+`check-menus`: the row, after About ZyperOS, live, plain. The i18n shots
+`report-off`, `report-sending`,
 `report-sent`, `report-failed`, `report-limit`, `report-what`,
 `report-saving`, `report-saved`, `report-saved-wifi`, `report-not-saved`,
 `report-what-card` and the questions `ask-report-metered` and

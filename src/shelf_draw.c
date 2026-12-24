@@ -38,6 +38,7 @@
 #include "place.h"
 #include "powerscreens.h"
 #include "rahash.h"
+#include "reportsend.h"
 #include "shelfbuild.h"
 #include "snaps.h"
 #include "shots_screen.h"
@@ -154,6 +155,9 @@ static void tick_update_trial(void)
 		if (f) { if (!fgets(cmd, sizeof cmd, f)) cmd[0] = 0; fclose(f); }
 		if (strstr(cmd, "zyperos.slot=")) up_spawn("confirm");
 	}
+	/* Report a Bug's logs, where a version or an update before this one left
+	 * them: only now, as a version that goes back takes its folder along */
+	reportsend_card_tidy();
 }
 
 /* The boot screen in the chosen theme and brightness (src/boottheme.h,
