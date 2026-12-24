@@ -8084,9 +8084,9 @@ page of switches in MENU, and a new group, Recents, beside Favorites.)*
 play time's sessions (src/stats.h, `stats_recent`), newest first, from every
 system with games, on the home or turned off it. It sits right after Favorites, first when there is
 none, and is named **Recents** in the language that is on. Its card is a
-placeholder until a real design comes: a pixel-art clock with ZyperOS's lime
-rim, its minute hand stepping between twelve and one in two poses of 400 ms,
-as Favorites' heart beats (design/systems/original/placeholders/recents.py).
+pixel-art desk clock with ZyperOS's lime rim: its hands wind back an hour,
+pass their stop and settle, then run forward again
+(design/systems/original/pixel/RECENTS).
 Its shelf's order is **Last Played** as it ships, so the game just played is
 first; it is built again when a game ends, and MENU > Sort By sorts it
 otherwise, kept by its tag as Favorites' is. Its MENU is Favorites': Games,
@@ -9031,10 +9031,10 @@ the keyboard comes back on what was typed, as Rename's (11.41).
 (first when there are neither), once a collection has a game on the
 shelves: a collection whose games are all off the card is not there, as a
 folder with no game is left out (11.39). A game of a system turned off the
-home stays in its collections, as it stays on Favorites and Recents (11.48). Its card is a placeholder until a real design comes: a stack of
-three cartridges, the top one's label lime, lifted off the stack and put
-back in two poses of 400 ms each, as Favorites' heart beats
-(`design/systems/original/placeholders/collections-card.py`). Under its
+home stays in its collections, as it stays on Favorites and Recents (11.48). Its card is a stack of
+three cartridges, each with its own label: a night sky, a list and a
+landscape. One after the other lifts, falls and settles
+(`design/systems/original/pixel/COLLECTIONS`). Under its
 name, its games, each once however many lists name it. Home Systems (11.48)
 can hide it, its row there once the card has a collection; it is On as it
 ships.

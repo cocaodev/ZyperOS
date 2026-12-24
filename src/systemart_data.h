@@ -99,7 +99,7 @@ static const sa_frame SA_FRAMES_COLECO[] = {
 };
 
 static const sa_frame SA_FRAMES_COLLECTIONS[] = {
-    { 0, 400 }, { 1, 400 },
+    { 0, 1500 }, { 1, 60 }, { 2, 80 }, { 3, 90 }, { 4, 80 }, { 5, 80 }, { 6, 70 }, { 7, 80 },
 };
 
 static const sa_frame SA_FRAMES_DC[] = {
@@ -290,7 +290,10 @@ static const sa_frame SA_FRAMES_PSP[] = {
 };
 
 static const sa_frame SA_FRAMES_RECENTS[] = {
-    { 0, 400 }, { 1, 400 },
+    { 0, 1600 }, { 1, 110 }, { 2, 80 }, { 3, 60 }, { 4, 50 }, { 5, 45 }, { 6, 45 }, { 7, 45 },
+    { 8, 45 }, { 9, 50 }, { 10, 60 }, { 11, 80 }, { 12, 110 }, { 13, 700 }, { 11, 90 }, { 10, 70 },
+    { 9, 50 }, { 8, 40 }, { 7, 40 }, { 6, 40 }, { 5, 40 }, { 4, 40 }, { 3, 40 }, { 2, 50 },
+    { 1, 70 }, { 14, 90 },
 };
 
 static const sa_frame SA_FRAMES_ROMS[] = {
@@ -396,7 +399,7 @@ static const sa_asset SA_ASSETS[] = {
     { "BIOS", "system-icons/BIOS.png", "system-icons/BIOS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_BIOS },
     { "BOOKS", "system-icons/BOOKS.png", "system-icons/BOOKS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_BOOKS },
     { "COLECO", "system-icons/COLECO.png", "system-icons/COLECO-still.png", 256, 2, 10, 37, 26, 49, 191, 139, 6000, SA_FRAMES_COLECO },
-    { "COLLECTIONS", "system-icons/COLLECTIONS.png", "system-icons/COLLECTIONS-still.png", 256, 1, 2, 2, 56, 56, 160, 72, 800, SA_FRAMES_COLLECTIONS },
+    { "COLLECTIONS", "system-icons/COLLECTIONS.png", "system-icons/COLLECTIONS-still.png", 256, 2, 4, 8, 40, 34, 172, 176, 2040, SA_FRAMES_COLLECTIONS },
     { "DC", "system-icons/DC.png", "system-icons/DC-still.png", 256, 2, 12, 30, 50, 14, 146, 195, 6000, SA_FRAMES_DC },
     { "DOOM", "system-icons/DOOM.png", "system-icons/DOOM-still.png", 256, 1, 2, 2, 16, 75, 222, 124, 800, SA_FRAMES_DOOM },
     { "FAVORITES", "system-icons/FAVORITES.png", "system-icons/FAVORITES-still.png", 256, 2, 1, 2, 44, 57, 168, 161, 800, SA_FRAMES_FAVORITES },
@@ -428,7 +431,7 @@ static const sa_asset SA_ASSETS[] = {
     { "PORTS", "system-icons/PORTS.png", "system-icons/PORTS-still.png", 256, 2, 1, 2, 65, 37, 121, 191, 800, SA_FRAMES_PORTS },
     { "PS1", "system-icons/PS1.png", "system-icons/PS1-still.png", 256, 2, 12, 30, 51, 11, 150, 167, 6000, SA_FRAMES_PS1 },
     { "PSP", "system-icons/PSP.png", "system-icons/PSP-still.png", 256, 2, 3, 14, 68, 95, 157, 63, 6000, SA_FRAMES_PSP },
-    { "RECENTS", "system-icons/RECENTS.png", "system-icons/RECENTS-still.png", 256, 2, 1, 2, 120, 80, 32, 40, 800, SA_FRAMES_RECENTS },
+    { "RECENTS", "system-icons/RECENTS.png", "system-icons/RECENTS-still.png", 256, 3, 5, 26, 80, 78, 96, 96, 3740, SA_FRAMES_RECENTS },
     { "ROMS", "system-icons/ROMS.png", "system-icons/ROMS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_ROMS },
     { "SATURN", "system-icons/SATURN.png", "system-icons/SATURN-still.png", 256, 2, 14, 34, 34, 24, 165, 188, 6000, SA_FRAMES_SATURN },
     { "SAVES", "system-icons/SAVES.png", "system-icons/SAVES-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_SAVES },
