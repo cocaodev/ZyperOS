@@ -673,6 +673,25 @@ def limits_and_preflight(cr):
             check(rc == 0 and got == ({'light-1': 1, 'light-hh': 2} if flag else {'light-1': 2, 'light-hh': 3})
                   and ('light-1' in last) == (not flag),
                   f'the record: {"a part of a check is not its time" if flag else "the whole of it is"} ({got}, {sorted(last)})')
+
+        # The flag is that check's alone, from the environment and from make's
+        # command line; make's other words stay
+        make, cr.MAKE = cr.MAKE, [sys.executable, '-c', 'import os; print("flag", os.environ.get("ONLY_A_PART"), '
+                                  '"make", os.environ.get("MAKEFLAGS"))']
+        had = os.environ.get('MAKEFLAGS')
+        os.environ.update(ONLY_A_PART='1', MAKEFLAGS='k -- X_ONLY_A_PART=3 ONLY_A_PART=a\\ b J=2')
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = cr.main(['light-1', 'light-hh'])
+        finally:
+            cr.MAKE = make
+            os.environ.pop('MAKEFLAGS')
+            if had is not None:
+                os.environ['MAKEFLAGS'] = had
+        got = [(tmp / f'logs/{c}.log').read_text().strip() for c in ('light-1', 'light-hh')]
+        check(rc == 0 and got == ['flag 1 make k -- X_ONLY_A_PART=3 ONLY_A_PART=a\\ b J=2',
+                                  'flag None make k -- X_ONLY_A_PART=3 J=2'],
+              f'"#@ short": its flag given to that check alone ({got})')
         os.environ.pop('ONLY_A_PART')
         (cr.DECL_DIR / 'light-1.mk').unlink()
 

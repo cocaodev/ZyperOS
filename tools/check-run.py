@@ -123,8 +123,10 @@ check on this computer, in any worktree (check-times.tsv in the same cache
 folder as the slots; CHECK_TIMES_FILE moves it); on CI, CI's table. A check's
 usual time is the middle of its record, else its last run's, else CI's.
 A check that says "#@ short: FLAG" does a part of its work with that make
-variable set (check-i18n-shots with SHOTS_ENGLISH, a tenth of it): such a
-run's time is kept nowhere, or five of them would put the limit of a whole
+variable set (check-i18n-shots with SHOTS_ENGLISH, a tenth of it). The other
+checks of the run do not see that variable: it is not theirs, and a check that
+tries the tool behind it (check-mergetrain) would fail of it. Such a run's time
+is kept nowhere, or five of them would put the limit of a whole
 run under what it takes. tools/merge-train.py gives its Docker half a record of its own, as a check
 in Ubuntu on this Mac's Docker takes longer than here.
 
@@ -316,6 +318,14 @@ def flag_set(name):
     if os.environ.get(name):
         return True
     return bool(re.search(r'(^|\s)%s=\S' % name, os.environ.get('MAKEFLAGS', '')))
+
+
+def without(env, flag):
+    """The environment with that make variable in neither place flag_set looks"""
+    env = {k: v for k, v in env.items() if k != flag}
+    if 'MAKEFLAGS' in env:
+        env['MAKEFLAGS'] = re.sub(r'(^|\s)%s=(\\.|\S)*' % flag, '', env['MAKEFLAGS'])
+    return env
 
 
 def declared(check):
@@ -821,6 +831,13 @@ def main(argv=None):
         print(f'check-run: part {i} of {n}: {len(checks)} of {len(whole)} checks'
               + (f' ({", ".join(split)} its own part {i}/{n})' if split else ''), flush=True)
 
+    # A "#@ short" flag is for the check that says it, not for those beside it
+    own_env = {c: env for c in checks}
+    for flag in {decl[c]['short'] for c in checks if 'short' in decl[c]}:
+        for c in checks:
+            if decl[c].get('short') != flag:
+                own_env[c] = without(own_env[c], flag)
+
     LOGS.mkdir(parents=True, exist_ok=True)
     for old in LOGS.glob('*.log'):
         old.unlink()
@@ -905,7 +922,7 @@ def main(argv=None):
             began = fullness()
             t0 = time.monotonic()
             with open(LOGS / f'{check}.log', 'wb') as log:
-                p = subprocess.Popen(MAKE + [check], cwd=ROOT, env=check_env(env, decl[check]),
+                p = subprocess.Popen(MAKE + [check], cwd=ROOT, env=check_env(own_env[check], decl[check]),
                                      stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                      start_new_session=True)
                 with lock:

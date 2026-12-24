@@ -110,6 +110,7 @@ if multiprocessing.parent_process() is None:
     CALM = tempfile.mkdtemp(prefix='zyperos-mergetrain-calm-')
     os.environ.update(CHECK_TIMING_DIR=CALM + '/timing', CHECK_LIGHT_LOCK=CALM + '/light.lock')
 os.environ.pop('CHECK_TIMING_BOX', None)
+os.environ.pop('SHOTS_ENGLISH', None)       # somebody's shell may have it: the stand-ins ask with it and without
 
 spec = importlib.util.spec_from_file_location('merge_train', ROOT / 'tools' / 'merge-train.py')
 mt = importlib.util.module_from_spec(spec)
