@@ -14,12 +14,24 @@
 
 static int recorded_fsync(int fd);
 #define SAFEMOVE_FSYNC(fd) recorded_fsync(fd)
+static int checked_no_replace(int from_dir, const char *from, int to_dir, const char *to);
+#define SAFEMOVE_NO_REPLACE checked_no_replace
 #include "../src/leftover.h"
 
 static struct { ino_t ino; bool moved; } g_log[16];
 static int g_n, g_fail, g_bad;
 static const char *g_from;   /* the old name: gone once renamed */
 static bool g_off;           /* the leftovers' moves are not recorded */
+static bool g_no_flag;       /* a file system that does not know the flag */
+
+static int checked_no_replace(int from_dir, const char *from, int to_dir, const char *to)
+{
+	if (g_no_flag) {
+		errno = EINVAL;
+		return -1;
+	}
+	return safemove_no_replace(from_dir, from, to_dir, to);
+}
 
 static int recorded_fsync(int fd)
 {
@@ -273,6 +285,41 @@ int main(void)
 		close(dt);
 	}
 	CHECK(!rmdir("a/nd") && !rmdir("b/empty") && !unlink("b/taken") && !unlink("b/free"));
+
+	/* The same where the file system has no such call: looked, then
+	 * renamed */
+	g_no_flag = true;
+	put("a/n", "new");
+	put("b/taken", "old");
+	{
+		int df = open("a", O_RDONLY | O_DIRECTORY), dt = open("b", O_RDONLY | O_DIRECTORY);
+
+		if (df < 0 || dt < 0) abort();
+		start("a/n", 0);
+		CHECK(safemove_new_at(df, "n", dt, "taken") == SAFEMOVE_NOT && errno == EEXIST);
+		CHECK(holds("a/n", "new") && holds("b/taken", "old"));
+		start("a/n", 0);
+		CHECK(safemove_new_at(df, "n", dt, "free") == SAFEMOVE_DONE && holds("b/free", "new"));
+		close(df);
+		close(dt);
+	}
+	g_no_flag = false;
+	CHECK(!unlink("b/taken") && !unlink("b/free"));
+
+	/* A file its caller has just written out is not written out again
+	 * before the rename */
+	put("a/x", "data");
+	x = ino("a/x");
+	{
+		int df = open("a", O_RDONLY | O_DIRECTORY);
+
+		if (df < 0) abort();
+		start("a/x", 0);
+		CHECK(safemove_synced_at(df, "x", df, "v") == SAFEMOVE_DONE && holds("a/v", "data"));
+		CHECK(g_n == 2 && g_log[0].ino == x && g_log[0].moved && g_log[1].ino == a && g_log[1].moved);
+		close(df);
+	}
+	CHECK(!unlink("a/v"));
 
 	/* Nothing to move */
 	start("a/none", 0);
