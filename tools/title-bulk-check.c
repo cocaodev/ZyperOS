@@ -29,7 +29,8 @@ static const char BOTH[] = "{\"response\":{\"jeu\":{\"noms\":[{\"region\":\"us\"
 	"\"medias\":[{\"type\":\"box-2D\",\"url\":\"https://test/cover.png\"},"
 	"{\"type\":\"video-normalized\",\"url\":\"https://test/snap.mp4\"}]}}}";
 static bool both_reply;
-static const char *meanwhile;      /* a cover put here by hand while one is on its way */
+static bool page_reply;            /* the cover's URL answers a page */
+static const char *meanwhile;      /* a cover, or a video, put here by hand while one is on its way */
 static bool every_game(const char *folder, const char *file) { (void)folder; (void)file; return true; }
 static bool nes_only(const char *folder, const char *file) { (void)file; return !strcmp(folder, "NES"); }
 static bool no_nes(const char *folder) { return strcmp(folder, "NES") != 0; }
@@ -63,10 +64,10 @@ int net_async_poll(void)
 	body = strstr(url, "jeuInfos.php")
 	     ? (wrong_reply ? WRONG : quota_reply ? QUOTA : no_cover_reply ? NO_COVER :
 	        both_reply ? BOTH : video_reply ? VIDEO : GOOD)
-	     : strstr(url, "snap.mp4") ? snap_body : "\x89PNGnew-cover";
-	if (meanwhile && strstr(url, "cover.png")) {
+	     : strstr(url, "snap.mp4") ? snap_body : page_reply ? "<html>Sign in</html>" : "\x89PNGnew-cover";
+	if (meanwhile && strstr(url, strstr(meanwhile, ".mp4") ? "snap.mp4" : "cover.png")) {
 		f = fopen(meanwhile, "wb");
-		if (f) { fputs("\x89PNGmine", f); fclose(f); }
+		if (f) { fputs(strstr(meanwhile, ".mp4") ? "my own video" : "\x89PNGmine", f); fclose(f); }
 	}
 	f = fopen(pending, "wb");
 	if (!f) return -1;
@@ -197,6 +198,21 @@ static void whats_missing(void)
 	meanwhile = NULL;
 	CHECK(matches("SNES/.media/Late 2.png", "\x89PNGmine") && !matches("SNES/.media/Late 2.png.new", "\x89PNGnew-cover"));
 	CHECK(matches("SNES/.media/Late 2.mp4", "XXXXftypisom-snap"));
+	/* and a video that does */
+	snprintf(p, sizeof p, "%s/.media/Video 2.mp4", dir);
+	meanwhile = p;
+	CHECK(one(dir, "SNES", "Video 2") == 0 && images == 2 && !ss_run_got_video());
+	meanwhile = NULL;
+	CHECK(matches("SNES/.media/Video 2.mp4", "my own video") && matches("SNES/.media/Video 2.png", "\x89PNGnew-cover"));
+	CHECK(!matches("SNES/.media/Video 2.mp4.snap", "XXXXftypisom-snap"));
+
+	/* A page served as the cover lands nothing, and the next try asks again */
+	page_reply = true;
+	CHECK(one(dir, "SNES", "Page 2") == -1 && images == 1 && shrink_calls == 0);
+	page_reply = false;
+	snprintf(p, sizeof p, "%s/.media/Page 2.png", dir);
+	CHECK(access(p, F_OK) != 0);
+	CHECK(one(dir, "SNES", "Page 2") == 0 && images == 2 && matches("SNES/.media/Page 2.png", "\x89PNGnew-cover"));
 
 	/* The system's other folder, on the second card: its own cover stays, and a
 	 * game of the same name in the first is not the same game */
@@ -206,6 +222,12 @@ static void whats_missing(void)
 	CHECK(one(c2, "snes", "Own 2") == 0 && images == 1);
 	CHECK(matches("c2/snes/.media/Own 2.png", "\x89PNGtheirs") && matches("c2/snes/.media/Own 2.mp4", "XXXXftypisom-snap"));
 	CHECK(one(c2, "snes", "Webp 2") == 0 && images == 2);
+	snprintf(cap, sizeof cap, "%s/.media/Video 2.mp4", c2);
+	meanwhile = cap;
+	CHECK(one(c2, "snes", "Video 2") == 0 && images == 2 && matches("c2/snes/.media/Video 2.mp4", "my own video"));
+	meanwhile = NULL;
+	snprintf(cap, sizeof cap, "%s/.media/Video 2.mp4.part", c2);
+	CHECK(access(cap, F_OK) != 0);
 	CHECK(matches("c2/snes/.media/Webp 2.png", "\x89PNGnew-cover") && matches("SNES/.media/Webp 2.png", "RIFF0000WEBPVP8 "));
 	card2io_mount(NULL);
 

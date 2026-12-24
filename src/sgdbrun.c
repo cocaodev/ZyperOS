@@ -23,7 +23,7 @@
 #include "sgdb.h"
 
 /* A cover for the second card comes here first: curl writes by a path and
- * follows a link, so it is copied on from RAM (card2io_place) */
+ * follows a link, so it is copied on from RAM (card2io_place_new) */
 #ifndef SGDB_RAM
 #define SGDB_RAM "/tmp/zyperos-sgdb-cover"
 #endif
@@ -95,8 +95,7 @@ bool sgdb_run_begin(const char *stem, const char *dest)
 	sgdb_title(stem, g.want, sizeof g.want);
 	if (!g.want[0]) return false;
 	if (snprintf(g.dest, sizeof g.dest, "%s", dest) >= (int)sizeof g.dest ||
-	    (card2io_rel(dest) ? snprintf(g.got, sizeof g.got, "%s", SGDB_RAM)
-	                       : snprintf(g.got, sizeof g.got, "%s.sgdb", dest)) >= (int)sizeof g.got) {
+	    !mf_file_landing(dest, ".sgdb", SGDB_RAM, g.got, sizeof g.got)) {
 		memset(&g, 0, sizeof g);
 		return false;
 	}

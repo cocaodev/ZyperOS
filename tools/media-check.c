@@ -27,7 +27,8 @@
  * where a version before this one left it, with the name Put Back gives a
  * cover between the two. On a card that takes no more at any of those steps
  * the change is said not to have worked, and none is lost. What a run fetched
- * lands only where there is no cover (mf_file_landed). A change beside another thread's transaction on the
+ * lands only where there is no cover (mf_file_landed), a video where there is
+ * none, and a page a server answered with nowhere. A change beside another thread's transaction on the
  * library works, and leaves that one open.
  *
  * Links src/mediafile.c (by tools/media-cut.c), src/artsrc.c and src/db.c, and not SDL or the
@@ -37,6 +38,8 @@
 #include "../src/db.h"
 #include "../src/mediafetch.h"
 
+#include <dirent.h>
+#include <fcntl.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,6 +58,36 @@ static void put(const char *path, const char *text)
 	FILE *f = fopen(path, "wb");
 
 	if (f) { fputs(text, f); fclose(f); }
+}
+
+/* `a` and `b` with one time, as two names of one data have */
+static void same_time(const char *a, const char *b)
+{
+	struct timespec t[2] = { { 1000, 0 }, { 1000, 0 } };
+
+	CHECK(!utimensat(AT_FDCWD, a, t, 0) && !utimensat(AT_FDCWD, b, t, 0), "no old time to give");
+}
+
+static bool holds(const char *path, const char *text);
+
+/* How many hidden kept files at the root hold `text`; they are gone then */
+static int kept_away(const char *text)
+{
+	DIR *d = opendir(root);
+	struct dirent *e;
+	char p[1400];
+	int n = 0;
+
+	while (d && (e = readdir(d))) {
+		if (e->d_name[0] != '.' || !strstr(e->d_name, ".zyperos-kept")) continue;
+		snprintf(p, sizeof p, "%s/%s", root, e->d_name);
+		if (!holds(p, text)) continue;
+		n++;
+		unlink(p);
+		rewinddir(d);
+	}
+	if (d) closedir(d);
+	return n;
 }
 
 static bool holds(const char *path, const char *text)
@@ -488,13 +521,14 @@ static void beside_another(void)
 /* What a run fetched, put in its place only where there is no cover */
 static void fetched(void)
 {
-	char dest[700], got[720], part[760], name[64] = "";
+	char dest[700], got[720], part[760], aside[760], video[700], name[64] = "";
 	struct stat st;
 
 	printf("a cover a run fetched:\n");
 	snprintf(dest, sizeof dest, "%s/Fetched.png", root);
 	snprintf(part, sizeof part, "%s.part", dest);
-	CHECK(mf_file_landing(dest, "/ram.png", got, sizeof got) && strcmp(got, dest) && !strncmp(got, dest, strlen(dest)),
+	snprintf(aside, sizeof aside, "%s/.Fetched.png.zyperos-kept", root);
+	CHECK(mf_file_landing(dest, ".new", "/ram.png", got, sizeof got) && strcmp(got, dest) && !strncmp(got, dest, strlen(dest)),
 	      "it is fetched to %s, beside its place", got);
 	CHECK(!mf_file_there(dest), "no file is no cover");
 	put(got, "\x89PNGnew");
@@ -509,11 +543,14 @@ static void fetched(void)
 	put(dest, "");
 	CHECK(!mf_file_there(dest), "an empty file is none");
 	put(got, "\x89PNGnew");
-	CHECK(mf_file_landed(got, dest) == 1 && holds(dest, "\x89PNGnew"), "and is written over");
+	CHECK(mf_file_landed(got, dest) == 1 && holds(dest, "\x89PNGnew"), "and gives its name up");
+	CHECK(stat(aside, &st) != 0, "with nothing left of it");
 
 	put(dest, "Fetched (USA).png\n");
 	CHECK(mf_link_target(dest, name, sizeof name) && !strcmp(name, "Fetched (USA)"), "a link's text names \"%s\"", name);
 	CHECK(!mf_file_there(dest), "and is no cover");
+	put(got, "\x89PNGnew");
+	CHECK(mf_file_landed(got, dest) == 1 && holds(dest, "\x89PNGnew") && stat(aside, &st) != 0, "and gives its name up too");
 	put(dest, "../Fetched.png");
 	CHECK(!mf_link_target(dest, name, sizeof name) && mf_file_there(dest), "a path is no name");
 	unlink(dest);
@@ -521,7 +558,41 @@ static void fetched(void)
 	CHECK(mkdir(dest, 0700) == 0, "a folder in its place");
 	put(got, "\x89PNGnew");
 	CHECK(mf_file_landed(got, dest) == -1 && stat(got, &st) != 0 && stat(part, &st) != 0, "is said, with nothing left");
+	CHECK(stat(dest, &st) == 0 && S_ISDIR(st.st_mode), "and the folder where it was");
 	rmdir(dest);
+
+	put(got, "<html>Sign in to this network</html>");
+	CHECK(mf_file_landed(got, dest) == -1 && stat(got, &st) != 0 && stat(dest, &st) != 0, "a page is no cover, and nothing lands");
+	put(dest, "");
+	put(got, "<html>Sign in to this network</html>");
+	CHECK(mf_file_landed(got, dest) == -1 && stat(dest, &st) == 0 && !st.st_size, "nor over an empty file");
+	unlink(dest);
+
+	/* What a cut-off run left under the names a fetch writes to */
+	snprintf(part, sizeof part, "%s.part", got);
+	put(part, "half");
+	put(got, "\x89PNGwhole");
+	CHECK(mf_file_landing(dest, ".new", "/ram.png", got, sizeof got) && stat(part, &st) != 0 && stat(got, &st) != 0,
+	      "a part and a picture that are two files are gone before the next");
+	put(part, "\x89PNGtwin");
+	put(got, "\x89PNGtwin");
+	same_time(part, got);
+	CHECK(mf_file_landing(dest, ".new", "/ram.png", got, sizeof got) && stat(part, &st) != 0 && stat(got, &st) != 0,
+	      "two that may be one data leave their names");
+	CHECK(kept_away("\x89PNGtwin") == 2, "and both are kept, hidden");
+
+	printf("a video a run fetched:\n");
+	snprintf(video, sizeof video, "%s/Fetched.mp4", root);
+	CHECK(mf_file_landing(video, ".snap", "/ram.mp4", got, sizeof got), "it has a place to come to");
+	put(got, "0000ftypnew");
+	CHECK(mf_video_landed(got, video) == 1 && holds(video, "0000ftypnew") && stat(got, &st) != 0, "and lands with none there");
+	put(video, "the player's own, of any kind");
+	put(got, "0000ftypnew");
+	CHECK(!mf_video_landed(got, video) && holds(video, "the player's own, of any kind") && stat(got, &st) != 0,
+	      "the player's own stays, the one fetched gone");
+	unlink(video);
+	put(got, "<html>Sign in to this network</html>");
+	CHECK(mf_video_landed(got, video) == -1 && stat(got, &st) != 0 && stat(video, &st) != 0, "a page is no video");
 }
 
 static void be32(unsigned char *p, uint32_t v)

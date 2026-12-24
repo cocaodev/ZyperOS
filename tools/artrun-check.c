@@ -82,6 +82,7 @@ static const char *strnstr_(const char *s, const char *w, size_t n)
 	return NULL;
 }
 static bool g_net_down;              /* nothing answers at all */
+static bool g_serve_page;            /* the image is a page, with a 200 */
 static const char *g_meanwhile;      /* a cover put here by hand while one is on its way */
 static const char *g_serve_link;     /* "Link%20Game": a link's text on the mirror */
 static const char *g_link_text;      /* what that link says */
@@ -178,6 +179,7 @@ int net_async_poll(void)
 
 	if (image && g_meanwhile) write_cover(g_meanwhile, "MINE");
 	snprintf(part, sizeof part, "%s.part", g_pend_path);
+	if (image && g_serve_page) return write_file(g_pend_path, "<html>Sign in</html>") ? 1 : -1;
 	if (!(image ? write_cover(part, body) : write_file(part, body))) return -1;
 	return rename(part, g_pend_path) == 0 ? 1 : -1;
 }
@@ -659,6 +661,18 @@ int main(void)
 		g_index = NULL;
 		remove(p);
 	}
+
+	printf("  a page served as the cover lands nothing, and the next run asks again:\n");
+	uncover();
+	g_serve_image = "Hit%20Game";
+	g_serve_page = true;
+	CHECK(run(NULL, &st) == 0, "the run did not finish");
+	CHECK(strstr(g_urls, "Hit%20Game.png") != NULL, "it was never asked for, so this proves nothing:\n%s", g_urls);
+	CHECK(!strcmp(cover(), "(gone)") && !part_left(), "the page became the cover: \"%s\"", cover());
+	CHECK(st.found == 0, "found %d", st.found);
+	g_serve_page = false;
+	CHECK(run(NULL, &st) == 0, "the run did not finish");
+	CHECK(!strcmp(cover(), "NEW"), "the next run left it: \"%s\"", cover());
 
 	printf("  a file no run can draw is a cover too, and an empty one is none:\n");
 	{

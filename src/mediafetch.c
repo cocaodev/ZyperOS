@@ -432,18 +432,6 @@ static void ss_done(int r)
 	g_src = PH_SG_SEARCH;
 }
 
-static bool is_mp4_file(const char *path)
-{
-	unsigned char h[8];
-	FILE *f = card2io_fopen(path, "rb");
-	size_t n;
-
-	if (!f) return false;
-	n = fread(h, 1, sizeof h, f);
-	fclose(f);
-	return n == 8 && !memcmp(h + 4, "ftyp", 4);
-}
-
 /* The video fetched, put in place: renamed, on the card it came onto, or
  * for the second card's game copied from RAM beside it and renamed over
  * it (card2io_place) */
@@ -460,7 +448,7 @@ static void video_done(int r)
 	char dest[MF_PATH];
 
 	S.video_coming = false;
-	if (r > 0 && is_mp4_file(G.pending) &&
+	if (r > 0 && mf_is_mp4(G.pending) &&
 	    mf_media_path(G.roms, G.folder, G.stem, ".mp4", dest, sizeof dest) &&
 	    video_in(G.pending, dest)) {
 		S.video_done = 1;

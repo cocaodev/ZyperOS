@@ -328,25 +328,96 @@ bool mf_file_there(const char *path)
 	return size > 0 && !(size < (long long)sizeof name && mf_link_target(path, name, sizeof name));
 }
 
-bool mf_file_landing(const char *dest, const char *ram, char *out, size_t n)
+bool mf_is_picture(const char *path)
 {
-	int len = card2io_rel(dest) ? snprintf(out, n, "%s", ram) : snprintf(out, n, "%s.new", dest);
+	unsigned char head[4];
+	/* on the second card never through a link or a FIFO (src/card2io.h) */
+	FILE *f = card2io_fopen(path, "rb");
+	size_t n;
 
-	return len > 0 && (size_t)len < n;
+	if (!f) return false;
+	n = fread(head, 1, sizeof head, f);
+	fclose(f);
+	return n == 4 && (!memcmp(head, "\x89PNG", 4) || !memcmp(head, "\xFF\xD8", 2));
 }
 
-int mf_file_landed(const char *got, const char *dest)
+/* An MP4 says "ftyp" at its fifth byte */
+bool mf_is_mp4(const char *path)
+{
+	unsigned char head[8];
+	FILE *f = card2io_fopen(path, "rb");
+	size_t n;
+
+	if (!f) return false;
+	n = fread(head, 1, sizeof head, f);
+	fclose(f);
+	return n == 8 && !memcmp(head + 4, "ftyp", 4);
+}
+
+bool mf_file_landing(const char *dest, const char *suffix, const char *ram, char *out, size_t n)
+{
+	char part[MF_FILE_PATH], aside[MF_FILE_PATH + 32];
+	bool over = card2io_rel(dest) != NULL;
+	int len = over ? snprintf(out, n, "%s", ram) : snprintf(out, n, "%s%s", dest, suffix), r;
+
+	if (len <= 0 || (size_t)len >= n) return false;
+	if (over) return true;
+	/* What a cut-off run left there: curl's part, and the file it becomes.
+	 * Two names of one data are both kept aside, as removing either would
+	 * free the other's (src/leftover.h) */
+	if (snprintf(part, sizeof part, "%s.part", out) >= (int)sizeof part) return false;
+	if ((r = card2io_spare(part, out)) < 0) return false;
+	if (r) return !card2io_aside(out, aside, sizeof aside);
+	return !card2io_drop(part, out) && !card2io_drop(out, dest);
+}
+
+static bool video_there(const char *path)
+{
+	return size_of(path) > 0;
+}
+
+/* `got` at `dest`, where a file that is nobody's has the name: an empty one,
+ * or a link's text. It is moved aside, not written over, and looked at again
+ * there: File Transfer can have put the player's own in its place since. */
+static int land_instead(const char *got, const char *part, const char *dest, bool (*there)(const char *))
+{
+	char aside[MF_FILE_PATH + 32];
+	struct stat st;
+	int r;
+
+	if (card2io_lstat(dest, &st) || !S_ISREG(st.st_mode) || card2io_aside(dest, aside, sizeof aside)) return -1;
+	if (there(aside)) {
+		card2io_rename_new(aside, dest);   /* or hidden beside a third one */
+		return 0;
+	}
+	r = card2io_place_new(got, part, dest);
+	if (r == 1 || card2io_rename_new(aside, dest) < 0) card2io_drop(aside, part);
+	return r;
+}
+
+static int land(const char *got, const char *dest, bool (*is)(const char *), bool (*there)(const char *))
 {
 	char part[MF_FILE_PATH];
 	int r = -1;
 
-	if (snprintf(part, sizeof part, "%s.part", dest) < (int)sizeof part) {
+	if (is(got) && snprintf(part, sizeof part, "%s.part", dest) < (int)sizeof part) {
 		pthread_mutex_lock(&g_files);
-		r = mf_file_there(dest) ? 0 : card2io_place(got, part, dest) ? 1 : -1;
+		r = there(dest) ? 0 : card2io_place_new(got, part, dest);
+		if (!r && !there(dest)) r = land_instead(got, part, dest, there);
 		pthread_mutex_unlock(&g_files);
 	}
 	if (r != 1) card2io_unlink(got);
 	return r;
+}
+
+int mf_file_landed(const char *got, const char *dest)
+{
+	return land(got, dest, mf_is_picture, mf_file_there);
+}
+
+int mf_video_landed(const char *got, const char *dest)
+{
+	return land(got, dest, mf_is_mp4, video_there);
 }
 
 /* The two change places, by the name `swap`; false as they were, but for a

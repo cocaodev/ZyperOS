@@ -4,10 +4,13 @@
 #define _GNU_SOURCE
 #endif
 #include "card2io.h"
+#include "leftover.h"
 #include "pathat.h"
+#include "safemove.h"
 
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -219,6 +222,51 @@ bool card2io_copy(const char *from, const char *to)
 	return ok;
 }
 
+/* The folder `path` is in, open, and its name in it; on the second card with
+ * no link followed */
+static int parent_fd(const char *path, const char **leaf)
+{
+	const char *slash = strrchr(path, '/'), *rel = card2io_rel(path);
+	char dir[PATH_MAX];
+	int root, fd;
+
+	if (rel) {
+		if ((root = root_open()) < 0) return -1;
+		fd = at_parent(root, rel, false, leaf);
+		done(root, 0);
+		return fd;
+	}
+	if (!slash || slash == path || (size_t)(slash - path) >= sizeof dir) {
+		errno = EINVAL;
+		return -1;
+	}
+	memcpy(dir, path, (size_t)(slash - path));
+	dir[slash - path] = '\0';
+	*leaf = slash + 1;
+	return at_root(dir);
+}
+
+int card2io_spare(const char *left, const char *name)
+{
+	const char *leaf, *other;
+	int dir, ndir, r, err;
+
+	if ((dir = parent_fd(left, &leaf)) < 0) return errno == ENOENT ? 0 : -1;
+	if ((ndir = parent_fd(name, &other)) < 0) return done(dir, -1);
+	r = leftover_spare_at(dir, leaf, ndir, other);
+	err = errno;
+	close(ndir);
+	close(dir);
+	errno = err;
+	return r;
+}
+
+int card2io_drop(const char *left, const char *name)
+{
+	if (card2io_spare(left, name) < 0) return -1;
+	return card2io_unlink(left) && errno != ENOENT ? -1 : 0;
+}
+
 bool card2io_place(const char *got, const char *part, const char *dest)
 {
 	if (!card2io_rel(dest) || card2io_rel(got)) return card2io_rename(got, dest) == 0;
@@ -235,4 +283,60 @@ bool card2io_place(const char *got, const char *part, const char *dest)
 const char *card2io_landing(const char *dest, const char *ram)
 {
 	return card2io_rel(dest) ? ram : dest;
+}
+
+int card2io_rename_new(const char *from, const char *to)
+{
+	const char *lf, *lt;
+	int df, dt, r, err;
+
+	if (!card2io_rel(from) != !card2io_rel(to)) {
+		errno = EXDEV;
+		return -1;
+	}
+	if ((df = parent_fd(from, &lf)) < 0) return -1;
+	if ((dt = parent_fd(to, &lt)) < 0) return done(df, -1);
+	r = safemove_new_at(df, lf, dt, lt);
+	err = errno;
+	close(dt);
+	close(df);
+	errno = err;
+	return r;
+}
+
+int card2io_place_new(const char *got, const char *part, const char *dest)
+{
+	bool over = card2io_rel(dest) && !card2io_rel(got);
+	int r;
+
+	if (over && (card2io_drop(part, dest) || !card2io_copy(got, part))) return -1;
+	r = card2io_rename_new(over ? part : got, dest);
+	if (r == SAFEMOVE_NOT) {
+		r = errno == EEXIST ? 0 : -1;
+		if (over) card2io_unlink(part);
+		return r;
+	}
+	if (over) unlink(got);
+	return r == SAFEMOVE_DONE ? 1 : -1;
+}
+
+int card2io_aside(const char *path, char *out, size_t n)
+{
+	const char *leaf;
+	char kept[NAME_MAX + 1];
+	int dir = parent_fd(path, &leaf), r = -1, i;
+
+	if (dir < 0) return -1;
+	for (i = 1; i <= 9; i++) {
+		char nth[2] = { i > 1 ? (char)('0' + i) : '\0', '\0' };
+
+		/* src/leftover.h's name for what no sweep looks at */
+		if (snprintf(kept, sizeof kept, ".%s.zyperos-kept%s", leaf, nth) >= (int)sizeof kept ||
+		    snprintf(out, n, "%.*s%s", (int)(strlen(path) - strlen(leaf)), path, kept) >= (int)n) {
+			errno = ENAMETOOLONG;
+			break;
+		}
+		if ((r = safemove_new_at(dir, leaf, dir, kept)) >= 0 || errno != EEXIST) break;
+	}
+	return done(dir, r < 0 ? -1 : 0);
 }

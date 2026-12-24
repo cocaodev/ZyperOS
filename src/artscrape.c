@@ -1368,17 +1368,7 @@ const char *art_collection(const char *folder, int n)
  * art_has_cover's to say. */
 bool art_is_cover(const char *path)
 {
-	unsigned char head[4];
-	/* on the second card never through a link or a FIFO (src/card2io.h) */
-	FILE *f = card2io_fopen(path, "rb");
-	size_t n;
-
-	if (!f) return false;
-	n = fread(head, 1, sizeof head, f);
-	fclose(f);
-	if (n < 4) return false;
-	return (head[0] == 0x89 && head[1] == 'P' && head[2] == 'N' && head[3] == 'G') ||
-	       (head[0] == 0xFF && head[1] == 0xD8);
+	return mf_is_picture(path);
 }
 
 static bool es_cover_at(const char *dir, const char *stem, const char *ext)
@@ -1812,7 +1802,7 @@ static bool fetch_image(int via, const char *name)
 static bool start_image(const char *remote, const char *name, const char *dest)
 {
 	snprintf(g_img_dest, sizeof g_img_dest, "%s", dest);
-	if (!mf_file_landing(dest, ART_RAM, g_pending, sizeof g_pending)) return false;
+	if (!mf_file_landing(dest, ".new", ART_RAM, g_pending, sizeof g_pending)) return false;
 	snprintf(g_asked, sizeof g_asked, "%s", name);
 	snprintf(g_img_remote, sizeof g_img_remote, "%s", remote);
 	return fetch_image(g_lr_dead ? IMG_MIRROR : IMG_LR, name);
@@ -1858,6 +1848,11 @@ static int image_poll_raw(void)
 
 	if (r == 0) return 0;
 	if (g_img_via == IMG_LR) {
+		/* A 200 with a page in it is no cover, and no proof of the host */
+		if (r > 0 && !art_is_cover(g_pending)) {
+			remove(g_pending);
+			return -1;
+		}
 		if (r > 0) g_lr_good = true;
 		else if (!g_lr_good && net_async_http() >= 400 && fetch_image(IMG_MIRROR, g_asked)) return 0;
 		return r;
