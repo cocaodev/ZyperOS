@@ -76,10 +76,16 @@ int card2io_rename(const char *from, const char *to);
  * `name`'s twin is moved aside (leftover_spare_at: 1, 0 or -1).
  * card2io_apart, before `path` itself is replaced or removed: 1 where it may
  * share its data with a kept name of its own and has moved aside, so that the
- * name is free; 0 as it was; -1 not known, and not to be replaced. */
+ * name is free; 0 as it was; -1 not known, and not to be replaced. card2io's
+ * renames and unlink ask it themselves */
 int card2io_drop(const char *left, const char *name);
 int card2io_spare(const char *left, const char *name);
 int card2io_apart(const char *path);
+/* As unlinkat, and as card2io_unlink for a file */
+int card2io_unlinkat(int dir, const char *name, int flags);
+/* Before `from` in `fdir` is renamed over `name` in `dir`: `name` is moved
+ * aside where it shares, `from` written out first. 0 go on, -1 do not */
+int card2io_replacing(int fdir, const char *from, int dir, const char *name);
 
 /* A file copied from `from` to `to`, made new at `to` (O_EXCL), each on
  * its own card: false, with nothing left at `to`, when it cannot be.

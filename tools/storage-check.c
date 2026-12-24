@@ -1035,6 +1035,24 @@ int main(void)
 		CHECK(there("Roms/Game Boy/.media/Tetris.mp4"));
 		CHECK(there("Roms/Game Boy/.media/._Tetris.png"));
 
+		printf("a cover of no game that may share its data with a kept file is moved aside, not deleted\n");
+		{
+			struct timeval t[2] = { { 1000, 0 }, { 1000, 0 } };
+			char a[600], b[600];
+
+			put("Roms/Game Boy/.media/Pair.png.new", 4096);
+			put("Roms/Game Boy/.media/.Pair.png.new.zyperos-kept", 4096);
+			snprintf(a, sizeof a, "%s/Roms/Game Boy/.media/Pair.png.new", root);
+			snprintf(b, sizeof b, "%s/Roms/Game Boy/.media/.Pair.png.new.zyperos-kept", root);
+			CHECK(!utimes(a, t) && !utimes(b, t));
+			st_delete_unused_art(&pp, &s, GAMES, ngames, &files);
+			CHECK(!there("Roms/Game Boy/.media/Pair.png.new") && there("Roms/Game Boy/.media/.Pair.png.new.zyperos-kept"));
+			CHECK(there("Roms/Game Boy/.media/.Pair.png.new.zyperos-kept2"));
+			CHECK(!unlink(b));
+			snprintf(b, sizeof b, "%s/Roms/Game Boy/.media/.Pair.png.new.zyperos-kept2", root);
+			unlink(b);
+		}
+
 		printf("Old Save States deletes the gone game's states, never today's, never a save\n");
 		old = on(".userdata/shared/.zyperos/Game Boy/Gone.gb.auto.state") +
 		      on(".userdata/shared/.zyperos/Game Boy/Gone.gb.auto.bmp");

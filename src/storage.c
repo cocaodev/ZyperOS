@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* MENU > Storage's numbers: src/storage.h says what and why. */
 #include "storage.h"
+#include "card2io.h"
 #include "dscache.h"
 
 #include "atomic.h"
@@ -693,7 +694,7 @@ static unsigned long long unused_in(const char *dir, const char **names, int nn,
 		if (has_name(names, nn, stem)) continue;
 		if (snprintf(p, sizeof p, "%s/%s", dir, e->d_name) >= (int)sizeof p) continue;
 		if (lstat(p, &st) != 0 || !S_ISREG(st.st_mode)) continue;
-		if (del && unlink(p) != 0) continue;
+		if (del && card2io_unlink(p) != 0) continue;
 		sum += alloc_of(&st);
 		if (video) (*snaps)++;
 		else (*covers)++;

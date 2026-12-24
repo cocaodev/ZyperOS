@@ -73,17 +73,17 @@ static void same_time(const char *a, const char *b)
 
 static bool holds(const char *path, const char *text);
 
-/* How many hidden kept files at the root hold `text`; they are gone then */
-static int kept_away(const char *text)
+/* How many hidden kept files in `dir` hold `text`; they are gone then */
+static int kept_in(const char *dir, const char *text)
 {
-	DIR *d = opendir(root);
+	DIR *d = opendir(dir);
 	struct dirent *e;
-	char p[1400];
+	char p[1900];
 	int n = 0;
 
 	while (d && (e = readdir(d))) {
 		if (e->d_name[0] != '.' || !strstr(e->d_name, ".zyperos-kept")) continue;
-		snprintf(p, sizeof p, "%s/%s", root, e->d_name);
+		snprintf(p, sizeof p, "%s/%s", dir, e->d_name);
 		if (!holds(p, text)) continue;
 		n++;
 		unlink(p);
@@ -92,6 +92,8 @@ static int kept_away(const char *text)
 	if (d) closedir(d);
 	return n;
 }
+
+static int kept_away(const char *text) { return kept_in(root, text); }
 
 static bool holds(const char *path, const char *text)
 {
@@ -231,7 +233,7 @@ static void players_own(void)
 	           fan = { .src = AS_SG, .kind = AK_FAN, .by = "Midgarsormr" }, got;
 	struct stat was;
 	covers c;
-	char small[700], twin[1700];
+	char small[700], twin[1700], media[1300], other[1300];
 
 	printf("the player's own cover, and others tried:\n");
 	lay(&c, "Own", REAL, NULL, NULL);
@@ -260,13 +262,33 @@ static void players_own(void)
 	CHECK(stat(c.dest, &was) == 0 && !mf_file_shrunk(c.dest, small, &was) && !media_meanwhile &&
 	      holds(c.dest, "the player's own, meanwhile"), "nor over one that came while its record was written");
 	put(small, "s1");
-	snprintf(twin, sizeof twin, "%.*s.%s.zyperos-kept", (int)(strrchr(c.dest, '/') + 1 - c.dest), c.dest, strrchr(c.dest, '/') + 1);
+	snprintf(media, sizeof media, "%s/SNES/.media", c.roms);
+	snprintf(twin, sizeof twin, "%s/.Own.png.zyperos-kept", media);
 	put(twin, "the player's own, meanwhile");
 	same_time(c.dest, twin);
 	CHECK(stat(c.dest, &was) == 0 && mf_file_shrunk(c.dest, small, &was) && holds(c.dest, "s1"), "one with its data kept is made smaller");
-	CHECK(holds(twin, "the player's own, meanwhile"), "and what is kept stays");
-	snprintf(twin + strlen(twin), 2, "2");
-	CHECK(holds(twin, "the player's own, meanwhile"), "with the other name of it kept too");
+	CHECK(kept_in(media, "the player's own, meanwhile") == 2, "and both names of that data are kept");
+
+	/* A cover that goes for good, where two names may share one data after a
+	 * rename cut off: neither is written over (src/leftover.h) */
+	snprintf(other, sizeof other, "%s/.before", media);
+	lay(&c, "Own", REAL, NULL, NULL);
+	CHECK(pick(&c, "Own", "us-box", &us) && holds(c.before, REAL), "a source's, over the player's own");
+	snprintf(twin, sizeof twin, "%s/.Own.png.zyperos-kept", media);
+	put(twin, "us-box");
+	same_time(c.dest, twin);
+	CHECK(pick(&c, "Own", "the jp-box", &jp) && holds(c.before, REAL), "another over it");
+	CHECK(kept_in(media, "us-box") == 2, "the one replaced shares its data with a kept one: both are kept");
+	snprintf(twin, sizeof twin, "%s.pick", c.dest);
+	put(twin, "the jp-box");
+	same_time(c.dest, twin);
+	CHECK(pick(&c, "Own", "us-box", &us) && holds(c.before, REAL), "and one more, with a pick left of the last");
+	CHECK(kept_in(media, "the jp-box") == 2, "a pick left is the cover's own data: both are kept");
+	put(c.before, "us-box");
+	same_time(c.dest, c.before);
+	artsrc_records("SNES", "Own", &(art_source){ .src = AS_SS, .size = 6 }, &(art_source){ .src = AS_SS, .size = 6 });
+	CHECK(pick(&c, "Own", "the jp-box", &jp) && holds(c.before, "us-box"), "over a cover and a Before of one data");
+	CHECK(kept_in(media, "us-box") + kept_in(other, "us-box") == 1, "the Before that goes is the cover's own data: it is kept");
 
 	/* One put there by hand over a source's: the record is not its */
 	lay(&c, "Own", "the first", NULL, NULL);

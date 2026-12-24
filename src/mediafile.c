@@ -206,7 +206,8 @@ bool mf_file_use(const char *roms, const char *folder, const char *stem, const c
 	    !mf_before_path(roms, folder, stem, before, sizeof before))
 		return false;
 	media_dirs(roms, folder);
-	if (!copy_file(from, pick)) return false;
+	/* A pick cut off can have left the cover's own data there (src/leftover.h) */
+	if (card2io_drop(pick, dest) || !copy_file(from, pick)) return false;
 	pthread_mutex_lock(&g_files);
 	settle(roms, folder, stem);
 	artsrc_get(folder, stem, &now);
@@ -234,6 +235,9 @@ bool mf_file_use(const char *roms, const char *folder, const char *stem, const c
 	if (!sure) {
 		if (card2io_rename(gone, kept) != 0) goto no;
 		keep_folder_of(kept);
+	} else if (gone && card2io_spare(gone, moved ? dest : before) < 0) {
+		/* nor is one that goes the other's, after a rename cut off */
+		goto no;
 	}
 	if (moved) {
 		if (card2io_rename(dest, before) != 0) goto unkeep;
@@ -285,7 +289,6 @@ bool mf_file_shrunk(const char *path, const char *tmp, const struct stat *was)
 	char folder[256], stem[512];
 	art_source as, before;
 	struct stat st;
-	int apart = -1;
 	bool ok;
 	FILE *f;
 
@@ -308,10 +311,8 @@ bool mf_file_shrunk(const char *path, const char *tmp, const struct stat *was)
 	/* Looked at again: File Transfer knows no lock of ours, and can have put
 	 * the player's own there while the record was written. Renamed over it
 	 * and not with it moved aside, so a power cut always finds a cover; but
-	 * for one that may share its data with a kept name (src/leftover.h),
-	 * which leaves its name free, for nobody's else to be renamed over */
-	ok = ok && same_file(path, was) && (apart = card2io_apart(path)) >= 0 &&
-	     (apart ? card2io_rename_new(tmp, path) : card2io_rename_out(tmp, path)) >= 0;
+	 * for one that may share its data with a kept name, which it moves */
+	ok = ok && same_file(path, was) && card2io_rename_out(tmp, path) >= 0;
 	pthread_mutex_unlock(&g_files);
 	return ok;
 }

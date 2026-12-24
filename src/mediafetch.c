@@ -561,16 +561,18 @@ bool mf_step(void)
 		char dest[MF_PATH];
 
 		g_video = false;
-		if (mf_media_path(G.roms, G.folder, G.stem, ".mp4.snap", dest, sizeof dest)) {
-			char media[sizeof G.dir + 16], ram[MF_PATH];
+		if (mf_media_path(G.roms, G.folder, G.stem, ".mp4", dest, sizeof dest)) {
+			char media[sizeof G.dir + 16], ram[MF_PATH], snap[MF_PATH];
 
 			snprintf(media, sizeof media, "%s/.media", G.dir);
 			card2io_mkdir(media, 0777);
 
 			/* curl writes nothing on the second card: the video comes
-			 * to RAM and is copied onto it (video_in) */
+			 * to RAM and is copied onto it (video_in). What a cut-off
+			 * fetch left may be the video's own data: never written over */
 			tmp_path(ram, sizeof ram, "video", -1);
-			if (get(G.video_url, card2io_landing(dest, ram), MF_VIDEO_S, F_VIDEO, -1)) return true;
+			if (mf_file_landing(dest, ".snap", ram, snap, sizeof snap) &&
+			    get(G.video_url, snap, MF_VIDEO_S, F_VIDEO, -1)) return true;
 		}
 		S.video_coming = false;
 		S.video_done = -1;
