@@ -14,4 +14,6 @@ CHECKS += check-mergetrain
 #| main that moved during the gate: in the files `RECHECKED` lists alone, the pull requests merged
 #| again on it, those files' checks run there and all merged; moved elsewhere, in both, by a rename
 #| across the two, or with a listed check failing, refused; and `RECHECKED` itself, each path in the
-#| repository and each check in the gate, with the Linux half's look at which other checks read them
+#| repository and each check in the gate, with the Linux half's look at which other checks read them;
+#| and the language pictures shared between a gate's two halves, played with stand-ins for make and
+#| Docker: each half given its own part, one that skipped or shot another list failing the train

@@ -69,6 +69,19 @@ this user's cache has none for the pinned commit and patches
 check-gblink and check-link-core run in the gate and do not skip; the
 report names each check that said it skipped (check-run's "skip" lines).
 
+check-i18n-shots, every screen in every language on every handheld, was 90
+of a gate's 150 minutes, shot whole on this Mac and again in Ubuntu
+(2026-12-24). A gate with both halves shoots each once: one part in Ubuntu,
+the other here (SHOTS_PARTS; tools/i18n-shots.py --part), every other check
+whole in both. Each half says what it shot, and the gate holds that to what
+the tree's own list gives each part (--parts, which fails unless the parts
+together are the whole list), so a half that skipped, or shot another list,
+fails the train; the report says which half shot what. What only one of the
+two systems would show, in what the other shot, is not seen here: of 26
+gates that shot both whole, the two gave another verdict once, for one
+pixel in English, which Ubuntu still shoots whole. --no-docker shoots them
+all here.
+
 A failed preflight stops the train there, every failure of it said at
 once with its check's log: five of seven failed trains of one night were
 checks that fail in under three seconds, each found only at the end of a
@@ -177,6 +190,15 @@ RECHECKED = {
 }
 # The gate's part that says no other check read them
 PROOF = "the files RECHECKED lists, read by its checks alone"
+
+# The language pictures' check and the part of them each half of a gate
+# shoots. The first part, every English shot in it, is Ubuntu's: the strings
+# no shot draws are read there, and the room on a taller canvas is measured
+# with Pillow, which the image has and a Mac may not
+SHOTS = "check-i18n-shots"
+SHOTS_PARTS = {"Linux": (1, 2), "macOS": (2, 2)}
+# The gate's part that says the two shot the whole list
+SHOTS_PROOF = "the language pictures, each once"
 
 SLOTS = [Path("/tmp/zyperos-check-1"), Path("/tmp/zyperos-check-2")]
 # While a slot is waited for: who holds them said every SAY_EVERY s; the
@@ -545,22 +567,69 @@ def is_at(path, at):
     return path.startswith(at) if at.endswith("/") else path == at
 
 
+# What the check said it shot, from its log in the container, which goes with it
+SHOTS_SAY = "grep -h '^shots: part ' build-native/check-logs/%s.log || true" % SHOTS
+
 READ = "merge train: read by a check not listed: "
 READS_END = "merge train: looked at who read the listed files"
 READS_UNSEEN = "merge train: no read is seen here"
 
 
-def reads_script(tree, line):
+def shots_plan(tree):
+    """What each half is to say it shot, {where: line}, by the tree's own
+    list (tools/i18n-shots.py --parts, which fails unless the parts are the
+    whole list together); asked before the gate, so a tree whose tool cannot
+    say it stops the train at once"""
+    n = len(SHOTS_PARTS)
+    r = subprocess.run([sys.executable, "tools/i18n-shots.py", "--parts", str(n)], cwd=tree, text=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    lines = [l for l in r.stdout.splitlines() if l.startswith("shots: part ")]
+    want = {w: [l for l in lines if l.startswith("shots: part %d/%d: " % part)] for w, part in SHOTS_PARTS.items()}
+    if r.returncode or any(len(l) != 1 for l in want.values()):
+        raise Stop("the language pictures' parts (tools/i18n-shots.py --parts %d): %s" % (
+            n, (r.stdout.strip().splitlines() or ["it says nothing"])[-1]))
+    return {w: l[0] for w, l in want.items()}
+
+
+def shots_said(log):
+    """What a half said it shot: its check's own line, "" for none"""
+    try:
+        lines = Path(log).read_text(errors="replace").splitlines()
+    except OSError:
+        return ""
+    # The check's log is in the Linux half's twice when it failed
+    said = list(dict.fromkeys(l for l in lines if l.startswith("shots: part ")))
+    return "; ".join(said)
+
+
+def shots_part(want, said):
+    """The gate's part for the language pictures, (what, ok, s, log): each
+    half shot its part of the list and nothing else"""
+    short = {w: re.sub(r"^shots: |, sum \w+$", "", l) for w, l in want.items()}
+    bad = ["%s %s, not %s" % (w, "said \"%s\"" % said[w] if said.get(w) else "did not say what it shot", short[w])
+           for w in want if said.get(w) != want[w]]
+    if bad:
+        return (SHOTS_PROOF + ": " + "; ".join(bad), False, 0.0, None)
+    return (SHOTS_PROOF + ": " + "; ".join("%s %s" % (w, short[w]) for w in want) +
+            "; together the whole list", True, 0.0, None)
+
+
+def shots_arg(where):
+    return "SHOTS_PART=%d/%d" % SHOTS_PARTS[where]
+
+
+def reads_script(tree, line, after="true"):
     """make check's line as sh, in the gated tree's copy: RECHECKED's files
     get an old access time, the checks run without the listed ones, the
     files read since are said (READ), then the listed checks run. A file
     system that keeps no access times would say none was read: the listed
     checks read them all, so none read after those either is said too
     (READS_UNSEEN). git goes by a file's other times, not the one set here
-    (core.trustctime), or its next look would read each one."""
+    (core.trustctime), or its next look would read each one. after: run
+    once the first checks ended, while their logs are there."""
     paths = " ".join(p.rstrip("/") for p in RECHECKED if (tree / p).exists())
     since = "find %s -type f -newerat 2000-01-02" % paths
-    run = "%s || rc=1; " % leave_out(line, readers())
+    run = "%s || rc=1; %s; " % (leave_out(line, readers()), after)
     listed = "python3 tools/check-run.py %s || rc=1; " % " ".join(readers())
     if not paths:
         return "rc=0; " + run + listed + "exit $rc"
@@ -643,7 +712,7 @@ def linux_half(tree, tmp, log):
         script = ("set -e; mkdir -p /home/ci/work && cd /home/ci/work && tar -xf /in/train.tar && "
                   "git init -q && git add -A && git -c user.name=train -c user.email=train@localhost "
                   "commit -qm train && " +
-                  (reads_script(tree, line) if job == "check-linux" else line))
+                  (reads_script(tree, line + " " + shots_arg("Linux"), SHOTS_SAY) if job == "check-linux" else line))
         t0 = time.time()
         print("merge train: %s in %s: %s" % (job, tag, line if len(line) < 90 else line[:87] + "..."),
               flush=True)
@@ -804,6 +873,8 @@ def gate(tree, tmp, name, docker):
     """make check here, then the Linux half; each part's (what, ok, s,
     log)"""
     parts = []
+    # With both halves, each language picture is shot in one of them
+    shots, said = shots_plan(tree) if docker else {}, {}
     slot = take_slot(name, "make check" + (", the Linux job and check-device-compile in Docker" if docker else ""))
     try:
         parts.append(gblink_core(tree, tmp))
@@ -831,7 +902,8 @@ def gate(tree, tmp, name, docker):
         print("merge train: make check (CHECK_JOBS=%s), log %s" % (os.environ.get("CHECK_JOBS") or "all", log),
               flush=True)
         t0 = time.time()
-        rc = run_group(["make", "check"], tree, log)
+        rc = run_group(["make", "check"] + ([shots_arg("macOS")] if docker else []), tree, log)
+        said["macOS"] = shots_said(tree / "build-native/check-logs" / (SHOTS + ".log"))
         last = [l for l in tail(log, 400).splitlines() if " checks in " in l]
         skipped = skips(log)
         parts.append(("make check (macOS)" + (": " + last[-1] if last else "")
@@ -853,6 +925,9 @@ def gate(tree, tmp, name, docker):
                                       rc == 0, took, log))
                         print("merge train: %s %s in %.0f s" % (job, "passed" if rc == 0 else "FAILED", took),
                               flush=True)
+                said["Linux"] = shots_said(log)
+                parts.append(shots_part(shots, said))
+                print("merge train: %s%s" % ("" if parts[-1][1] else "FAILED: ", parts[-1][0]), flush=True)
                 read = unlisted_reads(log)
                 parts.append((PROOF, read == [], 0.0, log))
                 if read != []:
@@ -880,7 +955,9 @@ def alone_tree(tmp, base, pr, name):
 def run_checks(tree, tmp, checks, where, prep=True):
     """The checks alone in tree, here (macOS) or in Ubuntu (Linux): whether
     each failed, {check: bool}, and the log. prep: what more than one check
-    builds, built first (RECHECKED's need none of it)"""
+    builds, built first (RECHECKED's need none of it). The language pictures
+    are shot whole: another tree has another list, whose parts are dealt
+    otherwise, so the picture that failed may be in the other part of it"""
     tag = tree.name
     log = tmp / ("%s-%s.log" % (tag, "linux" if where == "Linux" else "mac"))
     line = ("make --no-print-directory check-prep && " if prep else "") + "python3 tools/check-run.py " + \

@@ -47,6 +47,12 @@ GitHub, no network):
   in mk/checks; the Linux half's look at who reads those files (their
   access times), played here: a check not listed that reads one is named,
   the listed ones are not, and access times that do not move are said
+- the language pictures shared between the two halves: the real list's two
+  parts, asked of the tree before the gate; a gate played with stand-ins for
+  make and Docker gives each half its own part, through make and the runner
+  to the check, and says who shot what; without Docker's half this Mac's has
+  no part; a half that skipped, or shot another list or the other part,
+  fails the train, and a tree that cannot say its parts stops it before
 
 make check-mergetrain.
 """
@@ -624,11 +630,118 @@ def listed(tmp):
         mt.RECHECKED = old
 
 
+# A tree to gate whose make check runs check-i18n-shots as the real one does,
+# by a runner that starts make again and empties the logs first; the check
+# says the part it was given, or what its file "says" holds
+SHARED = {
+    'Makefile': 'SHOTS_PART ?=\npreflight:\n\t@true\ncheck:\n\t@echo "given:$(SHOTS_PART):"; '
+                'python3 tools/check-run.py check-i18n-shots\n'
+                'check-i18n-shots:\n\t@python3 tools/i18n-shots.py $(addprefix --part ,$(SHOTS_PART))\n'
+                'check-one check-two:\n\t@cat portal/a.js > /dev/null\n',
+    'tools/check-run.py': 'import pathlib, shutil, subprocess, sys\nlogs = pathlib.Path("build-native/check-logs")\n'
+                          'shutil.rmtree(logs, ignore_errors=True)\nlogs.mkdir(parents=True)\n'
+                          'rc = 0\nfor c in sys.argv[1:]:\n'
+                          '    with open(logs / (c + ".log"), "w") as f:\n'
+                          '        rc |= subprocess.call(["make", "--no-print-directory", c], stdout=f)\n'
+                          'sys.exit(rc)\n',
+    'tools/i18n-shots.py': 'import pathlib, sys\na = sys.argv[1:]\nline = "shots: part %s: the shots of %s, sum ab%s"\n'
+                           'says = pathlib.Path("says")\n'
+                           'if a[:1] == ["--parts"]:\n'
+                           '    for i in (1, 2): print(line % ("%d/2" % i, i, i))\n'
+                           'elif says.exists(): print(says.read_text())\n'
+                           'elif a: print(line % (a[1], a[1][0], a[1][0]))\n',
+    'portal/a.js': 'a\n',
+}
+
+
+def shared(tmp):
+    """The language pictures, each shot in one of the two halves"""
+    want = mt.shots_plan(ROOT)
+    check(set(want) == {'Linux', 'macOS'} and want['Linux'].startswith('shots: part 1/2: ') and
+          want['macOS'].startswith('shots: part 2/2: '), f'the real list\'s two parts: {want}')
+
+    top = tmp / 'shared'
+    bins = top / 'bin'
+    bins.mkdir(parents=True)
+    (bins / 'docker').write_text('#!/bin/sh\nexit 0\n')
+    (bins / 'docker').chmod(0o755)
+
+    def linux_half(tree, tmp, log):
+        # The container's copy of the tree, its line run as the train has it
+        box = tmp / 'box'
+        subprocess.run(['cp', '-R', str(tree), str(box)], check=True)
+        if (box / 'says-linux').exists():
+            (box / 'says-linux').rename(box / 'says')
+        line = 'make check ' + mt.shots_arg('Linux')
+        r = subprocess.run(['sh', '-c', 'set -e; ' + mt.reads_script(box, line, mt.SHOTS_SAY)], cwd=box,
+                           stdout=log, stderr=subprocess.STDOUT)
+        return [('check-linux', 'make check', r.returncode, 0.0)]
+
+    def gate(what, docker=True, **files):
+        d = top / what
+        (d / 'tmp').mkdir(parents=True)
+        tree = d / 'tree'
+        for path, text in SHARED.items():
+            (tree / path).parent.mkdir(parents=True, exist_ok=True)
+            (tree / path).write_text(text)
+        for name, text in files.items():
+            (tree / name.replace('_', '-')).write_text(text)
+        sh(tree, 'git', 'init', '-q')
+        with contextlib.redirect_stdout(io.StringIO()):
+            parts = mt.gate(tree, d / 'tmp', 'train-shared', docker)
+        given = [l for l in (d / 'tmp/make-check.log').read_text().splitlines() if l.startswith('given:')]
+        return parts, [p for p in parts if p[0].startswith(mt.SHOTS_PROOF)], given
+
+    old = {k: getattr(mt, k) for k in ('take_slot', 'gblink_core', 'linux_half', 'RECHECKED')}
+    path, make = os.environ['PATH'], {k: os.environ.pop(k) for k in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'SHOTS_PART')
+                                      if k in os.environ}
+    os.environ['PATH'] = '%s:%s' % (bins, path)
+    mt.take_slot, mt.linux_half = lambda *a: None, linux_half
+    mt.gblink_core = lambda tree, tmp: ('Gambatte', True, 0.0, None)
+    mt.RECHECKED = {'portal/': ('check-one', 'check-two')}
+    try:
+        parts, shots, given = gate('both')
+        check(all(ok for _, ok, _, _ in parts) and len(shots) == 1 and given == ['given:2/2:'] and
+              'Linux part 1/2: the shots of 1; macOS part 2/2: the shots of 2; together the whole list' in shots[0][0],
+              f'each half shoots its own part, and the report says which ({[p[:2] for p in parts]}, {given})')
+        parts, shots, given = gate('alone', docker=False)
+        check(all(ok for _, ok, _, _ in parts) and not shots and given == ['given::'],
+              f'without the Linux half, this one shoots them all ({given})')
+        for what, files, said in (
+                ('this one skipped', {'says': 'skipped: no SDL2', 'says_linux': 'shots: part 1/2: the shots of 1, sum ab1'},
+                 'macOS did not say what it shot'),
+                ('the Linux half skipped', {'says_linux': 'skipped: no SDL2'}, 'Linux did not say what it shot'),
+                ('the Linux half shot another list', {'says_linux': 'shots: part 1/2: the shots of 1, sum ab9'},
+                 'Linux said "shots: part 1/2: the shots of 1, sum ab9"'),
+                ('the Linux half shot this one\'s part', {'says_linux': 'shots: part 2/2: the shots of 2, sum ab2'},
+                 'Linux said "shots: part 2/2')):
+            parts, shots, _ = gate(what.replace(' ', '-').replace('\'', ''), **files)
+            check(len(shots) == 1 and not shots[0][1] and said in shots[0][0] and
+                  'whole list' not in shots[0][0], f'{what}: the train fails ({shots})')
+        for what, tool in (('fails', 'print("FAIL pixel2:fr/home is in no part"); raise SystemExit(1)'),
+                           ('has no such word', 'print("shots: part 1/2: x")')):
+            tree = top / ('plan ' + what)
+            (tree / 'tools').mkdir(parents=True)
+            (tree / 'tools/i18n-shots.py').write_text(tool + '\n')
+            try:
+                mt.shots_plan(tree)
+                err = None
+            except mt.Stop as e:
+                err = str(e)
+            check(err and '--parts 2' in err, f'a tree whose list of the parts {what}: stopped before the gate ({err})')
+    finally:
+        os.environ['PATH'] = path
+        os.environ.update(make)
+        for k, v in old.items():
+            setattr(mt, k, v)
+
+
 def main():
     tmp = Path(tempfile.mkdtemp(prefix='zyperos-mergetrain-'))
     try:
         flakes(tmp)
         listed(tmp)
+        shared(tmp)
         moved(tmp)
         slot_wait(tmp)
         bisect(tmp)

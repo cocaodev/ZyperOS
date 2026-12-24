@@ -9,7 +9,9 @@
 - check-i18n-shots' own parts (--part I/N): every shot in one part and no
   other, each part's shots in its English too, the first part's English with
   every shot, and the parts as long as each other within a shot in every
-  language on every handheld
+  language on every handheld; what the parts shoot together (--parts) every
+  shot of every language on every handheld, a shot left out of them named,
+  and each part's line another's never
 - the heavy slots: never more heavy checks at once than slots, in one run or
   across two; the rest go on while the heavy ones wait for one; a slot held
   by another process is waited for and taken once it ends, however it ends
@@ -732,6 +734,21 @@ def i18n_parts():
               f'i18n, {n} parts: as long as each other ({min(launches)} to {max(launches)} launches)')
         check(parts == [s.part_of(names, i, n, runs, english) for i in range(1, n + 1)],
               f'i18n, {n} parts: the same deal again')
+    # A merge train's halves: together the whole list, as the train asks it
+    pairs = [(d, c) for d in s.DEVICES for c in s.i18n.CODES + [s.i18n.PSEUDO]]
+    takes = [s.part_takes(names, i, 2, pairs) for i in (1, 2)]
+    whole = {(d, c, x) for d, c in pairs for x in names}
+    check(takes[0] | takes[1] == whole and not s.parts_problems(names, pairs, takes),
+          f'i18n, halves: every shot of every language on every handheld ({len(whole)})')
+    check({c for _, c, _ in takes[0] & takes[1]} == {'en'}, 'i18n, halves: English alone is shot in both')
+    says = [s.part_says(i, 2, names, t) for i, t in enumerate(takes, 1)]
+    one = min(t for t in takes[1] - takes[0])
+    less = takes[1] - {one}
+    check(s.parts_problems(names, pairs, [takes[0], less]) == ['%s:%s/%s is in no part' % one] and
+          s.part_says(2, 2, names, less) != says[1], 'i18n, halves: one shot left out is named, and the line another')
+    lone = min(t for t in takes[0] if t[1] == 'en')
+    check('%s:%s/%s is not in the first part' % lone in s.parts_problems(names, pairs, [takes[0] - {lone}, whole]),
+          'i18n, halves: English missing in the first part is named')
 
 
 def skips(cr):
