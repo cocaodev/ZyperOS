@@ -58,6 +58,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+import deskwalk as dw  # noqa: E402
 from handhelds import ids  # noqa: E402
 BINARY = ROOT / 'build-native/zyperos'
 DIATOM = ROOT / 'diatom/build/desktop/diatom'
@@ -451,8 +452,8 @@ def seed_pick(card):
 
 def pick_walk(sock, ctl, card, llog_path, dlog_path, device, game, core):
     """A system's own pick shows on the page over an every-system default
-    (seed_pick's row): the page's words for it are said once in the log,
-    whichever opening of the page drew them first"""
+    (seed_pick's row): the page's words for it as this opening of it draws
+    them. page_x opened it before, with the same words"""
     page = 'Core Settings'
     ran = dlog_path.read_text(errors='replace').count('borders=ON')
     loads = dlog_path.read_text(errors='replace').count('retro_load_game')
@@ -470,10 +471,11 @@ def pick_walk(sock, ctl, card, llog_path, dlog_path, device, game, core):
             break
         ask(sock, 'tap down')
         time.sleep(0.25)
+    dw.afresh(sock)
     ask(sock, 'tap a')
     st = wait_state(sock, lambda s: s.get('screen') == page)
     check(st.get('screen') == page, f'{device}: {page} opens')
-    check(wait_log(llog_path, 'fit: value: enabled', 3),
+    check(dw.until(lambda: 'fit: value: enabled\n' in dw.fresh(llog_path.read_text(errors='replace')), 3),
           f'{device}: the page shows the borders as the core runs them (enabled), not every system\'s '
           f'default (disabled)')
     # Back to every system's OFF on the page: the NES's row is forgotten
