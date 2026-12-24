@@ -3,9 +3,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { env } from "cloudflare:workers";
 import worker from "../src/index.js";
-import { wipe, person, request, mailbox, signedIn, releaseTicks } from "./helpers.js";
+import { wipe, person, request, mailbox, signedIn, releaseTicks, ending } from "./helpers.js";
 import { releasePart, releaseNow, PART } from "../src/release.js";
 import { mailUpdates } from "../src/notify.js";
+import { countCutShouts } from "../src/discord.js";
 import { line, controlRoomData, ALARM } from "../src/control-room.js";
 import { controlRoomWords, words } from "../src/pages/control-room.js";
 import { dayKey, newIsolate } from "../src/reads.js";
@@ -14,14 +15,21 @@ const MIN = 60000, HOUR = 60 * MIN, SECRET = "hooksecret", RID = "11111111111111
 const run = (sql, ...b) => env.DB.prepare(sql).bind(...b).run();
 const all = async (sql, ...b) => (await env.DB.prepare(sql).bind(...b).all()).results;
 const one = (sql, ...b) => env.DB.prepare(sql).bind(...b).first();
-let silent, compares, dms, asked, box, delivery = 0;
+let silent, compares, dms, asked, box, posts, roles, delivery = 0;
 beforeEach(async () => {
   await wipe();
-  silent = new Set(); compares = []; dms = []; asked = 0; box = mailbox();
+  silent = new Set(); compares = []; dms = []; asked = 0; box = mailbox(); posts = []; roles = {};
   vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init = {}) => {
     const u = String(url), m = u.match(/\/compare\/(\w+)\.\.\.([^?]+)\?per_page=1&page=2$/);
     asked++;
     if (m) { compares.push(m[1]); if (silent.has(m[1])) throw new Error("no answer"); return Response.json({ status: m[1].startsWith("not") ? "diverged" : "ahead" }); }
+    // Zyper's server: #general, and who has which role
+    if (u.endsWith("/channels/GEN/messages")) { posts.push(JSON.parse(init.body).content); return Response.json({ id: "m" }); }
+    const g = u.match(/\/guilds\/G\/(?:members\/(\d+)(?:\/roles\/(\w+))?|roles\/\w+)$/);
+    if (g) {
+      if (g[2]) roles[g[1]] = [...(roles[g[1]] || []).filter(x => x !== g[2]), ...(init.method === "PUT" ? [g[2]] : [])];
+      return Response.json(g[1] && !g[2] ? { roles: roles[g[1]] || [] } : {});
+    }
     if (u === "https://discord.com/api/v10/users/@me/channels") return Response.json({ id: JSON.parse(init.body).recipient_id });
     const dm = u.match(/^https:\/\/discord\.com\/api\/v10\/channels\/(\d+)\/messages$/);
     if (dm) { dms.push({ to: dm[1], content: JSON.parse(init.body).content }); return Response.json({ id: "m" }); }
@@ -148,45 +156,66 @@ describe("twice, or cut short", () => {
     thanks: await one("SELECT value FROM settings WHERE key = 'thanks:1.1.3'"),
     work: (({ step, n, total, stuck, todo }) => ({ step, n, total, stuck, todo }))(await work("1.1.3")),
   });
+  const server = (o = {}) => E({ DISCORD_GUILD_ID: "G", DISCORD_GENERAL_ID: "GEN", ...o });
+  const postsNow = async () => (await all("SELECT text, sent_at FROM shouts ORDER BY kind, ref")).map(s => ({ text: s.text, is: s.sent_at === null ? "waits" : s.sent_at > 0 ? "sent" : "cut" }));
   async function scene() {
+    await run("INSERT INTO settings (key, value) VALUES ('discord_roles', ?)", JSON.stringify({ Fetcher: "RF", season: "RS" }));
     const rep = await onDiscord("rep", RID), dev = await person("dev"), tester = await person("tester");
     const a = await fixed([rep, dev], { kind: "idea", person_id: rep, title: "An idea" }), b = await fixed([], { origin_provider: "discord", origin_id: ORIGIN });
     const n = (await one("SELECT number FROM prs WHERE request_id = ?", a)).number;
     const bone = (p, kind, ref, amount, st = "ok", why = null) => run("INSERT INTO bones (person_id, amount, kind, ref, status, reason, created_at) VALUES (?, ?, ?, ?, ?, ?, 1)", p, amount, kind, ref, st, why);
-    await bone(dev, "pr_merged", `pr:${n}`, 30); await bone(rep, "answer", "x", 20); await bone(tester, "verify", `req:${a}`, 5, "held", "proof");
+    await bone(dev, "pr_merged", `pr:${n}`, 30); await bone(rep, "answer", "x", 200); await bone(tester, "verify", `req:${a}`, 5, "held", "proof");
     await told(rel("v1.1.3"));
     return { a, b, rep, dev };
   }
-  // A database that ends after so many queries, as a call that is cut short does
-  const ending = left => {
-    const spend = () => { if (left-- <= 0) throw new Error("cut short"); };
-    const st = s => ({ s, bind: (...v) => st(s.bind(...v)), first: async (...a) => { spend(); return s.first(...a); }, all: async () => { spend(); return s.all(); }, run: async () => { spend(); return s.run(); } });
-    return { DB: { prepare: sql => st(env.DB.prepare(sql)), batch: async l => { spend(); return env.DB.batch(l.map(x => x.s)); } }, over: () => left < 0 };
-  };
   it("wherever a tick is cut short, the next ones end in the same state, with nothing given or told twice", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { rep } = await scene();
-    await releaseTicks(E());
-    const whole = await state(), off = s => JSON.stringify(s).replace(/"(id|person_id|request_id)":\d+/g, '"$1":0').replace(/(req|pr):\d+/g, "$1:0").replace(/\d+:(req|pr)/g, "0:$1");
+    await releaseTicks(server());
+    const whole = { ...(await state()), roles }, off = s => JSON.stringify(s).replace(/"(id|person_id|request_id)":\d+/g, '"$1":0').replace(/(req|pr):\d+/g, "$1:0").replace(/\d+:(req|pr)/g, "0:$1");
     expect(whole.work).toEqual({ step: "done", n: 2, total: 2, stuck: [], todo: [] });
     expect(whole.toys.filter(t => t.person_id === rep).map(t => t.toy)).toEqual(["frisbee", "gold"]);
-    let cuts = 0;
+    expect(roles).toEqual({ [RID]: ["RF", "RS"] });
+    expect((await postsNow()).map(s => s.is)).toEqual(["sent", "sent"]);
+    expect(posts).toHaveLength(2);
+    let cuts = 0, unsure = 0;
     for (let at = 1; at < 300; at++) {
-      await wipe(); dms = [];
+      await wipe(); dms = []; posts = []; roles = {};
       await scene();
       const d = ending(at);
       let t = Date.now();
       // The ticks go on until the end comes in one of them
-      try { while (!d.over() && await releasePart(E({ DB: d.DB }), t)) t += 15 * MIN; } catch {}
+      try { while (!d.over() && await releasePart(server({ DB: d.DB }), t)) t += 15 * MIN; } catch {}
       if (!d.over()) break;
       cuts++;
-      for (let i = 0; i < 30 && await releasePart(E(), t += 15 * MIN); i++);
-      expect(off(await state()), `cut after ${at} queries`).toBe(off(whole));
+      for (let i = 0; i < 30 && await releasePart(server(), t += 15 * MIN); i++);
+      expect(off({ ...(await state()), roles }), `cut after ${at} queries`).toBe(off(whole));
       for (const to of [RID, ORIGIN]) expect(dms.filter(m => m.to === to).length, `messages after ${at}`).toBeLessThanOrEqual(1);
+      // In #general each is there once, or it is said that nobody knows
+      const said = await postsNow(), cut = said.filter(s => s.is === "cut").length;
+      expect(posts.length, `posts after ${at}`).toBeLessThanOrEqual(2);
+      expect(new Set(posts).size).toBe(posts.length);
+      expect(said.filter(s => s.is === "waits")).toEqual([]);
+      expect(posts.length).toBeGreaterThanOrEqual(2 - cut);
+      await countCutShouts(server(), Date.now() + 20 * MIN);
+      expect(await one("SELECT value FROM settings WHERE key = 'shouts_cut'")).toEqual(cut ? { value: String(cut) } : null);
+      unsure += cut;
     }
+    expect(unsure).toBeGreaterThan(0);
     // It went through a whole release, query by query
     expect(cuts).toBeGreaterThan(40);
   }, 120000);
+  it("a reporter with no account whose items could not be read is still told, at the next tick", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await scene();
+    const DB = { prepare: sql => { if (sql.startsWith("SELECT id, title, lang, status")) throw new Error("cut short"); return env.DB.prepare(sql); }, batch: l => env.DB.batch(l) };
+    let t = Date.now();
+    await expect((async () => { while (await releasePart(E({ DB }), t)) t += 15 * MIN; })()).rejects.toThrow("cut short");
+    expect(dms.filter(m => m.to === ORIGIN)).toEqual([]);
+    for (let i = 0; i < 5 && await releasePart(E(), t += 15 * MIN); i++);
+    expect(dms.filter(m => m.to === ORIGIN)).toHaveLength(1);
+    expect((await work("1.1.3")).step).toBe("done");
+  });
   it("the event again, at once and days later, and with the same number, changes nothing", async () => {
     await scene();
     await told(rel("v1.1.3"), { id: "same" }); await told(rel("v1.1.3"), { id: "same" });
@@ -264,6 +293,56 @@ describe("an item that GitHub does not answer for", () => {
   });
 });
 
+describe("a test version", () => {
+  it("has its test run from the first part, before its items have all moved", async () => {
+    for (let i = 0; i < 9; i++) await fixed();
+    await told(rel("v1.1.3-rc.1", { body: "## Please test\n\n1. **Start.** It starts.\n" }));
+    const DB = { prepare: sql => { if (/^UPDATE requests SET status|INTO events/.test(sql)) throw new Error("cut short"); return env.DB.prepare(sql); }, batch: l => env.DB.batch(l) };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    // Not one item moves in this tick, and the run is there
+    await releasePart(E({ DB }));
+    expect(await one("SELECT COUNT(*) AS n FROM requests WHERE status = 'ready'")).toEqual({ n: 0 });
+    expect(await all("SELECT version, title FROM tests")).toEqual([{ version: "1.1.3-rc.1", title: "Start" }]);
+    expect(await one("SELECT 1 AS x FROM settings WHERE key = 'release_notes:1.1.3-rc.1'")).toBe(null);
+    await releaseTicks(E());
+    expect(await one("SELECT COUNT(*) AS n FROM requests WHERE status = 'ready'")).toEqual({ n: 9 });
+    expect(await all("SELECT version FROM tests")).toHaveLength(1);
+  });
+});
+
+describe("a person stops the parts", () => {
+  it("no part runs until the value is taken away, and the station says since when", async () => {
+    const id = await fixed(), since = Date.UTC(2026, 11, 29, 9, 30);
+    await told(rel("v1.1.3"));
+    await run("INSERT OR REPLACE INTO settings (key, value) VALUES ('release_stopped', ?)", String(since));
+    expect(await releasePart(E())).toBe(false);
+    expect(await status(id)).toBe("progress");
+    // Hours later there is no alarm: a person holds it
+    const r = await controlRoomData(E({ GITHUB_TOKEN: "", DISCORD_TOKEN: "" }), null, Date.now() + 5 * HOUR), st = words(r).stations.find(s => s.id === "release");
+    expect(st).toMatchObject({ lamp: "warn", line: "The parts of a release are stopped by hand since 2026-12-29 09:30 UTC." });
+    expect(st.says).toContain("stopped by hand since 2026-12-29 09:30 UTC");
+    expect(words(r).alarms.find(a => a.key === "parts").on).toBe(false);
+    await run("DELETE FROM settings WHERE key = 'release_stopped'");
+    await releaseTicks(E());
+    expect(await status(id)).toBe("released");
+  });
+  it("is said with no release in work too", async () => {
+    await run("INSERT INTO settings (key, value) VALUES ('release_stopped', '1000')");
+    const r = await controlRoomData(E({ GITHUB_TOKEN: "", DISCORD_TOKEN: "" }), null);
+    expect(r.by.release.lamp).toBe("warn");
+    expect(words(r).stations.find(s => s.id === "release").says).toContain("stopped by hand since 1970-01-01");
+  });
+  it("a release that is forgotten ends there, and can be written down again", async () => {
+    const id = await fixed();
+    await told(rel("v1.1.3"));
+    await run("DELETE FROM settings WHERE key IN ('release_work:1.1.3', 'release_notes:1.1.3')");
+    expect(await releasePart(E())).toBe(false);
+    expect(await status(id)).toBe("progress");
+    await told(rel("v1.1.3")); await releaseTicks(E());
+    expect(await status(id)).toBe("released");
+  });
+});
+
 describe("the timer", () => {
   const tick = (o = {}, h = 12) => worker.scheduled({ scheduledTime: Date.UTC(2026, 11, 29, h, 15) }, E({ DISCORD_TOKEN: "", GITHUB_TOKEN: "", ...o }), { waitUntil() {} });
   it("does a part at each tick, and not while the Board saves its reads", async () => {
@@ -338,6 +417,9 @@ describe("the Control Room", () => {
     expect(said(r)).toMatchObject({ value: "1.1.3", unit: "42 of 82 items done" });
     expect(said(r).says).toContain("1.1.3 is out: 42 of 82 items done.");
     expect(alarm(r).on).toBe(false);
+    // A test version's run came first, so after its items only the messages are left
+    expect(said(line(snap(out({ step: "close" })))).says).toContain("the season's end");
+    expect(said(line(snap(out({ step: "close", pre: true })))).says).not.toContain("the season's end");
     // Done: the station is of the next release again
     expect(line(snap(out({ step: "done", n: 82 }))).by.release).toMatchObject({ n: "1.1.4", lamp: "ok" });
   });

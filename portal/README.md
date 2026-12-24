@@ -364,8 +364,9 @@ moves many items and each asks GitHub, so the work is not done in the webhook's 
 2. **The timer** does a part at each tick (`PART`): 8 items at most, and no new one after
    12 requests to other services, since the tick's other jobs need up to 30. The
    README's numbers, which can take 33, wait meanwhile, and the 09:00 UTC tick, which has
-   the daily jobs, does no part. So 49 items are 7 ticks, a little under 2 hours.
-3. When no item is left, a tick **closes** the season (a final) or makes the test run (an rc).
+   the daily jobs, does no part. So 49 items are 7 ticks, a little under 2 hours. An rc's
+   test run is made first, before any item moves: testers wait for it.
+3. When no item is left, a final's next tick **closes** the season.
 4. Then each person who follows some of the items hears of the release **once**, with
    all of them in one Discord message or email. On the bell each item has its line at once.
 
@@ -377,6 +378,47 @@ the head of `src/release.js`, and `test/release.test.js` cuts a release short af
 of its queries). The station shows how many items are done, the alarm **A release's items
 stand still** is red after an hour with no step forward, and `control_room` has both
 (`release_out`).
+
+**Stop the parts by hand**, with no deploy (each line is after `npx wrangler d1 execute
+board --remote --command`):
+
+```sql
+"INSERT OR REPLACE INTO settings (key, value) VALUES ('release_stopped', strftime('%s', 'now') * 1000)"
+```
+
+A part that runs goes on to its end, a minute or two; no other begins. The Release
+station is amber and says since when, and the alarm for a release that stands still stays
+off. Emails whose turn came before still go. **Go on** from where it was, at the next tick:
+
+```sql
+"DELETE FROM settings WHERE key = 'release_stopped'"
+```
+
+**Forget a release** that was written down by mistake (published, then deleted on
+GitHub). Stop the parts first, look at how far it is, then take its row away and put the
+newest versions back:
+
+```sql
+"SELECT value FROM settings WHERE key = 'release_work:1.1.9'"
+"DELETE FROM settings WHERE key IN ('release_work:1.1.9', 'release_notes:1.1.9')"
+"UPDATE settings SET value = '1.1.2,1.1.3-rc.1' WHERE key = 'versions'"
+```
+
+This moves no item back: one that is Released already stays so, and a season that ended
+stays ended. The same version published again after that begins anew; with its row still
+there, it changes nothing. Then let the parts go on.
+
+**A post to #general** that was cut short, or that Discord gave no answer for, may be
+there or not, and Discord does not say it later. It is never posted again by itself: after
+10 minutes the Release station is amber and says so, and a maintainer answers on
+`/board/discord` ("It is there", or "Post it"). `shouts.sent_at` keeps the state
+(`src/discord.js`).
+
+A pull request's event does its work in the request, and may be cut short too. Its number
+is kept in `webhook_deliveries` as begun (a time below 0) before the work and as seen after
+all of it, so Redeliver does what is missing, and each line, move, bone and toy once
+(`onPull` in `src/github.js`, `test/cut-short.test.js`). One message can be lost: the
+Discord one to a reporter with no account, when the cut comes between the move and it.
 
 Resend's free plan sends 100 emails a day for the whole account. Sign-in links may take
 40 of them (`LINKS_A_DAY` in `src/auth/email.js`) and updates 40 (`A_DAY` in

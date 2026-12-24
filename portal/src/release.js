@@ -4,8 +4,9 @@
 // ms of processor time. A big release moves many items, and each asks GitHub,
 // so the request only writes down that the release is out (writeDown), and the
 // timer does the work (releasePart, src/index.js), a part at each tick:
+//   start    a test version gets its test run, for the testers who wait for it
 //   items    the items the release has go to Released, or Ready to test
-//   close    a final ends the season, a test version gets its test run
+//   close    a final ends the season
 //   letters  each person who follows some of them hears of the release once
 //   done     its row stays, so the same release told again begins nothing
 //
@@ -57,9 +58,9 @@ function newest(rels) {
 // nothing is asked of GitHub. The same release again changes nothing, but for
 // one that ended with items that a person had to look at: those are tried again.
 // seen: the statement that keeps the delivery's number, in the same transaction,
-// so a request that is cut short is never one that was seen. True when it was written
+// so a request that is cut short is never one that was seen.
 export async function writeDown(env, rel, seen) {
-  if (!rel || rel.draft || !COUNTS.test(rel.tag_name)) return false;
+  if (!rel || rel.draft || !COUNTS.test(rel.tag_name)) return;
   const db = env.DB, tag = rel.tag_name, v = label(tag), pre = !!rel.prerelease, at = Date.parse(rel.published_at || "") || now();
   const known = (await versions(env)).map(x => ({ tag: "v" + x, pre: x.includes("-rc.") })).filter(x => COUNTS.test(x.tag));
   const t = now(), row = { tag, pre, at, since: t, went: t, step: "start", todo: [], n: 0, total: 0, stuck: [], tries: 0, busy: 0 };
@@ -72,7 +73,6 @@ export async function writeDown(env, rel, seen) {
   ]);
   const w = parsed(await db.prepare("SELECT key, value FROM settings WHERE key = ?").bind(PREFIX + v).first());
   if (w.s.step === "done" && w.s.stuck.length) await put(env, w, { since: t, step: "items", todo: first(w.s.stuck), stuck: [], tries: 0 }).catch(lost);
-  return true;
 }
 
 // Each of todo is [who, how many tries began]
@@ -89,8 +89,9 @@ async function put(env, w, change) {
 }
 
 // Every release's row, the oldest release first
-const RANGE = `key >= '${PREFIX}' AND key < '${PREFIX.slice(0, -1)};'`;
-const inOrder = rows => rows.map(parsed).sort((a, b) => a.s.at - b.s.at || cmp(a.s.tag, b.s.tag));
+// and the time since when a person stopped the parts (README.md, "A release, in parts")
+const STOP = "release_stopped", RANGE = `(key >= '${PREFIX}' AND key < '${PREFIX.slice(0, -1)};') OR key = '${STOP}'`;
+const inOrder = rows => rows.filter(r => r.key !== STOP).map(parsed).sort((a, b) => a.s.at - b.s.at || cmp(a.s.tag, b.s.tag));
 // Its letters are still to be made, so what moves for it is told with it (advance in src/github.js)
 export async function isMoving(env, v) {
   const r = await env.DB.prepare("SELECT value FROM settings WHERE key = ?").bind(PREFIX + v).first();
@@ -99,7 +100,9 @@ export async function isMoving(env, v) {
 
 // One part of the oldest release that is not done. True when there was one
 export async function releasePart(env0, t = now()) {
-  const w = inOrder((await env0.DB.prepare(`SELECT key, value FROM settings WHERE ${RANGE}`).all()).results).find(x => x.s.step !== "done");
+  const rows = (await env0.DB.prepare(`SELECT key, value FROM settings WHERE ${RANGE}`).all()).results;
+  if (stoppedSince(rows) != null) return false;
+  const w = inOrder(rows).find(x => x.s.step !== "done");
   if (!w || (w.s.busy && t - w.s.busy < PART.busyMs)) return false;
   // Its own count of the requests to other services (outside in src/http.js)
   const env = { ...env0, asked: { n: 0 } };
@@ -117,10 +120,15 @@ export async function releasePart(env0, t = now()) {
 
 // The items it can move: every "Fixes" pull request merged, not yet as far as this release takes them
 async function start(env, w) {
+  if (w.s.pre) {
+    const notes = await env.DB.prepare("SELECT value FROM settings WHERE key = ?").bind(NOTES + w.v).first();
+    await createRun(env, w.v, notes ? notes.value : "");
+  }
   const ids = (await env.DB.prepare(`SELECT r.id FROM requests r WHERE r.area = 'firmware' AND r.status IN ('accepted', 'progress'${w.s.pre ? "" : ", 'ready'"})
-    AND EXISTS (SELECT 1 FROM prs p WHERE p.request_id = r.id AND p.rel = 'fixes')
-    AND NOT EXISTS (SELECT 1 FROM prs p WHERE p.request_id = r.id AND p.rel = 'fixes' AND (p.state != 'merged' OR p.merge_sha IS NULL)) ORDER BY r.id`).all()).results.map(r => r.id);
+    AND EXISTS (SELECT 1 FROM prs p WHERE p.request_id = r.id AND p.rel = 'fixes' AND p.state = 'merged')
+    AND NOT EXISTS (SELECT 1 FROM prs p WHERE p.request_id = r.id AND p.rel = 'fixes' AND p.state != 'closed' AND (p.state != 'merged' OR p.merge_sha IS NULL)) ORDER BY r.id`).all()).results.map(r => r.id);
   await put(env, w, { step: "items", todo: first(ids), total: ids.length });
+  await env.DB.prepare("DELETE FROM settings WHERE key = ?").bind(NOTES + w.v).run();
 }
 
 async function items(env, w) {
@@ -145,14 +153,11 @@ async function items(env, w) {
   if (!w.s.todo.length) await put(env, w, { step: "close" });
 }
 
-// Each step here can be done again: the season's by its version, the run's by its tests
+// The season's end can be done again, by its version
 async function close(env, w) {
   const db = env.DB, again = w.s.tries > 0;
   await put(env, w, { tries: w.s.tries + 1 });
-  if (w.s.pre) {
-    const notes = await db.prepare("SELECT value FROM settings WHERE key = ?").bind(NOTES + w.v).first();
-    await createRun(env, w.v, notes ? notes.value : "");
-  } else {
+  if (!w.s.pre) {
     await endSeason(env, null, w.v, { again });
     await deliverShouts(env, PART.shouts);
   }
@@ -160,7 +165,6 @@ async function close(env, w) {
   const origins = (await db.prepare(`SELECT DISTINCT origin_id FROM requests WHERE status = ?1 AND step_at >= ?2 AND ${COLUMN(w)} = ?3 AND person_id IS NULL AND origin_provider = 'discord'`)
     .bind(w.s.pre ? "ready" : "released", w.s.since, w.v).all()).results.map(r => String(r.origin_id));
   await put(env, w, { step: "letters", todo: first([...await heldPeople(db, w.v), ...origins]), tries: 0 });
-  await db.prepare("DELETE FROM settings WHERE key = ?").bind(NOTES + w.v).run();
 }
 const COLUMN = w => (w.s.pre ? "ready_in" : "released_in");
 
@@ -169,10 +173,10 @@ async function letters(env, w) {
   for (let i = 0; w.s.todo.length && i < PART.people && env.asked.n < PART.asks; i++) {
     const [[to, tries], ...rest] = w.s.todo;
     if (typeof to === "string") {
-      // Nothing marks this message, so it is taken off before it goes: never twice
-      await put(env, w, { todo: rest, step: "letters" });
       const mine = (await env.DB.prepare(`SELECT id, title, lang, status FROM requests WHERE status = ?1 AND step_at >= ?2 AND ${COLUMN(w)} = ?3 AND person_id IS NULL AND origin_provider = 'discord' AND origin_id = ?4 ORDER BY id`)
         .bind(w.s.pre ? "ready" : "released", w.s.since, w.v, to).all()).results;
+      // Nothing marks this message, so it is taken off right before it goes: never twice
+      await put(env, w, { todo: rest, step: "letters" });
       if (mine.length) await tellOrigin(env, to, w.v, mine).catch(e => { if (dbRefused(e)) throw e; console.error("release", w.v, "message", e.message); });
       continue;
     }
@@ -192,7 +196,9 @@ async function letters(env, w) {
 // work, or the newest one that ended with items for a person; else null. rows:
 // the settings' rows, which its snapshot reads with others
 export const releaseRows = RANGE;
-export const isReleaseRow = r => r.key.startsWith(PREFIX);
+export const isReleaseRow = r => r.key.startsWith(PREFIX) || r.key === STOP;
+// Since when a person holds the parts, 0 for a value that is no time, null when nobody does
+export const stoppedSince = rows => { const r = rows.find(x => x.key === STOP); return r ? Number(r.value) || 0 : null; };
 export function releaseNow(rows) {
   const all = inOrder(rows), w = all.find(x => x.s.step !== "done") || all.filter(x => x.s.stuck.length).at(-1);
   if (!w) return null;

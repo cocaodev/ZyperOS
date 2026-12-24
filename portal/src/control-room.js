@@ -22,7 +22,7 @@ import { openAlarms, alarmNotes, writeAlarms } from "./alarms.js";
 import { forYou, forYouSources, dutyOf } from "./for-you.js";
 import { zone, dayStart, byDay } from "./zone.js";
 import { newestOf, lapsed, allHolds } from "./pull-holds.js";
-import { releaseNow, releaseRows, isReleaseRow } from "./release.js";
+import { releaseNow, stoppedSince, releaseRows, isReleaseRow } from "./release.js";
 
 const MIN = 60000, DAY = 86400000;
 export const STATION_IDS = ["reports", "triage", "backlog", "work", "prs", "slots", "train", "main", "tests", "testers", "release"];
@@ -226,9 +226,10 @@ export function line(snap, zone = "UTC") {
   // ---- the stations, in the order work flows
   // out: a release that is out, while the Board still does its work in parts, or with items for a person
   // (src/release.js). While it goes on, the station is of it, not of the next one. The parts wait while the
-  // day's reads are saved, which has an alarm of its own
-  const out = snap.release || null, going = !!out && out.step !== "done", still = going && !(reads && reads.mode) && (t - out.went) / MIN >= ALARM.partsMin;
-  const news = { lamp: still ? "bad" : out && (out.stuck.length || out.failed) ? "warn" : "ok", hands: out ? out.stuck.length : 0 };
+  // day's reads are saved, which has an alarm of its own, and while a person stopped them (stopped: since when)
+  const out = snap.release || null, going = !!out && out.step !== "done", stopped = snap.stopped ?? null, cut = snap.cutShouts || 0, still = going && stopped == null && !(reads && reads.mode) && (t - out.went) / MIN >= ALARM.partsMin;
+  // cut: posts to #general that may not have arrived (src/discord.js), a release's thank-you among them
+  const news = { lamp: still ? "bad" : out && (out.stuck.length || out.failed) || stopped != null || cut ? "warn" : "ok", hands: (out ? out.stuck.length : 0) + cut };
   const mins = oldTrain ? (t - oldTrain) / MIN : 0;
   const S = {
     reports: { n: postsNow, lamp: "ok",
@@ -254,7 +255,7 @@ export function line(snap, zone = "UTC") {
     tests: gh ? { n: cardList.length, lamp: "ok", f: { wait: mergedWait.length, version, rc: rcs.length ? Math.max(...rcs) : null } } : { n: null, lamp: "off", f: {} },
     testers: { n: asked.length, lamp: oldAsk && (t - oldAsk) / DAY >= ALARM.askDays ? "warn" : "ok", f: { oldAsk, onReporter, reports: snap.reports } },
     release: version || going ? { n: going ? out.v : version, lamp: news.lamp, hands: news.hands, lvl: going ? (out.total ? out.done / out.total : 0) : rel.length ? relDone / rel.length : 0,
-      f: { done: relDone, total: rel.length, final: snap.final, finalAt, stages: Object.fromEntries(STAGES.map(s => [s, relN(s)])), nopr: relN("none") + relN("claimed"), paceDays, version, out, going } } : { n: null, lamp: out ? news.lamp : "off", hands: news.hands, lvl: null, f: { final: snap.final, finalAt, out } },
+      f: { done: relDone, total: rel.length, final: snap.final, finalAt, stages: Object.fromEntries(STAGES.map(s => [s, relN(s)])), nopr: relN("none") + relN("claimed"), paceDays, version, out, going, stopped, cut } } : { n: null, lamp: out || stopped != null || cut ? news.lamp : "off", hands: news.hands, lvl: null, f: { final: snap.final, finalAt, out, stopped, cut } },
   };
   const stations = STATION_IDS.map(id => {
     const s = S[id], spec = SPEC[id];
@@ -436,7 +437,7 @@ export async function snapshot(env, person, t = now(), old = 0, asKept = false) 
   const db = env.DB;
   const [board, sets, drafts, final, gh, machines, alarms, notes, waiting, holds] = await Promise.all([
     keptBoard(env, t, old),
-    db.prepare(`SELECT key, value FROM settings WHERE key IN ('zyperbot_stopped', 'zyperbot_person', 'kept_checked', ?) OR (${releaseRows})`).bind(dayKey(t)).all(),
+    db.prepare(`SELECT key, value FROM settings WHERE key IN ('zyperbot_stopped', 'zyperbot_person', 'kept_checked', 'shouts_cut', ?) OR ${releaseRows}`).bind(dayKey(t)).all(),
     // With no viewer (the timer, a machine's report): the most that wait for
     // one maintainer, so an alarm that any of them sees is on
     person ? null
@@ -460,7 +461,7 @@ export async function snapshot(env, person, t = now(), old = 0, asKept = false) 
   return { now: t, viewer: person ? { id: person.id, name: person.name, login: person.github || null } : {}, items: board.items, states, linked: new Set(board.linked),
     bot: { day: used, cap: daily, stopped, week: week.length, acted: sum("acted"), undone: sum("undone") },
     drafts: waiting ? waiting.drafts.length : drafts.n, forYou: waiting, reports: board.reports, posts: board.posts, lastDay: { bugs: lastDay.filter(x => x.kind === "bug").length, ideas: lastDay.filter(x => x.kind === "idea").length, tickets: lastDay.filter(x => x.ticket).length },
-    planned: board.planned, final, gh, machines, events: board.events, alarms, notes, holds, wrong: wrongIn(set.kept_checked), release: releaseNow(sets.results.filter(isReleaseRow)), reads: readsNow(env, set[dayKey(t)], t) };
+    planned: board.planned, final, gh, machines, events: board.events, alarms, notes, holds, wrong: wrongIn(set.kept_checked), release: releaseNow(sets.results.filter(isReleaseRow)), stopped: stoppedSince(sets.results), cutShouts: Number(set.shouts_cut) || 0, reads: readsNow(env, set[dayKey(t)], t) };
 }
 
 // A short string that changes when what the page shows can have changed. An
