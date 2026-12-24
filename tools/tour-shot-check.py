@@ -769,8 +769,8 @@ def r46h():
 # The R36H Pro Max (--device r36hpromax, src/device/r36hpromax_model.c), its
 # own landscape handheld: the R46H's front, and on its top edge L2 and R2
 # behind L1 and R1, the volume keys and FN, its MENU.
-R36HPROMAX_LIT = {**R36H_LIT, "menu": ("menu",), "quit": ("x", "menu"), "lock": ("l2", "menu"),
-                  "bright": ("voldn", "volup", "menu")}
+R36HPROMAX_LIT = {**R36H_LIT, "menu": ("menu",), "quit": ("x", "menu"), "shot": ("l1", "menu"),
+                  "lock": ("l2", "menu"), "bright": ("voldn", "volup", "menu")}
 
 
 def r36hpromax():
