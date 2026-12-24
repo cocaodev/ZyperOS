@@ -124,6 +124,7 @@ int reportcard_tidy(const char *card)
 	/* The card's top, until 1.1.3; and this folder as an update left it */
 	static const char *const OLD[] = { REPORT_CARD_PACK, "ZyperOS.prev/logs/" REPORT_CARD_PACK };
 	char to[512], from[512];
+	struct stat half;
 	int found = 0;
 
 	reportcard_path(card, to, sizeof to);
@@ -144,6 +145,14 @@ int reportcard_tidy(const char *card)
 			fprintf(stderr, "report: the logs at %s %s %s\n", OLD[i], ok ? "are now in" : "could not move to",
 			        REPORT_CARD_DIR);
 		}
+	}
+	/* Half a pack at the top, from a save the power was cut in there
+	 * (atomic_open's temporary): of use to nobody, and logs all the same */
+	snprintf(from, sizeof from, "%s/%s.new", card, REPORT_CARD_PACK);
+	if (plain(from, &half)) {
+		found++;
+		fprintf(stderr, "report: half a pack at %s.new %s\n", REPORT_CARD_PACK,
+		        unlink(from) == 0 ? "removed" : "could not be removed");
 	}
 	if (found) sync();
 	pthread_mutex_unlock(&g_mu);

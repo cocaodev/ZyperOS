@@ -13813,7 +13813,8 @@ card, `zyperos-logs.tar.gz` in the folder `ZyperOS/logs`, one file replaced
 each time, and in the handheld's folder `report-logs.txt`, the code's link
 (src/reportcard.h). One an older version left at the card's top moves there
 ten seconds into a start, as does one in the ZyperOS folder a System Update
-set aside; the newest is kept. It is made on the pack's thread and
+set aside; the newest is kept, and half of one from a power cut at the top
+goes. It is made on the pack's thread and
 copied to the card there, a temporary renamed into place (src/atomic.h);
 leaving the screen does not stop it. A pack made now keeps the bug's logs
 however often the handheld restarts before they reach the Board. Then **X**

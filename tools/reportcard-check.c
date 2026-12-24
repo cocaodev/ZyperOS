@@ -6,7 +6,7 @@
  * before or in the middle of a save, which keep what was there and make
  * nothing; and the pack an older version left at the card's top, or an
  * update in ZyperOS.prev, moved, or gone when the one in the folder is
- * newer, with every other file there as it was, on this card and on the
+ * newer, and half a pack a power cut left at the top gone, with every other file there as it was, on this card and on the
  * second. */
 #include "../src/reportcard.h"
 
@@ -211,6 +211,17 @@ static void tidy(void)
 	unlink(at(OLD));
 	mkdir(at(OLD), 0755);
 	CHECK(reportcard_tidy(card) == 0 && there(at(OLD)), "a folder of that name is not ours");
+
+	/* Half a pack from a power cut, never taken for one; not a folder */
+	fresh("half");
+	put(at(OLD ".new"), "half", 5000);
+	CHECK(reportcard_tidy(card) == 1 && !there(at(OLD ".new")) && !there(at(PACK)), "half a pack goes, and is no pack");
+	put(at(OLD ".new"), "half", 5000);
+	put(at(OLD), "old", 1000);
+	CHECK(reportcard_tidy(card) == 2 && !there(at(OLD ".new")) && !strcmp(text(at(PACK)), "old"),
+	      "with the whole one beside it, that one is kept");
+	mkdir(at(OLD ".new"), 0755);
+	CHECK(reportcard_tidy(card) == 0 && there(at(OLD ".new")), "a folder of that name is not ours");
 
 	/* An update: ZyperOS set aside, a new one in its place */
 	fresh("update");

@@ -38,8 +38,9 @@ bool reportcard_info(const char *card, const char *user, char *link, size_t ln, 
 bool reportcard_remove(const char *card, const char *user);
 
 /* A pack at the card's top, or in the folder an update set aside, moved to
- * its place, or gone where the one there is as new or newer. That one name,
- * a plain file; nothing else there is looked at. How many it found. Not
+ * its place, or gone where the one there is as new or newer; and the half of
+ * one a power cut left at the top (its name and .new) gone. Those names, and
+ * plain files; nothing else there is looked at. How many it found. Not
  * before the version is off trial (src/shelf_draw.c's tick_update_trial): one
  * that goes back by itself takes its folder with it. For a thread of its
  * own, as reportcard_keep; the two wait for each other. */
