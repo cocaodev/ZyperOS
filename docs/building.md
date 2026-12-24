@@ -147,8 +147,8 @@ does not say `#@ handhelds`.
 parts are 214 of the 235 minutes a push would cost, so they run on `main`, on
 a pull request from a fork, and by hand. This repository's own pull requests
 get `devices`, `check-macos`, CodeQL and what their paths ask for, and a
-skipped line that says so: "Linux suite: not run here, see the merge train or
-a run by hand". Green there says nothing of Linux. The merge train runs the
+skipped line, "Linux suite (if skipped: see the merge train, or run it by
+hand)". Green beside it says nothing of Linux. The merge train runs the
 suite in Ubuntu before it moves `main`; for a change that goes in without a
 train, ask for the ten parts by hand, on the branch's newest commit:
 
@@ -164,13 +164,13 @@ What Linux finds there and a Mac does not is a link or a file name in the
 wrong case. A new push, and closing the pull request, stop its older runs. On
 `main` a run goes to its end, and of the merges meanwhile the newest waits.
 
-On CI the suite is ten jobs on Ubuntu 24.04, `check 1/10` to `check 10/10`, one
+On CI the suite is ten jobs on Ubuntu 24.04, `check-linux (1)` to `(10)`, one
 runner each (`make check` with `CHECK_SHARD=I/10`), beside `check-macos`
 (`make check-simulator check-qemu-image check-libco`: the simulator's Swift
 tests draw with CoreGraphics, `tools/qemu-run.sh start` is a Mac's, and
-`check-libco` runs aarch64 code on its Apple silicon), and `check` is
-green when all ten Linux parts are. `check-macos` shows its own result and is
-not in `check`: GitHub can go hours with no Mac to give, which is no fault of
+`check-libco` runs aarch64 code on its Apple silicon), and `Linux suite`
+is green when all ten Linux parts are. `check-macos` shows its own result and is
+not in it: GitHub can go hours with no Mac to give, which is no fault of
 the pull request's. The merge train runs those three on a Mac before it moves
 `main`. Until 2026-12-03 the parts ran on macOS, whose
 runners often waited longer in GitHub's queue than the suite takes.

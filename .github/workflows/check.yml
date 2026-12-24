@@ -42,9 +42,10 @@ jobs:
   # push's 235 minutes, the account runs 20 jobs at once, and pushes asked for
   # four times what that gives (2026-12-24), so no run came to its end. The
   # merge train runs the same suite in Ubuntu before main moves. A fork whose
-  # repository is gone counts as a fork.
+  # repository is gone counts as a fork. No name: of its own: GitHub shows a
+  # skipped job's with its ${{ }} as written, and the parts are
+  # "check-linux (1)" to "(10)" without one.
   check-linux:
-    name: check ${{ matrix.shard }}/10
     if: >-
       github.event.action != 'closed' &&
       (github.event_name != 'pull_request' ||
@@ -126,13 +127,10 @@ jobs:
   # ran out of time makes this red, never absent. Two times it does not run:
   # - in a run that was cancelled. It waited for a runner there too, two hours
   #   on a full day, and the newer run waited behind it (2026-12-24)
-  # - where the parts do not run. Its name on the pull request says so then,
-  #   and where Linux's result comes from
+  # - where the parts do not run. Its name says for that time where Linux's
+  #   result comes from, so that green beside it is not read as Linux's
   check:
-    name: >-
-      ${{ github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      'Linux suite: not run here, see the merge train or a run by hand' || 'check' }}
+    name: "Linux suite (if skipped: see the merge train, or run it by hand)"
     needs: [check-linux]
     if: ${{ !cancelled() && needs.check-linux.result != 'skipped' }}
     runs-on: ubuntu-24.04
