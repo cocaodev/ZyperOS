@@ -721,7 +721,7 @@
           bubbles: bubbles.map(b => b && { toy: b.toy, ...bubbleAt(b) }),
         };
       },
-      step(seconds) { for (let s = 0; s < seconds && running; s += STEP) update(STEP); draw(); },
+      step(seconds, unseen) { for (let s = 0; s < seconds && running; s += STEP) update(STEP); if (!unseen) draw(); },
       pixels: () => fb,
     };
   }

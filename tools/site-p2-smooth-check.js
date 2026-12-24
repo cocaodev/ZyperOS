@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Do the dogs of zyperos.com's Player 2 demo move smoothly? make check-site-p2-smooth.
+ *
+ *     node tools/site-p2-smooth-check.js [SITE] [--why]
+ *
+ * The demo's game (site/player-two.js) is played here with no browser, on a
+ * stand-in for its page, a step of a sixtieth of a second at a time, and
+ * every step's place, facing and pose of both dogs is kept. A game is played
+ * for each seed: the first by a visitor who only fetches, the rest by one who
+ * wanders by the seed between his toys (to Player 1 and over him, jumps,
+ * flights, barks), so Player 1 comes to his toys and to the visitor from
+ * every side. Then, over each stretch a dog is on the ground or off it:
+ *
+ *   - Player 1 turns at most once while he is off the ground (he turned at
+ *     every step under a toy once: he steered by his nose, which changes
+ *     sides as he turns)
+ *   - no dog turns three times within half a second
+ *   - a dog's place on the screen, in whole pixels, never goes one way, back
+ *     and the first way again within two thirds of a second, but where the
+ *     visitor's own pad says so
+ *   - no pose comes back within a tenth of a second of being left: a run of
+ *     three frames in a walk, a nose down for one frame in a glide
+ *   - and every game ends with all eight toys
+ *
+ * --why prints each fault with its time. SITE: another copy of the site's
+ * folder (a check of this check). */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+
+const args = process.argv.slice(2), why = args.includes('--why');
+const SITE = args.find((a) => !a.startsWith('--')) || path.join(__dirname, '..', 'site');
+const SOURCE = fs.readFileSync(path.join(SITE, 'player-two.js'), 'utf8');
+const ART = fs.readFileSync(path.join(SITE, 'player-two-art.js'), 'utf8');
+const B = 1, UP = 16, DOWN = 32, LEFT = 64, RIGHT = 128, A = 256;
+const STEP = 1 / 60, GROUND = 188, GAMES = 64;
+
+/* The page the game wants, with nothing drawn: its section, the phone's page
+ * with the play page's pad to hand over, and a canvas that keeps nothing */
+function page() {
+	const el = (more = {}) => Object.assign({ dataset: {}, style: {}, hidden: false, addEventListener() {}, setAttribute() {}, removeAttribute() {},
+		replaceChildren() {}, append() {}, focus() {}, querySelector: () => el(), querySelectorAll: () => [], contains: () => false, closest: () => null, textContent: '' }, more);
+	const canvas = el({ width: 0, height: 0, getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }) });
+	const demo = { open: true, sent: 0, frame() { this.sent++; return true; } };
+	const phonePage = el({ dataset: { p2Langs: 'en' }, contentWindow: { P2DEMO: demo, document: el({ getElementById: () => null, hasFocus: () => true }), addEventListener() {} } });
+	phonePage.addEventListener = (kind, fn) => { if (kind === 'load') setTimeout(fn, 0); };
+	const parts = { '[data-p2-page]': phonePage, '[data-p2-screen="handheld"]': canvas };
+	const section = el({ querySelector: (q) => parts[q] || el(), querySelectorAll: () => [] });
+	const win = { matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, setInterval: () => 0, clearInterval() {},
+		requestAnimationFrame: () => 0, cancelAnimationFrame() {}, setTimeout, atob: (s) => Buffer.from(s, 'base64').toString('binary'), URL, console };
+	win.window = win;
+	win.MutationObserver = class { observe() {} };
+	let ctx = null;
+	win.document = { querySelector: (q) => (q === '.player-two' ? section : null), getElementById: () => null,
+		documentElement: { classList: { contains: () => false }, dataset: {}, lang: 'en' }, hidden: false, baseURI: 'http://site/', addEventListener() {},
+		hasFocus: () => true, activeElement: null, createElement: () => el(), createTextNode: () => el(),
+		head: { append(script) { vm.runInContext(ART, ctx); setTimeout(script.onload, 0); } } };
+	ctx = vm.createContext(win);
+	vm.runInContext(SOURCE, ctx);
+	return new Promise((done, fail) => {
+		const wait = (n) => (win.p2fetch ? done({ game: win.p2fetch, pad: (m) => demo.onpad && demo.onpad(m) })
+			: n ? setTimeout(wait, 5, n - 1) : fail(new Error('the game did not load')));
+		wait(200);
+	});
+}
+
+/* One game by `seed` (0: a visitor who only fetches): every step of both dogs */
+async function play(seed) {
+	const { game, pad } = await page();
+	const log = [[], []];
+	let s = seed;
+	const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+	const run = (mask, seconds) => {
+		for (let t = 0; t < seconds - 1e-9; t += STEP) {
+			const st = game.state;
+			pad(st.party || st.complete ? 0 : mask);    /* a press after the end would begin a new game */
+			game.step(STEP, true);
+			game.state.players.forEach((p, i) => log[i].push({ t: game.state.elapsed, x: Math.round(p.x), face: p.face,
+				air: p.mode !== 'ground' && p.mode !== 'nap', pose: p.pose.replace(/\d+$/, ''), pad: mask }));
+		}
+	};
+	/* Player 2 to his bubble, as a visitor at a keyboard: a walk into a low
+	 * one, a jump under one a jump away, a flight to the rest */
+	const fetch = (seconds) => {
+		for (let t = 0; t < seconds; t += STEP) {
+			const st = game.state, you = st.players[1], b = st.bubbles[1], had = you.count;
+			let m = 0;
+			if (b) {
+				const dx = b.x - you.x, dy = b.y - (you.y - 17), height = GROUND - b.y;
+				if (height < 26) m |= dx > 0 ? RIGHT : LEFT;
+				else if (height < 58) { if (Math.abs(dx) > 8) m |= dx > 0 ? RIGHT : LEFT; else if (you.mode === 'ground') m |= A; }
+				else { m |= A; if (Math.abs(dx) > 5) m |= dx > 0 ? RIGHT : LEFT; if (you.mode !== 'ground' && Math.abs(dy) > 5) m |= dy > 0 ? DOWN : UP; }
+			}
+			run(m, STEP);
+			if (game.state.players[1].count > had) break;
+		}
+		pad(0);
+	};
+	const side = () => (rnd() < 0.5 ? LEFT : RIGHT);
+	const wander = () => {
+		if (!seed) { run(0, 6); return; }
+		for (let k = 0; k < 4; k++) {
+			const what = rnd();
+			if (what < 0.35) {                           /* to Player 1's own place, and stands there */
+				const to = game.state.players[0].x + (rnd() - 0.5) * 14;
+				for (let t = 0; t < 3 && Math.abs(game.state.players[1].x - to) > 2; t += STEP) run(game.state.players[1].x < to ? RIGHT : LEFT, STEP);
+				run(0, 0.6 + rnd());
+			} else if (what < 0.6) { run(A | side(), 0.2); run(side(), 0.5); run(0, 0.5); }
+			else if (what < 0.85) { run(A | UP, 0.8 + rnd()); run(A | side(), 0.6 + rnd()); run(A | DOWN, 0.4); run(0, 1.2); }
+			else { run(B, 0.1); run(0, 0.8); }
+		}
+	};
+	run(RIGHT, 0.3);
+	for (let n = 0; n < 4; n++) { fetch(20); if (n < 3) wander(); }
+	for (let t = 0; t < 40 && game.state.score < 8; t += 0.5) run(0, 0.5);
+	run(0, 7);
+	return { log, score: game.state.score };
+}
+
+/* What is not smooth in a game's steps: a line for each fault */
+function faults(seed, { log, score }) {
+	const out = [];
+	for (const i of [0, 1]) {
+		const L = log[i], name = i ? 'Zyper' : 'Shurastey', own = i === 0 || !seed;   /* the wandering visitor turns as his pad says */
+		const at = (k) => `${name} at ${L[k].t.toFixed(2)} s, ${L[k].air ? 'off' : 'on'} the ground`;
+		let from = 0;
+		for (let k = 1; k <= L.length; k++) {
+			if (k < L.length && L[k].air === L[from].air && L[k].t >= L[k - 1].t) continue;
+			const part = L.slice(from, k);
+			let turns = 0, last = 0, lastAt = 0, prev = 0, prevAt = 0, change = null;
+			for (let j = 1; j < part.length; j++) {
+				if (part[j].face !== part[j - 1].face) turns++;
+				if (part[j].pose !== part[j - 1].pose) {
+					if (change && part[j].pose === change.from && j - change.at < 6)
+						out.push(`${at(from + j)}: ${change.from}, then ${part[j - 1].pose} for ${j - change.at} frames, then ${change.from} again`);
+					change = { at: j, from: part[j - 1].pose };
+				}
+				const d = Math.sign(part[j].x - part[j - 1].x);
+				if (!d) continue;
+				if (last && d !== last) {
+					if (own && prev && d === prev && j - prevAt < 40) out.push(`${at(from + j)}: his place goes one way, back and the first way again`);
+					prev = last;
+					prevAt = lastAt;
+				}
+				last = d;
+				lastAt = j;
+			}
+			if (i === 0 && part[0].air && turns > 1) out.push(`${at(from)}: ${turns} turns before he is down again`);
+			from = k;
+		}
+		let one = -1, two = -1;
+		for (let k = 1; k < L.length; k++) {
+			if (L[k].face === L[k - 1].face) continue;
+			if (own && two >= 0 && L[k].t > two && L[k].t - two < 0.5) out.push(`${at(k)}: three turns within half a second`);
+			two = one;
+			one = L[k].t;
+		}
+	}
+	if (score !== 8) out.push(`the game ended with ${score} toys, not 8`);
+	return out.map((line) => `game ${seed}: ${line}`);
+}
+
+(async () => {
+	let bad = 0, steps = 0;
+	for (let seed = 0; seed < GAMES; seed++) {
+		const played = await play(seed), found = faults(seed, played);
+		steps += played.log[0].length;
+		bad += found.length;
+		if (why || found.length) for (const line of found.slice(0, why ? found.length : 4)) console.log('FAIL ' + line);
+	}
+	console.log(`check-site-p2-smooth: ${GAMES} games, ${steps} steps, ${bad} faults`);
+	process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error('check-site-p2-smooth: ' + e.message); process.exit(1); });
