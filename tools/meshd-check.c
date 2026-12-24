@@ -114,6 +114,8 @@ static mesh_status now_status(void)
 #define UNTIL(c) do { for (int i_ = 0; i_ < 500 && !(c); i_++) { usleep(10000); pass(); } OK(c, "never: %s", #c); } while (0)
 #define PASSES(n) do { for (int i_ = 0; i_ < (n); i_++) { usleep(5000); pass(); } } while (0)
 
+static void put(const char *name, const char *text);
+
 static bool on_card(void) { return access(state_dir, F_OK) == 0; }
 
 /* How many lines of the stand-in's log begin so */
@@ -419,6 +421,49 @@ static void launcher_ends(void)
 	meshd_quit();
 }
 
+/* The launcher starts: the program, which reads the card, waits until that is
+ * over, unless the player wants the network now */
+static void held_back(void)
+{
+	char value[96];
+	int starts;
+
+	join('a');
+	meshd_quit();
+	for (int by = 0; by < 4; by++) {
+		meshd_init("Pixel 2", NULL);
+		good();
+		facts.starting = true;
+		starts = logged("args");
+		PASSES(20);
+		OK(!meshd_pid() && logged("args") == starts, "%d: started before the start was over", by);
+		meshd_value(value, sizeof value);
+		OK(meshd_run() == MR_RUN && !strcmp(value, "Connecting..."), "%d: \"%s\"", by, value);
+		switch (by) {
+		case 0: facts.starting = false; break;
+		case 1: meshd_refresh(); break;
+		case 2: meshd_set_on(false); pass(); meshd_set_on(true); break;
+		case 3: meshd_sign_in(NULL, token('a')); break;
+		}
+		UNTIL(now_status().state == MS_UP);
+		OK(logged("args") == starts + 1, "%d: started %d times", by, logged("args") - starts);
+		/* one that runs is not ended by it */
+		facts.starting = true;
+		PASSES(20);
+		OK(now_status().state == MS_UP, "%d: ended by a start", by);
+		meshd_quit();
+	}
+
+	/* a sign-out that was cut goes first, and is not held back */
+	put("meshnet.signed-out", "");
+	meshd_init("Pixel 2", NULL);
+	OK(!meshd_signed_in() && !on_card(), "a cut sign-out waits for the start");
+	good();
+	PASSES(20);
+	OK(!meshd_pid(), "started after a cut sign-out");
+	meshd_quit();
+}
+
 /* The word that says which network this is (mesh_network) */
 static void which(void)
 {
@@ -662,6 +707,7 @@ int main(int argc, char **argv)
 	removed();
 	which();
 	launcher_ends();
+	held_back();
 	out_and_cut();
 	in_and_cut();
 	secrets(said);
