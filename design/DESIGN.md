@@ -7843,8 +7843,12 @@ when its change lands.
   in when Auto passes 7:00 or 19:00: the launcher waits for the fallback
   without asking the clock, so `/tmp/zyperos-theme` is not written again
   until it is back.
-- The loading loop's frames (design/tools/genloading.py, tarikbc/ZyperOS#6) are
-  drawn for a dark ground; Beard needs them with Zyper's shadow (section 10).
+- The loading loop has a set of frames for each theme (design/tools/genloading.py,
+  tarikbc/ZyperOS#6): Salt & Pepper's, and Beard's with Zyper's shadow
+  (section 10) in `design/illustrations/loading/light/`. Only Salt & Pepper's
+  is on the card: the loop over a paused game is drawn in it in either theme
+  (mk/payload.sh says why). Beard's set is for the loop on a port's loading
+  screen, which is the point on Zyper's loop below.
 - The keyboard's press pop of 11.5 is not built; it comes with motion. Its
   sounds are (section 9).
 - The shelf's menus draw about 849 wide in Lexend, not 5's 800: "Audio
