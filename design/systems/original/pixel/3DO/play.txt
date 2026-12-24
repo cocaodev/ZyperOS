@@ -11,7 +11,7 @@ cap pause 89 188 97 192 spread=60
 phrase gas 200 left+gas 300 gas 80 fire+gas 80 gas 80 fire+gas 80 right+gas 360
 phrase right+brake 200 rest 100 up+fire 160 rest 100 pause 110
 # the cross tips on its middle: the far arm comes up as the near arm goes down
-tip up 55 187 62 193
-tip down 55 174 62 180
-tip left 62 180 68 187
-tip right 49 180 55 187
+tip up 55 187 62 193 edge=1
+tip down 55 174 62 180 edge=1
+tip left 62 180 68 187 edge=1
+tip right 49 180 55 187 edge=1

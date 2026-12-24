@@ -197,13 +197,14 @@ class Pal:
         best = min(ok, key=lambda o: sum((a - b) ** 2 for a, b in zip(s.pal[o], t)))
         r = best if sum((a - b) ** 2 for a, b in zip(s.pal[best], t)) <= 20 ** 2 and lum(s.pal[best]) > lum(c) + 5 else s._new(t, "a key's end that is up")
         s.made[(L, -k)] = r; return r
-    def lift(s, case, box):
+    def lift(s, case, box, edge=0):
         """-> a movement: the far arm of a cross when its near arm goes down. The cross tips on its middle, so this arm comes up a
-        little: its face takes more light (the outline stays)."""
+        little: its face takes more light (the outline stays). edge: only the arm's upper edge does."""
         lum = lambda L: 0.3 * s.pal[L][0] + 0.59 * s.pal[L][1] + 0.11 * s.pal[L][2]; x0, y0, x1, y1 = box
         cells = set(s.key(case, box, four=True, face=True).cells); s.seen.pop()        # the arm's face, out to its dark outline
+        top = {(x, y) for (x, y) in cells if (x, y - 1) not in cells}
         def fn(g):
-            for (x, y) in cells: g[y][x] = s.lighter(case[y][x])
+            for (x, y) in (top if edge else cells): g[y][x] = s.lighter(case[y][x], 1.4 if edge else 1.14)       # edge: a dark cross keeps its color; only its upper edge takes the light
         fn.cells = cells; return fn
     def press(s, box, only=None, sink=False):
         """-> a movement: the cells of the box go one step darker (the outline stays); a key that sinks shows the rim's shade on its top row."""

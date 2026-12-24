@@ -34,3 +34,4 @@ M #de3d3f
 N #df2f2e
 u #29382f  the screen
 v #6d7a63  the screen
+O #5f1a1b  a key that is down

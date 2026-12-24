@@ -3,29 +3,33 @@
   "name": "Pokemon Mini",
   "description": "The name shows row by row in the panel's one ink, then the mini mark under it",
   "cell": 256,
-  "cols": 5,
+  "cols": 7,
   "rows": 1,
-  "unique": 5,
+  "unique": 7,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 5,
+  "expected_poses": 7,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
     101,
     94,
     55,
-    32
+    110
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 500
+      "ms": 300
     },
     {
       "tile": 1,
-      "ms": 120
+      "ms": 150
+    },
+    {
+      "tile": 0,
+      "ms": 50
     },
     {
       "tile": 2,
@@ -33,15 +37,27 @@
     },
     {
       "tile": 3,
+      "ms": 120
+    },
+    {
+      "tile": 4,
       "ms": 300
     },
     {
-      "tile": 4,
+      "tile": 5,
       "ms": 2000
     },
     {
-      "tile": 4,
-      "ms": 1760
+      "tile": 5,
+      "ms": 1500
+    },
+    {
+      "tile": 6,
+      "ms": 150
+    },
+    {
+      "tile": 5,
+      "ms": 110
     },
     {
       "tile": 0,
@@ -49,13 +65,15 @@
     }
   ],
   "still_time_ms": 1040,
-  "decoded_atlas_bytes": 1310720,
+  "decoded_atlas_bytes": 1835008,
   "inputs": [
     "pixel/PKMINI/palette.txt",
     "pixel/PKMINI/case.txt",
     "pixel/PKMINI/scene.json",
     "pixel/PKMINI/poses/blank.txt",
+    "pixel/PKMINI/poses/blank+power.txt",
     "pixel/PKMINI/poses/full.txt",
+    "pixel/PKMINI/poses/full+power.txt",
     "pixel/PKMINI/poses/r1.txt",
     "pixel/PKMINI/poses/r2.txt",
     "pixel/PKMINI/poses/word.txt"
@@ -66,18 +84,20 @@
   "input_sha256": {
     "pixel/PKMINI/palette.txt": "f2175dc7f7b3941fbd721da5a3f390898f2e4f305186aa4011ecf7fff8d8b5c6",
     "pixel/PKMINI/case.txt": "e2ad538eefdac9fbdd98b1c1899db604d43e08cef85f2c6a4e95757349c90273",
-    "pixel/PKMINI/scene.json": "c3d3e94b91931921cb5008270854725511b1b3d9e56ba9b67bb0486528bf022b",
-    "pixel/PKMINI/poses/blank.txt": "93670fa693ab1bb21aed76fd11255cbcf791ebb00a2f81451a3fad6f53da1866",
-    "pixel/PKMINI/poses/full.txt": "e89c6ffef01cdb79a542fdaefa363150abda62da881ae7c4e3220408afc5e3cc",
-    "pixel/PKMINI/poses/r1.txt": "6da38c56c58cf6b08135525b8acc2cc84a8fa54989e909e89c2f4bff04f7d7c4",
-    "pixel/PKMINI/poses/r2.txt": "0d005b6939e1d57fc198c2e94e3f843fd6c8e8d4fd36774dfc65afa8953cd62f",
-    "pixel/PKMINI/poses/word.txt": "d1ccd2b1ecc6c0a1694d2f4d07ec7d772e25bccd4c1985ca28844575f0155d07"
+    "pixel/PKMINI/scene.json": "29ff8c6fab1ed26870be2aea24829423082a0d2ab8562d5707c66d1843b5e51d",
+    "pixel/PKMINI/poses/blank.txt": "01382d937be15a3b334d2ab287736614cd5f242fec5ab0cb2b536cca3958ab3b",
+    "pixel/PKMINI/poses/blank+power.txt": "5e3e58a724c2e8aa0ce6cb604792a94b4ae8e23c740bf9bb64728b7fe2416fc7",
+    "pixel/PKMINI/poses/full.txt": "ca685ab934762aa32e8dcedaf6a345a0e22a01eeb51023e3e4885286a035029d",
+    "pixel/PKMINI/poses/full+power.txt": "114e53b5cd82e290bfcc33aecd1faa0137998f7e364f171125331c4602a1369f",
+    "pixel/PKMINI/poses/r1.txt": "0d93f66055a68180354fe6c90eaf6641e5bc9425bc0a77a785b45066fa3ce7bb",
+    "pixel/PKMINI/poses/r2.txt": "c3a0da99dd76b0e6db841ad79b013ac7b1f67ad92abcdc4849fec749024c9bd3",
+    "pixel/PKMINI/poses/word.txt": "84d691bf03f10372a907c32c12bf9490bb5f83f8c84024df328374663429ecd5"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PKMINI.png",
   "still": "PKMINI-still.png",
-  "atlas_sha256": "b9644327bcdb436989b6d3e2dd458f67fefdb7875acc2114b69864d573f57751",
+  "atlas_sha256": "2251db3e335b10f2a678357035de6a2215c980cb31b06ddc6f71b39ef6bbbfab",
   "still_sha256": "ef460189ef1fe784686e3c5920e6acb80c2f538dc2688625f18021bb35968350"
 }

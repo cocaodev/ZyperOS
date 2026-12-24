@@ -5,17 +5,17 @@
   "cell": 256,
   "cols": 8,
   "rows": 2,
-  "unique": 11,
+  "unique": 12,
   "duration_ms": 7000,
   "kind": "system",
   "static": false,
-  "expected_poses": 11,
+  "expected_poses": 12,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    87,
+    58,
     95,
-    82,
+    151,
     73
   ],
   "frames": [
@@ -61,15 +61,23 @@
     },
     {
       "tile": 10,
-      "ms": 2000
+      "ms": 1100
+    },
+    {
+      "tile": 11,
+      "ms": 150
     },
     {
       "tile": 10,
-      "ms": 2000
+      "ms": 1650
+    },
+    {
+      "tile": 11,
+      "ms": 140
     },
     {
       "tile": 10,
-      "ms": 280
+      "ms": 1240
     }
   ],
   "still_time_ms": 2720,
@@ -82,6 +90,7 @@
     "pixel/NGPC/poses/blank.txt",
     "pixel/NGPC/poses/color.txt",
     "pixel/NGPC/poses/full.txt",
+    "pixel/NGPC/poses/full+a.txt",
     "pixel/NGPC/poses/n1.txt",
     "pixel/NGPC/poses/n2.txt",
     "pixel/NGPC/poses/n3.txt",
@@ -94,26 +103,27 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/NGPC/palette.txt": "49d97614f2bce530d9702bdc387ff89fac6a7a7ba7026456ef887324d2d18ca4",
+    "pixel/NGPC/palette.txt": "1c26017d89f9e3e5a4f6b9f3d0d4932a83cd8e6c7acbd48f4555f11b55904f84",
     "pixel/NGPC/case.txt": "1ce412a4ad69a144d04bd079f106a782d7479d3be5c9a56d36d357e7feb32341",
-    "pixel/NGPC/scene.json": "de7e3e67871fe1931093c724b064b0fdc10d821d554be23d411d657d1b49cea9",
-    "pixel/NGPC/poses/black.txt": "a5a1c7baf198208bbe1fbf6ac5a4a516f7250f9595a2eb6e9d2ee3c91bd89ea5",
-    "pixel/NGPC/poses/blank.txt": "8d49c9cd696d18772028c3da5babcf61b10a53a5211466f3e3087c4c4f6a9245",
-    "pixel/NGPC/poses/color.txt": "5774f86679396d38e51de2ee5d3f3bd8ebfb2af233abe389b37f4f68ff02733e",
-    "pixel/NGPC/poses/full.txt": "7345589e952582bf6c119c934555b62835d14986d0b117a591573c0a0e491824",
-    "pixel/NGPC/poses/n1.txt": "d705352993ca5eef8800917b764c7a656e7bf0e309417e202244691183388e80",
-    "pixel/NGPC/poses/n2.txt": "4812b69fbd749e80edf58a3c2b6834186403141e0d171653b623dcd4130ec771",
-    "pixel/NGPC/poses/n3.txt": "c7103a8f22765af82f5b8c3e167e22c6cf46686cc3762a24ac311ede6f5a62cd",
-    "pixel/NGPC/poses/n4.txt": "82c025e4e63f48b89ae51d561baa2dc5526a549f231fff3793c28002eb66a38d",
-    "pixel/NGPC/poses/n5.txt": "ccfe6cbd20c505bf18fa9f8a2328f1d2b84275ca2bf92aa29cbc72c28de3149d",
-    "pixel/NGPC/poses/n6.txt": "f33890af424e5829e0e6c17ce55b3ecf2d82983e1e01c8360e05d7a2c16edfd7",
-    "pixel/NGPC/poses/white.txt": "0622db3c794bba50d4e6c8e7ed103db92fbb9eacedeb2c9c2516a88b6b0508c0"
+    "pixel/NGPC/scene.json": "d01e21ab5fd0269e40851a5e0ea24fd6faf8c4420724934eda2b92f4adbf4c64",
+    "pixel/NGPC/poses/black.txt": "48f6b7a9c3d305bc574415d20a2dd5f9c00d31ee8f75df4a4fc99a64578a51bc",
+    "pixel/NGPC/poses/blank.txt": "bb3460c537ba0b4c42cea56d8d9b2147dd5cda171cb8b0cae703a8909cb5ee78",
+    "pixel/NGPC/poses/color.txt": "3119bca838803892337c0fd478741e7aad3e85fd462b152cb507e4d4f7672361",
+    "pixel/NGPC/poses/full.txt": "6dd1de1a6bb0916ab148fabb9e06ce526b975e98c0e909ce26eb13c47017c807",
+    "pixel/NGPC/poses/full+a.txt": "0dbb613c04bf897bf97e27b9dece49eb64c8a4ea1eb57754adf230d1419d584f",
+    "pixel/NGPC/poses/n1.txt": "d20c87ef2f9187123edd883b51f7df5f95b9d459db677cb6311bbe5918bc170d",
+    "pixel/NGPC/poses/n2.txt": "912166249f7a79b8f91ee9c97a3a11df09e22ab681774ee99ad58689a990fa64",
+    "pixel/NGPC/poses/n3.txt": "ed384f5280eb024a5533db597f9e7ef4eca2993b8df013731accd13745ebc415",
+    "pixel/NGPC/poses/n4.txt": "36ec9a4fdd2606974841a903a7f0bcffb1b5814739ed4934352bcf60b64b203a",
+    "pixel/NGPC/poses/n5.txt": "a4ea34b62a1eadf36ce02eff6ede42aab0d29b5606b23dcba5833552405713a9",
+    "pixel/NGPC/poses/n6.txt": "085764bf8b5f351beb9e66583634ce7cbe9ea7e20f95e530824b364311f4e5ac",
+    "pixel/NGPC/poses/white.txt": "efa6179d24ebb152911a4a33cb51029f76525f6dd0494f530a07035a053acaa6"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "NGPC.png",
   "still": "NGPC-still.png",
-  "atlas_sha256": "a59536f566afea95f93659e20b202d49204c3e2a2e09b9b645ad2e8e0f99af22",
+  "atlas_sha256": "10b46d6a47ef12340c97d58e046855b58ea98b0c66153ea9f0ab3ce71fa452ed",
   "still_sha256": "b02a908f42ea5d2cdbabda067f7a6d2d906b891402e4648f62326b5ac2eb2e39"
 }

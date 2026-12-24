@@ -3,20 +3,20 @@
   "name": "PlayStation Portable",
   "description": "The screen lights white with the maker's name; then the blue menu with its wave, which moves in three clear steps",
   "cell": 256,
-  "cols": 6,
+  "cols": 7,
   "rows": 1,
-  "unique": 6,
+  "unique": 7,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 6,
+  "expected_poses": 7,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
     68,
     95,
-    121,
-    62
+    157,
+    63
   ],
   "frames": [
     {
@@ -69,11 +69,19 @@
     },
     {
       "tile": 3,
-      "ms": 400
+      "ms": 200
+    },
+    {
+      "tile": 6,
+      "ms": 150
+    },
+    {
+      "tile": 3,
+      "ms": 50
     }
   ],
   "still_time_ms": 2000,
-  "decoded_atlas_bytes": 1572864,
+  "decoded_atlas_bytes": 1835008,
   "inputs": [
     "pixel/PSP/palette.txt",
     "pixel/PSP/case.txt",
@@ -81,6 +89,7 @@
     "pixel/PSP/poses/off.txt",
     "pixel/PSP/poses/sony.txt",
     "pixel/PSP/poses/wave1.txt",
+    "pixel/PSP/poses/wave1+cross.txt",
     "pixel/PSP/poses/wave2.txt",
     "pixel/PSP/poses/wave3.txt",
     "pixel/PSP/poses/white.txt"
@@ -89,21 +98,22 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/PSP/palette.txt": "c29d7f741a94dbc104f8f787cf6f046a840abf9f011b7e9aea33f8584e300b7e",
+    "pixel/PSP/palette.txt": "99caeec00ef0019345c2dd181b6ed64c4f3752ee1d00a4e5a4ed1721f62f8e24",
     "pixel/PSP/case.txt": "688b98489a8ba88cdb7f6af21b74400ec0f63119ad613a704fca2c5f6ea446bc",
-    "pixel/PSP/scene.json": "e52bf64d05a226cfeba394b89faec6c25796cc68a4251f96089e33bcf49df7ed",
-    "pixel/PSP/poses/off.txt": "a328f898c7b62163338e9520ea32ddaf9a0d33cc2c391533ae4fe83d0ea567ff",
-    "pixel/PSP/poses/sony.txt": "3eee926de6db7c7ab93b3a90ac5ddad214733cba5d80d369ab491dbe25e62a48",
-    "pixel/PSP/poses/wave1.txt": "6b3edf74bbeda56fa410d34c38fe5d599d03f8e47d730a72b930001445aee8ad",
-    "pixel/PSP/poses/wave2.txt": "c401ffa821de3c5ce13de7e3961d6dc29c3ee2c7f410fec204bde02b607c36eb",
-    "pixel/PSP/poses/wave3.txt": "a83a4e61300e42592a5c3e0b24d1e296ce28aa4a7e1202a1829e8f06809cfced",
-    "pixel/PSP/poses/white.txt": "f352a7fd4999a215dd3f8aa6033c89c123143a4833f62bc9df6a23bb6fe10c5f"
+    "pixel/PSP/scene.json": "bd111ad12c55e2131e3df398334cbf0d74edec72309d8603ea1097f9a771cccb",
+    "pixel/PSP/poses/off.txt": "2ea635f0d5cb3e2c658a20d55865deb578906103581281e1f026fff4b6e0c082",
+    "pixel/PSP/poses/sony.txt": "1ee1067f5ba204fa5338d04b1bd965084a0721418b225f17a72380ba05dbd3c4",
+    "pixel/PSP/poses/wave1.txt": "8892be7bb9683aba7f438b0e72ab62951c6ee6562cb0742c730318be4ea39987",
+    "pixel/PSP/poses/wave1+cross.txt": "90503b4c552799e2058e78d540ba0ebe75c5809d0b24747148ff842a6bc316b3",
+    "pixel/PSP/poses/wave2.txt": "121965af9bc55e524f7b7a0b6162fd551120535138a0c5e6484d94d922bbf003",
+    "pixel/PSP/poses/wave3.txt": "84eac6aa1352a178a0c5fb57907c9890d3bd9b3b7b28672d9a1db63593f99718",
+    "pixel/PSP/poses/white.txt": "e770354b80f5d8d1c2d313a1303051a13b6d679cf4103d9253af4954b22215f5"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PSP.png",
   "still": "PSP-still.png",
-  "atlas_sha256": "48fc7a520a22bc522d0f184682657d8a1496bb439711d47720d4a16e67a5d194",
+  "atlas_sha256": "67baf989222653cae5df6ac66ccc2ae81518dbdca3343e72c8ac3d3b286ff80a",
   "still_sha256": "1f7559abdc9546c4440fe728f88347ee7076a1109e22321a052d2eb8fe608fc7"
 }

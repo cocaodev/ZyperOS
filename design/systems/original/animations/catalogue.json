@@ -295,7 +295,7 @@
         49,
         109,
         109,
-        84
+        83
       ],
       "frames": [
         {
@@ -504,42 +504,42 @@
       "input_sha256": {
         "pixel/3DO/palette.txt": "970d207d3097ffba4c6c171cacc874ccb8a1c7426ff8ed6663e9af7e035d74dd",
         "pixel/3DO/case.txt": "e48afcf18785272bc419f6607b40b356b0cd91e41d0ad65a4edf00a3edef10b9",
-        "pixel/3DO/scene.json": "994dd7ef63150adfd1ed41d4bafec1f71a2625a5d79233dc05eee98e40ce2808",
-        "pixel/3DO/poses/closed.txt": "ccc77ef350c68fede3473e843f19454a9c3c482117fcd0f079e04938f0f668e3",
-        "pixel/3DO/poses/disc1.txt": "513005bf7e42a50ac542bb44dd68e0c65a9ba216e44bd71ef7a246011c2f4681",
-        "pixel/3DO/poses/disc2.txt": "ec63fc64540224f21ae02f55d60940492a9364d21b8c98a602af47bde37ec4ae",
-        "pixel/3DO/poses/disc3.txt": "c60efa60d687661fad7da21e1b19b5170cc7bfbe2b6a8f6bd94a932e43275f96",
-        "pixel/3DO/poses/disc4.txt": "47de7a21ecdb4981c7e9fb4f7caaf902a9082fe9628376db77e04c03ea8c9521",
-        "pixel/3DO/poses/disc5.txt": "61f6fc994dc08068244bc0f4e9d6bad8d9af4db3389c4266973ac5fbc36915b4",
-        "pixel/3DO/poses/gripb.txt": "633124e58c123cd334fd4c9bb4ad9cd2afaa76f459bf42c97995040dda8ddc88",
-        "pixel/3DO/poses/key.txt": "e44855db223c59e777441cc965f8d8f5ceeb2c3ab0e2f60ca2772ceaf4a7abc0",
-        "pixel/3DO/poses/new.txt": "1883d30b103855b8fe7da5d2304d23bb20f15f15dbaa84bc2b7776ce220727fa",
-        "pixel/3DO/poses/new!.txt": "4b366d578e81d845233f41080e03a912b420cdfd2ccbb5797fc5c9c23b7e7742",
-        "pixel/3DO/poses/open.txt": "bc025a2da45c2ee0b8c0effe06d304723d85b5dec2beac08753d7dabca9f137b",
-        "pixel/3DO/poses/out1.txt": "1c8f8bf17df2a380a810d3178b78a261b79c2ebb5b454dda5e1c9124cfaafa32",
-        "pixel/3DO/poses/out2.txt": "9cac0941a13f88de6b79fef71aee11dd4ead48f62990c1eb9446da084c17ece4",
-        "pixel/3DO/poses/out3.txt": "e11e9d825052e42f1894d941eacdd361d6e59a14b48f9dca49503039493f1a1e",
-        "pixel/3DO/poses/out3b.txt": "31a6ccf4a0b4cf9a17cfadf56c08d77b99f7f1fd4f99ec5f6147dd70143680e7",
-        "pixel/3DO/poses/out4.txt": "014de63242c5480a5c5e3902aa3b64cfc640449749ffbf191ed454b4a4886402",
-        "pixel/3DO/poses/out4b.txt": "b4b087235967b4b65c21b0968ce5c1715546a623a3f51dc0cbed8b6a10c29f48",
-        "pixel/3DO/poses/out5.txt": "81e06b33c241d8ce854fbcdb8621692f7487032859989624428f0e9f15069224",
-        "pixel/3DO/poses/out5b.txt": "c0d618eb958f519b8d76f7127713c6e1588d57d22ca09d6d184a1279bf710c8a",
-        "pixel/3DO/poses/over.txt": "5857b21659972e93f943a087f8a22ce95108c013e8cdef48137741dc7cc7ac66",
-        "pixel/3DO/poses/play-fire+gas.txt": "9eff94db39a52f0525ae10d40d4879d3669faa218410b73939aaaa5a99d6e3d8",
-        "pixel/3DO/poses/play-gas.txt": "f87909b93b7bc3625f749d3915eb6850c70418d8941ac9b893401ccbec22a12b",
-        "pixel/3DO/poses/play-left+gas.txt": "b451fb93a4d0c1b31bd7f53cd88ddd519d129ef70f947966c4a8f48cdc9e7fdf",
-        "pixel/3DO/poses/play-pause.txt": "0364f7cd02730d4e8199b0e73158d3d1dc6185b2e9a9ee0cacc6e468f7ff10cb",
-        "pixel/3DO/poses/play-right+brake.txt": "859da5cebcc974d070ac39ade001e871a5ce2dcdd5953c91ad4a95ed68ecf541",
-        "pixel/3DO/poses/play-right+gas.txt": "112f4d424f5318d314a476b1dbce19a4c51e200f7f4288e8079becc6772f025d",
-        "pixel/3DO/poses/play-up+fire.txt": "d38e42a524fa8b9a67fab23e7e4a55b0d5a4444aec0d5086d60c983045f657e9",
-        "pixel/3DO/poses/read.txt": "9358b31c13777bdeeaa75e03052c437a363bd8634cc8f520b4a1113186014a27"
+        "pixel/3DO/scene.json": "907a4b8d6e0a6a4e77843c24c757c9f8a1e4af0ad9d7eba83820f9a5db7916b5",
+        "pixel/3DO/poses/closed.txt": "42523bee8a87c59a2cb4e0d61b8573900eca8eee3dca222c3570245be2c8df30",
+        "pixel/3DO/poses/disc1.txt": "2632b37ffb1aa6a17a00b65ce428024aa54ec3ab58cf3c0439268deb517aeb53",
+        "pixel/3DO/poses/disc2.txt": "514b66c8799277f1369d56f973a1221fd99dc6ec612a19c52735c42edc4e296b",
+        "pixel/3DO/poses/disc3.txt": "87d03a4192ae8e45b2cbd0cfcf12b543f8557a18d9cbc18364da5d3a66c42c38",
+        "pixel/3DO/poses/disc4.txt": "a8d1a97556e42d92172959bb7216eebc2ae7fe001b22407961e6e9a429982d71",
+        "pixel/3DO/poses/disc5.txt": "826ec974bd0f19965a948576096e87596d2729485597683cd3c0777447e270db",
+        "pixel/3DO/poses/gripb.txt": "a781dc62d3aa2d0e7a2069ced7092de69b7b8e958629e8a73b6e12000d323a9a",
+        "pixel/3DO/poses/key.txt": "929cbc84c69875dc97c14eaff0317342557590b3128b5a4f31372bf4a2dbbcab",
+        "pixel/3DO/poses/new.txt": "8830f5116ef4f0f0665dca83aa545ea77903cad8a2ca5dbf06fc8f566dde5871",
+        "pixel/3DO/poses/new!.txt": "20c4f1f6e62f2ad222b3d66efcc2723325b2dc772c00dd56dafa6e9b2569b850",
+        "pixel/3DO/poses/open.txt": "407b6fb0a969038aa4753da4e170f38160d8acf0bbca30fac0f28c4fb44ab3d2",
+        "pixel/3DO/poses/out1.txt": "7a01d9318f11d6cf16730491053da554faea24f0c2d355091af936b3fe3caa30",
+        "pixel/3DO/poses/out2.txt": "6eaaa72a848267e8b13967c26048d207fd3c3efa1a842b886388c10fc75766f8",
+        "pixel/3DO/poses/out3.txt": "c299eae53efcc381136a4c29f8ec6c0314444fd2c6ef12fa9a8908ca3193ff4b",
+        "pixel/3DO/poses/out3b.txt": "09db3439bc0dd1620d96628884cfb6c311b1c6531afafeb3f1c84c9ca0c4ec5f",
+        "pixel/3DO/poses/out4.txt": "9c74ac8199a44ac55c773848596c17072439da55b294c1ce26f1924ea976100c",
+        "pixel/3DO/poses/out4b.txt": "ebee8702cfbb4b1ae5c803636b252576216551115c61f778681ac3c5d8bb6e89",
+        "pixel/3DO/poses/out5.txt": "84834779d046456ebca1acef5e75f3f0120d1e26e7d1f0f904a0e1c684ce4f74",
+        "pixel/3DO/poses/out5b.txt": "a350f98be404cdc5416c139891cfe8d1d68b066233b08724265d3f059347b297",
+        "pixel/3DO/poses/over.txt": "69d96ea3af275134962c675e1a6b7f4fddb12ac95149a3655af4e4c3ae4bd642",
+        "pixel/3DO/poses/play-fire+gas.txt": "710bf4e5bb158b0cdbb69852aef578599434425475bb67841e98df05555f7697",
+        "pixel/3DO/poses/play-gas.txt": "1be6f35b057f225a27a8c137ecdd8494f26987e0f4b6e15fed3ac1a8523557b7",
+        "pixel/3DO/poses/play-left+gas.txt": "de4fa54fd1aa6689105c5f4a9485fcfc2cb4fb6da5349a72c79ee491c672200e",
+        "pixel/3DO/poses/play-pause.txt": "4f388417bcd67519c1cf44f5311117703471781bb986413c6c4167b461b43e3a",
+        "pixel/3DO/poses/play-right+brake.txt": "761844721e95646d9d800123ffb02fcf896b6ecc4a81456870442204e653b5b2",
+        "pixel/3DO/poses/play-right+gas.txt": "01f77188118e7f27db873f742e919ae79c305e03299801a13b4227bfc0a210c6",
+        "pixel/3DO/poses/play-up+fire.txt": "a7178bf0134daa248554475f5e4ecc0a0e0cf918a69c03c02134e11774973005",
+        "pixel/3DO/poses/read.txt": "56f6320fb809a80dd1055fc2fff316b57e3a65bca8048325844220849e7139fe"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "3DO.png",
       "still": "3DO-still.png",
-      "atlas_sha256": "2feec4a562c99638702258e0b87fe886e0c3d276e5849a3116a9897cbf48da63",
+      "atlas_sha256": "ddc308acede2317f64ca34085903259f16d6831e0da945a05c25cf6fbdce38ad",
       "still_sha256": "45cdf50371b0d916c6719b37dcda53f0a9336319621878e6bf91dfaced441b32"
     },
     {
@@ -1511,7 +1511,7 @@
         },
         {
           "tile": 0,
-          "ms": 700
+          "ms": 500
         },
         {
           "tile": 19,
@@ -1519,7 +1519,15 @@
         },
         {
           "tile": 0,
-          "ms": 850
+          "ms": 300
+        },
+        {
+          "tile": 19,
+          "ms": 120
+        },
+        {
+          "tile": 0,
+          "ms": 630
         }
       ],
       "still_time_ms": 0,
@@ -1555,7 +1563,7 @@
       "input_sha256": {
         "pixel/AW/palette.txt": "302a9cea77cb4a56ad0b75287f1ca4f436d9b3668dd4bdde1e992482667f18d8",
         "pixel/AW/case.txt": "84abf424edf43bd0f196a72513808c36f40ad2d11ffcd43bfea70a67564aeb2c",
-        "pixel/AW/scene.json": "ecda41a2fbc4df00ae04d2428f67c98e35de8afe603bb045b3476681d4c0ab04",
+        "pixel/AW/scene.json": "942042b3e7b033b489cfd0302e419898b735fe82e637da64a12b85340703408b",
         "pixel/AW/poses/deep.txt": "d6ca6f8185ad560a3507cec12a79030efadfcd95a561ad2378585f7f7a726d46",
         "pixel/AW/poses/l1.txt": "1577e5a977390fb968841f4f21c85ef65f61d0806a8b4bb34281ce6c7075b7b6",
         "pixel/AW/poses/l14.txt": "6beb2a2724c68e5612e1cdc3268b3649fa10d74444292171e4deac26d5592336",
@@ -3263,19 +3271,19 @@
       "name": "Sega Game Gear",
       "description": "The tube flickers and lights, brighter than the lens; a game's first word shows; the light goes off",
       "cell": 256,
-      "cols": 4,
+      "cols": 6,
       "rows": 1,
-      "unique": 4,
+      "unique": 6,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": 4,
+      "expected_poses": 6,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
         96,
         102,
-        64,
+        117,
         49
       ],
       "frames": [
@@ -3301,11 +3309,23 @@
         },
         {
           "tile": 3,
-          "ms": 2000
+          "ms": 1100
+        },
+        {
+          "tile": 4,
+          "ms": 150
         },
         {
           "tile": 3,
-          "ms": 400
+          "ms": 870
+        },
+        {
+          "tile": 5,
+          "ms": 140
+        },
+        {
+          "tile": 3,
+          "ms": 140
         },
         {
           "tile": 2,
@@ -3317,7 +3337,7 @@
         }
       ],
       "still_time_ms": 1600,
-      "decoded_atlas_bytes": 1048576,
+      "decoded_atlas_bytes": 1572864,
       "inputs": [
         "pixel/GG/palette.txt",
         "pixel/GG/case.txt",
@@ -3325,26 +3345,30 @@
         "pixel/GG/poses/flick.txt",
         "pixel/GG/poses/glow.txt",
         "pixel/GG/poses/off.txt",
-        "pixel/GG/poses/sega.txt"
+        "pixel/GG/poses/sega.txt",
+        "pixel/GG/poses/sega+one.txt",
+        "pixel/GG/poses/sega+start.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/GG/palette.txt": "82c83e00f370648589572af766e6481143a118b6a5fd5c699d3cfa5b0995d07e",
+        "pixel/GG/palette.txt": "93fe903b2d4aa744abdaa128b4506846c508c67c3dcbac79404c5f03938a9ea0",
         "pixel/GG/case.txt": "94931345e09fdc31325e1835e5068c85eae5ec008369fe3f707ad5134c114f4d",
-        "pixel/GG/scene.json": "ffde02726e4fa9796b97b2310f5063fa11dac817c7fb3c41c1e52097bf7270f1",
-        "pixel/GG/poses/flick.txt": "e1b003f0eb48dab26e4c862e64ada2cda77b53f2ccf83aab831b9d1c421a9c2c",
-        "pixel/GG/poses/glow.txt": "fcf30e5949f9496085d2443058a06710ede08b53d6541b40c6189ea7fcdf4843",
-        "pixel/GG/poses/off.txt": "ab9ec49a4d2dde1a32a12f04be20219f9e8fb06a94337f431616683e2ecb3117",
-        "pixel/GG/poses/sega.txt": "7234a03167a8816410cca9558c3675560141d91bb5a96b67462ebfacbad69bbe"
+        "pixel/GG/scene.json": "e784afd34200026d7261e741c7c961bb17f0a3c04bfeb9c5d569bc5d1639b9eb",
+        "pixel/GG/poses/flick.txt": "3bdddc95d9b9d8511d97a4052c10ce762c8e17234c84642c239828415f66ea54",
+        "pixel/GG/poses/glow.txt": "f849f08b036701321309977bdd987f0785e98cbb6b4979ecfd07dcc1109c4433",
+        "pixel/GG/poses/off.txt": "df1596354c51ec4b7900b45997bd88509aaf666e606570f34b0d6c533d829996",
+        "pixel/GG/poses/sega.txt": "6a73af02bc506ad7bdf26e5c72a669bf0ae3e85672e295a94d0df4862d931b93",
+        "pixel/GG/poses/sega+one.txt": "a7bc7e492d3f86344ae3c1bcf78444f80807594e6bca88c4310cc1ae7dfde73a",
+        "pixel/GG/poses/sega+start.txt": "f88c57c679d0bbabafab5b1c936c2af3551bf5b73efb9cda8397aee21cd262e6"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "GG.png",
       "still": "GG-still.png",
-      "atlas_sha256": "da7cb2f982e9774af6ad75b7f31556a0b78485471e810ae7ce01b2576d859c64",
+      "atlas_sha256": "43b049b755f548414cbb5a0ee6477f27a6c689f76fa7591be2946b33ca365dfe",
       "still_sha256": "c2a0df514d434e95a1c6203c1bf4fbc75c11aa9a43b994f0cdbae72a798cb7d4"
     },
     {
@@ -3352,29 +3376,33 @@
       "name": "Game & Watch",
       "description": "Ball: two balls go over the juggler in clear steps, one on the outer way and one on the inner way; the hands go out to meet them",
       "cell": 256,
-      "cols": 7,
-      "rows": 1,
-      "unique": 7,
+      "cols": 8,
+      "rows": 2,
+      "unique": 9,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": 7,
+      "expected_poses": 9,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        96,
+        39,
         111,
-        71,
-        47
+        176,
+        58
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 500
+          "ms": 60
         },
         {
           "tile": 1,
-          "ms": 500
+          "ms": 150
+        },
+        {
+          "tile": 0,
+          "ms": 290
         },
         {
           "tile": 2,
@@ -3397,6 +3425,22 @@
           "ms": 500
         },
         {
+          "tile": 7,
+          "ms": 60
+        },
+        {
+          "tile": 8,
+          "ms": 150
+        },
+        {
+          "tile": 7,
+          "ms": 290
+        },
+        {
+          "tile": 6,
+          "ms": 500
+        },
+        {
           "tile": 5,
           "ms": 500
         },
@@ -3411,47 +3455,47 @@
         {
           "tile": 2,
           "ms": 500
-        },
-        {
-          "tile": 1,
-          "ms": 500
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 1835008,
+      "decoded_atlas_bytes": 4194304,
       "inputs": [
         "pixel/GW/palette.txt",
         "pixel/GW/case.txt",
         "pixel/GW/scene.json",
         "pixel/GW/poses/b0.txt",
+        "pixel/GW/poses/b0+left.txt",
         "pixel/GW/poses/b1.txt",
         "pixel/GW/poses/b2.txt",
         "pixel/GW/poses/b3.txt",
         "pixel/GW/poses/b4.txt",
         "pixel/GW/poses/b5.txt",
-        "pixel/GW/poses/b6.txt"
+        "pixel/GW/poses/b6.txt",
+        "pixel/GW/poses/b6+right.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/GW/palette.txt": "62797e7c3adb2ccafd8c47977bf6b39d44e9369ef6c3f27df71cdb7fa236c94e",
+        "pixel/GW/palette.txt": "353c8c1589a6a1eba639e90b1d630902c5d149e3c042979addb506f4ed3e06d8",
         "pixel/GW/case.txt": "391f590c328ddc9e1831c39fb3e79eca920d715e2b15250d1aaee1608581c051",
-        "pixel/GW/scene.json": "216db5748f04f02bb4211b944d7626bc0b088406cc0d2f3d844715b6cda52ef4",
-        "pixel/GW/poses/b0.txt": "99b35b6a001aa08c849e5d87e88150abdb62b7839bc1bd26194827c772063169",
-        "pixel/GW/poses/b1.txt": "5ef204bbb2b4c97984726539c571518726925004446d91dc0788360936565068",
-        "pixel/GW/poses/b2.txt": "9dd722ae9d6fbbd5042c8c9b45a079a683bbd6dc3baeea23a31349f80a3357d2",
-        "pixel/GW/poses/b3.txt": "372bfced89fe9bc288279e00378c24e609eb066eeb6ccd26b88193f628e5ef96",
-        "pixel/GW/poses/b4.txt": "aad402e7b2c75bd8658ff5d7521d2aaf4aebf98cf79cd7f8d01a0b170f397749",
-        "pixel/GW/poses/b5.txt": "2cef716ac2a77647f8529abb72a5feb386f7e76e2e39565a74235d9e98b6b0fe",
-        "pixel/GW/poses/b6.txt": "8abc1826f08e0d9932cfe086a539e8913806872ea5381156b9fa2e5177547e7e"
+        "pixel/GW/scene.json": "c9082903725732a26883196b3805ebf7440bfaf54d5a7816ba715bdea15dc553",
+        "pixel/GW/poses/b0.txt": "e8d47b288970c0d9f84e241e564b3e02e3ac44d67643d9d0a2e8e89977cfb813",
+        "pixel/GW/poses/b0+left.txt": "6c0677386d2e43ef7ae07203a713d48ae871c6340cf564090715f396090e73b1",
+        "pixel/GW/poses/b1.txt": "6061147006c9e201aeec5a6e01b07b31215c3afc31f52843beed47befe4b013d",
+        "pixel/GW/poses/b2.txt": "97937d8d1f411108005cc2aab88d093b8cd1285bcf93ef5254e2a6ead04e5940",
+        "pixel/GW/poses/b3.txt": "9c4cc735dce32c749b514565029c71794d57a5008095edb7a40c5a827ae69385",
+        "pixel/GW/poses/b4.txt": "9be2e32890759a1d8bebd951567e02ecec67bada7354656b7b47dc21e9f88098",
+        "pixel/GW/poses/b5.txt": "918da4f317828d62e8fb658adfb144c258ffb95663cafebc636e4b08e37cb377",
+        "pixel/GW/poses/b6.txt": "bf15bb30564a765cdb0a9ea40abcee77dbf9b1f413cbaa91c371484efb9889d0",
+        "pixel/GW/poses/b6+right.txt": "05d112f7ab3b954db52098bceacafcf6ca4ad7e24b86b69755efd2145918b662"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "GW.png",
       "still": "GW-still.png",
-      "atlas_sha256": "fcefe1f28c1fd9362e1e44c26e65a55f83f547a7707980b2d653efc20d92ff36",
+      "atlas_sha256": "1108760f92708e0696cd2cc6f27bf8ac9ad2926b013bd671a33a8d3b2aeee4ea",
       "still_sha256": "e07fe3e6f6aef09877aec57bfd7d35bd35822ab0530071b5ac15f40222128322"
     },
     {
@@ -3461,18 +3505,18 @@
       "cell": 256,
       "cols": 8,
       "rows": 2,
-      "unique": 13,
+      "unique": 16,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": 13,
+      "expected_poses": 16,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
         95,
         55,
-        66,
-        76
+        72,
+        153
       ],
       "frames": [
         {
@@ -3497,11 +3541,15 @@
         },
         {
           "tile": 5,
-          "ms": 500
+          "ms": 320
         },
         {
           "tile": 6,
-          "ms": 350
+          "ms": 140
+        },
+        {
+          "tile": 5,
+          "ms": 40
         },
         {
           "tile": 7,
@@ -3509,22 +3557,42 @@
         },
         {
           "tile": 8,
-          "ms": 450
+          "ms": 350
         },
         {
           "tile": 9,
-          "ms": 400
+          "ms": 450
         },
         {
           "tile": 10,
-          "ms": 400
+          "ms": 240
         },
         {
           "tile": 11,
-          "ms": 400
+          "ms": 120
+        },
+        {
+          "tile": 10,
+          "ms": 40
         },
         {
           "tile": 12,
+          "ms": 400
+        },
+        {
+          "tile": 13,
+          "ms": 240
+        },
+        {
+          "tile": 14,
+          "ms": 120
+        },
+        {
+          "tile": 13,
+          "ms": 40
+        },
+        {
+          "tile": 15,
           "ms": 530
         }
       ],
@@ -3541,11 +3609,14 @@
         "pixel/J2ME/poses/menu1.txt",
         "pixel/J2ME/poses/menu2.txt",
         "pixel/J2ME/poses/menu3.txt",
+        "pixel/J2ME/poses/menu3+ok.txt",
         "pixel/J2ME/poses/name.txt",
         "pixel/J2ME/poses/off.txt",
         "pixel/J2ME/poses/snake1.txt",
+        "pixel/J2ME/poses/snake1+six.txt",
         "pixel/J2ME/poses/snake2.txt",
         "pixel/J2ME/poses/snake3.txt",
+        "pixel/J2ME/poses/snake3+two.txt",
         "pixel/J2ME/poses/snake4.txt"
       ],
       "renderers": [
@@ -3554,27 +3625,30 @@
       "input_sha256": {
         "pixel/J2ME/palette.txt": "13722759802dcacf77c6168609c03623d6ef2f22ce6ce36bb7540dda475ebbcf",
         "pixel/J2ME/case.txt": "cd59fb8cd4ea155622bc965e0fe51631496820f9947f080d394854dc597da2bd",
-        "pixel/J2ME/scene.json": "3ae75ba4cba49a90493b5bdeb99ca6f4850a9c3c526688e377f4a30b3fd593f1",
-        "pixel/J2ME/poses/lit.txt": "285b646333d5ecad191c97ef62ac14b37ec0a7d47c93f639b3b04f9529326ec5",
-        "pixel/J2ME/poses/load1.txt": "6a6d4ce7c2995d709d7f251b0ca9243fc8a7dc4abaf513cd2c325f2db951e15d",
-        "pixel/J2ME/poses/load2.txt": "25f8f62bda5d19592ebb904e3b6f3920e719386e780a4c08922ca3074c54adbf",
-        "pixel/J2ME/poses/load3.txt": "309f3b732e6a2dab9d136a3f0fea9e3b2dae06ed464eb02c7c6f863af28092c6",
-        "pixel/J2ME/poses/menu1.txt": "d935e3db4d9965bcb57c8329ceeefd1f48284aed14fc6678c545f5e972011017",
-        "pixel/J2ME/poses/menu2.txt": "12ef5a837c4368d777033492f114a51b0f2f718349dc1dc2cf298e8fc089d8a8",
-        "pixel/J2ME/poses/menu3.txt": "6ffe1fc94b82d30119f0b030673b250cf920e0a65aae109176ae1ca1a28082a5",
-        "pixel/J2ME/poses/name.txt": "b08436b003ec3a30154cbfe1ffb0c6f1526a55598699292e093db03c648822e0",
-        "pixel/J2ME/poses/off.txt": "bca42030e16f75bd92b5f87ed04f7b20382b555083a161840138180fafa0690f",
-        "pixel/J2ME/poses/snake1.txt": "3f772ae65753509010f65edf4fefd1c5bedbe46ab484e8c3aabe74e5f3492cef",
-        "pixel/J2ME/poses/snake2.txt": "74a2451973a5220a749674db4967a77ed86b4b5d793f8b19cf4ba2012b29d7c2",
-        "pixel/J2ME/poses/snake3.txt": "837bab8eed287ff3e7225ebd77ff369b9978a81847ad41f6425cf42053a181fa",
-        "pixel/J2ME/poses/snake4.txt": "2bc572ebb403ef569ed389fdfae55e12beb36fcbe09514961ae174b38d13ab8b"
+        "pixel/J2ME/scene.json": "443f67a6b97e2ae5909f836754e8326c2844fd253d59370fd0b5956857fa99b2",
+        "pixel/J2ME/poses/lit.txt": "32fc377d53318bcecf2df63ce17aacf4164b899da11b9399aef8dfcef1813d75",
+        "pixel/J2ME/poses/load1.txt": "17fa5483a00781b5cd2f99bb57cd079904efc2e79d1fa8601c753628052ca551",
+        "pixel/J2ME/poses/load2.txt": "9b527a664d3c1222e40500e3d63d3f5d7c899aaf3703c6805160fac501cc5335",
+        "pixel/J2ME/poses/load3.txt": "1d2068394f6a9399b8ce48a6626a031da3bdbf30b900e62984387b5f5a6e9372",
+        "pixel/J2ME/poses/menu1.txt": "e8f06578faba0f6270f0a29a896411abbf79ff2420fef0ea5e3a8bf09a499036",
+        "pixel/J2ME/poses/menu2.txt": "3f9223702354c386c5c1c87d6b90cec211cadd80f429133f6f50e03cb8853e59",
+        "pixel/J2ME/poses/menu3.txt": "f5444464b387510eae8697f91172938949781c23b6569ed4140f9d46bab1f1d5",
+        "pixel/J2ME/poses/menu3+ok.txt": "c0cf16bf8d125a7e908b9156de6a6fa7793a339bc42d7393e17d227bd56a311c",
+        "pixel/J2ME/poses/name.txt": "15627235ad889e058b6d8cd333eff36f0a4842d230978db08b182c6b9d9205d5",
+        "pixel/J2ME/poses/off.txt": "f892ec8a7adddffd468ae0d0d796a9d9b6aa575b7354b90726f63bac0175dd1c",
+        "pixel/J2ME/poses/snake1.txt": "4673f0dcceca44fb7e66209ae50e57c2c60033bafcb22367fd66e0c7d3a2ff4e",
+        "pixel/J2ME/poses/snake1+six.txt": "031888cc06df4661a8c3123b8a513438eeb1754ef3c02f5e2aa87c2d5ff04d4b",
+        "pixel/J2ME/poses/snake2.txt": "efea6ab3adad8361e78d8357a1135e808aaf079f920fc937f1fdc0e63d1cc531",
+        "pixel/J2ME/poses/snake3.txt": "11f8c69422e047abec5d2011ea0537e4c3ab75e92ba71974a3ffdd464729f456",
+        "pixel/J2ME/poses/snake3+two.txt": "8a2021d25e418ac6746ddc86cf07ae39763a90f4b7042483cc50e753aeab619c",
+        "pixel/J2ME/poses/snake4.txt": "d0309b612a3278f386d763afaa97ec6734ed19d4c7d9c5a5d3bf58cdd5c4efc7"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "J2ME.png",
       "still": "J2ME-still.png",
-      "atlas_sha256": "2fb53e9c8c1c9dff8369d3bd6a60c362de3e0548afdd7a6a9aaf771bc510de6b",
+      "atlas_sha256": "68973eab097987bc157950816a234a2d59531d1aaab1a719936a02b4d7ab1144",
       "still_sha256": "73530b23f4de951bd11e36942af2525d45d035aac91ac4ada9274e295d31d1a9"
     },
     {
@@ -3582,28 +3656,36 @@
       "name": "Atari Lynx",
       "description": "The backlight flickers and lights; INSERT GAME blinks, as with no card in; the light goes off",
       "cell": 256,
-      "cols": 4,
+      "cols": 6,
       "rows": 1,
-      "unique": 4,
+      "unique": 6,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": 4,
+      "expected_poses": 6,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        88,
+        63,
         107,
-        78,
+        103,
         54
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 800
+          "ms": 520
         },
         {
           "tile": 1,
+          "ms": 160
+        },
+        {
+          "tile": 0,
+          "ms": 120
+        },
+        {
+          "tile": 2,
           "ms": 80
         },
         {
@@ -3611,32 +3693,40 @@
           "ms": 60
         },
         {
-          "tile": 1,
+          "tile": 2,
           "ms": 90
         },
         {
-          "tile": 2,
+          "tile": 3,
           "ms": 370
         },
         {
-          "tile": 3,
+          "tile": 4,
           "ms": 1000
         },
         {
-          "tile": 2,
+          "tile": 3,
           "ms": 300
         },
         {
-          "tile": 3,
+          "tile": 4,
           "ms": 1000
         },
         {
-          "tile": 2,
+          "tile": 3,
           "ms": 300
         },
         {
-          "tile": 3,
-          "ms": 1000
+          "tile": 4,
+          "ms": 760
+        },
+        {
+          "tile": 5,
+          "ms": 160
+        },
+        {
+          "tile": 4,
+          "ms": 80
         },
         {
           "tile": 0,
@@ -3644,7 +3734,7 @@
         }
       ],
       "still_time_ms": 1400,
-      "decoded_atlas_bytes": 1048576,
+      "decoded_atlas_bytes": 1572864,
       "inputs": [
         "pixel/LYNX/palette.txt",
         "pixel/LYNX/case.txt",
@@ -3652,7 +3742,9 @@
         "pixel/LYNX/poses/flick.txt",
         "pixel/LYNX/poses/glow.txt",
         "pixel/LYNX/poses/off.txt",
-        "pixel/LYNX/poses/text.txt"
+        "pixel/LYNX/poses/off+on.txt",
+        "pixel/LYNX/poses/text.txt",
+        "pixel/LYNX/poses/text+off.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
@@ -3660,18 +3752,20 @@
       "input_sha256": {
         "pixel/LYNX/palette.txt": "e7bb48fc4b6dac6bcadec8274d7f95ea58ba1fb7a0d1b3539cdb39e6c24aeca7",
         "pixel/LYNX/case.txt": "b1612bf9576a2717c7821390fe71d8d6cedb005c9baa823f30524f548ed903c7",
-        "pixel/LYNX/scene.json": "1d5c6c1c8d1e9daa8b94f698e14f8eaf45361181662d5563b1cfa269720172f4",
-        "pixel/LYNX/poses/flick.txt": "4151a22b47ccf1b30c8f43bce8dd9c9d77e7a4ca392accfb16247bd8bf7eec36",
-        "pixel/LYNX/poses/glow.txt": "ca51789a5cac17add6e0b7579d9d8ff6d7b199c6a1a319f2577824b3587b0e9a",
-        "pixel/LYNX/poses/off.txt": "90a2e60964d2438e800d6f294000333fce796fbc1d455c18f78594885bf51bf1",
-        "pixel/LYNX/poses/text.txt": "c73bc983edcc16a0532230105bbb1179fb6d683788bb36fd62583fe507e4bc2d"
+        "pixel/LYNX/scene.json": "809ac7fc8bd18650f823345f7317989ee99ed0395944db3d375aed3fd29a1078",
+        "pixel/LYNX/poses/flick.txt": "e54bfe31cfba07c833baa7fb850914e4b1cf3b06fb10b89ed8d87f9231c3cbb6",
+        "pixel/LYNX/poses/glow.txt": "5baf16866bbd42bc22c91d6abbadb4fd8001c261505d1ca5b588a857d7c9411f",
+        "pixel/LYNX/poses/off.txt": "c244af9a369ebde75f3824601574f4c29f15990e50bfc84eb1ae6c81b236fc41",
+        "pixel/LYNX/poses/off+on.txt": "eedd3f5eca71601fd99cc4a182c743efd206754795af3c242235ee3dae2be3f5",
+        "pixel/LYNX/poses/text.txt": "acf310a572837a1e76617f6e525bbf028149887731ac3731e0a45e3053c0984a",
+        "pixel/LYNX/poses/text+off.txt": "1601491f88d505d83b1b51df3bd44b47178633ba55ee40062feedcaf647c3c64"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "LYNX.png",
       "still": "LYNX-still.png",
-      "atlas_sha256": "12e466912c0188317fb2d95b1a49068f1f7bcab77baabc37293d560ad3485400",
+      "atlas_sha256": "4212a536e7eb1bcc88fd43196608649bc0628a2574263b4e4dc2f63f273921c8",
       "still_sha256": "3276ca21dfa10521320d65da77c70eb2c9a5874ea2155c5a08e34817b6fa099f"
     },
     {
@@ -4508,7 +4602,7 @@
         },
         {
           "tile": 0,
-          "ms": 700
+          "ms": 500
         },
         {
           "tile": 20,
@@ -4516,7 +4610,15 @@
         },
         {
           "tile": 0,
-          "ms": 730
+          "ms": 300
+        },
+        {
+          "tile": 20,
+          "ms": 120
+        },
+        {
+          "tile": 0,
+          "ms": 510
         }
       ],
       "still_time_ms": 0,
@@ -4553,7 +4655,7 @@
       "input_sha256": {
         "pixel/NAOMI/palette.txt": "aaeecb83e4d2a885989875de0ab9a41a0bcf054b6361d999f058b842a6cf81e8",
         "pixel/NAOMI/case.txt": "24196df746bc8b44a46d877fa940881c6add8a5a63098067f665979ae197b208",
-        "pixel/NAOMI/scene.json": "94d430a7641fb1d0366027446d24dc40218d69ef470a512ca5de351cf103b15e",
+        "pixel/NAOMI/scene.json": "8f3ca41b01e57b7ac7c57ea2e935b3e6c5b207c3522c878b0a1deec238d72711",
         "pixel/NAOMI/poses/deep.txt": "940a77e0d3dbdb3b93677a3fa9fe9ef7d48a60191ed424c2a6afdc4712eb4e3c",
         "pixel/NAOMI/poses/l1.txt": "5cd0c4e635f1725f66812db8906ca428236bb56793b872a18376d0482b898bdd",
         "pixel/NAOMI/poses/l12.txt": "d8c9182441c0e9bb9b69bfbeb0c7f12750afc8eaa5dd29da5ab774cd115845ad",
@@ -4589,65 +4691,81 @@
       "name": "Nintendo DS",
       "description": "Both screens light; the name shows on the top screen, the warning on the touch screen, and the touch line blinks",
       "cell": 256,
-      "cols": 5,
+      "cols": 7,
       "rows": 1,
-      "unique": 5,
+      "unique": 7,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": 5,
+      "expected_poses": 7,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        85,
+        49,
         47,
-        87,
+        163,
         167
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 500
+          "ms": 300
         },
         {
           "tile": 1,
-          "ms": 150
+          "ms": 160
+        },
+        {
+          "tile": 0,
+          "ms": 40
         },
         {
           "tile": 2,
+          "ms": 150
+        },
+        {
+          "tile": 3,
           "ms": 950
         },
         {
-          "tile": 3,
+          "tile": 4,
           "ms": 900
         },
         {
-          "tile": 4,
+          "tile": 5,
           "ms": 400
         },
         {
-          "tile": 3,
+          "tile": 4,
           "ms": 700
         },
         {
-          "tile": 4,
+          "tile": 5,
           "ms": 400
         },
         {
-          "tile": 3,
+          "tile": 4,
           "ms": 700
         },
         {
-          "tile": 4,
+          "tile": 5,
           "ms": 400
         },
         {
-          "tile": 3,
-          "ms": 900
+          "tile": 4,
+          "ms": 660
+        },
+        {
+          "tile": 6,
+          "ms": 160
+        },
+        {
+          "tile": 4,
+          "ms": 80
         }
       ],
       "still_time_ms": 1600,
-      "decoded_atlas_bytes": 1310720,
+      "decoded_atlas_bytes": 1835008,
       "inputs": [
         "pixel/NDS/palette.txt",
         "pixel/NDS/case.txt",
@@ -4655,28 +4773,32 @@
         "pixel/NDS/poses/lit.txt",
         "pixel/NDS/poses/logo.txt",
         "pixel/NDS/poses/off.txt",
+        "pixel/NDS/poses/off+power.txt",
         "pixel/NDS/poses/wait.txt",
-        "pixel/NDS/poses/warn.txt"
+        "pixel/NDS/poses/warn.txt",
+        "pixel/NDS/poses/warn+power.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/NDS/palette.txt": "ef07acc87640e50f231e97b833a9467b4017bccf8fced34f42ae80ebbd3b9637",
+        "pixel/NDS/palette.txt": "a968945fb3192f0f47450d6139eec24c4766b09e241e51eac06b798fa757ca1d",
         "pixel/NDS/case.txt": "84330f3eb1d112d4fcd968c02ff9f7193507a7d92ee36c3d80c52c4bbe187fa5",
-        "pixel/NDS/scene.json": "d5c547802843930e4e7180a5f938f64967134d5ae5817bc7558be75c8f63e9b1",
-        "pixel/NDS/poses/lit.txt": "0f7f645fbf13ef656a5e7d855407ff37532b05fa049bdece62b91649e11431d7",
-        "pixel/NDS/poses/logo.txt": "19ed95065d5b53b68da73d26e264f69e4b67d1fbee28dc44b9191e1b6b94bde3",
-        "pixel/NDS/poses/off.txt": "e8667cfc4c5cba6708a10dc93d630c92b04ac6ccbd38a8eccbe61bcae7b8c2ac",
-        "pixel/NDS/poses/wait.txt": "c7d961c242ce56ee799183b3ebf50ca2144fb60640eb21c079e8440102666983",
-        "pixel/NDS/poses/warn.txt": "f0054e865c1606d5f5a8d891a7b7fd59834b2cc84fa3ee1204abb2936a28f154"
+        "pixel/NDS/scene.json": "e0b564729634199aa2e41dd5e16c2cbe40cd24355a3d9af1f3066a6c2444c44d",
+        "pixel/NDS/poses/lit.txt": "ffef295ae8a0a59097f8578efb10c5cf08c97bf327878f579da3777927eb09e4",
+        "pixel/NDS/poses/logo.txt": "3f259c3452e3aef195e134631d0ae88a50e1fa31b64862935bf19f2695142279",
+        "pixel/NDS/poses/off.txt": "96375d7bc6630e599ef0ad4c8187ac6c7e43f2d54a6ae4796c044c7102b807cd",
+        "pixel/NDS/poses/off+power.txt": "dde05506e05092caba95dc40d74cd0f894c28fed63fbfcfa106d2254eea3c708",
+        "pixel/NDS/poses/wait.txt": "a367544ba237172320874760a9ca78c4b6dd2a090d7fec525e62e4375997e5d7",
+        "pixel/NDS/poses/warn.txt": "39fa2066d4349fdc2c3f40d1ecf6ca7ce54b458b364b4c254bcab2e72a2ac756",
+        "pixel/NDS/poses/warn+power.txt": "0b111d4e79abb1cc92401243d547989fe2e2ab37ce5b50d7aad6c9d597523f85"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "NDS.png",
       "still": "NDS-still.png",
-      "atlas_sha256": "7ec6c92ef507e219cea8059d89f42cd0f623b10aedd3f4b87693090371f43473",
+      "atlas_sha256": "afac2d4139c81c182f7c46158356881380b708068d914059eba73234a0a761e3",
       "still_sha256": "c081b814b523f743e041d90bfd4033a2590b90db52f59286a333eefb0e2f31c7"
     },
     {
@@ -5461,18 +5583,18 @@
       "cell": 256,
       "cols": 8,
       "rows": 2,
-      "unique": 9,
+      "unique": 10,
       "duration_ms": 7000,
       "kind": "system",
       "static": false,
-      "expected_poses": 9,
+      "expected_poses": 10,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        100,
-        113,
-        54,
-        47
+        65,
+        99,
+        136,
+        61
       ],
       "frames": [
         {
@@ -5509,15 +5631,23 @@
         },
         {
           "tile": 8,
-          "ms": 2000
+          "ms": 1100
+        },
+        {
+          "tile": 9,
+          "ms": 150
         },
         {
           "tile": 8,
-          "ms": 2000
+          "ms": 1650
+        },
+        {
+          "tile": 9,
+          "ms": 140
         },
         {
           "tile": 8,
-          "ms": 660
+          "ms": 1620
         }
       ],
       "still_time_ms": 2340,
@@ -5528,6 +5658,7 @@
         "pixel/NGP/scene.json",
         "pixel/NGP/poses/blank.txt",
         "pixel/NGP/poses/full.txt",
+        "pixel/NGP/poses/full+a.txt",
         "pixel/NGP/poses/n1.txt",
         "pixel/NGP/poses/n2.txt",
         "pixel/NGP/poses/n3.txt",
@@ -5540,25 +5671,26 @@
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/NGP/palette.txt": "025f33723f7a513e94d67b5a3e00468fde604151e7fe36898cd7d3366585735e",
+        "pixel/NGP/palette.txt": "f7718ff30011ed765fe41bc6b825c972ef7b2ffc61ca53028fb3ffbb0900c70c",
         "pixel/NGP/case.txt": "bce12447c4e38e2ec1f4e7f8206c550c6d023b16edaae9b50a067193f83b6055",
-        "pixel/NGP/scene.json": "06488c60abdc4dfbb977e8aeb6e7d3c785b8ee9c7dd46766877ea7f413eb0709",
-        "pixel/NGP/poses/blank.txt": "9c705bb1930e5171daf1a703d9bee3adfb06fc2332ec57774ffe3b0119ec2bb5",
-        "pixel/NGP/poses/full.txt": "862cf3557de951201795901a9c9419d7f0cccd5dfb1fb12c342319ea88f84ce1",
-        "pixel/NGP/poses/n1.txt": "3f08bed691f1a8052711d7e6eed0dd39116dfb1be2e28e1538a49816de17d66a",
-        "pixel/NGP/poses/n2.txt": "602a9e0dc70bc32b809b782fcc1bbd9f9567dd156e0264f74bdc64ef0a29b49f",
-        "pixel/NGP/poses/n3.txt": "e718b7d9620776e0d55ab2582584e3ebfec7b8a0802e0cff3ba9e2ea6a6da388",
-        "pixel/NGP/poses/n4.txt": "a60c1e96bd5d74f3da608be390f4e35dd0881056472487e189ecd63fd9f9d684",
-        "pixel/NGP/poses/n5.txt": "a8f97433775d021ba96be5e2e07a149f98061efd284dd6065a8b6cf8c89f5c80",
-        "pixel/NGP/poses/n6.txt": "fca5e82ddf41284210d39cb16ebb192038204e1db6acd58cf0f9d71fece9d287",
-        "pixel/NGP/poses/pocket.txt": "27cd9281c1eb981dbaa352b3b255ffdab7d1c3f7e38e91bf6d126cf9c1b251e5"
+        "pixel/NGP/scene.json": "d672e57d1a0a4bf38d430e7888396cb7ad5966316ac63c6961c2ed45f565c7b7",
+        "pixel/NGP/poses/blank.txt": "d993478a1843ab3610f5d9f59c6880513467c9e2edd69ea181d1366de9a4df23",
+        "pixel/NGP/poses/full.txt": "a0ea23bdb0ebd5d9e4db8e4f59f746ac13f6142ae0f3f718918009d2728d5daa",
+        "pixel/NGP/poses/full+a.txt": "4ea6ca2fb4b377882b40c7f2210965ac464506db21fe33526ac0fad22754de6a",
+        "pixel/NGP/poses/n1.txt": "0b5cad5a19f1987dbf8ce951d2691bd6cc4354c935e88378bb15233c7ef6f00b",
+        "pixel/NGP/poses/n2.txt": "998103d35d8ec7e80e4b0c3b5a09f8567c15ccba9a7653ca0d5293c6a78fecb5",
+        "pixel/NGP/poses/n3.txt": "3ea41bfc7b47c912c970bb6050f876500226dc5b9d42b2b15a5476d5d276a665",
+        "pixel/NGP/poses/n4.txt": "11931ee03694b0995847d5d1529c69a4c703a378cbfd6cd6599e2c192136dc97",
+        "pixel/NGP/poses/n5.txt": "70aa8942ef6f6fedf7ffde1ed4ffce93de136966c8ae5e3386f2226c66770528",
+        "pixel/NGP/poses/n6.txt": "719e037e1e192a9a70e51273f4b1a30cd3987cbf6082840b352e948486a0c197",
+        "pixel/NGP/poses/pocket.txt": "7ef838bb62729e7cbb27796c5832bca04870ed815687185fd907cbd588f40601"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "NGP.png",
       "still": "NGP-still.png",
-      "atlas_sha256": "f40dbb1f825ba660fc71ced3521383574f0f19c21a17ef12b9520c504a7f200a",
+      "atlas_sha256": "91b9404a01def433fb95e4d0296fd0d811ad395ba23b3cc6236683796594f6a3",
       "still_sha256": "969a7c006bc91468ff4cd0206a99b7cf2a83d09fcfdf3d9fe915f8215a23cde5"
     },
     {
@@ -5568,17 +5700,17 @@
       "cell": 256,
       "cols": 8,
       "rows": 2,
-      "unique": 11,
+      "unique": 12,
       "duration_ms": 7000,
       "kind": "system",
       "static": false,
-      "expected_poses": 11,
+      "expected_poses": 12,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        87,
+        58,
         95,
-        82,
+        151,
         73
       ],
       "frames": [
@@ -5624,15 +5756,23 @@
         },
         {
           "tile": 10,
-          "ms": 2000
+          "ms": 1100
+        },
+        {
+          "tile": 11,
+          "ms": 150
         },
         {
           "tile": 10,
-          "ms": 2000
+          "ms": 1650
+        },
+        {
+          "tile": 11,
+          "ms": 140
         },
         {
           "tile": 10,
-          "ms": 280
+          "ms": 1240
         }
       ],
       "still_time_ms": 2720,
@@ -5645,6 +5785,7 @@
         "pixel/NGPC/poses/blank.txt",
         "pixel/NGPC/poses/color.txt",
         "pixel/NGPC/poses/full.txt",
+        "pixel/NGPC/poses/full+a.txt",
         "pixel/NGPC/poses/n1.txt",
         "pixel/NGPC/poses/n2.txt",
         "pixel/NGPC/poses/n3.txt",
@@ -5657,27 +5798,28 @@
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/NGPC/palette.txt": "49d97614f2bce530d9702bdc387ff89fac6a7a7ba7026456ef887324d2d18ca4",
+        "pixel/NGPC/palette.txt": "1c26017d89f9e3e5a4f6b9f3d0d4932a83cd8e6c7acbd48f4555f11b55904f84",
         "pixel/NGPC/case.txt": "1ce412a4ad69a144d04bd079f106a782d7479d3be5c9a56d36d357e7feb32341",
-        "pixel/NGPC/scene.json": "de7e3e67871fe1931093c724b064b0fdc10d821d554be23d411d657d1b49cea9",
-        "pixel/NGPC/poses/black.txt": "a5a1c7baf198208bbe1fbf6ac5a4a516f7250f9595a2eb6e9d2ee3c91bd89ea5",
-        "pixel/NGPC/poses/blank.txt": "8d49c9cd696d18772028c3da5babcf61b10a53a5211466f3e3087c4c4f6a9245",
-        "pixel/NGPC/poses/color.txt": "5774f86679396d38e51de2ee5d3f3bd8ebfb2af233abe389b37f4f68ff02733e",
-        "pixel/NGPC/poses/full.txt": "7345589e952582bf6c119c934555b62835d14986d0b117a591573c0a0e491824",
-        "pixel/NGPC/poses/n1.txt": "d705352993ca5eef8800917b764c7a656e7bf0e309417e202244691183388e80",
-        "pixel/NGPC/poses/n2.txt": "4812b69fbd749e80edf58a3c2b6834186403141e0d171653b623dcd4130ec771",
-        "pixel/NGPC/poses/n3.txt": "c7103a8f22765af82f5b8c3e167e22c6cf46686cc3762a24ac311ede6f5a62cd",
-        "pixel/NGPC/poses/n4.txt": "82c025e4e63f48b89ae51d561baa2dc5526a549f231fff3793c28002eb66a38d",
-        "pixel/NGPC/poses/n5.txt": "ccfe6cbd20c505bf18fa9f8a2328f1d2b84275ca2bf92aa29cbc72c28de3149d",
-        "pixel/NGPC/poses/n6.txt": "f33890af424e5829e0e6c17ce55b3ecf2d82983e1e01c8360e05d7a2c16edfd7",
-        "pixel/NGPC/poses/white.txt": "0622db3c794bba50d4e6c8e7ed103db92fbb9eacedeb2c9c2516a88b6b0508c0"
+        "pixel/NGPC/scene.json": "d01e21ab5fd0269e40851a5e0ea24fd6faf8c4420724934eda2b92f4adbf4c64",
+        "pixel/NGPC/poses/black.txt": "48f6b7a9c3d305bc574415d20a2dd5f9c00d31ee8f75df4a4fc99a64578a51bc",
+        "pixel/NGPC/poses/blank.txt": "bb3460c537ba0b4c42cea56d8d9b2147dd5cda171cb8b0cae703a8909cb5ee78",
+        "pixel/NGPC/poses/color.txt": "3119bca838803892337c0fd478741e7aad3e85fd462b152cb507e4d4f7672361",
+        "pixel/NGPC/poses/full.txt": "6dd1de1a6bb0916ab148fabb9e06ce526b975e98c0e909ce26eb13c47017c807",
+        "pixel/NGPC/poses/full+a.txt": "0dbb613c04bf897bf97e27b9dece49eb64c8a4ea1eb57754adf230d1419d584f",
+        "pixel/NGPC/poses/n1.txt": "d20c87ef2f9187123edd883b51f7df5f95b9d459db677cb6311bbe5918bc170d",
+        "pixel/NGPC/poses/n2.txt": "912166249f7a79b8f91ee9c97a3a11df09e22ab681774ee99ad58689a990fa64",
+        "pixel/NGPC/poses/n3.txt": "ed384f5280eb024a5533db597f9e7ef4eca2993b8df013731accd13745ebc415",
+        "pixel/NGPC/poses/n4.txt": "36ec9a4fdd2606974841a903a7f0bcffb1b5814739ed4934352bcf60b64b203a",
+        "pixel/NGPC/poses/n5.txt": "a4ea34b62a1eadf36ce02eff6ede42aab0d29b5606b23dcba5833552405713a9",
+        "pixel/NGPC/poses/n6.txt": "085764bf8b5f351beb9e66583634ce7cbe9ea7e20f95e530824b364311f4e5ac",
+        "pixel/NGPC/poses/white.txt": "efa6179d24ebb152911a4a33cb51029f76525f6dd0494f530a07035a053acaa6"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "NGPC.png",
       "still": "NGPC-still.png",
-      "atlas_sha256": "a59536f566afea95f93659e20b202d49204c3e2a2e09b9b645ad2e8e0f99af22",
+      "atlas_sha256": "10b46d6a47ef12340c97d58e046855b58ea98b0c66153ea9f0ab3ce71fa452ed",
       "still_sha256": "b02a908f42ea5d2cdbabda067f7a6d2d906b891402e4648f62326b5ac2eb2e39"
     },
     {
@@ -6036,29 +6178,33 @@
       "name": "Pokemon Mini",
       "description": "The name shows row by row in the panel's one ink, then the mini mark under it",
       "cell": 256,
-      "cols": 5,
+      "cols": 7,
       "rows": 1,
-      "unique": 5,
+      "unique": 7,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": 5,
+      "expected_poses": 7,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
         101,
         94,
         55,
-        32
+        110
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 500
+          "ms": 300
         },
         {
           "tile": 1,
-          "ms": 120
+          "ms": 150
+        },
+        {
+          "tile": 0,
+          "ms": 50
         },
         {
           "tile": 2,
@@ -6066,15 +6212,27 @@
         },
         {
           "tile": 3,
+          "ms": 120
+        },
+        {
+          "tile": 4,
           "ms": 300
         },
         {
-          "tile": 4,
+          "tile": 5,
           "ms": 2000
         },
         {
-          "tile": 4,
-          "ms": 1760
+          "tile": 5,
+          "ms": 1500
+        },
+        {
+          "tile": 6,
+          "ms": 150
+        },
+        {
+          "tile": 5,
+          "ms": 110
         },
         {
           "tile": 0,
@@ -6082,13 +6240,15 @@
         }
       ],
       "still_time_ms": 1040,
-      "decoded_atlas_bytes": 1310720,
+      "decoded_atlas_bytes": 1835008,
       "inputs": [
         "pixel/PKMINI/palette.txt",
         "pixel/PKMINI/case.txt",
         "pixel/PKMINI/scene.json",
         "pixel/PKMINI/poses/blank.txt",
+        "pixel/PKMINI/poses/blank+power.txt",
         "pixel/PKMINI/poses/full.txt",
+        "pixel/PKMINI/poses/full+power.txt",
         "pixel/PKMINI/poses/r1.txt",
         "pixel/PKMINI/poses/r2.txt",
         "pixel/PKMINI/poses/word.txt"
@@ -6099,19 +6259,21 @@
       "input_sha256": {
         "pixel/PKMINI/palette.txt": "f2175dc7f7b3941fbd721da5a3f390898f2e4f305186aa4011ecf7fff8d8b5c6",
         "pixel/PKMINI/case.txt": "e2ad538eefdac9fbdd98b1c1899db604d43e08cef85f2c6a4e95757349c90273",
-        "pixel/PKMINI/scene.json": "c3d3e94b91931921cb5008270854725511b1b3d9e56ba9b67bb0486528bf022b",
-        "pixel/PKMINI/poses/blank.txt": "93670fa693ab1bb21aed76fd11255cbcf791ebb00a2f81451a3fad6f53da1866",
-        "pixel/PKMINI/poses/full.txt": "e89c6ffef01cdb79a542fdaefa363150abda62da881ae7c4e3220408afc5e3cc",
-        "pixel/PKMINI/poses/r1.txt": "6da38c56c58cf6b08135525b8acc2cc84a8fa54989e909e89c2f4bff04f7d7c4",
-        "pixel/PKMINI/poses/r2.txt": "0d005b6939e1d57fc198c2e94e3f843fd6c8e8d4fd36774dfc65afa8953cd62f",
-        "pixel/PKMINI/poses/word.txt": "d1ccd2b1ecc6c0a1694d2f4d07ec7d772e25bccd4c1985ca28844575f0155d07"
+        "pixel/PKMINI/scene.json": "29ff8c6fab1ed26870be2aea24829423082a0d2ab8562d5707c66d1843b5e51d",
+        "pixel/PKMINI/poses/blank.txt": "01382d937be15a3b334d2ab287736614cd5f242fec5ab0cb2b536cca3958ab3b",
+        "pixel/PKMINI/poses/blank+power.txt": "5e3e58a724c2e8aa0ce6cb604792a94b4ae8e23c740bf9bb64728b7fe2416fc7",
+        "pixel/PKMINI/poses/full.txt": "ca685ab934762aa32e8dcedaf6a345a0e22a01eeb51023e3e4885286a035029d",
+        "pixel/PKMINI/poses/full+power.txt": "114e53b5cd82e290bfcc33aecd1faa0137998f7e364f171125331c4602a1369f",
+        "pixel/PKMINI/poses/r1.txt": "0d93f66055a68180354fe6c90eaf6641e5bc9425bc0a77a785b45066fa3ce7bb",
+        "pixel/PKMINI/poses/r2.txt": "c3a0da99dd76b0e6db841ad79b013ac7b1f67ad92abcdc4849fec749024c9bd3",
+        "pixel/PKMINI/poses/word.txt": "84d691bf03f10372a907c32c12bf9490bb5f83f8c84024df328374663429ecd5"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "PKMINI.png",
       "still": "PKMINI-still.png",
-      "atlas_sha256": "b9644327bcdb436989b6d3e2dd458f67fefdb7875acc2114b69864d573f57751",
+      "atlas_sha256": "2251db3e335b10f2a678357035de6a2215c980cb31b06ddc6f71b39ef6bbbfab",
       "still_sha256": "ef460189ef1fe784686e3c5920e6acb80c2f538dc2688625f18021bb35968350"
     },
     {
@@ -6444,20 +6606,20 @@
       "name": "PlayStation Portable",
       "description": "The screen lights white with the maker's name; then the blue menu with its wave, which moves in three clear steps",
       "cell": 256,
-      "cols": 6,
+      "cols": 7,
       "rows": 1,
-      "unique": 6,
+      "unique": 7,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": 6,
+      "expected_poses": 7,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
         68,
         95,
-        121,
-        62
+        157,
+        63
       ],
       "frames": [
         {
@@ -6510,11 +6672,19 @@
         },
         {
           "tile": 3,
-          "ms": 400
+          "ms": 200
+        },
+        {
+          "tile": 6,
+          "ms": 150
+        },
+        {
+          "tile": 3,
+          "ms": 50
         }
       ],
       "still_time_ms": 2000,
-      "decoded_atlas_bytes": 1572864,
+      "decoded_atlas_bytes": 1835008,
       "inputs": [
         "pixel/PSP/palette.txt",
         "pixel/PSP/case.txt",
@@ -6522,6 +6692,7 @@
         "pixel/PSP/poses/off.txt",
         "pixel/PSP/poses/sony.txt",
         "pixel/PSP/poses/wave1.txt",
+        "pixel/PSP/poses/wave1+cross.txt",
         "pixel/PSP/poses/wave2.txt",
         "pixel/PSP/poses/wave3.txt",
         "pixel/PSP/poses/white.txt"
@@ -6530,22 +6701,23 @@
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/PSP/palette.txt": "c29d7f741a94dbc104f8f787cf6f046a840abf9f011b7e9aea33f8584e300b7e",
+        "pixel/PSP/palette.txt": "99caeec00ef0019345c2dd181b6ed64c4f3752ee1d00a4e5a4ed1721f62f8e24",
         "pixel/PSP/case.txt": "688b98489a8ba88cdb7f6af21b74400ec0f63119ad613a704fca2c5f6ea446bc",
-        "pixel/PSP/scene.json": "e52bf64d05a226cfeba394b89faec6c25796cc68a4251f96089e33bcf49df7ed",
-        "pixel/PSP/poses/off.txt": "a328f898c7b62163338e9520ea32ddaf9a0d33cc2c391533ae4fe83d0ea567ff",
-        "pixel/PSP/poses/sony.txt": "3eee926de6db7c7ab93b3a90ac5ddad214733cba5d80d369ab491dbe25e62a48",
-        "pixel/PSP/poses/wave1.txt": "6b3edf74bbeda56fa410d34c38fe5d599d03f8e47d730a72b930001445aee8ad",
-        "pixel/PSP/poses/wave2.txt": "c401ffa821de3c5ce13de7e3961d6dc29c3ee2c7f410fec204bde02b607c36eb",
-        "pixel/PSP/poses/wave3.txt": "a83a4e61300e42592a5c3e0b24d1e296ce28aa4a7e1202a1829e8f06809cfced",
-        "pixel/PSP/poses/white.txt": "f352a7fd4999a215dd3f8aa6033c89c123143a4833f62bc9df6a23bb6fe10c5f"
+        "pixel/PSP/scene.json": "bd111ad12c55e2131e3df398334cbf0d74edec72309d8603ea1097f9a771cccb",
+        "pixel/PSP/poses/off.txt": "2ea635f0d5cb3e2c658a20d55865deb578906103581281e1f026fff4b6e0c082",
+        "pixel/PSP/poses/sony.txt": "1ee1067f5ba204fa5338d04b1bd965084a0721418b225f17a72380ba05dbd3c4",
+        "pixel/PSP/poses/wave1.txt": "8892be7bb9683aba7f438b0e72ab62951c6ee6562cb0742c730318be4ea39987",
+        "pixel/PSP/poses/wave1+cross.txt": "90503b4c552799e2058e78d540ba0ebe75c5809d0b24747148ff842a6bc316b3",
+        "pixel/PSP/poses/wave2.txt": "121965af9bc55e524f7b7a0b6162fd551120535138a0c5e6484d94d922bbf003",
+        "pixel/PSP/poses/wave3.txt": "84eac6aa1352a178a0c5fb57907c9890d3bd9b3b7b28672d9a1db63593f99718",
+        "pixel/PSP/poses/white.txt": "e770354b80f5d8d1c2d313a1303051a13b6d679cf4103d9253af4954b22215f5"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "PSP.png",
       "still": "PSP-still.png",
-      "atlas_sha256": "48fc7a520a22bc522d0f184682657d8a1496bb439711d47720d4a16e67a5d194",
+      "atlas_sha256": "67baf989222653cae5df6ac66ccc2ae81518dbdca3343e72c8ac3d3b286ff80a",
       "still_sha256": "1f7559abdc9546c4440fe728f88347ee7076a1109e22321a052d2eb8fe608fc7"
     },
     {
@@ -8218,19 +8390,19 @@
       "description": "The beam draws the border and the name; then the built-in game: mines drift, the ship fires",
       "cell": 256,
       "cols": 8,
-      "rows": 1,
-      "unique": 8,
+      "rows": 2,
+      "unique": 10,
       "duration_ms": 10240,
       "kind": "system",
       "static": false,
-      "expected_poses": 8,
+      "expected_poses": 10,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
         94,
         65,
-        67,
-        84
+        74,
+        164
       ],
       "frames": [
         {
@@ -8247,43 +8419,67 @@
         },
         {
           "tile": 3,
-          "ms": 1800
+          "ms": 1600
         },
         {
           "tile": 4,
-          "ms": 700
+          "ms": 150
+        },
+        {
+          "tile": 3,
+          "ms": 50
         },
         {
           "tile": 5,
-          "ms": 700
+          "ms": 520
         },
         {
           "tile": 6,
-          "ms": 700
+          "ms": 140
+        },
+        {
+          "tile": 5,
+          "ms": 40
         },
         {
           "tile": 7,
           "ms": 700
         },
         {
-          "tile": 4,
+          "tile": 8,
+          "ms": 700
+        },
+        {
+          "tile": 9,
           "ms": 700
         },
         {
           "tile": 5,
-          "ms": 700
+          "ms": 520
         },
         {
           "tile": 6,
-          "ms": 700
+          "ms": 140
+        },
+        {
+          "tile": 5,
+          "ms": 40
         },
         {
           "tile": 7,
+          "ms": 700
+        },
+        {
+          "tile": 8,
+          "ms": 700
+        },
+        {
+          "tile": 9,
           "ms": 700
         }
       ],
       "still_time_ms": 1040,
-      "decoded_atlas_bytes": 2097152,
+      "decoded_atlas_bytes": 4194304,
       "inputs": [
         "pixel/VECTREX/palette.txt",
         "pixel/VECTREX/case.txt",
@@ -8291,11 +8487,13 @@
         "pixel/VECTREX/poses/blank.txt",
         "pixel/VECTREX/poses/border.txt",
         "pixel/VECTREX/poses/g1.txt",
+        "pixel/VECTREX/poses/g1+b4.txt",
         "pixel/VECTREX/poses/g2.txt",
         "pixel/VECTREX/poses/g3.txt",
         "pixel/VECTREX/poses/g4.txt",
         "pixel/VECTREX/poses/title.txt",
-        "pixel/VECTREX/poses/title2.txt"
+        "pixel/VECTREX/poses/title2.txt",
+        "pixel/VECTREX/poses/title2+b4.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
@@ -8303,22 +8501,24 @@
       "input_sha256": {
         "pixel/VECTREX/palette.txt": "f0089ce53b4b3eafaf9c703fe7ffde5c66c4838ef5c22dbd5746fc2fae0862d9",
         "pixel/VECTREX/case.txt": "d755b10e17f64103f9ff0143ac79ffe9d2ca8f366572b38c55984daf694d3d54",
-        "pixel/VECTREX/scene.json": "58d7fee7be4a7aa85176e0249d438224fe73e8a7ae803eebe49a0bd3e4167f9d",
-        "pixel/VECTREX/poses/blank.txt": "eb397cf1c06d917d252ab3b8370d3d520e14ce84410c3483799f472845f7a3bb",
-        "pixel/VECTREX/poses/border.txt": "819c3577d15f590d9fc0708f5b56456e1d1d0ca3dee914c8ed2ed5485bfc9792",
-        "pixel/VECTREX/poses/g1.txt": "beb84c681f98281a956921aed943c5c9b0a1f27c13eb869706f9d06621605038",
-        "pixel/VECTREX/poses/g2.txt": "28049fbf4d4bd0f5fc595e0c3b5ba32bef4cca423fd4ca331c2e0a127da9529d",
-        "pixel/VECTREX/poses/g3.txt": "3f03c522905da88ef66821717b8e66a9a06868edcc70cf3ec55ee9d8a8aa9758",
-        "pixel/VECTREX/poses/g4.txt": "c5aa6464bdc9b738a7292b5c5533944d78fb4b2fb9fe54123dd2908fb6683df0",
-        "pixel/VECTREX/poses/title.txt": "8a09b7d7d9ca0f6a9d98de7f73844d811c50fb05ab3cc19b33d029b425ff1f1d",
-        "pixel/VECTREX/poses/title2.txt": "5b5b4162e62c948ab19656cfe5fa644126854a1c72adab278667ea6a6bdf01a7"
+        "pixel/VECTREX/scene.json": "99e0d4e9a06a4ce8b7ceee63e35acad5df6adb32975178d88580a51744d970d0",
+        "pixel/VECTREX/poses/blank.txt": "51eb32715216e20eaa92727ba5a89b1dcf1d9591a4ee2abb321d840d54801e63",
+        "pixel/VECTREX/poses/border.txt": "f026bb7a204d5359e20a9193a6849ef1a6434e0fdc927130baa613f20f5e786e",
+        "pixel/VECTREX/poses/g1.txt": "724fefb08fd2bcd59c74dcdb42af3cb118fd5d203a51255f0d59d544f8096302",
+        "pixel/VECTREX/poses/g1+b4.txt": "8616743c2f6122a1914eaeea40d7d1a17b92fb03652edba2088f57f2d9d3e1c1",
+        "pixel/VECTREX/poses/g2.txt": "1e0e499a65b962f30149b9c2f0ec0954520fa54cb5f416c38fb0385d26a407c1",
+        "pixel/VECTREX/poses/g3.txt": "b3dbc287d16fd34beec4ee13d5d54d31c3ea99cc5642ac1c1c716dbe59cbe0d1",
+        "pixel/VECTREX/poses/g4.txt": "f9842596893d4ed2134a7ebeb7b993ce277402d89a61612a36e96dcbd7704f86",
+        "pixel/VECTREX/poses/title.txt": "974167c56bfe961d81f82ff21965fecd292b5f4e66ff2c710d78128a3b6e975c",
+        "pixel/VECTREX/poses/title2.txt": "2d4b3be36b51aec7c1ba7fe81f00375c233927df11f5d6d1ed1ded617de2e1fc",
+        "pixel/VECTREX/poses/title2+b4.txt": "3362d84e048c6c3baf74721030b203f1cc510cd3ce96964e07315a10397453bd"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "VECTREX.png",
       "still": "VECTREX-still.png",
-      "atlas_sha256": "c6428a0f5fb2c1adca937a056a15743cd5c4771e664878f4e4d13fdb65c32506",
+      "atlas_sha256": "2f6598000ccff6f68fa4e2e82fa81e3e797e8bb958870d9f04672bc88c17ff81",
       "still_sha256": "651d6e8a98f30e9101f74f544d9d818d2e0a45fda0924b59cefcd3e6a2889def"
     },
     {
@@ -8375,20 +8575,20 @@
       "name": "WonderSwan",
       "description": "The maker's mark comes up in three clear steps, holds, and goes",
       "cell": 256,
-      "cols": 4,
+      "cols": 5,
       "rows": 1,
-      "unique": 4,
+      "unique": 5,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": 4,
+      "expected_poses": 5,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
         104,
         113,
         61,
-        28
+        63
       ],
       "frames": [
         {
@@ -8409,7 +8609,15 @@
         },
         {
           "tile": 3,
-          "ms": 1900
+          "ms": 1700
+        },
+        {
+          "tile": 4,
+          "ms": 150
+        },
+        {
+          "tile": 3,
+          "ms": 50
         },
         {
           "tile": 2,
@@ -8425,7 +8633,7 @@
         }
       ],
       "still_time_ms": 900,
-      "decoded_atlas_bytes": 1048576,
+      "decoded_atlas_bytes": 1310720,
       "inputs": [
         "pixel/WS/palette.txt",
         "pixel/WS/case.txt",
@@ -8433,7 +8641,8 @@
         "pixel/WS/poses/blank.txt",
         "pixel/WS/poses/f1.txt",
         "pixel/WS/poses/f2.txt",
-        "pixel/WS/poses/mark.txt"
+        "pixel/WS/poses/mark.txt",
+        "pixel/WS/poses/mark+start.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
@@ -8441,18 +8650,19 @@
       "input_sha256": {
         "pixel/WS/palette.txt": "bfd7cc4a5580fae0313c17b10f3878360a87a0402824329fc1a22fb57d79f68c",
         "pixel/WS/case.txt": "6acf5755543326dfa32ba7dd2ef40328bf5fa8a4384c28dd65150d57cbc08b1d",
-        "pixel/WS/scene.json": "4f2a7fb2ebee1a3e9c5db19a88397d50cc8d24c00c5bab79f51f21fd59af3603",
-        "pixel/WS/poses/blank.txt": "444b10abe806d32cf37226dd32dbd0cb60ea30e60da5511ccf998af946d20199",
-        "pixel/WS/poses/f1.txt": "79cc9013ff95a36e52660c246c7dab7cd57a0683d1c1d92186b5f729272d91d9",
-        "pixel/WS/poses/f2.txt": "5edffc2bb08b1009f36b4892c2ffad3c8c44025bfd4236ff5f642ce6319b0afc",
-        "pixel/WS/poses/mark.txt": "c5e8e8367eb97dbee17468238f3b6d81ed7b98476b3cbe79f4ec0f8117c27c74"
+        "pixel/WS/scene.json": "a000278bb2c3c08e20e2a668d30941266f7e4499d9731c02820dcd8f16c257dd",
+        "pixel/WS/poses/blank.txt": "490fc2215dcb57bfd72c27dedff017b16bad4d1d85bce878ab512b152d5d2638",
+        "pixel/WS/poses/f1.txt": "4f1cf82e5849506e5cacf0fc5598a11d4391544afb58960be2b82eead90f5d9a",
+        "pixel/WS/poses/f2.txt": "ff6e08ef1f1f631ece0e1a537e4eb686d0d435bac131cc7f9694a5ba7b470e19",
+        "pixel/WS/poses/mark.txt": "644e9fe17afb9b76c3eec6448fb9b46303a6044874f265e630ecc7d22f85a8bd",
+        "pixel/WS/poses/mark+start.txt": "0a0511ded4d41d7ce97d0d4f1b9b6c9b5cf5c6c36d18dea5b12e1fc06442ebb4"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "WS.png",
       "still": "WS-still.png",
-      "atlas_sha256": "3a2c01976c98e4e4eb1ca3ec2f59edb9a7f56276974ff5c29321d307cfe152b9",
+      "atlas_sha256": "50d0814d828a67f6fabdb35aa50f3e83daff0debad99541929d445293b09341e",
       "still_sha256": "82abb1a2ca1a30c0ab0c5aac2458901467386d386419c33ccf4f35bf750ab18c"
     },
     {
@@ -8460,29 +8670,33 @@
       "name": "WonderSwan Color",
       "description": "The maker's mark comes up in three clear steps, holds, and goes",
       "cell": 256,
-      "cols": 4,
+      "cols": 6,
       "rows": 1,
-      "unique": 4,
+      "unique": 6,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": 4,
+      "expected_poses": 6,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
         101,
         109,
-        66,
-        32
+        70,
+        68
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 600
+          "ms": 340
         },
         {
           "tile": 1,
-          "ms": 150
+          "ms": 160
+        },
+        {
+          "tile": 0,
+          "ms": 100
         },
         {
           "tile": 2,
@@ -8490,18 +8704,30 @@
         },
         {
           "tile": 3,
+          "ms": 150
+        },
+        {
+          "tile": 4,
           "ms": 2000
         },
         {
-          "tile": 3,
-          "ms": 1900
+          "tile": 4,
+          "ms": 1700
         },
         {
-          "tile": 2,
+          "tile": 5,
           "ms": 150
         },
         {
-          "tile": 1,
+          "tile": 4,
+          "ms": 50
+        },
+        {
+          "tile": 3,
+          "ms": 150
+        },
+        {
+          "tile": 2,
           "ms": 150
         },
         {
@@ -8510,15 +8736,17 @@
         }
       ],
       "still_time_ms": 900,
-      "decoded_atlas_bytes": 1048576,
+      "decoded_atlas_bytes": 1572864,
       "inputs": [
         "pixel/WSC/palette.txt",
         "pixel/WSC/case.txt",
         "pixel/WSC/scene.json",
         "pixel/WSC/poses/blank.txt",
+        "pixel/WSC/poses/blank+power.txt",
         "pixel/WSC/poses/f1.txt",
         "pixel/WSC/poses/f2.txt",
-        "pixel/WSC/poses/mark.txt"
+        "pixel/WSC/poses/mark.txt",
+        "pixel/WSC/poses/mark+start.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
@@ -8526,21 +8754,23 @@
       "input_sha256": {
         "pixel/WSC/palette.txt": "5c9dcb5706774cff19d1d13aeb9df9535be3267d03eb2b10655b5bcbf2ef1686",
         "pixel/WSC/case.txt": "dbdfc56b5e28913ff34d1bfb35163dd336485d9edbfd109a233b607a36f82f4e",
-        "pixel/WSC/scene.json": "f3d52694a0708df41b94366f6f78ddc99c4655bb4c5ef3b078eebdfb23ff14a9",
-        "pixel/WSC/poses/blank.txt": "118ff2ddc24cb4e4e8558ea6f1a4583fb3750bf531bbac300a2f5fe24aa2ae0c",
-        "pixel/WSC/poses/f1.txt": "a7456c54eaabad7ee7acbe2a68a8bc05f13b763b1594f0e19e0406865780ff0a",
-        "pixel/WSC/poses/f2.txt": "ffaec6d94bc62e22623fddc25387596d8141514a89e8a5c4a575f34f5c5eda30",
-        "pixel/WSC/poses/mark.txt": "3d97ca65b1930dc04a6a7de2c51850f136bff449aadfabaa98914b339d4e232a"
+        "pixel/WSC/scene.json": "eaed5d421d9f921403a47c4fdf0a8ff60d9ccf2fa08be22ad03e7e450b98f329",
+        "pixel/WSC/poses/blank.txt": "b2fb052241df2356e4d74726b45d4377126c3a7f7aebab80bb3edd70bc0b7d17",
+        "pixel/WSC/poses/blank+power.txt": "4f3da36f86837384329f97ef45b99ff6a20c2dcadd6f070deca60e9e50135d3b",
+        "pixel/WSC/poses/f1.txt": "e99698303801803050e9d6fc65d0457014c440dbb60056f1524bf911db7fc0ee",
+        "pixel/WSC/poses/f2.txt": "0467efccb682c9b8ccbdfe226970da29f5b37b701da5765ca38f90e888155834",
+        "pixel/WSC/poses/mark.txt": "5fc92795cb04778d5a1109458286622d0ef27eebced29f10ad109b9759318a82",
+        "pixel/WSC/poses/mark+start.txt": "39a5f867f478b8fca845aa90cbd68eeeacce2ac37e12b6dfa11118b30de97a9e"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "WSC.png",
       "still": "WSC-still.png",
-      "atlas_sha256": "2299944fee5a7a21ede1c3d4c8e33fb4b419dd795bf78dc161b734864611bdd6",
+      "atlas_sha256": "16aba3c488f10cb55958575be8a7c443d02c178b5ff5fff9e47049174dc79114",
       "still_sha256": "5fa9dcaadc3dfcd99e426a84944c8a3df91ca8b20031faca05c6db1babb2eddd"
     }
   ],
-  "total_png_bytes": 3167638,
+  "total_png_bytes": 3204912,
   "largest_decoded_atlas_bytes": 12582912
 }

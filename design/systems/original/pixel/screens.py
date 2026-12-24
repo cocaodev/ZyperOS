@@ -8,7 +8,8 @@ screens.py --fine KEY...   once, for a design on the 128 grid: the case is taken
                            in screen/NAME.txt, placed where the drawing has that part
 
 screen/NAME.txt is a pose's own layer on the whole grid: a letter where the pose differs from the case,
-`.` where the case shows. It is the pose's source from then on; change a cell there."""
+`.` where the case shows. It is the pose's source from then on; change a cell there.
+screen/loop.json is the screen's loop; play.txt puts the keys and the power light on it (see play)."""
 import bisect, json, os, shutil, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(here, 'tools'))
 import px, acts, clean, polish
@@ -92,13 +93,61 @@ def rim(d, case, full):
                     if g[y][x] != case[y][x]: g[Y][X] = g[y][x]
             grp |= set(add)
 
+def play(d, sc, case, full):
+    """KEY/play.txt: the keys and the power light of a handheld, on its screen's own loop (screen/loop.json). Lines:
+      lamp x0 y0 x1 y1 POSE...        the power light (the colored cells in the box): dark in the poses named, as drawn in the others
+      cap NAME x0 y0 x1 y1 [wide=1]   a key that goes down (second.py says how the line reads)
+      tip NAME x0 y0 x1 y1            with the cap NAME: the far arm of the cross, which comes up
+      at POSE N MS NAME MS NAME MS .. in the Nth frame of POSE in the loop, MS after its start: the keys in order, each for its
+                                      time (rest: no key; A+B: two keys). The frame keeps its length.
+    -> the frames"""
+    lp = os.path.join(d, 'screen', 'loop.json')
+    if not os.path.exists(lp): json.dump(sc['frames'], open(lp, 'w'))
+    base = json.load(open(lp)); path = os.path.join(d, 'play.txt')
+    if not os.path.exists(path): return base
+    P = acts.Pal(d); moves = {}; at = {}; lum = lambda L: sum(P.pal[L][:3]) / 3.0
+    for line in open(path):
+        t = line.split('#')[0].split()
+        if not t: continue
+        if t[0] == 'lamp':
+            x0, y0, x1, y1 = (int(v) for v in t[1:5])
+            cells = [(x, y) for y in range(y0, y1) for x in range(x0, x1) if case[y][x] != '.' and max(P.pal[case[y][x]]) - min(P.pal[case[y][x]]) >= 28]
+            assert cells, 'play.txt: no colored cell in the lamp box'
+            for n in t[5:]:
+                for (x, y) in cells: full[n][y][x] = P.darker(case[y][x], 0.42)
+        elif t[0] == 'cap':
+            nums = [int(v) for v in t[2:6]]; kw = {k: int(v) for k, v in (w.split('=') for w in t[6:])}; moves[t[1]] = [P.cap(case, tuple(nums), **kw)]
+        elif t[0] == 'tip': moves[t[1]] = moves[t[1]] + [P.lift(case, tuple(int(v) for v in t[2:6]), **{k: int(v) for k, v in (w.split('=') for w in t[6:])})]
+        elif t[0] == 'at': at[(t[1], int(t[2]))] = (int(t[3]), [(t[i], int(t[i + 1])) for i in range(4, len(t), 2)])
+        else: raise SystemExit('play.txt: ' + line)
+    frames = []; seen = {}
+    for n, ms in base:
+        seen[n] = seen.get(n, 0) + 1; a = at.pop((n, seen[n]), None)
+        if not a: frames.append([n, ms]); continue
+        left = ms - a[0] - sum(m for _, m in a[1]); assert left > 0, ('play.txt: the keys take longer than the frame', n, ms)
+        frames.append([n, a[0]])
+        for k, m in a[1]:
+            name = n if k == 'rest' else n + '+' + k
+            if name not in full:
+                g = [r[:] for r in full[n]]
+                for p in k.split('+'):
+                    for fn in moves[p]: fn(g)
+                full[name] = g
+            frames.append([name, m])
+        frames.append([n, left])
+    assert not at, ('play.txt: no such frame', list(at))
+    return frames
+
 def build(key):
     d = px.D(key); sc = json.load(open(os.path.join(d, 'scene.json'))); draft = px.load(os.path.join(d, 'draft-case.txt'))
+    pp = os.path.join(d, 'palette.txt'); keep = [l for l in open(pp) if not l.rstrip().endswith(('a key that is down', "a key's end that is up"))]
+    open(pp, 'w').write(''.join(keep))                                                                # the keys' shades are made again each time
     case = polish.case(draft, d, key); px.save(os.path.join(d, 'case.txt'), case); full = {}
     for fn in sorted(os.listdir(os.path.join(d, 'screen'))):
+        if not fn.endswith('.txt'): continue
         lay = px.load(os.path.join(d, 'screen', fn)); full[fn[:-4]] = [[(l if l != '.' else c) for l, c in zip(lr, cr)] for lr, cr in zip(lay, case)]
-    rim(d, case, full)
-    os.makedirs(os.path.join(d, 'poses'), exist_ok=True); acts.store(d, sc, case, full, sc['frames'])
+    rim(d, case, full); frames = play(d, sc, case, full); sc['frames'] = [list(f) for f in frames]
+    os.makedirs(os.path.join(d, 'poses'), exist_ok=True); acts.store(d, sc, case, full, frames)
     subprocess.check_call([sys.executable, os.path.join(here, '..', '..', '..', 'tools', 'systemart-pixel.py'), key])
 
 if __name__ == '__main__':

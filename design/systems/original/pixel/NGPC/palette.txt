@@ -41,3 +41,8 @@ z #4db35a  the screen
 O #38a9c7  the screen
 P #4a63d6  the screen
 Q #9b4fc4  the screen
+R #47060c  a key that is down
+S #6a4a4f  a key that is down
+T #681415  a key that is down
+U #2b2e3a  a key that is down
+V #2e3343  a key that is down

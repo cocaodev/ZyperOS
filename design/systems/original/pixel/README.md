@@ -28,8 +28,9 @@ solid or empty, every color one of the palette's, the same budgets.
 | `touch.txt` | the cells set by hand on the case: small print, ports, vents, outlines (`tools/polish.py` says how a line reads) |
 | `part-touch.txt` | the same for the part that moves |
 | `slot.txt` | the empty slot, as a place: its dark inside, its far wall, its lit lip |
-| `play.txt` | the keys of the pad and what the player does with them (`second.py` says how a line reads) |
+| `play.txt` | the keys of the pad and what the player does with them (`second.py` says how a line reads; for a handheld, `screens.py`) |
 | `screen/<name>.txt` | a handheld's pose as its own layer on the whole grid: the screen's cells, `.` where the case shows |
+| `screen/loop.json` | a handheld's screen loop (`[pose, ms]`); `play.txt` puts the keys and the power light on it |
 
 A design that does not move has one frame, no region and no poses: its picture
 is `case.txt`. A design that is not a shelf's names its `kind` in `scene.json`

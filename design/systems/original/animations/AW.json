@@ -141,7 +141,7 @@
     },
     {
       "tile": 0,
-      "ms": 700
+      "ms": 500
     },
     {
       "tile": 19,
@@ -149,7 +149,15 @@
     },
     {
       "tile": 0,
-      "ms": 850
+      "ms": 300
+    },
+    {
+      "tile": 19,
+      "ms": 120
+    },
+    {
+      "tile": 0,
+      "ms": 630
     }
   ],
   "still_time_ms": 0,
@@ -185,7 +193,7 @@
   "input_sha256": {
     "pixel/AW/palette.txt": "302a9cea77cb4a56ad0b75287f1ca4f436d9b3668dd4bdde1e992482667f18d8",
     "pixel/AW/case.txt": "84abf424edf43bd0f196a72513808c36f40ad2d11ffcd43bfea70a67564aeb2c",
-    "pixel/AW/scene.json": "ecda41a2fbc4df00ae04d2428f67c98e35de8afe603bb045b3476681d4c0ab04",
+    "pixel/AW/scene.json": "942042b3e7b033b489cfd0302e419898b735fe82e637da64a12b85340703408b",
     "pixel/AW/poses/deep.txt": "d6ca6f8185ad560a3507cec12a79030efadfcd95a561ad2378585f7f7a726d46",
     "pixel/AW/poses/l1.txt": "1577e5a977390fb968841f4f21c85ef65f61d0806a8b4bb34281ce6c7075b7b6",
     "pixel/AW/poses/l14.txt": "6beb2a2724c68e5612e1cdc3268b3649fa10d74444292171e4deac26d5592336",

@@ -3,19 +3,19 @@
   "name": "Sega Game Gear",
   "description": "The tube flickers and lights, brighter than the lens; a game's first word shows; the light goes off",
   "cell": 256,
-  "cols": 4,
+  "cols": 6,
   "rows": 1,
-  "unique": 4,
+  "unique": 6,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 4,
+  "expected_poses": 6,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
     96,
     102,
-    64,
+    117,
     49
   ],
   "frames": [
@@ -41,11 +41,23 @@
     },
     {
       "tile": 3,
-      "ms": 2000
+      "ms": 1100
+    },
+    {
+      "tile": 4,
+      "ms": 150
     },
     {
       "tile": 3,
-      "ms": 400
+      "ms": 870
+    },
+    {
+      "tile": 5,
+      "ms": 140
+    },
+    {
+      "tile": 3,
+      "ms": 140
     },
     {
       "tile": 2,
@@ -57,7 +69,7 @@
     }
   ],
   "still_time_ms": 1600,
-  "decoded_atlas_bytes": 1048576,
+  "decoded_atlas_bytes": 1572864,
   "inputs": [
     "pixel/GG/palette.txt",
     "pixel/GG/case.txt",
@@ -65,25 +77,29 @@
     "pixel/GG/poses/flick.txt",
     "pixel/GG/poses/glow.txt",
     "pixel/GG/poses/off.txt",
-    "pixel/GG/poses/sega.txt"
+    "pixel/GG/poses/sega.txt",
+    "pixel/GG/poses/sega+one.txt",
+    "pixel/GG/poses/sega+start.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/GG/palette.txt": "82c83e00f370648589572af766e6481143a118b6a5fd5c699d3cfa5b0995d07e",
+    "pixel/GG/palette.txt": "93fe903b2d4aa744abdaa128b4506846c508c67c3dcbac79404c5f03938a9ea0",
     "pixel/GG/case.txt": "94931345e09fdc31325e1835e5068c85eae5ec008369fe3f707ad5134c114f4d",
-    "pixel/GG/scene.json": "ffde02726e4fa9796b97b2310f5063fa11dac817c7fb3c41c1e52097bf7270f1",
-    "pixel/GG/poses/flick.txt": "e1b003f0eb48dab26e4c862e64ada2cda77b53f2ccf83aab831b9d1c421a9c2c",
-    "pixel/GG/poses/glow.txt": "fcf30e5949f9496085d2443058a06710ede08b53d6541b40c6189ea7fcdf4843",
-    "pixel/GG/poses/off.txt": "ab9ec49a4d2dde1a32a12f04be20219f9e8fb06a94337f431616683e2ecb3117",
-    "pixel/GG/poses/sega.txt": "7234a03167a8816410cca9558c3675560141d91bb5a96b67462ebfacbad69bbe"
+    "pixel/GG/scene.json": "e784afd34200026d7261e741c7c961bb17f0a3c04bfeb9c5d569bc5d1639b9eb",
+    "pixel/GG/poses/flick.txt": "3bdddc95d9b9d8511d97a4052c10ce762c8e17234c84642c239828415f66ea54",
+    "pixel/GG/poses/glow.txt": "f849f08b036701321309977bdd987f0785e98cbb6b4979ecfd07dcc1109c4433",
+    "pixel/GG/poses/off.txt": "df1596354c51ec4b7900b45997bd88509aaf666e606570f34b0d6c533d829996",
+    "pixel/GG/poses/sega.txt": "6a73af02bc506ad7bdf26e5c72a669bf0ae3e85672e295a94d0df4862d931b93",
+    "pixel/GG/poses/sega+one.txt": "a7bc7e492d3f86344ae3c1bcf78444f80807594e6bca88c4310cc1ae7dfde73a",
+    "pixel/GG/poses/sega+start.txt": "f88c57c679d0bbabafab5b1c936c2af3551bf5b73efb9cda8397aee21cd262e6"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "GG.png",
   "still": "GG-still.png",
-  "atlas_sha256": "da7cb2f982e9774af6ad75b7f31556a0b78485471e810ae7ce01b2576d859c64",
+  "atlas_sha256": "43b049b755f548414cbb5a0ee6477f27a6c689f76fa7591be2946b33ca365dfe",
   "still_sha256": "c2a0df514d434e95a1c6203c1bf4fbc75c11aa9a43b994f0cdbae72a798cb7d4"
 }

@@ -33,3 +33,5 @@ L #ec7d98
 M #651126
 N #ac2c41
 u #2a3028  the screen
+O #9f283b  a key that is down
+P #cd778a  a key that is down

@@ -32,3 +32,5 @@ v #8a8f9c  the screen
 w #e9b72c  the screen
 x #30343f  the screen
 y #b9bec8  the screen
+J #446016  a key that is down
+K #314c0d  a key that is down

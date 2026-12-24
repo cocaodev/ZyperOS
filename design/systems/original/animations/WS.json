@@ -3,20 +3,20 @@
   "name": "WonderSwan",
   "description": "The maker's mark comes up in three clear steps, holds, and goes",
   "cell": 256,
-  "cols": 4,
+  "cols": 5,
   "rows": 1,
-  "unique": 4,
+  "unique": 5,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 4,
+  "expected_poses": 5,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
     104,
     113,
     61,
-    28
+    63
   ],
   "frames": [
     {
@@ -37,7 +37,15 @@
     },
     {
       "tile": 3,
-      "ms": 1900
+      "ms": 1700
+    },
+    {
+      "tile": 4,
+      "ms": 150
+    },
+    {
+      "tile": 3,
+      "ms": 50
     },
     {
       "tile": 2,
@@ -53,7 +61,7 @@
     }
   ],
   "still_time_ms": 900,
-  "decoded_atlas_bytes": 1048576,
+  "decoded_atlas_bytes": 1310720,
   "inputs": [
     "pixel/WS/palette.txt",
     "pixel/WS/case.txt",
@@ -61,7 +69,8 @@
     "pixel/WS/poses/blank.txt",
     "pixel/WS/poses/f1.txt",
     "pixel/WS/poses/f2.txt",
-    "pixel/WS/poses/mark.txt"
+    "pixel/WS/poses/mark.txt",
+    "pixel/WS/poses/mark+start.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
@@ -69,17 +78,18 @@
   "input_sha256": {
     "pixel/WS/palette.txt": "bfd7cc4a5580fae0313c17b10f3878360a87a0402824329fc1a22fb57d79f68c",
     "pixel/WS/case.txt": "6acf5755543326dfa32ba7dd2ef40328bf5fa8a4384c28dd65150d57cbc08b1d",
-    "pixel/WS/scene.json": "4f2a7fb2ebee1a3e9c5db19a88397d50cc8d24c00c5bab79f51f21fd59af3603",
-    "pixel/WS/poses/blank.txt": "444b10abe806d32cf37226dd32dbd0cb60ea30e60da5511ccf998af946d20199",
-    "pixel/WS/poses/f1.txt": "79cc9013ff95a36e52660c246c7dab7cd57a0683d1c1d92186b5f729272d91d9",
-    "pixel/WS/poses/f2.txt": "5edffc2bb08b1009f36b4892c2ffad3c8c44025bfd4236ff5f642ce6319b0afc",
-    "pixel/WS/poses/mark.txt": "c5e8e8367eb97dbee17468238f3b6d81ed7b98476b3cbe79f4ec0f8117c27c74"
+    "pixel/WS/scene.json": "a000278bb2c3c08e20e2a668d30941266f7e4499d9731c02820dcd8f16c257dd",
+    "pixel/WS/poses/blank.txt": "490fc2215dcb57bfd72c27dedff017b16bad4d1d85bce878ab512b152d5d2638",
+    "pixel/WS/poses/f1.txt": "4f1cf82e5849506e5cacf0fc5598a11d4391544afb58960be2b82eead90f5d9a",
+    "pixel/WS/poses/f2.txt": "ff6e08ef1f1f631ece0e1a537e4eb686d0d435bac131cc7f9694a5ba7b470e19",
+    "pixel/WS/poses/mark.txt": "644e9fe17afb9b76c3eec6448fb9b46303a6044874f265e630ecc7d22f85a8bd",
+    "pixel/WS/poses/mark+start.txt": "0a0511ded4d41d7ce97d0d4f1b9b6c9b5cf5c6c36d18dea5b12e1fc06442ebb4"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "WS.png",
   "still": "WS-still.png",
-  "atlas_sha256": "3a2c01976c98e4e4eb1ca3ec2f59edb9a7f56276974ff5c29321d307cfe152b9",
+  "atlas_sha256": "50d0814d828a67f6fabdb35aa50f3e83daff0debad99541929d445293b09341e",
   "still_sha256": "82abb1a2ca1a30c0ab0c5aac2458901467386d386419c33ccf4f35bf750ab18c"
 }

@@ -149,7 +149,7 @@
     },
     {
       "tile": 0,
-      "ms": 700
+      "ms": 500
     },
     {
       "tile": 20,
@@ -157,7 +157,15 @@
     },
     {
       "tile": 0,
-      "ms": 730
+      "ms": 300
+    },
+    {
+      "tile": 20,
+      "ms": 120
+    },
+    {
+      "tile": 0,
+      "ms": 510
     }
   ],
   "still_time_ms": 0,
@@ -194,7 +202,7 @@
   "input_sha256": {
     "pixel/NAOMI/palette.txt": "aaeecb83e4d2a885989875de0ab9a41a0bcf054b6361d999f058b842a6cf81e8",
     "pixel/NAOMI/case.txt": "24196df746bc8b44a46d877fa940881c6add8a5a63098067f665979ae197b208",
-    "pixel/NAOMI/scene.json": "94d430a7641fb1d0366027446d24dc40218d69ef470a512ca5de351cf103b15e",
+    "pixel/NAOMI/scene.json": "8f3ca41b01e57b7ac7c57ea2e935b3e6c5b207c3522c878b0a1deec238d72711",
     "pixel/NAOMI/poses/deep.txt": "940a77e0d3dbdb3b93677a3fa9fe9ef7d48a60191ed424c2a6afdc4712eb4e3c",
     "pixel/NAOMI/poses/l1.txt": "5cd0c4e635f1725f66812db8906ca428236bb56793b872a18376d0482b898bdd",
     "pixel/NAOMI/poses/l12.txt": "d8c9182441c0e9bb9b69bfbeb0c7f12750afc8eaa5dd29da5ab774cd115845ad",

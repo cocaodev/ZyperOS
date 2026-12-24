@@ -3,16 +3,24 @@
  "name": "Game & Watch",
  "description": "Ball: two balls go over the juggler in clear steps, one on the outer way and one on the inner way; the hands go out to meet them",
  "region": [
-  96,
+  39,
   111,
-  71,
-  47
+  176,
+  58
  ],
  "still": "b0",
  "frames": [
   [
    "b0",
-   500
+   60
+  ],
+  [
+   "b0+left",
+   150
+  ],
+  [
+   "b0",
+   290
   ],
   [
    "b1",
@@ -36,7 +44,15 @@
   ],
   [
    "b6",
-   500
+   60
+  ],
+  [
+   "b6+right",
+   150
+  ],
+  [
+   "b6",
+   290
   ],
   [
    "b5",

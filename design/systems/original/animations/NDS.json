@@ -3,65 +3,81 @@
   "name": "Nintendo DS",
   "description": "Both screens light; the name shows on the top screen, the warning on the touch screen, and the touch line blinks",
   "cell": 256,
-  "cols": 5,
+  "cols": 7,
   "rows": 1,
-  "unique": 5,
+  "unique": 7,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 5,
+  "expected_poses": 7,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    85,
+    49,
     47,
-    87,
+    163,
     167
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 500
+      "ms": 300
     },
     {
       "tile": 1,
-      "ms": 150
+      "ms": 160
+    },
+    {
+      "tile": 0,
+      "ms": 40
     },
     {
       "tile": 2,
+      "ms": 150
+    },
+    {
+      "tile": 3,
       "ms": 950
     },
     {
-      "tile": 3,
+      "tile": 4,
       "ms": 900
     },
     {
-      "tile": 4,
+      "tile": 5,
       "ms": 400
     },
     {
-      "tile": 3,
+      "tile": 4,
       "ms": 700
     },
     {
-      "tile": 4,
+      "tile": 5,
       "ms": 400
     },
     {
-      "tile": 3,
+      "tile": 4,
       "ms": 700
     },
     {
-      "tile": 4,
+      "tile": 5,
       "ms": 400
     },
     {
-      "tile": 3,
-      "ms": 900
+      "tile": 4,
+      "ms": 660
+    },
+    {
+      "tile": 6,
+      "ms": 160
+    },
+    {
+      "tile": 4,
+      "ms": 80
     }
   ],
   "still_time_ms": 1600,
-  "decoded_atlas_bytes": 1310720,
+  "decoded_atlas_bytes": 1835008,
   "inputs": [
     "pixel/NDS/palette.txt",
     "pixel/NDS/case.txt",
@@ -69,27 +85,31 @@
     "pixel/NDS/poses/lit.txt",
     "pixel/NDS/poses/logo.txt",
     "pixel/NDS/poses/off.txt",
+    "pixel/NDS/poses/off+power.txt",
     "pixel/NDS/poses/wait.txt",
-    "pixel/NDS/poses/warn.txt"
+    "pixel/NDS/poses/warn.txt",
+    "pixel/NDS/poses/warn+power.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/NDS/palette.txt": "ef07acc87640e50f231e97b833a9467b4017bccf8fced34f42ae80ebbd3b9637",
+    "pixel/NDS/palette.txt": "a968945fb3192f0f47450d6139eec24c4766b09e241e51eac06b798fa757ca1d",
     "pixel/NDS/case.txt": "84330f3eb1d112d4fcd968c02ff9f7193507a7d92ee36c3d80c52c4bbe187fa5",
-    "pixel/NDS/scene.json": "d5c547802843930e4e7180a5f938f64967134d5ae5817bc7558be75c8f63e9b1",
-    "pixel/NDS/poses/lit.txt": "0f7f645fbf13ef656a5e7d855407ff37532b05fa049bdece62b91649e11431d7",
-    "pixel/NDS/poses/logo.txt": "19ed95065d5b53b68da73d26e264f69e4b67d1fbee28dc44b9191e1b6b94bde3",
-    "pixel/NDS/poses/off.txt": "e8667cfc4c5cba6708a10dc93d630c92b04ac6ccbd38a8eccbe61bcae7b8c2ac",
-    "pixel/NDS/poses/wait.txt": "c7d961c242ce56ee799183b3ebf50ca2144fb60640eb21c079e8440102666983",
-    "pixel/NDS/poses/warn.txt": "f0054e865c1606d5f5a8d891a7b7fd59834b2cc84fa3ee1204abb2936a28f154"
+    "pixel/NDS/scene.json": "e0b564729634199aa2e41dd5e16c2cbe40cd24355a3d9af1f3066a6c2444c44d",
+    "pixel/NDS/poses/lit.txt": "ffef295ae8a0a59097f8578efb10c5cf08c97bf327878f579da3777927eb09e4",
+    "pixel/NDS/poses/logo.txt": "3f259c3452e3aef195e134631d0ae88a50e1fa31b64862935bf19f2695142279",
+    "pixel/NDS/poses/off.txt": "96375d7bc6630e599ef0ad4c8187ac6c7e43f2d54a6ae4796c044c7102b807cd",
+    "pixel/NDS/poses/off+power.txt": "dde05506e05092caba95dc40d74cd0f894c28fed63fbfcfa106d2254eea3c708",
+    "pixel/NDS/poses/wait.txt": "a367544ba237172320874760a9ca78c4b6dd2a090d7fec525e62e4375997e5d7",
+    "pixel/NDS/poses/warn.txt": "39fa2066d4349fdc2c3f40d1ecf6ca7ce54b458b364b4c254bcab2e72a2ac756",
+    "pixel/NDS/poses/warn+power.txt": "0b111d4e79abb1cc92401243d547989fe2e2ab37ce5b50d7aad6c9d597523f85"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "NDS.png",
   "still": "NDS-still.png",
-  "atlas_sha256": "7ec6c92ef507e219cea8059d89f42cd0f623b10aedd3f4b87693090371f43473",
+  "atlas_sha256": "afac2d4139c81c182f7c46158356881380b708068d914059eba73234a0a761e3",
   "still_sha256": "c081b814b523f743e041d90bfd4033a2590b90db52f59286a333eefb0e2f31c7"
 }

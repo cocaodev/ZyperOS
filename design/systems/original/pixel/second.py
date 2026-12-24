@@ -30,7 +30,7 @@ def K(P, case, box, g=3, **kw):
 def extra(d, P, case, moves):
     """KEY/play.txt: the console's own keys and what its player does. Lines:
       cap NAME x0 y0 x1 y1 [depth=1] [wide=1] [spread=26] [color=0]   a key that goes down (the key under the middle of the box; wide: all the box)
-      tip NAME x0 y0 x1 y1           with the cap NAME (above this line): the far arm of the cross, which comes up as the near arm goes down
+      tip NAME x0 y0 x1 y1 [edge=1]  with the cap NAME (above this line): the far arm of the cross, which comes up as the near arm goes down
       lean NAME x0 y0 x1 y1 N        a stick that leans N cells at its top (the last row of the box is its foot)
       nudge NAME x0 y0 x1 y1 DX DY   a stick seen from above: its cap moves DX, DY cells inside its ring (the box holds the ring)
       phrase NAME MS NAME MS ...     the play, in order; rest is the still; A+B is two movements at a time. More phrase lines go on.
@@ -42,7 +42,7 @@ def extra(d, P, case, moves):
         if not t: continue
         nums = [int(v) for v in t[2:] if v.lstrip('-').isdigit()]; kw = {k: int(v) for k, v in (w.split('=') for w in t[2:] if '=' in w)}
         if t[0] == 'cap': moves[t[1]] = [P.cap(case, tuple(nums[:4]), **kw)]
-        elif t[0] == 'tip': moves[t[1]] = moves[t[1]] + [P.lift(case, tuple(nums[:4]))]
+        elif t[0] == 'tip': moves[t[1]] = moves[t[1]] + [P.lift(case, tuple(nums[:4]), **kw)]
         elif t[0] == 'lean': moves[t[1]] = [stick(case, tuple(nums[:4]), nums[4])]
         elif t[0] == 'nudge': moves[t[1]] = [acts.nudge(case, P.pal, tuple(nums[:4]), nums[4], nums[5])]
         elif t[0] == 'phrase': phrase += [(t[i], int(t[i + 1])) for i in range(1, len(t), 2)]
@@ -244,7 +244,7 @@ def vb(d, P, case):
             for x in range(69, 73): g[y][x] = case[y][68]
             for i, ch in enumerate(knob): g[y][73 + i] = ch
     power(d, m, sw_on=on)
-ARCADE = [('rest', 260), ('test', 150), ('rest', 420), ('service', 120), ('rest', 140), ('service', 120), ('rest', 700), ('service', 120)]      # the test key, then coins
+ARCADE = [('rest', 260), ('test', 150), ('rest', 420), ('service', 120), ('rest', 140), ('service', 120), ('rest', 500), ('service', 120), ('rest', 300), ('service', 120)]      # the test key, then four coins
 def aw(d, P, case):
     acts.compose(d, post=ARCADE, poses=dict(test=[P.cap(case, (114, 186, 124, 192))], service=[P.cap(case, (124, 188, 133, 194))]))
 def naomi(d, P, case):

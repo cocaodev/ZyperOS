@@ -3,10 +3,10 @@
  "name": "Neo Geo Pocket",
  "description": "NEO GEO comes letter by letter in the panel's one ink, then POCKET and the maker's name",
  "region": [
-  100,
-  113,
-  54,
-  47
+  65,
+  99,
+  136,
+  61
  ],
  "still": "full",
  "frames": [
@@ -44,15 +44,23 @@
   ],
   [
    "full",
-   2000
+   1100
+  ],
+  [
+   "full+a",
+   150
   ],
   [
    "full",
-   2000
+   1650
+  ],
+  [
+   "full+a",
+   140
   ],
   [
    "full",
-   660
+   1620
   ]
  ]
 }

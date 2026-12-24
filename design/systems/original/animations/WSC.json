@@ -3,29 +3,33 @@
   "name": "WonderSwan Color",
   "description": "The maker's mark comes up in three clear steps, holds, and goes",
   "cell": 256,
-  "cols": 4,
+  "cols": 6,
   "rows": 1,
-  "unique": 4,
+  "unique": 6,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 4,
+  "expected_poses": 6,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
     101,
     109,
-    66,
-    32
+    70,
+    68
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 600
+      "ms": 340
     },
     {
       "tile": 1,
-      "ms": 150
+      "ms": 160
+    },
+    {
+      "tile": 0,
+      "ms": 100
     },
     {
       "tile": 2,
@@ -33,18 +37,30 @@
     },
     {
       "tile": 3,
+      "ms": 150
+    },
+    {
+      "tile": 4,
       "ms": 2000
     },
     {
-      "tile": 3,
-      "ms": 1900
+      "tile": 4,
+      "ms": 1700
     },
     {
-      "tile": 2,
+      "tile": 5,
       "ms": 150
     },
     {
-      "tile": 1,
+      "tile": 4,
+      "ms": 50
+    },
+    {
+      "tile": 3,
+      "ms": 150
+    },
+    {
+      "tile": 2,
       "ms": 150
     },
     {
@@ -53,15 +69,17 @@
     }
   ],
   "still_time_ms": 900,
-  "decoded_atlas_bytes": 1048576,
+  "decoded_atlas_bytes": 1572864,
   "inputs": [
     "pixel/WSC/palette.txt",
     "pixel/WSC/case.txt",
     "pixel/WSC/scene.json",
     "pixel/WSC/poses/blank.txt",
+    "pixel/WSC/poses/blank+power.txt",
     "pixel/WSC/poses/f1.txt",
     "pixel/WSC/poses/f2.txt",
-    "pixel/WSC/poses/mark.txt"
+    "pixel/WSC/poses/mark.txt",
+    "pixel/WSC/poses/mark+start.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
@@ -69,17 +87,19 @@
   "input_sha256": {
     "pixel/WSC/palette.txt": "5c9dcb5706774cff19d1d13aeb9df9535be3267d03eb2b10655b5bcbf2ef1686",
     "pixel/WSC/case.txt": "dbdfc56b5e28913ff34d1bfb35163dd336485d9edbfd109a233b607a36f82f4e",
-    "pixel/WSC/scene.json": "f3d52694a0708df41b94366f6f78ddc99c4655bb4c5ef3b078eebdfb23ff14a9",
-    "pixel/WSC/poses/blank.txt": "118ff2ddc24cb4e4e8558ea6f1a4583fb3750bf531bbac300a2f5fe24aa2ae0c",
-    "pixel/WSC/poses/f1.txt": "a7456c54eaabad7ee7acbe2a68a8bc05f13b763b1594f0e19e0406865780ff0a",
-    "pixel/WSC/poses/f2.txt": "ffaec6d94bc62e22623fddc25387596d8141514a89e8a5c4a575f34f5c5eda30",
-    "pixel/WSC/poses/mark.txt": "3d97ca65b1930dc04a6a7de2c51850f136bff449aadfabaa98914b339d4e232a"
+    "pixel/WSC/scene.json": "eaed5d421d9f921403a47c4fdf0a8ff60d9ccf2fa08be22ad03e7e450b98f329",
+    "pixel/WSC/poses/blank.txt": "b2fb052241df2356e4d74726b45d4377126c3a7f7aebab80bb3edd70bc0b7d17",
+    "pixel/WSC/poses/blank+power.txt": "4f3da36f86837384329f97ef45b99ff6a20c2dcadd6f070deca60e9e50135d3b",
+    "pixel/WSC/poses/f1.txt": "e99698303801803050e9d6fc65d0457014c440dbb60056f1524bf911db7fc0ee",
+    "pixel/WSC/poses/f2.txt": "0467efccb682c9b8ccbdfe226970da29f5b37b701da5765ca38f90e888155834",
+    "pixel/WSC/poses/mark.txt": "5fc92795cb04778d5a1109458286622d0ef27eebced29f10ad109b9759318a82",
+    "pixel/WSC/poses/mark+start.txt": "39a5f867f478b8fca845aa90cbd68eeeacce2ac37e12b6dfa11118b30de97a9e"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "WSC.png",
   "still": "WSC-still.png",
-  "atlas_sha256": "2299944fee5a7a21ede1c3d4c8e33fb4b419dd795bf78dc161b734864611bdd6",
+  "atlas_sha256": "16aba3c488f10cb55958575be8a7c443d02c178b5ff5fff9e47049174dc79114",
   "still_sha256": "5fa9dcaadc3dfcd99e426a84944c8a3df91ca8b20031faca05c6db1babb2eddd"
 }
