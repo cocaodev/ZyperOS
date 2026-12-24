@@ -556,7 +556,10 @@ def run(desk, tmp, device):
         start_fail_walk(sock, ctl, card, llog_path, dlog_path, device, nes, 'fceumm')
     finally:
         if p.poll() is None:
-            ask(sock, 'quit')
+            try:
+                ask(sock, 'quit')
+            except OSError:   # stopped before its socket was up, or as it ended
+                p.terminate()
             try:
                 p.wait(timeout=30)
             except subprocess.TimeoutExpired:
@@ -581,7 +584,18 @@ def run(desk, tmp, device):
         shutil.rmtree(ctl, ignore_errors=True)
 
 
+def stopped(sig, _frame):
+    """SIGTERM or a closed terminal ends Python at once, past every finally:
+    this makes it an exit, so the programs end and the scratch cards (about
+    60 MB a handheld) go. A second one does not cut that short"""
+    for s in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, signal.SIG_IGN)
+    sys.exit(128 + sig)
+
+
 def main():
+    for s in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, stopped)
     if not BINARY.is_file() or not DIATOM.is_file() or not STUB.is_file():
         print('check-coreopts-x: skipped, no build-native/zyperos or Diatom\'s desktop build and stub')
         return 0
