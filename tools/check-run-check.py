@@ -743,6 +743,17 @@ with open(trace, 'a') as f:
 shutil.rmtree(place)
 '''
 
+# Another run's word written and taken back, and when it says a pid began
+OTHER = '''
+import sys
+sys.path.insert(0, sys.argv[1])
+import calm
+said = calm.Calm('another run')
+said.off()
+said.end()
+print(calm.born(int(sys.argv[2])))
+'''
+
 # A run of its own to stop or kill, or one in a stand-in container
 RUN = r'''
 import importlib.util, sys
@@ -816,6 +827,23 @@ def calm_said(cr):
         check(gone is not None and all(sp[c][0] > gone for c in ('quiet-1', 'quiet-2')) and
               'all the same' not in out.getvalue(), f'the lane starts once the small job has gone ({events(trace)})')
         check(not said_now(), f'nothing said once the run has ended ({said_now()})')
+
+        # Two runs that differ in time zone and language know each other
+        said, tz = calm.Calm('a test'), {k: os.environ.get(k) for k in ('TZ', 'LANG', 'LC_ALL')}
+        said.off()
+        try:
+            words = []
+            for zone in ('UTC', 'Asia/Tokyo'):
+                os.environ.update(TZ=zone, LANG='de_DE.UTF-8', LC_ALL='de_DE.UTF-8')
+                r = popen([sys.executable, '-c', OTHER, str(ROOT / 'tools'), str(os.getpid())], env=dict(
+                    os.environ, CHECK_TIMING_DIR=str(timing)), stdout=subprocess.PIPE, text=True)
+                words.append((r.communicate()[0].strip(), list(said_now())))
+        finally:
+            for k, v in tz.items():
+                os.environ.pop(k, None) if v is None else os.environ.update({k: v})
+        check(words == [(calm.born(os.getpid()), [str(os.getpid())])] * 2,
+              f'a run in another time zone and language: the same start for a pid, this one\'s file left ({words})')
+        said.end()
 
         # No job: no pause at all. One that stays, or a place whose owner
         # died: not waited for longer than LEAD, or at all
@@ -898,12 +926,17 @@ def calm_said(cr):
 
         # In a container, the job that stays is named through the folder
         job = small('stays')
+        calm.LEAD = 5.0         # inside waits twice that: this one's looks take their time too
         with said.in_box(ROOT) as args:
             os.environ['CHECK_TIMING_BOX'] = args[args.index('-v') + 1].rpartition(':')[0]
             try:
                 why = calm.Calm('in the container').on()
             finally:
                 del os.environ['CHECK_TIMING_BOX']
+        with tempfile.TemporaryDirectory() as bare, contextlib.redirect_stderr(io.StringIO()) as err, said.in_box(bare):
+            pass
+        check(f'the container measures time, and {why}' in err.getvalue(),
+              f'in a container whose runner cannot ask: that job is said ({err.getvalue()!r})')
         said.end()
         check(why == f'a small job kept its place beside it: python3 look.py (pid {job.pid})',
               f'in a container: the job that stays named there too ({why})')
@@ -961,6 +994,29 @@ def calm_said(cr):
                 p.kill()
                 p.wait()
         (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR, calm.DIR, calm.LIGHT, calm.LEAD) = old
+        subprocess.call(['rm', '-rf', str(tmp)])
+
+
+def skips_said(cr):
+    """A preflight tells whose check skips where its file does not say it may"""
+    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-may-skip-'))
+    old = cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR
+    cr.DECL_DIR, cr.LOGS, cr.TIMES = tmp / 'mk', tmp / 'logs', tmp / 'logs' / 'times.tsv'
+    cr.RECORD_FILE, cr.SLOTS_DIR, cr.MAKE = tmp / 'rec', tmp / 'slots', [sys.executable, '-c', 'print("skipped: no SDL2")']
+    here, there = ('mac', 'linux') if sys.platform == 'darwin' else ('linux', 'mac')
+    try:
+        declare(cr, 'says-so', 'skips: ' + here)
+        declare(cr, 'says-both', 'skips: mac linux')
+        declare(cr, 'says-other', 'skips: ' + there)
+        declare(cr, 'says-none', 'handhelds')
+        for args, want in ((['--preflight', '60'], ['says-other', 'says-none']), ([], [])):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                rc = cr.main(['-j', '2'] + args + ['says-so', 'says-both', 'says-other', 'says-none'])
+            got = re.findall(r'^     (\S+): mk/checks/\S+ does not say "#@ skips: ' + here + '": a merge train will fail',
+                             out.getvalue(), re.M)
+            check(rc == 0 and got == want, f'skips: {"a preflight" if args else "a make check"} tells of {want} ({rc}, {got})')
+    finally:
+        cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR = old
         subprocess.call(['rm', '-rf', str(tmp)])
 
 
@@ -1154,6 +1210,7 @@ def main():
     cr = load()
     shards(cr)
     skips(cr)
+    skips_said(cr)
     i18n_parts()
     declarations(cr)
     slots(cr)

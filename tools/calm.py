@@ -45,13 +45,16 @@ DIR = Path(os.environ.get('CHECK_TIMING_DIR') or CACHE / 'timing')
 LIGHT = os.environ.get('CHECK_LIGHT_LOCK') or str(CACHE / 'light/light.lock')
 BOX = 'CHECK_TIMING_BOX'        # the shared folder, in a container
 LEAD = 20.0
+BESIDE = 'a small job kept its place beside it: '       # what on() says of one
 LOOK = 0.2
 
 
 def born(pid):
-    """When the pid began, '' when it is nobody's"""
+    """When the pid began, '' when it is nobody's. ps writes it in the time zone
+    and the language of whoever asks, and two programs compare what they got: so
+    it is asked with neither (no TZ: the computer's own)"""
     r = subprocess.run(['ps', '-o', 'lstart=', '-p', str(pid)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                       text=True, env=dict(os.environ, LC_ALL='C'))
+                       text=True, env={'LC_ALL': 'C', 'PATH': '/bin:/usr/bin'})
     return ' '.join(r.stdout.split())
 
 
@@ -164,7 +167,7 @@ class Calm:
             self.write('on')
             if until(lambda: guard_free() and not places(), stopped) or stopped():
                 return ''
-            return 'a small job kept its place beside it: ' + (', '.join(
+            return BESIDE + (', '.join(
                 f'{lines(p / "what")[0] or p} (pid {lines(p / "pid")[0]})' for p in places()) or f'{LIGHT}.guard')
         return ''
 
@@ -191,7 +194,9 @@ class Calm:
                 made.chmod(0o777)       # the container's user is another
                 box = made
         if box is None:
-            self.on()
+            why = self.on()
+            if why:
+                print(f'calm: the container measures time, and {why}', file=sys.stderr, flush=True)
             try:
                 yield []
             finally:

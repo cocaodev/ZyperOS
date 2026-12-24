@@ -218,6 +218,10 @@ SHOTS_PARTS = {"Linux": (1, 2), "macOS": (2, 2)}
 # The gate's part that says the two shot the whole list
 SHOTS_PROOF = "the language pictures, each once"
 
+# In the train's own folder (zyperos-train-...) while it rests on the gate of
+# another: that gate's record, so who watches the folder waits for no gate here
+RESTS_ON = "rests-on"
+
 SLOTS = [Path("/tmp/zyperos-check-1"), Path("/tmp/zyperos-check-2")]
 # While a slot is waited for: who holds them said every SAY_EVERY s; the
 # train stops after SLOT_WAIT s (--slot-wait MIN)
@@ -912,15 +916,15 @@ def run_group(cmd, cwd, log):
 
 def failures(log):
     """The checks tools/check-run.py says failed in a log, each with its
-    log's first FAIL line (for one stopped at its time limit, what its line
-    said), in the order they failed"""
+    log's first FAIL line (for one stopped at its time limit, or measured with
+    a small job beside it, what its line said), in the order they failed"""
     text = Path(log).read_text(errors="replace") if log and Path(log).is_file() else ""
     got = {}
     for m in re.finditer(r"^FAIL (\S+)\s+[\d.]+ s(?:  \(waited [^)]*\))?(?:  \((.*)\))?\s*$", text, re.M):
         got.setdefault(m.group(1), m.group(2) or "")
     sections = {m.group(1): m.end() for m in re.finditer(r"^=== (\S+) \(.*\) ===$", text, re.M)}
     for name, said in got.items():
-        if said.startswith("timed out"):
+        if said.startswith(("timed out", calm.BESIDE)):
             continue
         body = text[sections[name]:] if name in sections else ""
         body = re.split(r"^=== \S+ \(.*\) ===$|^\d+ checks in [\d.]+ s", body, maxsplit=1, flags=re.M)[0]
@@ -934,9 +938,11 @@ def register(name, parts, when=None):
     """Every check that failed this train, put in the flake register
     (FAILURES: check, date, train, where, its first FAIL line), and a line
     for each that had failed before within SEEN_DAYS: a second failure is a
-    root fix to make now, never a run again until it passes"""
+    root fix to make now, never a run again until it passes. One that failed
+    for the small job beside it (calm.BESIDE) is that job's failure, not the
+    check's: said, and not put in"""
     when = when or time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())
-    rows = []
+    rows, said = [], []
     for what, ok, _, log in parts:
         if ok or not log:
             continue
@@ -949,12 +955,15 @@ def register(name, parts, when=None):
             line = next((l.strip() for l in text.splitlines() if re.search(r"\berror:|^make: \*\*\*", l)), what)
             rows.append(("check-device-compile", where, line))
         elif where:
-            rows += [(c, where, line) for c, line in failures(log).items()]
+            for c, line in failures(log).items():
+                if line.startswith(calm.BESIDE):
+                    said.append("%s (%s) measured time, and %s: look at that job, not at the check" % (c, where, line))
+                else:
+                    rows.append((c, where, line))
     try:
         before = [l.split("\t") for l in FAILURES.read_text().splitlines() if l and not l.startswith("#")]
     except OSError:
         before = []
-    said = []
     for check, where, line in dict.fromkeys(rows):
         seen = []
         for row in before:
@@ -1130,10 +1139,12 @@ def culprits(base, prs, name, tmp, parts):
             continue
         where = "Linux" if what.startswith("check-linux") else "macOS" if what.startswith("make ") else None
         if where:
-            for c in failures(log):
-                asked.setdefault(where, []).append(c)
+            for c, line in failures(log).items():
+                if not line.startswith(calm.BESIDE):
+                    asked.setdefault(where, []).append(c)
     if not asked:
-        return ["no check of its own failed (a build, Docker): nothing to look for"], []
+        return ["no check of its own failed (a build, Docker, a small job beside a timing check): "
+                "nothing to look for"], []
     said, bad = [], set()
     trees = {}
     try:
@@ -1598,14 +1609,17 @@ def main():
                 print("merge train: this very tree passed the gate at %s; not run again "
                       "(--recheck runs it)" % before["when"], flush=True)
                 parts, verdict, kept_from = kept_parts(before), "pass", before["file"]
+                (tmp / RESTS_ON).write_text(kept_from + "\n")
             older = None if args.recheck or verdict == "pass" else passed_on_older(base, prs)
             if older:
+                (tmp / RESTS_ON).write_text(older["file"] + "\n")
                 try:
                     notes.append(look_again(tree, older["base"], base, older["tree"], tmp))
                     print("merge train: these heads passed the gate at %s on main %s; not run again "
                           "(--recheck runs it)" % (older["when"], older["base"][:12]), flush=True)
                     parts, verdict, kept_from = kept_parts(older), "pass", older["file"]
                 except Stop as e:
+                    (tmp / RESTS_ON).unlink()
                     print("merge train: the gate kept from %s is not this train's: %s" % (older["when"], e),
                           flush=True)
             if verdict != "pass":

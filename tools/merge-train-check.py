@@ -283,6 +283,15 @@ def flakes(tmp):
         hung = [l for l in said if ' check-hung ' in l]
         check(hung and '2026-12-10T08:00Z (train-3)' in hung[0] and '2026-12-01' not in hung[0],
               f'register: only the failures of the 14 days before count ({hung})')
+        crowded = tmp / 'crowded.log'
+        crowded.write_text('FAIL check-timed   2.0 s  (%spython3 look.py (pid 7))\n\n=== check-timed (x) ===\nFAIL: 1 ms late\n'
+                           % mt.calm.BESIDE)
+        parts, size = [('make check (macOS)', False, 1.0, crowded)], mt.FAILURES.stat().st_size
+        said = mt.register('train-c', parts, when='2026-12-20T09:00Z')
+        look = mt.culprits('b' * 40, [pr(1, 'a' * 40), pr(2, 'a' * 40)], 'train-c', tmp, parts)
+        check(mt.FAILURES.stat().st_size == size and len(said) == 1 and 'python3 look.py (pid 7)' in said[0] and
+              'SEEN' not in said[0] and look[1] == [] and 'nothing to look for' in look[0][0],
+              f'register: a check a small job was measured beside is not in it, nor looked for ({said}, {look})')
         said = mt.register('train-5', [('make check (macOS)', False, 1.0, log)], when='2027-01-30T08:00Z')
         check(said == [], f'register: none of them within 14 days, nothing said ({said})')
     finally:
@@ -707,9 +716,9 @@ def moved_kept_counts(tmp):
 
     # Passed on one main, then on the next, which moved in listed files
     # alone, whose checks pass: kept, until a whole gate there failed
-    looked, old = [], mt.run_checks
+    looked, marks, old = [], [], mt.run_checks
     mt.run_checks = lambda tree, tmp_, checks, where, prep=True: (
-        looked.append(checks) or {c: False for c in checks}, tmp / 'x.log')
+        looked.append(checks) or marks.append((tmp_ / mt.RESTS_ON).read_text()) or {c: False for c in checks}, tmp / 'x.log')
     try:
         m.move(PAGE)
         got = [runs()]
@@ -717,8 +726,9 @@ def moved_kept_counts(tmp):
         rec = [json.loads(p.read_text()) for p in (m.tmp / 'kept').glob('*.json')]
         rec = [r for r in rec if r['kind'] == 'kept']
         check(len(rec) == 1 and rec[0]['kept_from'] == mt.record_path(m.base, m.prs).name and
-              not any('listed' in p for p in rec[0]['parts']) and mt.whole_gate(rec[0]),
-              f'its record says which gate it rests on, and no count of its own ({[r["kept_from"] for r in rec]})')
+              not any('listed' in p for p in rec[0]['parts']) and mt.whole_gate(rec[0]) and
+              marks == [rec[0]['kept_from'] + '\n'],
+              f'its record, and its folder as it looks, say which gate it rests on, and no count of its own ({[r["kept_from"] for r in rec]})')
         got = [runs()]
         check(got == [(0, [])] and len(looked) == 1, f'and stands for that tree itself ({got})')
         passes[0] = False

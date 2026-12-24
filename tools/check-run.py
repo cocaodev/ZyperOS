@@ -966,6 +966,9 @@ def main(argv=None):
         print(f'{len(skips)} passed but said they skipped (all or a part), so checked less here:')
         for c, said_it in skips:
             print(f'skip {c:<{width}}  {said_it}')
+            half = 'mac' if sys.platform == 'darwin' else 'linux'
+            if a.preflight is not None and half not in str(decl[c].get('skips', '')).split():
+                print(f'     {c}: mk/checks/{c}.mk does not say "#@ skips: {half}": a merge train will fail for it')
     if failed:
         what = 'preflight' if a.preflight is not None else 'check'
         print(f'{len(failed)} {what} failures, each with its log:')
