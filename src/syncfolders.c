@@ -171,8 +171,8 @@ bool syncfolders_ignores_json(const sync_folder *f, char *out, size_t n)
 		 * Play Time go apart, src/synclists.h); the undo slot is the state
 		 * before this handheld's last load, nobody else's */
 		w = snprintf(out, n, "{\"ignore\":[\"/library.db\",\"/library.db-*\",\"*.undo.state\","
-		             "\"*.undo.bmp\",\"%s\"]}", SYNCFOLDERS_IGNORE_TMP);
+		             "\"*.undo.bmp\",\"%s\",\"%s\"]}", SYNCFOLDERS_IGNORE_TMP, SYNCFOLDERS_IGNORE_KEPT);
 	else
-		w = snprintf(out, n, "{\"ignore\":[\"%s\"]}", SYNCFOLDERS_IGNORE_TMP);
+		w = snprintf(out, n, "{\"ignore\":[\"%s\",\"%s\"]}", SYNCFOLDERS_IGNORE_TMP, SYNCFOLDERS_IGNORE_KEPT);
 	return w >= 0 && (size_t)w < n;
 }

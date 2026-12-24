@@ -338,10 +338,7 @@ int card2io_aside(const char *path, char *out, size_t n)
 
 	if (dir < 0) return -1;
 	for (i = 1; i <= 9; i++) {
-		char nth[2] = { i > 1 ? (char)('0' + i) : '\0', '\0' };
-
-		/* src/leftover.h's name for what no sweep looks at */
-		if (snprintf(kept, sizeof kept, ".%s.zyperos-kept%s", leaf, nth) >= (int)sizeof kept ||
+		if (!leftover_kept_name(kept, sizeof kept, leaf, i) ||
 		    snprintf(out, n, "%.*s%s", (int)(strlen(path) - strlen(leaf)), path, kept) >= (int)n) {
 			errno = ENAMETOOLONG;
 			break;
