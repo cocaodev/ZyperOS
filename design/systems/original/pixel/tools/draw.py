@@ -27,6 +27,16 @@ class Sheet:
             t = max(0, min(1, ((x - x0) * dx + (y - y0) * dy) / L))
             return (x - x0 - t * dx) ** 2 + (y - y0 - t * dy) ** 2 <= w * w / 4
         self.where(test, c, only)
+    def rrect(self, x0, y0, x1, y1, r, c, only=None):   # a box with round corners; x1, y1 are the last cells
+        def test(x, y):
+            if not (x0 <= x <= x1 + 1 and y0 <= y <= y1 + 1): return False
+            dx = max(x0 + r - x, x - (x1 + 1 - r), 0); dy = max(y0 + r - y, y - (y1 + 1 - r), 0)
+            return dx * dx + dy * dy <= r * r
+        self.where(test, c, only)
+    def stamp(self, other):                             # another sheet's cells over this one's
+        for y in range(N):
+            for x in range(N):
+                if other.g[y][x] is not None: self.g[y][x] = other.g[y][x]
     def outline(self, c, times=1):
         for _ in range(times):
             add = [(x, y) for y in range(N) for x in range(N) if self.g[y][x] is None and any(

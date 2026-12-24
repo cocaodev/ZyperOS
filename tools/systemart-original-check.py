@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Every shelf: config/systems.cfg's card stems and the shelves it does not
 # list; then the designs that are not shelves: PortMaster, the two generic
 # folders and the card's own folders
-SYNTHETIC = {'FAVORITES','RECENTS','COLLECTIONS','SCREENSHOTS','MP4'}
+SYNTHETIC = {'FAVORITES','RECENTS','COLLECTIONS','SCREENSHOTS','ALLGAMES','APPS','MP4'}
 CARD_FOLDERS = {'MUSIC','ROMS','BOOKS','VIDEOS','BIOS','SAVES','STATES','BGM'}
 SUPPLEMENTAL = {'PORTMASTER','FOLDER','FOLDER_SMALL'} | CARD_FOLDERS
 TWO_POSE = {'FAVORITES','SCREENSHOTS','MP4','ARCADE','SCUMMVM','MAME','PICO8','OPENBOR','PORTS','DOOM','TIC80','PORTMASTER'}
