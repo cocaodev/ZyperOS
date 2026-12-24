@@ -13,8 +13,8 @@ permissions:
 
 # A new push or edit of a pull request, and its close, stop its older run (check.yml)
 concurrency:
-  group: pr-body-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pr-body-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   sections:
