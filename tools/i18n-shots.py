@@ -798,6 +798,11 @@ EXTRA.setdefault("hotspot-in", ("demo", "PS1", ["--hotspot", "ZyperOS-7A2B", "q7
 # messages after Computer, after Phone and for an iPhone
 for _k in ("0", "1", "2", "said", "phone", "iphone"):
     EXTRA.setdefault("usb-power-" + _k, ("demo", "PS1", ["--usb-power", _k]))
+# The internet through a phone on the USB cable: its row in MENU, and the line
+# on the Wi-Fi page, with a network joined beside it
+_PHONE_ONLINE = ["--phone-online", "--status", "10:08 24h wifi=3 batt=82 tether=on"]
+EXTRA.setdefault("phone-online-menu", ("demo", "PS1", ["--menu", "USB File Transfer", *_PHONE_ONLINE]))
+EXTRA.setdefault("phone-online-wifi", ("demo", "PS1", ["--wifi-page", *_PHONE_ONLINE]))
 # MENU's USB rows (DESIGN.md 11.36): USB Device while a plug waits, with
 # the corner's USB mark; USB Accessories on Ask and on Automatic, and the
 # message Automatic says as it is chosen
