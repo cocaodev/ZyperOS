@@ -585,6 +585,8 @@ def ran_all(where, want, log, whole_list=None):
     (the checks that said they skipped) and missing, 20 names of each at most"""
     text = Path(log).read_text(errors="replace") if Path(log).is_file() else ""
     seen = set(re.findall(r"^(?:ok  |FAIL) (\S+) +[\d.]+ s", text, re.M))
+    # The devices job, in the same log, runs no check through the runner: it
+    # adds no count to the sum
     counts = [(int(a), int(b)) for a, b in re.findall(r"^ran: (\d+) of (\d+) checks$", text, re.M)]
     ran, of = sum(a for a, _ in counts), sum(b for _, b in counts)
     never = [c for c in want if c not in seen]

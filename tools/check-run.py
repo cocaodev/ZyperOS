@@ -880,8 +880,15 @@ def main(argv=None):
         signal.signal(s, interrupted)
     threads = [threading.Thread(target=worker, daemon=True) for _ in range(max(1, min(a.j, len(checks))))]
     try:
-        for t in threads:
-            t.start()
+        for n, t in enumerate(threads):
+            try:
+                t.start()
+            except RuntimeError as e:
+                # No room for another thread: those that started run it all
+                # (with none, each check is said never to have run, below)
+                print(f'check-run: {n} at a time, not {len(threads)}: {e}', flush=True)
+                del threads[n:]
+                break
         for t in threads:
             while t.is_alive():
                 t.join(0.5)

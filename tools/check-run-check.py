@@ -772,6 +772,25 @@ def verdicts(cr):
         check(rc == 1 and 'FAIL light-2' in said and 'ok   quiet-1' in said and '\nran: 2 of 3 checks\n' in said,
               f'verdicts: a thread of the run killed in a check: that check failed, the rest ran ({rc})')
 
+        start, begun = cr.threading.Thread.start, []
+
+        def no_room(t):
+            begun.append(t)
+            if len(begun) > room:
+                raise RuntimeError("can't start new thread")
+            start(t)
+        for room, want in ((1, 'ok: every check passed'), (0, 'never ran')):
+            del begun[:]
+            cr.threading.Thread.start = no_room
+            try:
+                rc, said, ran = run('light-1', 'light-2', 'quiet-1')
+            finally:
+                cr.threading.Thread.start = start
+            check(rc == (0 if room else 1) and len(ran) == 3 * room and f'check-run: {room} at a time, not 2' in said and
+                  want in said and f'\nran: {3 * room} of 3 checks\n' in said,
+                  f'verdicts: room for {room} of the run\'s two threads: {"it does all of it" if room else "red, each named"} '
+                  f'({rc}, {sorted(ran)})')
+
         cr.Slots.take = no_slot
         declare(cr, 'heavy-1', 'slots: 1')
         rc, said, ran = run('heavy-1', 'light-1')
