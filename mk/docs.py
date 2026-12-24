@@ -12,6 +12,11 @@ book that docs/nav.txt calls unannounced is built and opens by its address,
 but its pages ask search engines not to list them (noindex) and stay out of
 the sitemap: pages for something no release has yet.
 
+Each page is text too, at its address with .md at its end: the file, or the
+part of it, with whole addresses for its links. The site's llms.txt gets a
+line for every announced page, from docs/nav.txt and the page's own title and
+lead, so a page is never missing there.
+
 Each page is built in every language of the site too, /<language>/docs/...,
 from the tables of site/i18n/docs/ (mk/site_docs_i18n.py): a text with a
 translation is put in its place, and one with none shows in English.
@@ -342,6 +347,25 @@ class Page:
             return address(self.parts.get(rel, {}).get(frag, self.by_file[rel])) + (f'#{frag}' if frag else '')
         return SOURCE + rel + (f'#{frag}' if frag else '')
 
+    def text(self):
+        """The page's own text, for its .md address: the file's, with whole
+        addresses for links. A link between files leads nowhere from there,
+        and a link to a page leads to that page's text."""
+        def whole(target):
+            got = self.href(target)
+            if got.startswith('/docs/'):
+                page, mark, frag = got.partition('#')
+                got = page.rstrip('/') + '.md' + mark + frag
+            return SITE + got if got.startswith('/') else got
+
+        def link(m):
+            if m.group(1):
+                return f'{m.group(1)}({whole(m.group(2))})'
+            if m.group(3):
+                return m.group(3) + esc(whole(html.unescape(m.group(4)))) + '"'
+            return m.group(0)
+        return re.sub(r'^```.*?^```|(\[(?:[^\]`]|`[^`]*`)+\])\(([^)\s]+)\)|`[^`]+`|(<a [^>]*?href=")([^"]+)"', link, self.source, flags=re.S | re.M)
+
     def inline(self, text):
         held = []
 
@@ -563,6 +587,7 @@ def checks_table(page):
 # --------------------------------------------------------------------- layout
 
 DESC_MAX = 155  # as mk/blog.py holds every page of the site to
+HOME_DESC = 'The developer documentation of ZyperOS: how the system works, contributing, porting, and the reference.'
 
 
 def describe(lead):
@@ -585,7 +610,7 @@ def head(page, title, lead, live, assets):
     """live: the page may be listed by search engines"""
     url = SITE + address(page.entry)
     robots = '' if live else '<meta name="robots" content="noindex">\n'
-    desc = describe(re.sub(r'<[^>]+>', '', lead)) or 'The developer documentation of ZyperOS: how the system works, contributing, porting, and the reference.'
+    desc = describe(re.sub(r'<[^>]+>', '', lead)) or HOME_DESC
     ld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": title, "description": desc,
           "url": url, "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "ZyperOS", "url": SITE + "/"}}
     return f'''<!doctype html>
@@ -787,6 +812,24 @@ def into_sitemap(out, pages):
     sitemap.write_text(text.replace('</urlset>', lines + '</urlset>'), encoding='utf-8')
 
 
+def into_llms(out, pages, books):
+    """The announced pages at the end of the site's llms.txt, after what
+    mk/blog.py wrote there: each with its first line and the address of its
+    text. A build of the docs alone has no llms.txt, and gets none."""
+    llms = out / 'llms.txt'
+    if not llms.is_file():
+        return
+    names = {b['id']: b['title'] for b in books}
+    lines, book = [], ''
+    for page in pages:
+        name = names.get(page.entry.get('book'), '')
+        if name != book or not lines:
+            lines += ['', '## Developer docs' + (f': {name}' if name else '')]
+            book = name
+        lines.append(f'- [{page.title}]({SITE}{text_copy(page.entry)}): {describe(re.sub(r'<[^>]+>', '', page.lead)) or HOME_DESC}')
+    llms.write_text(llms.read_text(encoding='utf-8').rstrip('\n') + '\n' + '\n'.join(lines) + '\n', encoding='utf-8')
+
+
 def asset_versions():
     return {kind: hashlib.sha256((ROOT / f'site/docs.{kind}').read_bytes()).hexdigest()[:12] for kind in ('css', 'js')}
 
@@ -817,7 +860,7 @@ def build(out):
         where = docs if e['kind'] == 'home' else docs / e['book'] / e['slug']
         where.mkdir(parents=True, exist_ok=True)
         (where / 'index.html').write_text(pages[i18n.table_name(e)][1], encoding='utf-8')
-        (out / text_copy(e).lstrip('/')).write_text(page.source, encoding='utf-8')
+        (out / text_copy(e).lstrip('/')).write_text(page.text(), encoding='utf-8')
         for rel in getattr(page, 'pictures', []):
             shutil.copyfile(ROOT / rel, docs / 'img' / Path(rel).name)
         if e['kind'] != 'home':
@@ -838,8 +881,9 @@ def build(out):
             rows += search_entries(said, word(name, titles[e['book']]), word(name, KINDS[e['kind']]), '/' + L['dir'])
         return rows
     left = i18n.build(out, pages, index_for)
-    listed = [page.entry for page in built.values() if announced(page.entry, books)]
-    into_sitemap(out, listed)
+    listed = [page for page in built.values() if announced(page.entry, books)]
+    into_sitemap(out, [page.entry for page in listed])
+    into_llms(out, listed, books)
     return len(built), len(index), len(built) - len(listed), left
 
 
@@ -927,12 +971,13 @@ def check():
     # (`make check-blog`, mk/blog.py)
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
+        shutil.copyfile(ROOT / 'site/llms.txt', out / 'llms.txt')
         try:
             build(out)
         except Fault as e:
             problems.append(str(e))
         else:
-            problems += dead_links(out) + loose_marks(out)
+            problems += dead_links(out) + loose_marks(out) + unlisted(out)
     # the translations: what is wrong, never what is missing
     names = {'frame'} | {i18n.table_name(page.entry) for page in built.values()}
     for b in books:
@@ -952,6 +997,22 @@ def loose_marks(out):
         body = re.sub(r'<(pre|code)\b.*?</\1>', '', m.group(0) if m else text, flags=re.S)
         for hit in re.findall(r'[^<>\n]{0,40}\*\*[^<>\n]{0,20}', body):
             problems.append(f'{page.relative_to(out).as_posix()}: two stars show in the page, a bold that did not form: "{html.unescape(hit).strip()}"')
+    return problems
+
+
+def unlisted(out):
+    """Each page of docs/nav.txt that the made llms.txt has no line for, and
+    each link of a page's own text that is not a whole address"""
+    problems = []
+    lines = (out / 'llms.txt').read_text(encoding='utf-8').split('\n')
+    home, books = read_nav()
+    for e in [home] + pages_of(books):
+        if announced(e, books) and not any(re.fullmatch(r'- \[.+\]\(' + re.escape(SITE + text_copy(e)) + r'\): .+', line) for line in lines):
+            problems.append(f'llms.txt has no line for {address(e)} ({e["file"]})')
+        copy = out / text_copy(e).lstrip('/')
+        for target in re.findall(r'\]\(([^)\s]+)\)', re.sub(r'^```.*?^```|`[^`]+`', '', copy.read_text(encoding='utf-8'), flags=re.S | re.M)):
+            if not re.match(r'https?:|mailto:|#', target):
+                problems.append(f'{text_copy(e)}: its link to {target} is not a whole address')
     return problems
 
 
