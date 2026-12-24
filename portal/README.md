@@ -17,6 +17,14 @@ Ready to test (an rc) and Released (a final), and everyone who follows it
 hears so, by email or as a Discord message from Zyper: one for a release, however
 many of its items a person follows ("A release, in parts", below).
 
+A maintainer can make a link too: on the item's page (Manage), in the review queue, or
+with the MCP's `link_pr`. It moves the item in public, as a merge does: its history, its
+step, its followers' messages and the author's bones. GitHub is asked for the pull
+request (`askPull` in `src/github.js`), so its state, merge and author are never typed. The
+same link again does only what is missing, so it finishes one that was cut short. A link
+made so can be taken out, there or with `unlink_pr`, until it moved the item; one that the
+pull request's text makes is changed in that text.
+
 One Cloudflare Worker (`src/index.js`) draws every page on the server, with
 one D1 database (`migrations/`), pictures in R2, and email through
 Cloudflare's Email Service. Its look is the site's: `public/board/board.css`
@@ -1031,10 +1039,10 @@ Then run `/mcp` in Claude Code and choose the server to sign in.
   what became of your drafts (waiting, ran with its link, or dropped), and the
   Control Room.
 - **Change things** (always): claim, comment, post, Works / Still broken,
-  and (maintainers) plan a version, area, Needs design, Urgent, Done means, and take
+  and (maintainers) take a pull request's link out, plan a version, area, Needs design, Urgent, Done means, and take
   a Control Room alarm, write on it or let it go. A
-  maintainer's public changes (comments, posts, accept, close, merge,
-  questions to reporters) become drafts that wait for that maintainer at
+  maintainer's public changes (comments, posts, accept, close, merge, a pull
+  request's link, questions to reporters) become drafts that wait for that maintainer at
   `/board/inbox/sessions`.
 - **Approve your drafts** (only if you tick it on the consent page): the
   tool opens the draft's page on the Board, which shows every word, and you
