@@ -88,14 +88,14 @@
   ],
   "input_sha256": {
     "pixel/VECTREX/palette.txt": "f0089ce53b4b3eafaf9c703fe7ffde5c66c4838ef5c22dbd5746fc2fae0862d9",
-    "pixel/VECTREX/case.txt": "812aa83080c2512a80a59bc74351eb63d2545b51f9e436178a0fc2cf4522df3c",
+    "pixel/VECTREX/case.txt": "d755b10e17f64103f9ff0143ac79ffe9d2ca8f366572b38c55984daf694d3d54",
     "pixel/VECTREX/scene.json": "58d7fee7be4a7aa85176e0249d438224fe73e8a7ae803eebe49a0bd3e4167f9d",
-    "pixel/VECTREX/poses/blank.txt": "8b1b7b87f1e48842ec1928ea30fb777501bcc5aa2a865c8e91bc20a569b91917",
+    "pixel/VECTREX/poses/blank.txt": "eb397cf1c06d917d252ab3b8370d3d520e14ce84410c3483799f472845f7a3bb",
     "pixel/VECTREX/poses/border.txt": "819c3577d15f590d9fc0708f5b56456e1d1d0ca3dee914c8ed2ed5485bfc9792",
-    "pixel/VECTREX/poses/g1.txt": "9582d6b198db814a8c2499c3074df1a435feacbae0532f01fc744d29200ceab0",
-    "pixel/VECTREX/poses/g2.txt": "32f032be03511f9c5e6914b87dafb1f14cb9e77e3f517ffd7ab066df153a0095",
-    "pixel/VECTREX/poses/g3.txt": "e778f221907ea49503c3757391a6d3bd2b8b40324df9ed22ec8e59fe4ea7d59b",
-    "pixel/VECTREX/poses/g4.txt": "c99aa60460ab854ea3e6af9f460cf6356eaecbe88f370e64541cfcfacd611516",
+    "pixel/VECTREX/poses/g1.txt": "beb84c681f98281a956921aed943c5c9b0a1f27c13eb869706f9d06621605038",
+    "pixel/VECTREX/poses/g2.txt": "28049fbf4d4bd0f5fc595e0c3b5ba32bef4cca423fd4ca331c2e0a127da9529d",
+    "pixel/VECTREX/poses/g3.txt": "3f03c522905da88ef66821717b8e66a9a06868edcc70cf3ec55ee9d8a8aa9758",
+    "pixel/VECTREX/poses/g4.txt": "c5aa6464bdc9b738a7292b5c5533944d78fb4b2fb9fe54123dd2908fb6683df0",
     "pixel/VECTREX/poses/title.txt": "8a09b7d7d9ca0f6a9d98de7f73844d811c50fb05ab3cc19b33d029b425ff1f1d",
     "pixel/VECTREX/poses/title2.txt": "5b5b4162e62c948ab19656cfe5fa644126854a1c72adab278667ea6a6bdf01a7"
   },
@@ -104,6 +104,6 @@
   },
   "atlas": "VECTREX.png",
   "still": "VECTREX-still.png",
-  "atlas_sha256": "34c8823a0d41c040a02c5743f7fdc09729cac421fddb97a490d50fc4bffd0dab",
-  "still_sha256": "1fd88ed678efae7a8d2eb2f5e392c3c2fc96be700245f2fd77c07fe07653c160"
+  "atlas_sha256": "c6428a0f5fb2c1adca937a056a15743cd5c4771e664878f4e4d13fdb65c32506",
+  "still_sha256": "651d6e8a98f30e9101f74f544d9d818d2e0a45fda0924b59cefcd3e6a2889def"
 }

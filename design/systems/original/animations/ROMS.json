@@ -36,7 +36,7 @@
   ],
   "input_sha256": {
     "pixel/ROMS/palette.txt": "656e960a8ccfff5a7ca9b9896879728b2926bf1c9b04bcb2e1051c73347190d4",
-    "pixel/ROMS/case.txt": "ec699bb4add1071df432617e469ffe6b76b7247ece640c45b5c057128e0f40b6",
+    "pixel/ROMS/case.txt": "d9546f205614490d11ce5d466043b8f93a2c7a76bd93b64dc38cd8684a5a95e3",
     "pixel/ROMS/scene.json": "e88f13d4a74e8bc7f55cb29f3cd7e316197b892f4062e54922bc273ffffd47a2"
   },
   "renderer_sha256": {
@@ -44,6 +44,6 @@
   },
   "atlas": "ROMS.png",
   "still": "ROMS-still.png",
-  "atlas_sha256": "22ea247d77dd48a172b0abf283cf722bb5cbe68ad716a6c8c1f38c6ec86cfb4d",
-  "still_sha256": "22ea247d77dd48a172b0abf283cf722bb5cbe68ad716a6c8c1f38c6ec86cfb4d"
+  "atlas_sha256": "224d45ed21c5e2dc9d8aafe71f6bb731633a16c166f14f1b1f3c2f33408c5c3d",
+  "still_sha256": "224d45ed21c5e2dc9d8aafe71f6bb731633a16c166f14f1b1f3c2f33408c5c3d"
 }

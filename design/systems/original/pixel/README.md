@@ -106,7 +106,8 @@ design's cells and then builds the design.
 | `screens.py` | the kit of the handhelds: the case on the fine grid with `touch.txt`, and the screen's loop from `<KEY>/screen/` (a pose's own cells, `.` where the case shows) |
 | `tools/motion.py` | how a part moves with weight: grip, slow start, fast middle, a stop that it passes and settles on |
 | `tools/polish.py` | the clean case: a cell takes the color most of the old drawing has under it, then the hand-set cells of `touch.txt` |
-| `tools/acts.py` | a key that goes down, a light, a switch, a stick; and how they are put round a kit's loop |
+| `tools/acts.py` | a key that goes down, a light, a switch, a stick, a cross that tips; and how they are put round a kit's loop |
+| `tools/calm.py` | for a design with no kit: a flat face loses its specks, a straight outline its small bumps |
 | `tools/pm.py`, `lidkit.py`, `traykit.py` | the small 3D model and the lid and tray kits; a tool, nothing of it ships |
 | `tools/film.py`, `posesheet.py`, `beside.py`, `ruled.py`, `lint.py` | pictures to look at a design: the whole loop frame by frame, poses side by side, the cells beside the old drawing with a ruler |
 

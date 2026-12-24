@@ -3,9 +3,9 @@
  "name": "Virtual Boy",
  "description": "The Game Pak is pulled out of the slot under the visor, put back and pushed home; the power switch on the controller",
  "region": [
-  42,
+  37,
   113,
-  95,
+  100,
   87
  ],
  "still": "seated",

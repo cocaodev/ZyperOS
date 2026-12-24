@@ -254,3 +254,10 @@ row 87 153 156 A
 row 89 146 148 A
 row 90 144 149 A
 row 91 143 149 A
+# each OPTION bracket is one line from the number to the far end of its key
+rect 193 109 195 110 g
+rect 189 104 196 105 t
+rect 195 104 196 118 t
+rect 193 161 195 162 g
+rect 189 177 196 178 t
+rect 195 153 196 178 t

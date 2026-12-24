@@ -36,7 +36,7 @@
   ],
   "input_sha256": {
     "pixel/SAVES/palette.txt": "2aff7a8d1d0566cb1cbd25c49c9073ae2f8074b11ca443aa7b188b2f5f648ea5",
-    "pixel/SAVES/case.txt": "da8da22c5ede8b3c3a50a380e115d3bf9000f9919de401c8714dbec972b0ffd6",
+    "pixel/SAVES/case.txt": "4929425d5bbef9a9f25a4300b31be278d64fb9b0e90bcf258d9260de0c31a809",
     "pixel/SAVES/scene.json": "a350610ee4e5b30821b2d98a0ddd5db789f43e07c9a64560e4cce4c89811873b"
   },
   "renderer_sha256": {
@@ -44,6 +44,6 @@
   },
   "atlas": "SAVES.png",
   "still": "SAVES-still.png",
-  "atlas_sha256": "6057d406cfb7fe9ba965792388e6028a1206ab9450a5a8615fc249c5371522d9",
-  "still_sha256": "6057d406cfb7fe9ba965792388e6028a1206ab9450a5a8615fc249c5371522d9"
+  "atlas_sha256": "8ca1c4cbfd04bb9d6ead78a9385add178f5c8e69d2ecba5b9473863cef225044",
+  "still_sha256": "8ca1c4cbfd04bb9d6ead78a9385add178f5c8e69d2ecba5b9473863cef225044"
 }

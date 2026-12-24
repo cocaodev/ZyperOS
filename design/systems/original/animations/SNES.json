@@ -200,7 +200,7 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/SNES/palette.txt": "5b5da5a9857e090d91ddf350d56d8fa92af2bf0e6c07a1813450cb952c69ca9f",
+    "pixel/SNES/palette.txt": "4b722a1533fddd917a9326a7049867a281f28af4c45bf6a1a22f127198f4e6fa",
     "pixel/SNES/case.txt": "c09f64c91b4df28b2a39465524e4dfe04763d0fafe31487d5f38027514bcff00",
     "pixel/SNES/scene.json": "65c55eaad8ef7819741ec2f235ce75b4c7a5e7dc5cb558919e781dacdced78ec",
     "pixel/SNES/poses/deep+.txt": "fd94d4c6d9f0a73bf7dc11a367ed3ac79cc916d85148d55563b5c9c73ab6a152",
@@ -217,12 +217,12 @@
     "pixel/SNES/poses/l5+.txt": "7aa16bf048044812065353da9d1b958e4a9fef05db109a424b5f0527243d364d",
     "pixel/SNES/poses/l9+.txt": "18c0e9cab2e5b943d50d65010ddfec2e16314277c1e57151c8deae42bd42b94d",
     "pixel/SNES/poses/off.txt": "20e16d06ba2d7dd1957275b2f3380d4f38e48a5c1ee69947c9a8820ba4ca8337",
-    "pixel/SNES/poses/on-left.txt": "086bdebd12cdc575f10c53c54e2159a3c0776db78553f48bc060f07cee095ff1",
-    "pixel/SNES/poses/on-left+spin.txt": "3db9e841d1be4ec2a21b5ce63df3e22902fde3754dfc735da356a01be7a9509a",
+    "pixel/SNES/poses/on-left.txt": "5e0e54cf341f5f41b23b16625bce26c3ff45a0f7082b5da0f57ff2dff221ccba",
+    "pixel/SNES/poses/on-left+spin.txt": "0d54c9be96fc9130268e3a7de3a96f04ea879ef621c586084210756ff7e10760",
     "pixel/SNES/poses/on-reset.txt": "5a9ce790b953f09d4c9c1508c541e92999591eb3eee0b8dbb8c0e40c15714e3c",
-    "pixel/SNES/poses/on-right.txt": "94692504095a16eb8e714ca7b8c0ebdcca3ea91f0fc9ecba1692fe6873bb62ae",
-    "pixel/SNES/poses/on-right+run.txt": "923867bc917243c5e61166b324d8d6d27a25653fe7deeafead57a21d8e9a3f5c",
-    "pixel/SNES/poses/on-right+run+jump.txt": "40d333f5e1e15f1a42372f11eca439a16f0220474f3325c9fd9e6148c0b2f5a4",
+    "pixel/SNES/poses/on-right.txt": "1d4c954233ff38132d191ab293a72b8b7e6ed7f1a537f1e8a8dc1df32fcc17ec",
+    "pixel/SNES/poses/on-right+run.txt": "d0394d819a8f04dab1f91e45b4f399ea2eadbaab4bd0d9a49eebf760deeaceb3",
+    "pixel/SNES/poses/on-right+run+jump.txt": "126e1c6d5f62c445edc54e5cea462ea00f852ae501346f2d6f2a5db5d6cb137e",
     "pixel/SNES/poses/seated.txt": "066c78db90b51ef7599b5a1eed800d8d1521d7ecbb079ce38f91dd457e72854e"
   },
   "renderer_sha256": {
@@ -230,6 +230,6 @@
   },
   "atlas": "SNES.png",
   "still": "SNES-still.png",
-  "atlas_sha256": "7df6d02c6ba08424b819f7eff8f7920baa1f05ebd1f45c87685433f4bd4dd5b4",
+  "atlas_sha256": "cde320836718ee823dc035b363e06cf41d8cafb21adedb1acb684c42fd806e69",
   "still_sha256": "1702f38ff3aab95b1b62892a9a6621a28b126f9676e87de775ad7a404a723db3"
 }

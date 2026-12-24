@@ -36,7 +36,7 @@
   ],
   "input_sha256": {
     "pixel/STATES/palette.txt": "4a9a5ac226b9a551757f75bbd3b4590cfc7c25067122c9363bdaf4e99a01f377",
-    "pixel/STATES/case.txt": "a1cbf27cf34f0af1f1c8447a2e4fce218284fe7fe36b15e12e95d256e36432f0",
+    "pixel/STATES/case.txt": "26a515303f8ab5e2bb9fe0841ac1a8de5c0a7d3d9c210873dee9473db33b100f",
     "pixel/STATES/scene.json": "05125b7d9462a3ff3a8d2c31d8ea9f95cefd623a7f472c3344dbd9f7a21e06c0"
   },
   "renderer_sha256": {
@@ -44,6 +44,6 @@
   },
   "atlas": "STATES.png",
   "still": "STATES-still.png",
-  "atlas_sha256": "da1985351f3b03d4d6d5f04b4b569fada2acf9de99802c378227b3fda9b29159",
-  "still_sha256": "da1985351f3b03d4d6d5f04b4b569fada2acf9de99802c378227b3fda9b29159"
+  "atlas_sha256": "20ce3e073eee16b5f877b36de2257066b31bb51feab0a2b6ea25577521d8ad77",
+  "still_sha256": "20ce3e073eee16b5f877b36de2257066b31bb51feab0a2b6ea25577521d8ad77"
 }

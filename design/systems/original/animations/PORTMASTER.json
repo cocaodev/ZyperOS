@@ -42,7 +42,7 @@
   ],
   "input_sha256": {
     "pixel/PORTMASTER/palette.txt": "71761495ad4b56d868338aea7e1155f73fdb4e61b6eab5577f223a14b6fb3ff6",
-    "pixel/PORTMASTER/case.txt": "23b3d4cc085fe3d6ce3774c3fedf7bed097e99293e80cf01f26d2727b64967c7",
+    "pixel/PORTMASTER/case.txt": "87e0f032f8b4c000d12fbe0ddacb0c8cee1ab31f5ea3c64114a4673bf6b7c22f",
     "pixel/PORTMASTER/scene.json": "881b38ad186ce9d331a997a04a900dfb30803c73ffd57d94b5c6540bf21fa59c",
     "pixel/PORTMASTER/poses/move.txt": "d33bf91fd488dba68d7d2d38c31d9719c215c99db3cc8ef07cf6cf6063a49313",
     "pixel/PORTMASTER/poses/rest.txt": "fb6700897e494df0f58290f5e6b5a2c8282e78c1bee28079605a02fccc0e67e6"
@@ -52,6 +52,6 @@
   },
   "atlas": "PORTMASTER.png",
   "still": "PORTMASTER-still.png",
-  "atlas_sha256": "cac71817f6be1aaa230f371e58aa01455ea178c1c2cad4946f0500c4ce71e91b",
-  "still_sha256": "cbc5251ba89ab85c80279062a70eb1e1154a34d499eb4801ca22ddc563758e8d"
+  "atlas_sha256": "9646848fb13244c76bf0204f5d2374db0741123c3e3f57f48bbcc734eecd2c86",
+  "still_sha256": "df7a55ecf47b4f4366a0ec7b5717a9f3676a099451243249687134bdeabd6845"
 }

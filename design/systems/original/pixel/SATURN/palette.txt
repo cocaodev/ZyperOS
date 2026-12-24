@@ -37,3 +37,4 @@ L #68985c
 5 #7cf06a  power light, on
 6 #5d6b7e  lid stripe, blue
 7 #8291a0  lid stripe, blue light
+M #807d8d  a key's end that is up

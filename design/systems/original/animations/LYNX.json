@@ -80,7 +80,7 @@
   ],
   "input_sha256": {
     "pixel/LYNX/palette.txt": "e7bb48fc4b6dac6bcadec8274d7f95ea58ba1fb7a0d1b3539cdb39e6c24aeca7",
-    "pixel/LYNX/case.txt": "5351aea21b2e371a94beead75edfd9ef681f2e2965db7a9d1f2b7a215e3b9d38",
+    "pixel/LYNX/case.txt": "b1612bf9576a2717c7821390fe71d8d6cedb005c9baa823f30524f548ed903c7",
     "pixel/LYNX/scene.json": "1d5c6c1c8d1e9daa8b94f698e14f8eaf45361181662d5563b1cfa269720172f4",
     "pixel/LYNX/poses/flick.txt": "4151a22b47ccf1b30c8f43bce8dd9c9d77e7a4ca392accfb16247bd8bf7eec36",
     "pixel/LYNX/poses/glow.txt": "ca51789a5cac17add6e0b7579d9d8ff6d7b199c6a1a319f2577824b3587b0e9a",
@@ -92,6 +92,6 @@
   },
   "atlas": "LYNX.png",
   "still": "LYNX-still.png",
-  "atlas_sha256": "affdf8597a0d092800fdb6fc2f207c60d42657499d73810dd2d3fc5e46744e13",
-  "still_sha256": "a4d34920bb57806977c5b833f1747adc2b2f351e10aead152704a0301db1c6ed"
+  "atlas_sha256": "12e466912c0188317fb2d95b1a49068f1f7bcab77baabc37293d560ad3485400",
+  "still_sha256": "3276ca21dfa10521320d65da77c70eb2c9a5874ea2155c5a08e34817b6fa099f"
 }

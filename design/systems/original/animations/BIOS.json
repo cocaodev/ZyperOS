@@ -36,7 +36,7 @@
   ],
   "input_sha256": {
     "pixel/BIOS/palette.txt": "6a31a8e703ba5fef894d71204a7e830aefb6af6b98847eb5ec62eb54f8cb1c88",
-    "pixel/BIOS/case.txt": "4a509b8b3cd76372995fb2dfb65ec582f7c634d5e86aa860a8d050482c5bfd02",
+    "pixel/BIOS/case.txt": "e161f27d5ad340e146246035dd63a5e4f1b082ad27231c7a38422ce2369f49df",
     "pixel/BIOS/scene.json": "c848eab3c2c0fdc725d836cf3a13d40e7258f0f8989cd88f7c624593c0fdd6d4"
   },
   "renderer_sha256": {
@@ -44,6 +44,6 @@
   },
   "atlas": "BIOS.png",
   "still": "BIOS-still.png",
-  "atlas_sha256": "1fcf244da535b42f61a8d8db6df1eaf70eaf902b47583ae5721572c246bfc43c",
-  "still_sha256": "1fcf244da535b42f61a8d8db6df1eaf70eaf902b47583ae5721572c246bfc43c"
+  "atlas_sha256": "1385c470fcbcedd06f5d1f851541168d188dab41b9bfce99ce72dca9078c46a5",
+  "still_sha256": "1385c470fcbcedd06f5d1f851541168d188dab41b9bfce99ce72dca9078c46a5"
 }

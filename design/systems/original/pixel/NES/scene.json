@@ -3,9 +3,9 @@
  "name": "Nintendo Entertainment System",
  "description": "Power goes off, the chamber lid lifts, the Game Pak comes up and out, goes back in and is pressed down, the lid shuts, power on",
  "region": [
-  51,
+  37,
   71,
-  113,
+  127,
   143
  ],
  "still": "on",

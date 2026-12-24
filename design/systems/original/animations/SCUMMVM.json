@@ -42,16 +42,16 @@
   ],
   "input_sha256": {
     "pixel/SCUMMVM/palette.txt": "36c76e02324ada6b14ac2246086b71e68a4890311f528311d4a855d2822e1d72",
-    "pixel/SCUMMVM/case.txt": "e3f4c87714826a1ff39f7e53332898b991ee869a608e7267b829b18bf82db189",
-    "pixel/SCUMMVM/scene.json": "18a75e987cf16af0ae113c37aa572874f4cf744831152c6d0de2748d28a8fc5f",
-    "pixel/SCUMMVM/poses/move.txt": "29320d0aae826569c0f534a175b834ea0c18f101f4e6a124e748340828f61233",
-    "pixel/SCUMMVM/poses/rest.txt": "2f312100f4456283d1d9b01c6ec340a37208cc4405e2998b7015b37a41a42c07"
+    "pixel/SCUMMVM/case.txt": "1484705373685dd50bdb5db85137b20c330f9f3e5a7705627bedd6372c1f22ca",
+    "pixel/SCUMMVM/scene.json": "16b5ec1c374516d60b8fba4ae0b8ab9cecbfdf044e327ac74d49d433f11f68b7",
+    "pixel/SCUMMVM/poses/move.txt": "8172aafc7ace7bb2c775faf2546d954974709f30e7191a810afcfd80e00d6551",
+    "pixel/SCUMMVM/poses/rest.txt": "38ab99d8ce6c6b897cb3591afbd457156ef70360b403a15a5c5af8a458711537"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "SCUMMVM.png",
   "still": "SCUMMVM-still.png",
-  "atlas_sha256": "ac2610b288d19e40fbb7546f6c9eda26aa54819b7916175de470796bfccb1a4f",
-  "still_sha256": "3a28a18e899b251fc383b640ef34291f57edb0073f27c7a5493ea1c867c248d6"
+  "atlas_sha256": "d781cc7c1bc8683c1ad4873578e21d4868ebdc4fde5194eaaa4c06bb70cf7983",
+  "still_sha256": "b2317609b2b6c11445eea0a685828b1a925140bdbbf7f36df3771a4a051062a6"
 }

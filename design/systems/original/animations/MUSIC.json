@@ -36,7 +36,7 @@
   ],
   "input_sha256": {
     "pixel/MUSIC/palette.txt": "05e7e6799f0ad9e23a06fb6d83b8797b42458ba15f8919a42438aff61c3edf7d",
-    "pixel/MUSIC/case.txt": "ace33cc7a7150103394c3243945a2964c20baf1de7b17c9bce8587a78216be40",
+    "pixel/MUSIC/case.txt": "70db5ad42b066f4e584471879bd94909bd2a6c970f2f9957ff9d193aa4c7d277",
     "pixel/MUSIC/scene.json": "dd4898e8caeb0dda0987a28613980d181153e3372474b4398e8a9270c3915246"
   },
   "renderer_sha256": {
@@ -44,6 +44,6 @@
   },
   "atlas": "MUSIC.png",
   "still": "MUSIC-still.png",
-  "atlas_sha256": "187861a530efaf9ed393d2fd78653096412b762beb13d53496506e3a5cd6be85",
-  "still_sha256": "187861a530efaf9ed393d2fd78653096412b762beb13d53496506e3a5cd6be85"
+  "atlas_sha256": "c837db7ee9e268504a9c34371a1e1dad95562c52f22f22f784fdfb7ff9ddadba",
+  "still_sha256": "c837db7ee9e268504a9c34371a1e1dad95562c52f22f22f784fdfb7ff9ddadba"
 }

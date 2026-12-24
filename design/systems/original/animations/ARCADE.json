@@ -42,8 +42,8 @@
   ],
   "input_sha256": {
     "pixel/ARCADE/palette.txt": "3e66f088aca2f971bba572f04d2b518c8b03c7887485d79c547233ebf37fa9b8",
-    "pixel/ARCADE/case.txt": "db6eafe472d45f079bc9fe6d1d2a6cb9ca153e554eab559255ad67bcd05b1d57",
-    "pixel/ARCADE/scene.json": "0313ac876244f4b8c66223830d9b0c2197caee6a3623b8b6c4aba34c6a3f816c",
+    "pixel/ARCADE/case.txt": "a7144c1d76529327e8b2171b53314792befb741f1047a26836742ffebd3c7c12",
+    "pixel/ARCADE/scene.json": "4dc07fa268e6915c94181030031d6425de282985e9fa5822395c379c82145328",
     "pixel/ARCADE/poses/move.txt": "d01afe00a375e058bc9ce5034f9c5f87aa49f648894faa9e701d3940fcb609ae",
     "pixel/ARCADE/poses/rest.txt": "877d2e7dd93b029856f52e3d3002d7bd7c64a409b46654c0b7d0acb4b18ce9be"
   },
@@ -52,6 +52,6 @@
   },
   "atlas": "ARCADE.png",
   "still": "ARCADE-still.png",
-  "atlas_sha256": "f8ec7b956023624e21f5b072d681bb1336eb721e284efe7781b7b110f5c66f9c",
-  "still_sha256": "b748d15de4fcc153c2b5ef6b96c7202621a3d570ae2e3187693450e4abc24652"
+  "atlas_sha256": "1f1555a9066c049857db4bfebdd896bfadc456bf95aad54d4bcd9fdbb198a003",
+  "still_sha256": "b8e099f6934244f613d8e35f454ee58fd2bcd783f0c5c3854aaf92efef373f28"
 }

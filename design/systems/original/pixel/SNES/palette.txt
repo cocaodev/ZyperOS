@@ -36,4 +36,5 @@ N #ccb89c
 2 #6a4e84  label, its foot in shade
 O #292c3c  a key that is down
 P #3c3d53  a key that is down
-Q #ab94d2  a key that is down
+Q #616583  a key's end that is up
+R #ab94d2  a key that is down

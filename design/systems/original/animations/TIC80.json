@@ -42,16 +42,16 @@
   ],
   "input_sha256": {
     "pixel/TIC80/palette.txt": "d9d29b88d4cabfecdc85f41eaa0093092e442c429f321986ef917914bc5a315b",
-    "pixel/TIC80/case.txt": "e7d39efbdd5d3e293c42d6d309e94165596ac2fb9cedcd48e1c81b8effa91b68",
-    "pixel/TIC80/scene.json": "e3533c32011f3b5d9d03a51595a3cb48dd1cd9b815a38c15cbfac2e1fcb21746",
-    "pixel/TIC80/poses/move.txt": "1354c6c671c05a8ec8fd923f31ca3636e49667c50a46e90c1f196c623df3bc52",
-    "pixel/TIC80/poses/rest.txt": "2f252ac11aeecc1fe8d58dcfb2e35d297991a2dfb89eb94bc5dcf259812231b7"
+    "pixel/TIC80/case.txt": "a1ab976ead8162f0df0182926c40118e25201693393f9326c553fa8256dd9655",
+    "pixel/TIC80/scene.json": "503edf1e25761a77c3daa6b63154018da2af488aa4c5a9416b707f1a2ebe7552",
+    "pixel/TIC80/poses/move.txt": "f69e2ab534ef8980d7d5c317c61d8912237225497c7d6a069171dac52f4f20e2",
+    "pixel/TIC80/poses/rest.txt": "4291b2cee67317f17bfd73e91c2291beecbcd5dfdfcad1e522971683ae1f8590"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "TIC80.png",
   "still": "TIC80-still.png",
-  "atlas_sha256": "13c120b507277d7864a4d182b629570b55a0d7111a172d3b791e73232df99ff1",
-  "still_sha256": "2a2cec467dee66e495a0f64c4d87e6e661d86560ce6eb49dae7a2f80e33abec3"
+  "atlas_sha256": "4aa8a10152d887bca617d6b329ad056950efce22f77fb0da29a411e9216a1ac2",
+  "still_sha256": "c39903283abc473f35de921db0e1a2402e63668ed91d2d8651c4ee3b974bc8b2"
 }

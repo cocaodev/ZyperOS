@@ -42,16 +42,16 @@
   ],
   "input_sha256": {
     "pixel/PORTS/palette.txt": "71169a15a435e740c4d9e85c6dc3b44e743196fde4df0710bd484028262019ae",
-    "pixel/PORTS/case.txt": "13004eb9188e825c399bb90f3ef66aabae87c95456cea86b4af5d7b757a0864d",
-    "pixel/PORTS/scene.json": "08c69231e30e77b0623e4f93bb3adca8c55201b987972c959aa9decba0879ef8",
-    "pixel/PORTS/poses/move.txt": "cf97d602b16222abf67acce37273ab7271a46fc210914ad46af9a84df426e13f",
-    "pixel/PORTS/poses/rest.txt": "5e94a0dd7bc3deb3c5b3b748bebaac8d9de5c8010745bbb4ab9cadb3ea15de60"
+    "pixel/PORTS/case.txt": "6d49a32bc290b71fea9cb26a8e476ec1ec4e33312a50399a5074ed1be083884a",
+    "pixel/PORTS/scene.json": "2350eca7c42e3184aed1975f5d4a65760473432408d0c35d159a52637594a5cf",
+    "pixel/PORTS/poses/move.txt": "8229a5d8c58b16aac3baed0b1c30f5a24dc6f405298c25f5dc0709ecc5dc0f07",
+    "pixel/PORTS/poses/rest.txt": "07f4356a983e7132631f29360a365b4d45886031ae0733d6375bcd9308531118"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PORTS.png",
   "still": "PORTS-still.png",
-  "atlas_sha256": "3ec3ff0a70c64ce2d092b2d5c77a0ded54f77fa60ba5eb2cb9217ca83d9b0e7e",
-  "still_sha256": "96ab17bc4fdb75020c280a96653e582f8da60fd6ef662a375fc614abb2d98b2a"
+  "atlas_sha256": "91e78b5dff55000f2e386a11e1c35b08390b15a13d3335207d3252343583bbb7",
+  "still_sha256": "131e25434bad52eb933f627d7d3bc8a28950ece0ebcb80b74bd467f0a68faf4c"
 }

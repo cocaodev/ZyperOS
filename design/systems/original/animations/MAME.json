@@ -42,16 +42,16 @@
   ],
   "input_sha256": {
     "pixel/MAME/palette.txt": "8ca087e4bd283a1e5f5ebd8a707f84098472c774323f61764c431880da90270d",
-    "pixel/MAME/case.txt": "04161741227f746c44fde3e144f1a765e08aed20bf6717424f5b3f9a3772d159",
-    "pixel/MAME/scene.json": "3960913b4f2f3edfbdbeda5a7219b92a4d971d11fb8f0d25e5dcffd55fc30b25",
-    "pixel/MAME/poses/move.txt": "da057b99b11f9acca1ab09ac689d8a9470fd28f4978d7f31d55fdb2233e2bc64",
-    "pixel/MAME/poses/rest.txt": "2dab8879ec92cad37942b05ba0665e178b566d6abf7090af63ed0c37095fcb7b"
+    "pixel/MAME/case.txt": "13bf4f630a11100263d7604c325eb8ca5583e9cc36f82160593cfa7e8673d35c",
+    "pixel/MAME/scene.json": "3cbad713f6ca438b18d467d6b9216172b205ab76848d3e9ed64c24685b3cd55b",
+    "pixel/MAME/poses/move.txt": "0de0212669ba40455d2c2ea2783e09273d4dc9ee4cddb0791e19ef80f0dd5a45",
+    "pixel/MAME/poses/rest.txt": "12a3629ee0347a913914ec16232500388d7921d7fa60e5da390737b0966010ea"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "MAME.png",
   "still": "MAME-still.png",
-  "atlas_sha256": "dbc0347498587f32cc799610943a841f8d4e32b2248171062701a14e62215251",
-  "still_sha256": "335f68c1836e2cba9836a24948d3ac91baf52b347365da1792c89cf95c073fac"
+  "atlas_sha256": "7a7dbc05440ace4eff01aa0709ca7be51c3b26c5431117f2f05405053c0467c3",
+  "still_sha256": "6147d2f490add743662bd7eefa58da8028419e413d1ef3f9f32b8df7e054c9ec"
 }

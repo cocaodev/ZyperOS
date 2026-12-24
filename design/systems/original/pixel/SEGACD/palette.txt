@@ -36,3 +36,5 @@ L #b4252d
 4 #46594c  ready light, off
 M #7cf06a  ready light, on
 N #ff4a44  light, on
+O #696879  a key's end that is up
+P #7b7b96  a key's end that is up

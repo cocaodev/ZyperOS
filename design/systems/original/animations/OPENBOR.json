@@ -42,16 +42,16 @@
   ],
   "input_sha256": {
     "pixel/OPENBOR/palette.txt": "b230be0a39cfcbb6e1ec9f6483da4cd3dcfdc57865d48e2d714ccc6235ef53e6",
-    "pixel/OPENBOR/case.txt": "79fb72af493a8f68fefe9ae68c5856440e9c098dd095a69b0b529a54973fcbfc",
-    "pixel/OPENBOR/scene.json": "c76bd75fd647942d8d17cd4cb83761ed8d8599c4b982090cad7768d1838247cf",
-    "pixel/OPENBOR/poses/move.txt": "f4faee5ef07f50c42285152f2560dd4c83d015bbd64a1b5cc4a55fe2f8bf4cb4",
-    "pixel/OPENBOR/poses/rest.txt": "b27c137f80c4629147d3a8f8c2ce04168c4b6d77a4a409336cdbe8220942c738"
+    "pixel/OPENBOR/case.txt": "78b121df21f6614ff1c1aeb1a5171a4c48a7436792e17b5f2aa2f48f6faf976a",
+    "pixel/OPENBOR/scene.json": "1b9e8ca94e44be9d7d6009c0cc9d9facbd612abeb32668489a6c8c5603b291ff",
+    "pixel/OPENBOR/poses/move.txt": "0df63325684a5e4d13c77a46f5958f5cb3e58111700c9386478cedff7088c7e1",
+    "pixel/OPENBOR/poses/rest.txt": "bd21183e737b19e123f5b5cbea42e3f419860e532e9a083ce6904e81bac45f77"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "OPENBOR.png",
   "still": "OPENBOR-still.png",
-  "atlas_sha256": "7caaf82cdcf63f1cbae0f8952f77d29b2f4b606c9d64d9040a6d8e7d8feffd2d",
-  "still_sha256": "bd98f367869626acaa341eccf75b0f774f1ba84c7100fedf8873e27d71d6dd07"
+  "atlas_sha256": "a8505b7fda9fb806d19bcfdebb5960381fe0665dde514f5354d80e09e12ff3a7",
+  "still_sha256": "822ce2a51357bfccf878eff123bec66412f5d550f9a2218b19cc0f4de3ea002e"
 }

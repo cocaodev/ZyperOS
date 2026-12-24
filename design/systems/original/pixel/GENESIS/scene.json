@@ -3,9 +3,9 @@
  "name": "Sega Genesis",
  "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
  "region": [
-  54,
+  46,
   35,
-  136,
+  144,
   183
  ],
  "still": "seated",

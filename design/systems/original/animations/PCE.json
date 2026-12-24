@@ -218,13 +218,13 @@
     "pixel/PCE/poses/l4+.txt": "78aff6f6fd4d13ca6cfbfab0d27fa9edb8b533daf9aeb9f8544116f4c6aabe49",
     "pixel/PCE/poses/l7+.txt": "73d9e0c2091583283a5a43622bde430ec3f656fffd56a74c2b80f4b464679ab1",
     "pixel/PCE/poses/off.txt": "8dacfa174544d480405704571112dd52a29e068054838570c4b938a3bb035f58",
-    "pixel/PCE/poses/on-down.txt": "fb50b8e1cad6cc9f51d533325c11c0d290fe77c4b67aeab6f86fbc33b6c817ef",
-    "pixel/PCE/poses/on-down+two.txt": "c730e52b9c39f305407a66816caddfc9e333e409916e5e03e39bd7422c6b689d",
-    "pixel/PCE/poses/on-left.txt": "a8b3a23465ff0b86a44eb79d28103bc90d38b3839df3c2a1484b3ce3963c3983",
-    "pixel/PCE/poses/on-left+two.txt": "c12a3415f409a59d5fabf51f5ea6c81726556a15b3cee9c471a106cd32b49848",
+    "pixel/PCE/poses/on-down.txt": "78b328dda159b218c574bdc500b27be6b769ee431a783125671844432adb190e",
+    "pixel/PCE/poses/on-down+two.txt": "2d3f2f4b88607300dbd1fde8357b9126462c76214a1355ea7a4896ab2d06a1fc",
+    "pixel/PCE/poses/on-left.txt": "1aa47774fd26082ec071e6c119c582b21a31779b0d63be68b1f9878c0be6831e",
+    "pixel/PCE/poses/on-left+two.txt": "e3bcc9a77053d087ac165d69956fc9fb1b0a514dd94e7ede2924bb6a0281d37f",
     "pixel/PCE/poses/on-one.txt": "51cd0bb6a95d8bf90e8c34315e40cfefca40ce4797df5259eee51194c7a9e8d7",
-    "pixel/PCE/poses/on-up.txt": "b8df3dfce270d7e759af2570e7b59b9936cfd9faa72c6ed4828bf88eb35f6527",
-    "pixel/PCE/poses/on-up+two.txt": "8674e056a0ae30898d4653a7d93a4947a3d89627592438a3a19408c29c03cbee",
+    "pixel/PCE/poses/on-up.txt": "c3ec3399c8a16aca78167e36bf1e5aea88aa14bf4a289468432e87e9dd4dc5ea",
+    "pixel/PCE/poses/on-up+two.txt": "bce24db59c4529f4b927cbca1d3efad001c90986acdaf00f536393fb940955dd",
     "pixel/PCE/poses/seated.txt": "86ae010cecf0296162f4f82bac31a7b4bb5455993e4494bba7a7c31fcf72ef64"
   },
   "renderer_sha256": {
@@ -232,6 +232,6 @@
   },
   "atlas": "PCE.png",
   "still": "PCE-still.png",
-  "atlas_sha256": "b48cb89a707c2cc2f79b5d5011c0cc6c9f28202ee978f814a4beadd8c4f59633",
+  "atlas_sha256": "c47a917b90e5bb536a2c59a4c4635bc3713da4c1fc45efdc7ae94ef6bd62cc22",
   "still_sha256": "af8ec477eb0a09bc921f7b94d6433a356a58017dbc569941b0b7aa426f4a5aa7"
 }

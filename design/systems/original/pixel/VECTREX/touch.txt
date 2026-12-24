@@ -512,3 +512,5 @@ rect 190 181 193 210 m
 # controller top highlight in one tone
 rect 101 219 114 220 o
 rect 126 219 173 220 o
+# the glass has no glare patch in its corner: a lit screen is one dark field
+rect 89 58 107 72 c

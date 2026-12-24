@@ -36,7 +36,7 @@
   ],
   "input_sha256": {
     "pixel/BOOKS/palette.txt": "119f4699ddbe5a41e93f705217bd08e5985a432da6b1fed18f01afbd9248952a",
-    "pixel/BOOKS/case.txt": "cee3ef312b5bb63dee176f301a7988047f679f2a30a6c7858da960505d4b07ff",
+    "pixel/BOOKS/case.txt": "d699b2a922e7baf8de7ea9b756c06a231bb7b0e990642ad69e46e566db870ebe",
     "pixel/BOOKS/scene.json": "a885ce51ba4e93c16ba3628c4f660f7f68d947f687003f7d425f9a000df12e85"
   },
   "renderer_sha256": {
@@ -44,6 +44,6 @@
   },
   "atlas": "BOOKS.png",
   "still": "BOOKS-still.png",
-  "atlas_sha256": "efe36207fe5c4e504845fff29811fae8b4c11eab92e2262a28a1f6b4450c470a",
-  "still_sha256": "efe36207fe5c4e504845fff29811fae8b4c11eab92e2262a28a1f6b4450c470a"
+  "atlas_sha256": "b8d4b2516367b296e1cea0e0b45ea84797b0185f9f4159c41742a696aef83ef4",
+  "still_sha256": "b8d4b2516367b296e1cea0e0b45ea84797b0185f9f4159c41742a696aef83ef4"
 }

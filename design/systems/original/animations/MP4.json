@@ -42,7 +42,7 @@
   ],
   "input_sha256": {
     "pixel/MP4/palette.txt": "88ff6b98529a415c72e10dac198886d6b262cc44dd774190b666829633212a7f",
-    "pixel/MP4/case.txt": "19a194fbaf8983c5ee9adebeed3607a2ec3f5b49c0d3bbc56eabdd4cbc5cfd89",
+    "pixel/MP4/case.txt": "939ddde2594ce22966c11ab7eb9e83fd349afbbf7d65a4fe57b0159b1a611307",
     "pixel/MP4/scene.json": "48aaf7a6904002ac7d737a4350536b25051ef5dc52085aa21e4102203aac4d41",
     "pixel/MP4/poses/move.txt": "74937662045db78aa40cdbe7c3803262532296621a7443d89ff58b05383435b5",
     "pixel/MP4/poses/rest.txt": "37e7ff31ba602185e366519955ab73f433d684e886bc3729ac63c07720b286ac"
@@ -52,6 +52,6 @@
   },
   "atlas": "MP4.png",
   "still": "MP4-still.png",
-  "atlas_sha256": "2e19fb0e2da21f9f0ee565a758a763c5e050835e3d0079d895d8759d8d01e811",
-  "still_sha256": "500ebae6255b1bcb9a4ff8882e9af76372d59c57d79b198e3a2adff6a4cd5dd1"
+  "atlas_sha256": "9afeba3b2a89beb2c55e8aa041a26bd82feee060dd2f970b2b3aac50b9a1203f",
+  "still_sha256": "04a52061cb69d9ea7933c7cf8fb0a321686cf9af407db8bf740391f04c2e5210"
 }

@@ -256,12 +256,12 @@
     "pixel/32X/poses/off.txt": "801bd605d66391a039cdc2e1901a0db4395340120b8771d657ffcc8f0454c963",
     "pixel/32X/poses/offsw.txt": "6e1026c837ff54a87ca84d73c20c82495e3d54cc2cfce6e177483b9bddf4855c",
     "pixel/32X/poses/on-b.txt": "607376d78c9f2b7d53219ce10f5530f84f9897f0cf639b352ac99c829e9bac4e",
-    "pixel/32X/poses/on-left.txt": "26b381eb6740c7f70019ff5f062e1e843564828e9951e2620b87d37fb6b8b7fa",
-    "pixel/32X/poses/on-left+b.txt": "eb49faa186978de3ef55b24c6cdb3b5c0fc7bbd82148aab72cc2c54f55da8cc5",
-    "pixel/32X/poses/on-left+b+c.txt": "75017c0e53e1851879a396ed24e4c78e54830c0624359f04803a77c14bae569d",
+    "pixel/32X/poses/on-left.txt": "a36ed289d5fa4543dd1a3f30f6e87e63c808373d0acce04f006c3d04508a4e30",
+    "pixel/32X/poses/on-left+b.txt": "67bd7cadbef7920a06f46b2802730b6f16823dfa0ac9382b465302cd4a03af5e",
+    "pixel/32X/poses/on-left+b+c.txt": "bbb6833482700b57fadc57df959cbc88611e21b4e355177c1fd87c3439c6ec54",
     "pixel/32X/poses/on-reset.txt": "7ac3a407434bd93ca2784dbde0f057957651a7d3a473150ba6db35dccf533797",
-    "pixel/32X/poses/on-right.txt": "ba8be5f09bdfecbab6b859842df8f2c025816743c706b70ec4a7f57c2815b342",
-    "pixel/32X/poses/on-right+c.txt": "191c5eb7dfc40af31efdd5d7e7d712174e941f6cc7278aeec32c124fc00f6f29",
+    "pixel/32X/poses/on-right.txt": "872dcab2a7a34339f407dc78f61048c6f46db7f84ff2c7efa7b2bf7518fe4c7b",
+    "pixel/32X/poses/on-right+c.txt": "8832287441785d8bcea6a21ff81bbf6b0a2b40380f8f5fa46eae64974ee7fbb0",
     "pixel/32X/poses/seated.txt": "5d763a7b15fee0309576ae4c880afad89ec81fcf48b0675c6b076293bd8c55f8",
     "pixel/32X/poses/sw.txt": "cf2de1e99136d79972168673d28d4aaad1637464753aa87545235dba3a3f1000"
   },
@@ -270,6 +270,6 @@
   },
   "atlas": "32X.png",
   "still": "32X-still.png",
-  "atlas_sha256": "ac543134968fde01053afdb0774afdedcd1b9912b4191bb420810002bfebcfda",
+  "atlas_sha256": "17f7cda773dd007de0747bace89f7e041f25973925b9557186ea02f801246d66",
   "still_sha256": "c664d1da197cdd0784c2fc3dd1ccfd0a6bd8cbea4ba0e6ec76f62f184e3157ec"
 }

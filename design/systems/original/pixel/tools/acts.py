@@ -189,6 +189,22 @@ class Pal:
         if sum((a - b) ** 2 for a, b in zip(s.pal[best], t)) <= 26 ** 2 and lum(s.pal[best]) < lum(c) - 6: return best
         same = [o for o in s.pal if s.pal[o] == t]                              # the shade is a color the design has: no second letter for it
         return same[0] if same else s._new(t, 'a key that is down')
+    def lighter(s, L, k=1.14):
+        if (L, -k) in s.made: return s.made[(L, -k)]
+        c = s.pal[L]; t = tuple(min(255, int(round(v * k)) + 4) for v in c); lum = lambda v: 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]
+        ch = lambda v: max(v) - min(v); warm = lambda v: v[0] - v[2]
+        ok = [o for o in s.pal if abs(ch(s.pal[o]) - ch(t)) <= 6 and abs(warm(s.pal[o]) - warm(t)) <= 6] or list(s.pal)                # a grey arm stays grey
+        best = min(ok, key=lambda o: sum((a - b) ** 2 for a, b in zip(s.pal[o], t)))
+        r = best if sum((a - b) ** 2 for a, b in zip(s.pal[best], t)) <= 20 ** 2 and lum(s.pal[best]) > lum(c) + 5 else s._new(t, "a key's end that is up")
+        s.made[(L, -k)] = r; return r
+    def lift(s, case, box):
+        """-> a movement: the far arm of a cross when its near arm goes down. The cross tips on its middle, so this arm comes up a
+        little: its face takes more light (the outline stays)."""
+        lum = lambda L: 0.3 * s.pal[L][0] + 0.59 * s.pal[L][1] + 0.11 * s.pal[L][2]; x0, y0, x1, y1 = box
+        cells = set(s.key(case, box, four=True, face=True).cells); s.seen.pop()        # the arm's face, out to its dark outline
+        def fn(g):
+            for (x, y) in cells: g[y][x] = s.lighter(case[y][x])
+        fn.cells = cells; return fn
     def press(s, box, only=None, sink=False):
         """-> a movement: the cells of the box go one step darker (the outline stays); a key that sinks shows the rim's shade on its top row."""
         lum = lambda v: 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]
