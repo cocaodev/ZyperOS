@@ -2,7 +2,7 @@
 // Board, shout-outs for big moments in #general, the release's thank-you,
 // and the welcome post. Nothing here may stop the Board: every call is
 // best-effort, and with no DISCORD_GUILD_ID (the try-out) it does nothing.
-import { html, done } from "./http.js";
+import { html, done, outside } from "./http.js";
 import { now } from "./db.js";
 import { reviewStates, ownCheck } from "./zyperbot-queue.js";
 import { currentPerson } from "./auth/session.js";
@@ -20,7 +20,7 @@ const TREAT = ["Treat Giver", 0xe8638b];
 async function ask(env, method, path, body) {
   try {
     // A slow Discord must not hold the Board: give up after a few seconds
-    return await fetch("https://discord.com/api/v10" + path, { method, headers: { Authorization: "Bot " + env.DISCORD_TOKEN, "content-type": "application/json" },
+    return await outside(env, "https://discord.com/api/v10" + path, { method, headers: { Authorization: "Bot " + env.DISCORD_TOKEN, "content-type": "application/json" },
       body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(Number(env.DISCORD_TIMEOUT_MS) || 5000) });
   } catch { return null; }
 }
@@ -105,11 +105,12 @@ export async function queueShout(env, ctx, personId, kind, ref, text) {
 }
 
 // Send what waits: one a day for one person; never for someone who said no
-// or is blocked (those are dropped: sent_at -1)
-export async function deliverShouts(env) {
+// or is blocked (those are dropped: sent_at -1). A release's thank-you is
+// nobody's own, and goes before those that may wait for days
+export async function deliverShouts(env, limit = 20) {
   if (!ready(env) || !env.DISCORD_GENERAL_ID) return;
   const db = env.DB;
-  const rows = (await db.prepare("SELECT id, person_id, text FROM shouts WHERE sent_at IS NULL ORDER BY id LIMIT 20").all()).results;
+  const rows = (await db.prepare("SELECT id, person_id, text FROM shouts WHERE sent_at IS NULL ORDER BY person_id IS NOT NULL, id LIMIT ?").bind(limit).all()).results;
   const busy = new Set();
   const back = id => db.prepare("UPDATE shouts SET sent_at = NULL WHERE id = ?").bind(id).run();
   for (const s of rows) {
