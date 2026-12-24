@@ -2667,7 +2667,7 @@ PYART ?= $(firstword $(PY_PIL91))
 system-art:
 	@py='$(PYART)'; [ -n "$$py" ] || { echo "Pillow 9.1+ is required; set PYART" >&2; exit 1; }; \
 	"$$py" -c 'import PIL; assert tuple(map(int, PIL.__version__.split(".")[:2])) >= (9,1), "Pillow 9.1+ is required"' && \
-	"$$py" -B design/tools/systemart.py
+	"$$py" -B design/tools/systemart-pixel.py && "$$py" -B design/tools/systemart.py
 
 # design/export/ (the web's pictures at 1x, 2x and 3x, the Android app's lockup
 # at each density) against what design/tools/export.py draws now
@@ -2678,7 +2678,8 @@ check-design-export:
 check-systemart:
 	@py='$(PYART)'; [ -n "$$py" ] || { echo "Pillow 9.1+ is required; set PYART" >&2; exit 1; }; \
 	"$$py" -c 'import PIL; assert tuple(map(int, PIL.__version__.split(".")[:2])) >= (9,1), "Pillow 9.1+ is required"' && \
-	"$$py" -B tools/systemart-check.py && "$$py" -B design/tools/systemart.py --check && \
+	"$$py" -B tools/systemart-check.py && "$$py" -B design/tools/systemart-pixel.py --check && \
+	"$$py" -B design/tools/systemart.py --check && \
 	"$$py" -B tools/systemart-original-check.py && "$$py" -B tools/systemart-symbol-pixels-check.py
 
 # What MENU > Controls says: every button on exactly one page, and rows short

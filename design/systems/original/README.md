@@ -34,10 +34,9 @@ The heart beats, the Arcade button presses, and MP4 moves its music note beside 
 The old moving reflection sweeps are removed.
 
 Home consoles now load their real cartridges or discs.
-The added mechanisms include the NES front door and the Sega CD flap and tray.
+The added mechanisms include the Sega CD flap and tray.
 Virtual Boy uses its underside slot. MSX2 opens its cartridge cover.
 The AES cartridge fully clears its slot before insertion.
-The PlayStation lid follows its fixed rear hinge and projected top plane.
 The 3DO tray moves along the case depth direction without changing shape.
 The SNES cartridge enters behind the slot edge.
 Cases, controllers, and cables remain fixed.
@@ -46,6 +45,15 @@ The renderer separates raster size from physical screen shape.
 For example, Game Gear retains its 160 × 144 raster on a 4:3 display.
 The other displays keep their verified proportions.
 Each animated layer stays inside its declared region.
+
+## Designs drawn as cells
+
+The PlayStation and the NES are pixel art on one grid of 128 cells, written as text in `pixel/`; its README says how.
+A cell is two pixels in the atlas and one in the 128-pixel still, so every edge is whole at both sizes.
+The case's cells come from its drawing in `source/` and are repaired by hand.
+Each moving part is drawn from a small 3D model in the case's own camera: the lid has a rim and an underside, the Game Pak is a box that keeps its shape.
+Nothing is scaled, turned or blended, and nothing fades: the disc is on its spindle, and the Game Pak lives in its chamber.
+The other designs move to cells in groups; until then they are as the sections around this one say.
 
 ## Sources and records
 
@@ -57,6 +65,7 @@ Each animated layer stays inside its declared region.
 - `groups/console-cartridges.json` records 12 cartridge-loading mechanisms.
 - `groups/utility.json` records PortMaster and both folder designs.
 - `groups/card-folders.json` records the eight static card folders, full prompts, source hashes, and size reviews.
+- `pixel/README.md` records the designs drawn as cells: their loops, the hardware facts they rest on, and what is estimated.
 - `manifest.json` records the selected PNGs and source hashes.
 - `animations/catalogue.json` records every exported atlas, still, frame duration, and source hash.
 
@@ -81,6 +90,9 @@ python3 design/tools/systemart-original-pack.py /path/to/export.json
 /usr/bin/python3 tools/systemart-original-check.py
 /usr/bin/python3 tools/systemart-symbol-pixels-check.py
 ```
+
+A design drawn as cells is built by `design/tools/systemart-pixel.py`, with no browser; `--check` fails when `animations/` differs from its cells.
+The PNG check holds such a design to whole cells: no blended pixel, no half-transparent pixel, no part between two cells.
 
 Run `check.js` through the Playwright `browser_run_code` tool against `index.html`.
 The browser check covers every system, fixed case pixels, moving regions, clipping, loop return, controls, narrow layout, and reduced motion.

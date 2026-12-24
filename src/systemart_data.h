@@ -213,13 +213,9 @@ static const sa_frame SA_FRAMES_NEOGEO[] = {
 };
 
 static const sa_frame SA_FRAMES_NES[] = {
-    { 32, 94 }, { 33, 94 }, { 34, 93 }, { 35, 94 }, { 36, 94 }, { 37, 94 }, { 38, 93 }, { 39, 94 },
-    { 40, 94 }, { 41, 94 }, { 42, 93 }, { 43, 94 }, { 44, 94 }, { 45, 94 }, { 46, 93 }, { 0, 375 },
-    { 0, 469 }, { 1, 94 }, { 2, 94 }, { 3, 93 }, { 4, 94 }, { 5, 94 }, { 6, 94 }, { 7, 93 },
-    { 8, 94 }, { 9, 94 }, { 10, 94 }, { 11, 93 }, { 12, 94 }, { 13, 94 }, { 14, 94 }, { 15, 93 },
-    { 16, 94 }, { 17, 94 }, { 18, 94 }, { 19, 93 }, { 20, 94 }, { 21, 94 }, { 22, 94 }, { 23, 843 },
-    { 24, 94 }, { 25, 94 }, { 26, 94 }, { 20, 93 }, { 27, 94 }, { 28, 94 }, { 29, 94 }, { 30, 93 },
-    { 31, 94 },
+    { 0, 700 }, { 1, 350 }, { 2, 70 }, { 3, 60 }, { 4, 60 }, { 5, 80 }, { 6, 260 }, { 7, 70 },
+    { 8, 160 }, { 9, 90 }, { 10, 70 }, { 11, 70 }, { 12, 900 }, { 11, 80 }, { 10, 70 }, { 9, 70 },
+    { 8, 200 }, { 13, 50 }, { 6, 300 }, { 4, 80 }, { 3, 70 }, { 2, 60 }, { 1, 400 }, { 0, 1680 },
 };
 
 static const sa_frame SA_FRAMES_NGP[] = {
@@ -261,10 +257,9 @@ static const sa_frame SA_FRAMES_PORTS[] = {
 };
 
 static const sa_frame SA_FRAMES_PS1[] = {
-    { 20, 94 }, { 21, 94 }, { 22, 93 }, { 23, 94 }, { 24, 94 }, { 25, 94 }, { 0, 1218 }, { 0, 844 },
-    { 1, 94 }, { 2, 94 }, { 3, 93 }, { 4, 94 }, { 5, 94 }, { 6, 94 }, { 7, 93 }, { 8, 94 },
-    { 9, 94 }, { 10, 94 }, { 11, 93 }, { 12, 94 }, { 13, 1688 }, { 14, 93 }, { 15, 94 }, { 16, 94 },
-    { 17, 94 }, { 18, 93 }, { 19, 94 },
+    { 0, 900 }, { 1, 130 }, { 2, 60 }, { 3, 60 }, { 4, 60 }, { 5, 70 }, { 6, 90 }, { 7, 100 },
+    { 8, 120 }, { 9, 170 }, { 10, 1900 }, { 11, 120 }, { 12, 90 }, { 13, 80 }, { 14, 70 }, { 15, 60 },
+    { 0, 1920 },
 };
 
 static const sa_frame SA_FRAMES_PSP[] = {
@@ -405,7 +400,7 @@ static const sa_asset SA_ASSETS[] = {
     { "NDS", "system-icons/NDS.png", "system-icons/NDS-still.png", 256, 4, 3, 18, 94, 74, 66, 133, 6000, SA_FRAMES_NDS },
     { "NEOCD", "system-icons/NEOCD.png", "system-icons/NEOCD-still.png", 256, 3, 9, 27, 82, 19, 107, 107, 6000, SA_FRAMES_NEOCD },
     { "NEOGEO", "system-icons/NEOGEO.png", "system-icons/NEOGEO-still.png", 256, 3, 9, 27, 100, 6, 90, 83, 6000, SA_FRAMES_NEOGEO },
-    { "NES", "system-icons/NES.png", "system-icons/NES-still.png", 256, 2, 24, 49, 42, 84, 123, 76, 6000, SA_FRAMES_NES },
+    { "NES", "system-icons/NES.png", "system-icons/NES-still.png", 256, 2, 7, 24, 56, 68, 108, 86, 6000, SA_FRAMES_NES },
     { "NGP", "system-icons/NGP.png", "system-icons/NGP-still.png", 256, 4, 7, 27, 92, 99, 72, 68, 7000, SA_FRAMES_NGP },
     { "NGPC", "system-icons/NGPC.png", "system-icons/NGPC-still.png", 256, 3, 9, 27, 90, 95, 77, 73, 7000, SA_FRAMES_NGPC },
     { "OPENBOR", "system-icons/OPENBOR.png", "system-icons/OPENBOR-still.png", 256, 2, 1, 2, 56, 50, 143, 171, 800, SA_FRAMES_OPENBOR },
@@ -413,7 +408,7 @@ static const sa_asset SA_ASSETS[] = {
     { "PICO8", "system-icons/PICO8.png", "system-icons/PICO8-still.png", 256, 2, 1, 2, 153, 92, 42, 44, 800, SA_FRAMES_PICO8 },
     { "PKMINI", "system-icons/PKMINI.png", "system-icons/PKMINI-still.png", 256, 4, 3, 14, 101, 93, 55, 29, 6000, SA_FRAMES_PKMINI },
     { "PORTS", "system-icons/PORTS.png", "system-icons/PORTS-still.png", 256, 2, 1, 2, 63, 37, 126, 192, 800, SA_FRAMES_PORTS },
-    { "PS1", "system-icons/PS1.png", "system-icons/PS1-still.png", 256, 3, 9, 27, 93, 10, 108, 121, 6000, SA_FRAMES_PS1 },
+    { "PS1", "system-icons/PS1.png", "system-icons/PS1-still.png", 256, 3, 6, 17, 94, 28, 104, 108, 6000, SA_FRAMES_PS1 },
     { "PSP", "system-icons/PSP.png", "system-icons/PSP-still.png", 256, 3, 15, 46, 74, 95, 109, 62, 6000, SA_FRAMES_PSP },
     { "RECENTS", "system-icons/RECENTS.png", "system-icons/RECENTS-still.png", 256, 2, 1, 2, 120, 80, 32, 40, 800, SA_FRAMES_RECENTS },
     { "ROMS", "system-icons/ROMS.png", "system-icons/ROMS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_ROMS },

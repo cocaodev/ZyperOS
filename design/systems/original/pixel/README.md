@@ -1,0 +1,66 @@
+# System art drawn as cells
+
+A design here is pixel art on one grid: 128 cells square, a cell two pixels in
+the 256-pixel atlas and one pixel in the 128-pixel still. Everything in the
+picture is on that grid, in one palette, with one outline and one light: the
+case, and every part that moves. No part is a bitmap that is scaled, turned or
+blended, and no pixel is half transparent.
+
+`design/tools/systemart-pixel.py` builds a design into `../animations/`, as the
+pack does for the designs that are not here yet, and
+`tools/systemart-original-check.py` holds it: every cell whole, every pixel
+solid or empty, the same budgets.
+
+## A design's files
+
+| File | What |
+|---|---|
+| `palette.txt` | one letter a color, `k #131622  outline`; `.` is empty |
+| `case.txt` | the whole picture with nothing moved: 128 rows of 128 letters |
+| `poses/<name>.txt` | each pose of the loop: the cells of the region that moves |
+| `scene.json` | the region (`x, y, w, h` in cells), the frames (`[pose, ms]`) and the still's pose |
+| `model.py` | the drafting tool: the moving parts as a small 3D model, and the loop |
+
+The cells are the source. `model.py` draws the poses again from its model and
+its hand touches; it does not ship, and nothing reads it at build time.
+
+## How a design is made
+
+1. **The case.** Its cells come from the drawing in `../source/`: the loose
+   grid of the drawing is found, one color is taken a cell, the colors are cut
+   to a palette of about twenty, and the cells are put where the picture sat
+   in its 256-pixel cell, so its place and size stay. What that leaves wrong
+   is repaired by hand in `case.txt`: marks and words, keys, lights, ports.
+2. **The camera.** A case is drawn in a parallel view. Its across, depth and
+   up axes are measured from its own edges (the PlayStation's from the ring of
+   its lid, the NES's from the strip of its chamber lid), and `model.py`
+   records them.
+3. **The moving parts.** Each is a small model in that camera, at its size
+   against the case, on its own hinge or rail: it has thickness, an underside
+   and a rim. `design/tools/pixelmodel.py` draws a pose as cells: the nearest
+   face wins a cell, a face takes its letter from the light, and a part gets
+   the cell of outline round it where it is in front.
+4. **The loop.** Few poses with clear timing: a part starts slowly, meets its
+   stop, and settles. Nothing fades and nothing appears from nothing: a
+   cartridge lives in its slot. Where the hardware shows a light or a disc
+   that turns, the loop uses it. The first frame is the still's pose, and the
+   loop ends there.
+5. **The facts** come from the hardware: its manual, its measures and how its
+   mechanism works. No pixel of a photograph or of another artist's work goes
+   in. A design's `model.py` names what it rests on and what it estimates.
+
+```sh
+/usr/bin/python3 design/systems/original/pixel/PS1/model.py     # the poses, from the model
+/usr/bin/python3 design/tools/systemart-pixel.py                # animations/ and the catalogue
+/usr/bin/python3 design/tools/systemart.py                      # the launcher's atlases and frame tables
+/usr/bin/python3 tools/systemart-original-check.py
+```
+
+## The designs
+
+| Key | Loop | Rests on | Estimated |
+|---|---|---|---|
+| `PS1` | The open key goes down, the lid springs up on its back hinge and passes its stop, the disc runs down; the lid is pushed shut. 16 poses. | The lid is hinged at the back and lifted by a spring; a disc sits on the spindle and stops when the lid opens. | The lid's full angle (69 degrees). |
+| `NES` | Power off, the chamber lid lifts, the Game Pak comes up and out, goes back in level and is pressed down, the lid shuts, power on. 14 poses. | The manual: open the chamber lid, insert the Game Pak label up, press it down. POWER latches in while the power is on. The Game Pak is 120 x 133 x 17 mm. | The lid's angle (90 degrees); the Game Pak is drawn 7 percent wider, to the lid of this drawing. |
+
+The marks and names of the hardware stay their makers'.

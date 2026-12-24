@@ -4004,253 +4004,170 @@
     {
       "key": "NES",
       "name": "Nintendo Entertainment System",
-      "description": "Front door opens and Game Pak loads",
+      "description": "Power goes off, the chamber lid lifts, the Game Pak comes up and out, goes back in and is pressed down, the lid shuts, power on",
       "cell": 256,
       "cols": 8,
-      "rows": 6,
-      "unique": 47,
+      "rows": 2,
+      "unique": 14,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": null,
+      "expected_poses": 14,
+      "pixel": true,
       "motion_bounds": [
-        32,
-        72,
-        135,
-        90
+        56,
+        68,
+        108,
+        86
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 469
+          "ms": 700
         },
         {
           "tile": 1,
-          "ms": 94
+          "ms": 350
         },
         {
           "tile": 2,
-          "ms": 94
+          "ms": 70
         },
         {
           "tile": 3,
-          "ms": 93
+          "ms": 60
         },
         {
           "tile": 4,
-          "ms": 94
+          "ms": 60
         },
         {
           "tile": 5,
-          "ms": 94
+          "ms": 80
         },
         {
           "tile": 6,
-          "ms": 94
+          "ms": 260
         },
         {
           "tile": 7,
-          "ms": 93
+          "ms": 70
         },
         {
           "tile": 8,
-          "ms": 94
+          "ms": 160
         },
         {
           "tile": 9,
-          "ms": 94
+          "ms": 90
         },
         {
           "tile": 10,
-          "ms": 94
+          "ms": 70
         },
         {
           "tile": 11,
-          "ms": 93
+          "ms": 70
         },
         {
           "tile": 12,
-          "ms": 94
+          "ms": 900
+        },
+        {
+          "tile": 11,
+          "ms": 80
+        },
+        {
+          "tile": 10,
+          "ms": 70
+        },
+        {
+          "tile": 9,
+          "ms": 70
+        },
+        {
+          "tile": 8,
+          "ms": 200
         },
         {
           "tile": 13,
-          "ms": 94
+          "ms": 50
         },
         {
-          "tile": 14,
-          "ms": 94
+          "tile": 6,
+          "ms": 300
         },
         {
-          "tile": 15,
-          "ms": 93
+          "tile": 4,
+          "ms": 80
         },
         {
-          "tile": 16,
-          "ms": 94
+          "tile": 3,
+          "ms": 70
         },
         {
-          "tile": 17,
-          "ms": 94
+          "tile": 2,
+          "ms": 60
         },
         {
-          "tile": 18,
-          "ms": 94
-        },
-        {
-          "tile": 19,
-          "ms": 93
-        },
-        {
-          "tile": 20,
-          "ms": 94
-        },
-        {
-          "tile": 21,
-          "ms": 94
-        },
-        {
-          "tile": 22,
-          "ms": 94
-        },
-        {
-          "tile": 23,
-          "ms": 843
-        },
-        {
-          "tile": 24,
-          "ms": 94
-        },
-        {
-          "tile": 25,
-          "ms": 94
-        },
-        {
-          "tile": 26,
-          "ms": 94
-        },
-        {
-          "tile": 20,
-          "ms": 93
-        },
-        {
-          "tile": 27,
-          "ms": 94
-        },
-        {
-          "tile": 28,
-          "ms": 94
-        },
-        {
-          "tile": 29,
-          "ms": 94
-        },
-        {
-          "tile": 30,
-          "ms": 93
-        },
-        {
-          "tile": 31,
-          "ms": 94
-        },
-        {
-          "tile": 32,
-          "ms": 94
-        },
-        {
-          "tile": 33,
-          "ms": 94
-        },
-        {
-          "tile": 34,
-          "ms": 93
-        },
-        {
-          "tile": 35,
-          "ms": 94
-        },
-        {
-          "tile": 36,
-          "ms": 94
-        },
-        {
-          "tile": 37,
-          "ms": 94
-        },
-        {
-          "tile": 38,
-          "ms": 93
-        },
-        {
-          "tile": 39,
-          "ms": 94
-        },
-        {
-          "tile": 40,
-          "ms": 94
-        },
-        {
-          "tile": 41,
-          "ms": 94
-        },
-        {
-          "tile": 42,
-          "ms": 93
-        },
-        {
-          "tile": 43,
-          "ms": 94
-        },
-        {
-          "tile": 44,
-          "ms": 94
-        },
-        {
-          "tile": 45,
-          "ms": 94
-        },
-        {
-          "tile": 46,
-          "ms": 93
+          "tile": 1,
+          "ms": 400
         },
         {
           "tile": 0,
-          "ms": 375
+          "ms": 1680
         }
       ],
-      "still_time_ms": 4300,
-      "decoded_atlas_bytes": 12582912,
+      "still_time_ms": 0,
+      "decoded_atlas_bytes": 4194304,
       "inputs": [
-        "source/NES.png",
-        "source/SATURN-bay.png",
-        "source/DC-bay.png",
-        "source/NEOCD-bay.png",
-        "source/SEGACD-tray.png",
-        "source/NES-cartridge.png"
+        "pixel/NES/palette.txt",
+        "pixel/NES/case.txt",
+        "pixel/NES/scene.json",
+        "pixel/NES/poses/lid-open.txt",
+        "pixel/NES/poses/lid-over.txt",
+        "pixel/NES/poses/lid1.txt",
+        "pixel/NES/poses/lid2.txt",
+        "pixel/NES/poses/lid3.txt",
+        "pixel/NES/poses/off.txt",
+        "pixel/NES/poses/on.txt",
+        "pixel/NES/poses/out1.txt",
+        "pixel/NES/poses/out2.txt",
+        "pixel/NES/poses/out3.txt",
+        "pixel/NES/poses/out4.txt",
+        "pixel/NES/poses/pak-half.txt",
+        "pixel/NES/poses/pak-pop.txt",
+        "pixel/NES/poses/pak-up.txt"
       ],
       "renderers": [
-        "animation.js",
-        "export.js",
-        "groups/consoles.js",
-        "groups/console-lids.js"
+        "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "source/NES.png": "226bfe47e27b5efdfcc4c25e5869be160fc646b12c9499bf0b30c32311cc208e",
-        "source/SATURN-bay.png": "2a6465b81ae1730012707cca1dc3b4e3e308a9120908f5f050021396442de94a",
-        "source/DC-bay.png": "a9562b6ffff2652fd9fda44da80ce6fd69b8b6ef546ab6f9b457beb5483526e1",
-        "source/NEOCD-bay.png": "b2942cdb6b006a4dad87a167537c8cd9b2d06dc9eb979ed25acd75886ca84411",
-        "source/SEGACD-tray.png": "7fba4659a2c7388d8928e42564eaeeafe2ef7418b0760578f2b204b0472dee11",
-        "source/NES-cartridge.png": "e33bd3fccf2c111fc4ed121f7e689dbb3f5b476d82bbd92977bef3abeb7bf6a5"
+        "pixel/NES/palette.txt": "beba8bf726985543d06730cb48de6c66aa300e2c1a052585ea11e0852f2e3ff2",
+        "pixel/NES/case.txt": "a3c8cea5bca6b1c5a4c1b01d2a35318803ede9e01ad74f189abd82482987a9fb",
+        "pixel/NES/scene.json": "4861c24ae9f9805defdcbcc279f6bcc7ca80bb06d97eb0495d19a97066154117",
+        "pixel/NES/poses/lid-open.txt": "c2f286543432ea0906867288d2bff6861e091374f5fa88cc81501f1bf8d6d135",
+        "pixel/NES/poses/lid-over.txt": "f00a1d30cb44c8aed6dc503d2e9b6d1b94939c1258899f2d9c888431a0555321",
+        "pixel/NES/poses/lid1.txt": "716e425a0070fcd11aaa4a1d82d19dfc27ec49a1acfb6c79278b0c0a9bde1409",
+        "pixel/NES/poses/lid2.txt": "4bb884965d1d8664e09d75dda4acac3cf6ec262b5f41372e837cb5afcb997dff",
+        "pixel/NES/poses/lid3.txt": "3b380ffe02c464f7c444a77c0a5837b1d789bf9bc493a859750932272f2e0d94",
+        "pixel/NES/poses/off.txt": "25dba24ab7d43f507c10bc4dcfa59ff82a94d17a6524bbea02ec805251f138fa",
+        "pixel/NES/poses/on.txt": "6276035674b062e44029cc032d6a48a7f058362c18630c1cae9ab6a7fd87b1f0",
+        "pixel/NES/poses/out1.txt": "d61c2b28fd09907ecf77d14358635a984ae29ae9e8e9e67df98bc7021f5f95da",
+        "pixel/NES/poses/out2.txt": "ba36a88fabd3ddc764a808ed7e01709b3bf75bb9d7a038a7b680ef9a350b6d42",
+        "pixel/NES/poses/out3.txt": "fb4e62db603b92162957dddadec0373a5c7ecd411316cf26b73c623cda171340",
+        "pixel/NES/poses/out4.txt": "8b702dd8ae103346ebca310592731bacdf8e6502c4dbc4068156c405d6e8a45a",
+        "pixel/NES/poses/pak-half.txt": "dab31cdf9cc143cc9660eab40fddc3c802a8b0efdbcc3a53897bc803021edf2f",
+        "pixel/NES/poses/pak-pop.txt": "8bd4c873482f1571dca8b3771dc60f3b6b5165fe0d871beadbfbd0fa1a1dcf4a",
+        "pixel/NES/poses/pak-up.txt": "1925f938a44f99030eece2965ba2097164b65b541369e5011c117846fc36f7de"
       },
       "renderer_sha256": {
-        "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-        "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-        "groups/consoles.js": "a103191b346682f962f9fb7031856ce9ba78f60ae750ad6e13d517fd813c4a4c",
-        "groups/console-lids.js": "9e61b415cb76dd0086560189e4f777c6115165d1a62a34331277cf211e8727d9"
+        "../../tools/systemart-pixel.py": "738aba41916a173a67c5a5265c5a2a597c2676dcc7940d2a449396ac14d7f684"
       },
       "atlas": "NES.png",
       "still": "NES-still.png",
-      "atlas_sha256": "90049b6ee1e9a3b1a8314e69afeaaba4a26c5ae1924b50572ea3300233f29f5a",
-      "still_sha256": "6d8610b1b0abb7ed9d7d3d40fdfa06f0bb3d9a7c59d07e1da757aae79f1e7fae"
+      "atlas_sha256": "87aee4b6d5d5e94bdc521637275e8710441c144886455b3a2e7d41a9d621d84d",
+      "still_sha256": "c1df57247f9579103959845b1222e8a9bb6aef8717fa079021a0f6c2b9ffc905"
     },
     {
       "key": "NGP",
@@ -5049,153 +4966,146 @@
     {
       "key": "PS1",
       "name": "PlayStation",
-      "description": "Disc lid \u00b7 open and close",
+      "description": "The open key goes down, the lid springs up on its back hinge, the disc runs down; the lid is pushed shut",
       "cell": 256,
       "cols": 8,
-      "rows": 4,
-      "unique": 26,
+      "rows": 2,
+      "unique": 16,
       "duration_ms": 6000,
       "kind": "system",
       "static": false,
-      "expected_poses": null,
+      "expected_poses": 16,
+      "pixel": true,
       "motion_bounds": [
-        90,
-        4,
-        115,
-        129
+        94,
+        28,
+        104,
+        110
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 844
+          "ms": 900
         },
         {
           "tile": 1,
-          "ms": 94
+          "ms": 130
         },
         {
           "tile": 2,
-          "ms": 94
+          "ms": 60
         },
         {
           "tile": 3,
-          "ms": 93
+          "ms": 60
         },
         {
           "tile": 4,
-          "ms": 94
+          "ms": 60
         },
         {
           "tile": 5,
-          "ms": 94
+          "ms": 70
         },
         {
           "tile": 6,
-          "ms": 94
+          "ms": 90
         },
         {
           "tile": 7,
-          "ms": 93
+          "ms": 100
         },
         {
           "tile": 8,
-          "ms": 94
+          "ms": 120
         },
         {
           "tile": 9,
-          "ms": 94
+          "ms": 170
         },
         {
           "tile": 10,
-          "ms": 94
+          "ms": 1900
         },
         {
           "tile": 11,
-          "ms": 93
+          "ms": 120
         },
         {
           "tile": 12,
-          "ms": 94
+          "ms": 90
         },
         {
           "tile": 13,
-          "ms": 1688
+          "ms": 80
         },
         {
           "tile": 14,
-          "ms": 93
+          "ms": 70
         },
         {
           "tile": 15,
-          "ms": 94
-        },
-        {
-          "tile": 16,
-          "ms": 94
-        },
-        {
-          "tile": 17,
-          "ms": 94
-        },
-        {
-          "tile": 18,
-          "ms": 93
-        },
-        {
-          "tile": 19,
-          "ms": 94
-        },
-        {
-          "tile": 20,
-          "ms": 94
-        },
-        {
-          "tile": 21,
-          "ms": 94
-        },
-        {
-          "tile": 22,
-          "ms": 93
-        },
-        {
-          "tile": 23,
-          "ms": 94
-        },
-        {
-          "tile": 24,
-          "ms": 94
-        },
-        {
-          "tile": 25,
-          "ms": 94
+          "ms": 60
         },
         {
           "tile": 0,
-          "ms": 1218
+          "ms": 1920
         }
       ],
-      "still_time_ms": 4300,
-      "decoded_atlas_bytes": 8388608,
+      "still_time_ms": 0,
+      "decoded_atlas_bytes": 4194304,
       "inputs": [
-        "source/PS1-ports.png",
-        "source/PS1-bay.png"
+        "pixel/PS1/palette.txt",
+        "pixel/PS1/case.txt",
+        "pixel/PS1/scene.json",
+        "pixel/PS1/poses/back.txt",
+        "pixel/PS1/poses/closed.txt",
+        "pixel/PS1/poses/down1.txt",
+        "pixel/PS1/poses/down2.txt",
+        "pixel/PS1/poses/down3.txt",
+        "pixel/PS1/poses/down4.txt",
+        "pixel/PS1/poses/down5.txt",
+        "pixel/PS1/poses/open.txt",
+        "pixel/PS1/poses/open-a.txt",
+        "pixel/PS1/poses/open-b.txt",
+        "pixel/PS1/poses/over.txt",
+        "pixel/PS1/poses/pop.txt",
+        "pixel/PS1/poses/press.txt",
+        "pixel/PS1/poses/up1.txt",
+        "pixel/PS1/poses/up2.txt",
+        "pixel/PS1/poses/up3.txt"
       ],
       "renderers": [
-        "animation.js",
-        "export.js"
+        "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "source/PS1-ports.png": "b686d16e0141b5e3d023285ecfc72bc16472f558b3e765752289b0d6dce5dde8",
-        "source/PS1-bay.png": "8715d1f3a27680903cb527bb5f6be462bb2979d5ca6acabff04e465065c2cfb6"
+        "pixel/PS1/palette.txt": "f283dcd55e6da49e0e8f87df57cc74aca989c7704e4343dbcf545d09f533bedf",
+        "pixel/PS1/case.txt": "970212d28391f4721cd5fce325bbf7d25d15ccb0f6743c3c537228a4c4b7c427",
+        "pixel/PS1/scene.json": "a31b4a10106a396edbfe2cc1e9386e4a22cde0847884e4f5357fd2db766b0931",
+        "pixel/PS1/poses/back.txt": "db5bd275f00892532bfad1fb8e2fd091a63190bfdead8326c5ddc85acc3cdbc5",
+        "pixel/PS1/poses/closed.txt": "a2288c2c4451eb8df7c8fb40ab61e4a269fb4567d4b81e25a183d49a7072f5a0",
+        "pixel/PS1/poses/down1.txt": "9bfde0bbcaaf3e53cc3e7b75c64a2d20ba2b534ceea4b2ee2ab9d2565ded56be",
+        "pixel/PS1/poses/down2.txt": "bf3c76d14c975f8a50e4c5af07d5197e3927af404cea421466562caf6e2f316d",
+        "pixel/PS1/poses/down3.txt": "646267395e3801fb2f5450bde731f9f2b67119fb86c3084e03138ef0e4711677",
+        "pixel/PS1/poses/down4.txt": "7f6c62533d460c0af4c40055f514931f52d7007e11fcd2f39ddffa580adb9227",
+        "pixel/PS1/poses/down5.txt": "8a5bdb4ca5d1fcbe0de3eb6f92add4871cacaab304549100613ceb4eb13bb2d1",
+        "pixel/PS1/poses/open.txt": "5990b17257ff51b441346efccb960c175383d8b7bc7dc041b3150cf5ef012ea9",
+        "pixel/PS1/poses/open-a.txt": "79f13b9bcc1da6a8d059f53513b93871470a2f4e900b80c4cbfbd39404832f9b",
+        "pixel/PS1/poses/open-b.txt": "5782899a9a4ff8955a28fa69c5e114cdbe5b996e13bd87c45b1583af183b99e3",
+        "pixel/PS1/poses/over.txt": "58297faca612fe6e7ed90c05981fe558616639ad69381a0de9e26da5bff1c3cd",
+        "pixel/PS1/poses/pop.txt": "6b95fbb39126803e394f43d10f8abfce74aa6c7e40bcf0340a276c1f2646c431",
+        "pixel/PS1/poses/press.txt": "47c171230a27295a7a2dfffee511ac227fd8d417357a55053e785a6ba73a1b2a",
+        "pixel/PS1/poses/up1.txt": "233379acc7eb98c81d1c804235a8a84d70a18528151d0737bea43aa3456b7598",
+        "pixel/PS1/poses/up2.txt": "48decc3cd7262baa26d8092f7ade26dbb04849acb244e64f866f7a93516a2197",
+        "pixel/PS1/poses/up3.txt": "22fad6c8378c27e574806874048f4688d7b62043fea3e10b1241145dcfb21a81"
       },
       "renderer_sha256": {
-        "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-        "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108"
+        "../../tools/systemart-pixel.py": "738aba41916a173a67c5a5265c5a2a597c2676dcc7940d2a449396ac14d7f684"
       },
       "atlas": "PS1.png",
       "still": "PS1-still.png",
-      "atlas_sha256": "1ee7e2bb718bf6cc4e9910df1bb971540dbeb4b4f2840611114689a3267cc088",
-      "still_sha256": "8d2d0f45918dbb2fdfde851c86d1d6f55c860596bcda8b3e6f2bbddbdc4c55e1"
+      "atlas_sha256": "c1a8c2f25ff6f16f5a4c67734370f75a3f0e7709b644cc3917741527e6bb1883",
+      "still_sha256": "7ae727c6d0e2849f3bfd685d9652b4dac34872265034697039437137bb84a421"
     },
     {
       "key": "PSP",
@@ -7283,6 +7193,6 @@
       "still_sha256": "720489e430bf46129b472b4c817508a0dfd1ec120f4e623ab9df1e0a8771aa07"
     }
   ],
-  "total_png_bytes": 20877642,
+  "total_png_bytes": 19554772,
   "largest_decoded_atlas_bytes": 12582912
 }

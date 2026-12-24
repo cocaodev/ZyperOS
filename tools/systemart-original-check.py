@@ -17,6 +17,14 @@ SUPPLEMENTAL = {'PORTMASTER','FOLDER','FOLDER_SMALL'} | CARD_FOLDERS
 TWO_POSE = {'FAVORITES','RECENTS','COLLECTIONS','SCREENSHOTS','MP4','ARCADE','SCUMMVM','MAME','PICO8','OPENBOR','PORTS','DOOM','TIC80','PORTMASTER'}
 LIDS = {'SATURN','DC','NEOCD','SEGACD','NES'}
 CARTRIDGES = {'32X','A2600','A5200','A7800','GENESIS','N64','NEOGEO','PCE','SMS','VB','COLECO','MSX2'}
+PIXEL_TOOL = '../../tools/systemart-pixel.py'
+
+
+def whole_cells(image):
+    """A design drawn as cells: every cell two pixels square, each pixel solid or empty."""
+    half = image.resize((image.width//2, image.height//2), Image.Resampling.NEAREST)
+    return (half.resize(image.size, Image.Resampling.NEAREST).tobytes() == image.tobytes()
+            and set(image.getchannel('A').getdata()) <= {0, 255})
 
 
 def main():
@@ -57,9 +65,13 @@ def main():
             if key in TWO_POSE:
                 assert asset['unique']==2 and asset.get('expected_poses')==2, f'{key}: expected two object poses'
                 assert asset['frames']==[{'tile':0,'ms':400},{'tile':1,'ms':400}], f'{key}: wrong two-frame timing'
-            if key in LIDS:
+            if asset.get('pixel'):
+                # A design drawn as cells (design/systems/original/pixel): its cells are its inputs
+                assert PIXEL_TOOL in asset['renderer_sha256'], f'{key}: its cells have no builder'
+                assert f'pixel/{key}/case.txt' in asset['input_sha256'] and f'pixel/{key}/scene.json' in asset['input_sha256'], f'{key}: its cells are missing'
+            elif key in LIDS:
                 assert 'groups/console-lids.js' in asset['renderer_sha256'], f'{key}: mechanical lid/tray action is missing'
-            if key in CARTRIDGES:
+            elif key in CARTRIDGES:
                 assert 'groups/console-cartridges.js' in asset['renderer_sha256'], f'{key}: cartridge loading is missing'
             if key=='MP4':
                 assert asset['name']=='MP4', 'MP4 has the wrong display name'
@@ -74,6 +86,8 @@ def main():
                 assert image.size == size, f'{key}: wrong {kind} size'
                 assert image.mode == 'RGBA', f'{key}: transparency is missing'
                 assert image.getchannel('A').getextrema()[0] == 0, f'{key}: no transparent background'
+                if asset.get('pixel'):
+                    assert whole_cells(image), f'{key}: the {kind} has a blended pixel or a part between two cells'
                 if kind=='atlas':
                     assert image.width*image.height*4 == asset['decoded_atlas_bytes']
                     assert asset['decoded_atlas_bytes'] <= 16*1024*1024

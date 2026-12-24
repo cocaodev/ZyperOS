@@ -1,151 +1,144 @@
 {
   "key": "PS1",
   "name": "PlayStation",
-  "description": "Disc lid \u00b7 open and close",
+  "description": "The open key goes down, the lid springs up on its back hinge, the disc runs down; the lid is pushed shut",
   "cell": 256,
   "cols": 8,
-  "rows": 4,
-  "unique": 26,
+  "rows": 2,
+  "unique": 16,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 16,
+  "pixel": true,
   "motion_bounds": [
-    90,
-    4,
-    115,
-    129
+    94,
+    28,
+    104,
+    110
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 844
+      "ms": 900
     },
     {
       "tile": 1,
-      "ms": 94
+      "ms": 130
     },
     {
       "tile": 2,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 3,
-      "ms": 93
+      "ms": 60
     },
     {
       "tile": 4,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 5,
-      "ms": 94
+      "ms": 70
     },
     {
       "tile": 6,
-      "ms": 94
+      "ms": 90
     },
     {
       "tile": 7,
-      "ms": 93
+      "ms": 100
     },
     {
       "tile": 8,
-      "ms": 94
+      "ms": 120
     },
     {
       "tile": 9,
-      "ms": 94
+      "ms": 170
     },
     {
       "tile": 10,
-      "ms": 94
+      "ms": 1900
     },
     {
       "tile": 11,
-      "ms": 93
+      "ms": 120
     },
     {
       "tile": 12,
-      "ms": 94
+      "ms": 90
     },
     {
       "tile": 13,
-      "ms": 1688
+      "ms": 80
     },
     {
       "tile": 14,
-      "ms": 93
+      "ms": 70
     },
     {
       "tile": 15,
-      "ms": 94
-    },
-    {
-      "tile": 16,
-      "ms": 94
-    },
-    {
-      "tile": 17,
-      "ms": 94
-    },
-    {
-      "tile": 18,
-      "ms": 93
-    },
-    {
-      "tile": 19,
-      "ms": 94
-    },
-    {
-      "tile": 20,
-      "ms": 94
-    },
-    {
-      "tile": 21,
-      "ms": 94
-    },
-    {
-      "tile": 22,
-      "ms": 93
-    },
-    {
-      "tile": 23,
-      "ms": 94
-    },
-    {
-      "tile": 24,
-      "ms": 94
-    },
-    {
-      "tile": 25,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 0,
-      "ms": 1218
+      "ms": 1920
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 8388608,
+  "still_time_ms": 0,
+  "decoded_atlas_bytes": 4194304,
   "inputs": [
-    "source/PS1-ports.png",
-    "source/PS1-bay.png"
+    "pixel/PS1/palette.txt",
+    "pixel/PS1/case.txt",
+    "pixel/PS1/scene.json",
+    "pixel/PS1/poses/back.txt",
+    "pixel/PS1/poses/closed.txt",
+    "pixel/PS1/poses/down1.txt",
+    "pixel/PS1/poses/down2.txt",
+    "pixel/PS1/poses/down3.txt",
+    "pixel/PS1/poses/down4.txt",
+    "pixel/PS1/poses/down5.txt",
+    "pixel/PS1/poses/open.txt",
+    "pixel/PS1/poses/open-a.txt",
+    "pixel/PS1/poses/open-b.txt",
+    "pixel/PS1/poses/over.txt",
+    "pixel/PS1/poses/pop.txt",
+    "pixel/PS1/poses/press.txt",
+    "pixel/PS1/poses/up1.txt",
+    "pixel/PS1/poses/up2.txt",
+    "pixel/PS1/poses/up3.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/PS1-ports.png": "b686d16e0141b5e3d023285ecfc72bc16472f558b3e765752289b0d6dce5dde8",
-    "source/PS1-bay.png": "8715d1f3a27680903cb527bb5f6be462bb2979d5ca6acabff04e465065c2cfb6"
+    "pixel/PS1/palette.txt": "f283dcd55e6da49e0e8f87df57cc74aca989c7704e4343dbcf545d09f533bedf",
+    "pixel/PS1/case.txt": "970212d28391f4721cd5fce325bbf7d25d15ccb0f6743c3c537228a4c4b7c427",
+    "pixel/PS1/scene.json": "a31b4a10106a396edbfe2cc1e9386e4a22cde0847884e4f5357fd2db766b0931",
+    "pixel/PS1/poses/back.txt": "db5bd275f00892532bfad1fb8e2fd091a63190bfdead8326c5ddc85acc3cdbc5",
+    "pixel/PS1/poses/closed.txt": "a2288c2c4451eb8df7c8fb40ab61e4a269fb4567d4b81e25a183d49a7072f5a0",
+    "pixel/PS1/poses/down1.txt": "9bfde0bbcaaf3e53cc3e7b75c64a2d20ba2b534ceea4b2ee2ab9d2565ded56be",
+    "pixel/PS1/poses/down2.txt": "bf3c76d14c975f8a50e4c5af07d5197e3927af404cea421466562caf6e2f316d",
+    "pixel/PS1/poses/down3.txt": "646267395e3801fb2f5450bde731f9f2b67119fb86c3084e03138ef0e4711677",
+    "pixel/PS1/poses/down4.txt": "7f6c62533d460c0af4c40055f514931f52d7007e11fcd2f39ddffa580adb9227",
+    "pixel/PS1/poses/down5.txt": "8a5bdb4ca5d1fcbe0de3eb6f92add4871cacaab304549100613ceb4eb13bb2d1",
+    "pixel/PS1/poses/open.txt": "5990b17257ff51b441346efccb960c175383d8b7bc7dc041b3150cf5ef012ea9",
+    "pixel/PS1/poses/open-a.txt": "79f13b9bcc1da6a8d059f53513b93871470a2f4e900b80c4cbfbd39404832f9b",
+    "pixel/PS1/poses/open-b.txt": "5782899a9a4ff8955a28fa69c5e114cdbe5b996e13bd87c45b1583af183b99e3",
+    "pixel/PS1/poses/over.txt": "58297faca612fe6e7ed90c05981fe558616639ad69381a0de9e26da5bff1c3cd",
+    "pixel/PS1/poses/pop.txt": "6b95fbb39126803e394f43d10f8abfce74aa6c7e40bcf0340a276c1f2646c431",
+    "pixel/PS1/poses/press.txt": "47c171230a27295a7a2dfffee511ac227fd8d417357a55053e785a6ba73a1b2a",
+    "pixel/PS1/poses/up1.txt": "233379acc7eb98c81d1c804235a8a84d70a18528151d0737bea43aa3456b7598",
+    "pixel/PS1/poses/up2.txt": "48decc3cd7262baa26d8092f7ade26dbb04849acb244e64f866f7a93516a2197",
+    "pixel/PS1/poses/up3.txt": "22fad6c8378c27e574806874048f4688d7b62043fea3e10b1241145dcfb21a81"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108"
+    "../../tools/systemart-pixel.py": "738aba41916a173a67c5a5265c5a2a597c2676dcc7940d2a449396ac14d7f684"
   },
   "atlas": "PS1.png",
   "still": "PS1-still.png",
-  "atlas_sha256": "1ee7e2bb718bf6cc4e9910df1bb971540dbeb4b4f2840611114689a3267cc088",
-  "still_sha256": "8d2d0f45918dbb2fdfde851c86d1d6f55c860596bcda8b3e6f2bbddbdc4c55e1"
+  "atlas_sha256": "c1a8c2f25ff6f16f5a4c67734370f75a3f0e7709b644cc3917741527e6bb1883",
+  "still_sha256": "7ae727c6d0e2849f3bfd685d9652b4dac34872265034697039437137bb84a421"
 }
