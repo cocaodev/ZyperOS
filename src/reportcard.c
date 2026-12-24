@@ -5,6 +5,7 @@
 #include "atomic.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
@@ -40,6 +41,23 @@ static bool plain(const char *path, struct stat *st)
 	return lstat(path, st) == 0 && S_ISREG(st->st_mode);
 }
 
+/* The folder that holds `path`, on the card: a name made, moved or removed in
+ * it is there after a power cut. Not sync(), which waits for all that every
+ * filesystem has to write, a game's copy to the card too, and the screen
+ * removes a pack with somebody looking. A filesystem that cannot do it for a
+ * folder alone gets the whole one */
+static void settle(const char *path)
+{
+	const char *slash = strrchr(path, '/');
+	char dir[512];
+	int fd;
+
+	snprintf(dir, sizeof dir, "%.*s", slash ? (int)(slash - path) : 0, path);
+	if ((fd = open(dir, O_RDONLY | O_DIRECTORY | O_CLOEXEC)) < 0) return;   /* no such folder: nothing in it */
+	if (fsync(fd) != 0) sync();
+	close(fd);
+}
+
 /* `from` copied to `to`, a temporary renamed into place (src/atomic.h) */
 static bool copy(const char *from, const char *to)
 {
@@ -65,7 +83,7 @@ static bool copy(const char *from, const char *to)
 
 bool reportcard_keep(const char *card, const char *user, const char *from, const char *link)
 {
-	char to[512], side[512];
+	char to[512], side[512], dir[512];
 	FILE *f;
 	bool ok;
 
@@ -78,7 +96,10 @@ bool reportcard_keep(const char *card, const char *user, const char *from, const
 			fprintf(f, "%s\n", link);
 			if (!atomic_commit(f, side)) unlink(side);
 		}
-		sync();
+		snprintf(dir, sizeof dir, "%s/%s", card, REPORT_CARD_DIR);
+		settle(dir);     /* the pack's folder in ZyperOS's, when it is new */
+		settle(to);
+		settle(side);
 	}
 	pthread_mutex_unlock(&g_mu);
 	return ok;
@@ -112,10 +133,9 @@ bool reportcard_remove(const char *card, const char *user)
 	bool had;
 
 	reportcard_path(card, p, sizeof p);
-	had = unlink(p) == 0;
+	if ((had = unlink(p) == 0)) settle(p);
 	link_path(user, p, sizeof p);
-	unlink(p);
-	sync();
+	if (unlink(p) == 0) settle(p);
 	return had;
 }
 
@@ -123,7 +143,7 @@ int reportcard_tidy(const char *card)
 {
 	/* The card's top, until 1.1.3; and this folder as an update left it */
 	static const char *const OLD[] = { REPORT_CARD_PACK, "ZyperOS.prev/logs/" REPORT_CARD_PACK };
-	char to[512], from[512];
+	char to[512], from[512], dir[512];
 	struct stat half;
 	int found = 0;
 
@@ -142,9 +162,15 @@ int reportcard_tidy(const char *card)
 			fprintf(stderr, "report: older logs at %s %s\n", OLD[i], ok ? "removed" : "could not be removed");
 		} else {
 			ok = folder(card) && rename(from, to) == 0;
+			if (ok) {
+				snprintf(dir, sizeof dir, "%s/%s", card, REPORT_CARD_DIR);
+				settle(dir);
+				settle(to);
+			}
 			fprintf(stderr, "report: the logs at %s %s %s\n", OLD[i], ok ? "are now in" : "could not move to",
 			        REPORT_CARD_DIR);
 		}
+		settle(from);
 	}
 	/* Half a pack at the top, from a save the power was cut in there
 	 * (atomic_open's temporary): of use to nobody, and logs all the same */
@@ -153,8 +179,8 @@ int reportcard_tidy(const char *card)
 		found++;
 		fprintf(stderr, "report: half a pack at %s.new %s\n", REPORT_CARD_PACK,
 		        unlink(from) == 0 ? "removed" : "could not be removed");
+		settle(from);
 	}
-	if (found) sync();
 	pthread_mutex_unlock(&g_mu);
 	return found;
 }
