@@ -170,16 +170,19 @@ int reportcard_tidy(const char *card)
 			fprintf(stderr, "report: the logs at %s %s %s\n", OLD[i], ok ? "are now in" : "could not move to",
 			        REPORT_CARD_DIR);
 		}
-		settle(from);
+		/* Nothing written where nothing changed: a read-only or a full
+		 * card finds the same pack at every start */
+		if (ok) settle(from);
 	}
 	/* Half a pack at the top, from a save the power was cut in there
 	 * (atomic_open's temporary): of use to nobody, and logs all the same */
 	snprintf(from, sizeof from, "%s/%s.new", card, REPORT_CARD_PACK);
 	if (plain(from, &half)) {
+		const bool ok = unlink(from) == 0;
+
 		found++;
-		fprintf(stderr, "report: half a pack at %s.new %s\n", REPORT_CARD_PACK,
-		        unlink(from) == 0 ? "removed" : "could not be removed");
-		settle(from);
+		fprintf(stderr, "report: half a pack at %s.new %s\n", REPORT_CARD_PACK, ok ? "removed" : "could not be removed");
+		if (ok) settle(from);
 	}
 	pthread_mutex_unlock(&g_mu);
 	return found;
