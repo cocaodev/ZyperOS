@@ -228,7 +228,7 @@ describe("a maintainer takes a link out", () => {
 });
 
 describe("the tools", () => {
-  it("link_pr waits for the maintainer's OK, since it moves an item in public; unlink_pr runs at once", async () => {
+  it("link_pr waits for the maintainer's OK, since it moves an item in public", async () => {
     const [id] = await item(), tok = await toolToken(m), s = await session(tok); merged(5);
     const bad = await tool(tok, s.id, "link_pr", { id, number: 5, rel: "both" }, { envOver: OVER });
     expect(bad.isError || bad.error).toBeTruthy();
@@ -239,12 +239,35 @@ describe("the tools", () => {
     await approve(r.data.draft);
     expect(await links()).toMatchObject([{ number: 5, request_id: id, rel: "fixes", state: "merged", manual: 1 }]);
     expect((await one("SELECT via FROM events WHERE text = 'Pull request #5 fixes it'")).via).toBe("Claude Code");
-    expect((await tool(tok, s.id, "unlink_pr", { id, number: 5 }, { envOver: OVER })).isError).toBeFalsy();
-    expect(await links()).toEqual([]);
     // A refusal is said, and the draft still waits
     const none = await tool(tok, s.id, "link_pr", { id, number: 999, rel: "part" }, { envOver: OVER });
     await approve(none.data.draft);
     expect(await one("SELECT status, result FROM mcp_drafts WHERE id = ?", none.data.draft)).toEqual({ status: "waiting", result: "ZyperOS has no pull request with that number." });
+  });
+  it("unlink_pr waits for it too, since an item that only the link held back moves in public", async () => {
+    const [id] = await item({ area: "site" }), tok = await toolToken(m), s = await session(tok);
+    pull(6); merged(5); await link(id, 6); await link(id, 5);
+    const before = [await links(), await lines(id)];
+    const bad = await tool(tok, s.id, "unlink_pr", { id, number: 0 }, { envOver: OVER });
+    expect(bad.isError || bad.error).toBeTruthy();
+    const r = await tool(tok, s.id, "unlink_pr", { id, number: 6 }, { envOver: OVER });
+    expect(r.data).toMatchObject({ waiting: expect.stringContaining("/board/inbox/sessions"), summary: `Remove the link of pull request #6 to #${id}` });
+    expect([await links(), await lines(id)]).toEqual(before);
+    expect([await status(id), dms.length]).toEqual(["progress", 0]);
+    // The maintainer reads the item, the pull request and what it does
+    const page = await (await call("/board/inbox/sessions", { cookie: m })).text();
+    expect(page).toContain(`Remove the link of pull request #6 to #${id}`);
+    expect(page).toContain("Pull request: #6");
+    await call(`/board/inbox/sessions/${r.data.draft}`, { method: "POST", cookie: m, form: { action: "approve" }, envOver: OVER });
+    expect((await links()).map(l => l.number)).toEqual([5]);
+    expect([await status(id), dms.length]).toEqual(["released", 1]);
+  });
+  it("both say who may use them, and that they move an item in public", async () => {
+    const { DEFS } = await import("../src/mcp/writes.js");
+    for (const name of ["link_pr", "unlink_pr"]) {
+      expect(DEFS[name]).toMatchObject({ maint: true, public: true });
+      expect(DEFS[name].description, name).toMatch(/^Maintainers only: this (moves|can move) an item in public/);
+    }
   });
   it("nobody else has them", async () => {
     const [id] = await item(), [c] = await signedIn("other", { github: "other" }), tok = await toolToken(c), s = await session(tok); merged(5);

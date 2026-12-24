@@ -1039,10 +1039,10 @@ Then run `/mcp` in Claude Code and choose the server to sign in.
   what became of your drafts (waiting, ran with its link, or dropped), and the
   Control Room.
 - **Change things** (always): claim, comment, post, Works / Still broken,
-  and (maintainers) take a pull request's link out, plan a version, area, Needs design, Urgent, Done means, and take
+  and (maintainers) plan a version, area, Needs design, Urgent, Done means, and take
   a Control Room alarm, write on it or let it go. A
   maintainer's public changes (comments, posts, accept, close, merge, a pull
-  request's link, questions to reporters) become drafts that wait for that maintainer at
+  request's link made or taken out, questions to reporters) become drafts that wait for that maintainer at
   `/board/inbox/sessions`.
 - **Approve your drafts** (only if you tick it on the consent page): the
   tool opens the draft's page on the Board, which shows every word, and you
