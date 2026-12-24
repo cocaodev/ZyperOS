@@ -43,6 +43,7 @@ on:
       - site/devices.json
       - .github/workflows/android.yml
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths:
       - android/**
       - installer/src-tauri/testdata/**
@@ -64,8 +65,14 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request, and its close, stop its older run (check.yml)
+concurrency:
+  group: android-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     defaults:
       run:

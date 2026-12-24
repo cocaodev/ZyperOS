@@ -6,7 +6,10 @@
 name: Check
 
 on:
+  # closed runs no job: it is there for the group below, which stops what
+  # still runs or waits for a pull request that is merged or closed
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
   workflow_dispatch:
@@ -14,9 +17,14 @@ on:
 permissions:
   contents: read
 
+# A pull request has one run, its newest: a new push, and its close, stop the
+# older one. The group is the pull request's number, never github.ref, which
+# is main itself for one that was merged. A run of main ends, and of the
+# merges that come meanwhile the newest waits for it: cancelled by each next
+# merge, main had no whole run for a day (2026-12-23).
 concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: true
+  group: check-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # The suite in ten parts at once, one Ubuntu runner each (make check with
@@ -28,8 +36,19 @@ jobs:
   # cancelled); every check passes on Ubuntu now. The make line takes its
   # part from CHECK_SHARD in the environment, so tools/merge-train.py, which
   # runs this job's make line in Docker, runs the whole suite at once.
+  #
+  # On main, on a pull request from a fork and by hand (docs/building.md),
+  # not on this repository's own pull requests: the ten parts are 214 of a
+  # push's 235 minutes, the account runs 20 jobs at once, and pushes asked for
+  # four times what that gives (2026-12-24), so no run came to its end. The
+  # merge train runs the same suite in Ubuntu before main moves. A fork whose
+  # repository is gone counts as a fork.
   check-linux:
     name: check ${{ matrix.shard }}/10
+    if: >-
+      github.event.action != 'closed' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-24.04
     # check-i18n-shots is most of a part, and grows with every handheld,
     # language and screen: four parts took 21 to 25 minutes on 2026-12-03 and
@@ -87,6 +106,7 @@ jobs:
   # runner's Apple silicon (on the Ubuntu parts it says it skipped). A few
   # minutes on one runner.
   check-macos:
+    if: github.event.action != 'closed'
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -101,13 +121,20 @@ jobs:
   # 2026-12-23, then cancelled), and that is no fault of the pull request's.
   # The Mac's checks are not lost by it: the merge train runs the whole suite
   # on a Mac, those three with it, before it moves main
-  # (tools/merge-train.py). Run whatever the parts did, a cancelled run too:
-  # a skipped job reads as passed to whatever looks at conclusions alone, so
-  # a part that failed, was cancelled or never ran makes this red, never
-  # absent.
+  # (tools/merge-train.py). Run whatever the parts did: a skipped job reads
+  # as passed to whatever looks at conclusions alone, so a part that failed or
+  # ran out of time makes this red, never absent. Two times it does not run:
+  # - in a run that was cancelled. It waited for a runner there too, two hours
+  #   on a full day, and the newer run waited behind it (2026-12-24)
+  # - where the parts do not run. Its name on the pull request says so then,
+  #   and where Linux's result comes from
   check:
+    name: >-
+      ${{ github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      'Linux suite: not run here, see the merge train or a run by hand' || 'check' }}
     needs: [check-linux]
-    if: always()
+    if: ${{ !cancelled() && needs.check-linux.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -123,6 +150,7 @@ jobs:
   # syntax only against Ubuntu's headers (make check-device-compile), so a
   # device nobody is holding still fails here when it stops building.
   devices:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-24.04
     # The compile itself takes under a minute; apt-get alone took over ten
     # on some runners (2026-11-19), and the job was cancelled before it began
