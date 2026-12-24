@@ -153,8 +153,10 @@ suite in Ubuntu before it moves `main`; for a change that goes in without a
 train, ask for the ten parts by hand, on the branch's newest commit:
 
     gh workflow run check.yml --ref BRANCH
+    gh run list --workflow check.yml --branch BRANCH --event workflow_dispatch
 
-Its parts show on the pull request, beside the others. For the docs and the
+The pull request does not list that run: read it there, or on the Actions
+page, before the merge. For the docs and the
 site alone, the checks that read them are enough, and quick, in Ubuntu in
 Docker:
 
