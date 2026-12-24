@@ -164,7 +164,8 @@ network_ranked() {
 # RFC 3442: a server that gives both classless static routes and a router is
 # asked for the first alone. Of two routers the first, and of two routes to one
 # place as well. No route to more than a /8 but the default one: two halves of
-# the internet would go before every link's default route
+# the internet would go before every link's default route. The link's own
+# network, which some servers list too, is there already (own_network)
 wanted() {
 	if [ -n "$staticroutes" ]; then
 		# shellcheck disable=SC2086
@@ -176,7 +177,8 @@ wanted() {
 				if [ "$1" = 0.0.0.0/0 ] || [ "$1" = default ]; then
 					echo "default $via"
 				elif unicast "${1%/*}" && bits_good "${1#*/}"; then
-					echo "$(network "${1%/*}" "${1#*/}") $via"
+					dest=$(network "${1%/*}" "${1#*/}")
+					[ "$dest" = "$NET" ] || echo "$dest $via"
 				fi
 			fi
 			shift 2

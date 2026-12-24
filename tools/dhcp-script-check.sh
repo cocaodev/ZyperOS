@@ -155,6 +155,19 @@ env interface=phone0 ip=192.168.42.9 subnet=255.255.255.0 mask=24 router='192.16
 	dns=192.168.42.129 "$SCRIPT" renew
 same "its renewal, and one that names two routers, touch no route" "$(grep -c ' add \| del \| flush ' "$T/calls")" 0
 
+# a server that lists the lease's own network as well: the link has it already
+own_listed() {
+	env interface=wlan0 ip=192.168.1.7 subnet=255.255.255.0 mask=24 router=192.168.1.1 \
+		staticroutes='192.168.1.0/24 0.0.0.0 0.0.0.0/0 192.168.1.1' "$SCRIPT" "$1" 2>&1
+}
+wifi deconfig
+same "a server that lists the link's own network: no route is there already" "$(own_listed bound)" ""
+same "its network once, and its default" "$(grep '^main .*wlan0' "$T/routes" | sort | tr '\n' '|')" \
+	"main 192.168.1.0/24 dev wlan0 src 192.168.1.7 metric 120|main default via 192.168.1.1 dev wlan0 metric 120|"
+: > "$T/calls"
+own_listed renew > /dev/null
+same "its renewal touches no route" "$(grep -c ' add \| del \| flush ' "$T/calls")" 0
+
 # a link with no rank (QEMU's eth0): Buildroot's behavior, no table and no rule
 : > "$T/routes"; : > "$T/rules"; : > "$T/addrs"; printf '# mine\nnameserver 9.9.9.9\n' > "$T/resolv.conf"; there eth0
 env interface=eth0 ip=10.0.2.15 subnet=255.255.255.0 mask=24 router=10.0.2.2 dns=10.0.2.3 "$SCRIPT" bound
