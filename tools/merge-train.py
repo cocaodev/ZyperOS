@@ -70,6 +70,10 @@ this user's cache has none for the pinned commit and patches
 (tools/gblink-core.sh; built once, then found by every worktree), so
 check-gblink and check-link-core run in the gate and do not skip; the
 report names each check that said it skipped (check-run's "skip" lines).
+While it runs it says whether checks that measure time do (tools/calm.py), so
+others' small jobs may run beside the rest of it: the runner says it for this
+Mac, the train for the runner in Ubuntu, whose lane waits for the answer. A
+train that is killed leaves nothing that counts.
 
 check-i18n-shots, every screen in every language on every handheld, was 90
 of a gate's 150 minutes, shot whole on this Mac and again in Ubuntu
@@ -151,6 +155,9 @@ import subprocess
 import sys
 import tempfile
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import calm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -713,6 +720,11 @@ def seccomp_profile(tree, tmp):
     return path
 
 
+# Whether checks that measure time run, for others' small jobs: the runner
+# says it on this Mac, the train for the runner in Ubuntu (tools/calm.py)
+SAY = calm.Calm("a merge train", silent=bool(os.environ.get("CI")))
+
+
 def linux_half(tree, tmp, log):
     """The Linux jobs' commands in Ubuntu 24.04, on a copy of the tree
     (Docker Desktop's mounts are no place to build: the tree goes in
@@ -742,12 +754,13 @@ def linux_half(tree, tmp, log):
         # The checks' time limits there from that half's own record, kept
         # here between trains (tools/check-run.py's CHECK_TIMES_FILE)
         LINUX_TIMES.mkdir(parents=True, exist_ok=True)
-        r = subprocess.run(["docker", "run", "--rm", "--init", "-u", "ci", "-e", "CHECK_JOBS=" + jobs,
-                            "-e", "CHECK_TIMES_FILE=/times/check-times.tsv",
-                            "--security-opt", "seccomp=%s" % seccomp,
-                            "-v", "%s:/in:ro" % tar.parent, "-v", "%s:/times" % LINUX_TIMES,
-                            tag, "bash", "-c", script],
-                           stdout=log, stderr=subprocess.STDOUT)
+        with SAY.in_box(tree) as said:
+            r = subprocess.run(["docker", "run", "--rm", "--init", "-u", "ci", "-e", "CHECK_JOBS=" + jobs,
+                                "-e", "CHECK_TIMES_FILE=/times/check-times.tsv",
+                                "--security-opt", "seccomp=%s" % seccomp,
+                                "-v", "%s:/in:ro" % tar.parent, "-v", "%s:/times" % LINUX_TIMES] + said +
+                               [tag, "bash", "-c", script],
+                               stdout=log, stderr=subprocess.STDOUT)
         results.append((job, line, r.returncode, time.time() - t0))
     tar.unlink()
     return results
@@ -991,13 +1004,13 @@ def run_checks(tree, tmp, checks, where, prep=True):
                   "git init -q && git add -A && git -c user.name=train -c user.email=train@localhost "
                   "commit -qm train && " + line)
         LINUX_TIMES.mkdir(parents=True, exist_ok=True)
-        with open(log, "w") as f:
+        with open(log, "w") as f, SAY.in_box(tree) as said:
             subprocess.run(["docker", "run", "--rm", "--init", "-u", "ci",
                             "-e", "CHECK_JOBS=" + (os.environ.get("CHECK_JOBS") or "4"),
                             "-e", "CHECK_TIMES_FILE=/times/check-times.tsv",
                             "--security-opt", "seccomp=%s" % seccomp,
-                            "-v", "%s:/in:ro" % box, "-v", "%s:/times" % LINUX_TIMES,
-                            image, "bash", "-c", script], stdout=f, stderr=subprocess.STDOUT)
+                            "-v", "%s:/in:ro" % box, "-v", "%s:/times" % LINUX_TIMES] + said +
+                           [image, "bash", "-c", script], stdout=f, stderr=subprocess.STDOUT)
     else:
         run_group(["sh", "-c", line], tree, log)
     failed = failures(log)
@@ -1393,6 +1406,7 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGHUP, stop)
 
+    SAY.off()
     prs, tmp, tree, name, pushed, done, again = [], None, None, None, False, False, []
     try:
         name = free_name(args.name or "train-" + "-".join(str(n) for n in args.prs))
@@ -1517,6 +1531,7 @@ def main():
         print("merge train: stopped", file=sys.stderr)
         return 130
     finally:
+        SAY.end()
         for ref in ["refs/train/%s/%d" % (name, pr["number"]) for pr in prs] + \
                 ([main_ref(name), claim(name)] if name else []):
             git("update-ref", "-d", ref, check=False)

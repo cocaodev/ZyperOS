@@ -74,7 +74,9 @@ run starts beside it either), with nothing else of the run going on. On a
 loaded Mac those checks failed one night in four ways that each passed alone
 (check-sync, check-gblink, check-libpop, check-usbhang, 2026-12-13); their
 causes are fixed in each check, and the lane keeps the rest of the suite's
-load from being one more.
+load from being one more. The run says when its lane begins and ends, for the
+small jobs of others that may run beside the rest of it (tools/calm.py): they
+stop then, and the lane's first check starts once they have.
 
 Every check has a time limit. It runs in a process group of its own (its
 make leads it), and one that hangs is stopped with everything it started:
@@ -157,6 +159,9 @@ import sys
 import tempfile
 import threading
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import calm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGS = ROOT / 'build-native' / 'check-logs'
@@ -690,6 +695,7 @@ def main(argv=None):
 
     checks = a.checks
     env = dict(os.environ)
+    env.pop(calm.BOX, None)     # this run's own, not a stand-in run's in a check
     if a.declared:
         checks = [c for c in checks if decl[c].get(a.declared) is True]
         print(f'check-run: the {len(checks)} checks that say "#@ {a.declared}"', flush=True)
@@ -804,6 +810,16 @@ def main(argv=None):
             return None, None
 
     def run(check, held):
+        if check in quiet:
+            why = say.on(lambda: stopping[0])
+            if why:
+                print(f'check-run: the quiet lane begins all the same: {why}', flush=True)
+            if stopping[0]:
+                slots.give(held)
+                with lock:
+                    active[0] -= 1
+                    lock.notify_all()
+                return
         t0 = time.monotonic()
         late = False
         try:
@@ -854,6 +870,8 @@ def main(argv=None):
     for s in old:
         signal.signal(s, interrupted)
     threads = [threading.Thread(target=worker, daemon=True) for _ in range(max(1, min(a.j, len(checks))))]
+    say = calm.Calm(f'{"a preflight" if a.preflight is not None else "make check"} in {ROOT}', silent=on_ci)
+    say.off()
     try:
         for t in threads:
             t.start()
@@ -873,6 +891,7 @@ def main(argv=None):
               file=sys.stderr, flush=True)
         return 130
     finally:
+        say.end()
         for s, h in old.items():
             signal.signal(s, h)
     wall = time.monotonic() - start

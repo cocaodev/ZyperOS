@@ -62,6 +62,12 @@ GitHub, no network):
   to the check, and says who shot what; without Docker's half this Mac's has
   no part; a half that skipped, or shot another list or the other part,
   fails the train, and a tree that cannot say its parts stops it before
+- when time is measured, said to others' small jobs (tools/calm.py), played
+  with a stand-in for Docker that runs the real runner on stand-in checks: a
+  gate's two halves say "off" while they build and "on" for each one's timing
+  checks, Ubuntu's too; "on" throughout for a tree whose runner cannot ask;
+  and a train killed in Ubuntu's timing checks leaves a file whose process is
+  gone, which counts for nothing
 
 make check-mergetrain.
 """
@@ -77,6 +83,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parent.parent
 fails = []
@@ -87,6 +94,13 @@ def check(ok, what):
     if not ok:
         fails.append(what)
 
+
+# Never this user's own: a stand-in train would stop a real small job
+CALM = None
+if multiprocessing.parent_process() is None:
+    CALM = tempfile.mkdtemp(prefix='zyperos-mergetrain-calm-')
+    os.environ.update(CHECK_TIMING_DIR=CALM + '/timing', CHECK_LIGHT_LOCK=CALM + '/light.lock')
+os.environ.pop('CHECK_TIMING_BOX', None)
 
 spec = importlib.util.spec_from_file_location('merge_train', ROOT / 'tools' / 'merge-train.py')
 mt = importlib.util.module_from_spec(spec)
@@ -913,9 +927,134 @@ def shared(tmp):
             setattr(mt, k, v)
 
 
+# A container for the stand-in tree: the shared folders at their places on this
+# computer, the line run in a copy of the tree
+DOCKER = r'''#!/usr/bin/env python3
+import os, subprocess, sys, tempfile
+a = sys.argv[1:]
+if a[0] != 'run':
+    sys.exit(0)
+env, at = dict(os.environ), {}
+for k, v in zip(a, a[1:]):
+    if k == '-e':
+        env[v.partition('=')[0]] = v.partition('=')[2]
+    if k == '-v':
+        at[v.split(':')[1]] = v.split(':')[0]
+env['CHECK_TIMING_DIR'] = env['HERE'] + '/inside'
+if 'CHECK_TIMING_BOX' in env:
+    env['CHECK_TIMING_BOX'] = at[env['CHECK_TIMING_BOX']]
+work = tempfile.mkdtemp(dir=env['HERE'])
+line = a[-1].replace('/home/ci/work', work).replace('/in/', at['/in'] + '/')
+sys.exit(subprocess.run(['bash', '-c', line], env=dict(env, WHERE='Linux')).returncode)
+'''
+
+# A stand-in check: what is said as it runs. The one that waits holds the lane
+SAYS = '''import glob, os, sys, time
+said = [open(f).read().splitlines()[1] for f in glob.glob(os.environ['HERE'] + '/timing/[0-9]*')]
+with open(os.environ['HERE'] + '/seen', 'a') as f:
+    f.write('%s %s %s\\n' % (os.environ.get('WHERE', 'macOS'), sys.argv[1], 'on' if 'on' in said else 'off'))
+while sys.argv[1] == 'check-timed' and os.path.exists(os.environ['HERE'] + '/hold-' + os.environ.get('WHERE', 'macOS')):
+    time.sleep(0.05)
+'''
+
+TRAIN = r'''
+import importlib.util, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('merge_train', sys.argv[1])
+mt = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mt)
+here = Path(sys.argv[2])
+mt.take_slot = lambda *a: None
+mt.gblink_core = lambda tree, tmp: ('Gambatte', True, 0.0, None)
+mt.ubuntu_image, mt.seccomp_profile = lambda tree: 'ubuntu', lambda tree, tmp: 'none'
+mt.shots_plan = lambda tree: {'Linux': 'x', 'macOS': 'x'}
+mt.ci_commands = lambda tree: [('check-devices', 'make check')]
+mt.LINUX_TIMES = here / 'times'
+mt.SAY.off()
+try:
+    mt.gate(here / 'tree', here / 'tmp', 'train-said', True)
+finally:
+    mt.SAY.end()
+'''
+
+
+def said(tmp):
+    """When a gate measures time, said to others' small jobs, both halves"""
+    here = tmp / 'said'
+    tree, bins, timing = here / 'tree', here / 'bin', here / 'timing'
+    for d in (tree / 'tools', tree / 'mk/checks', bins, here / 'tmp'):
+        d.mkdir(parents=True)
+    (bins / 'docker').write_text(DOCKER)
+    (bins / 'docker').chmod(0o755)
+    for f in ('check-run.py', 'calm.py'):
+        shutil.copy(ROOT / 'tools' / f, tree / 'tools' / f)
+    (tree / 'tools/says.py').write_text(SAYS)
+    (tree / 'Makefile').write_text(
+        'check preflight:\n\tpython3 tools/check-run.py check-plain check-timed\n'
+        'check-plain check-timed:\n\t@python3 tools/says.py $@\n')
+    (tree / 'mk/checks/check-plain.mk').write_text('#| plain\n')
+    (tree / 'mk/checks/check-timed.mk').write_text('#@ quiet\n#| timed\n')
+    sh(tree, 'git', 'init', '-q')
+    sh(tree, 'git', 'add', '-A')
+    sh(tree, 'git', 'commit', '-qm', 'one')
+    env = {k: v for k, v in os.environ.items() if k not in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'CI')}
+    env.update(HERE=str(here), PATH='%s:%s' % (bins, env['PATH']), CHECK_TIMING_DIR=str(timing),
+               CHECK_LIGHT_LOCK=str(here / 'light.lock'), CHECK_HEAVY_DIR=str(here / 'slots'),
+               CHECK_TIMES_FILE=str(here / 'times.tsv'), TMPDIR=str(here))
+
+    def train():
+        (here / 'seen').write_text('')
+        return subprocess.Popen([sys.executable, '-c', TRAIN, str(ROOT / 'tools/merge-train.py'), str(here)], env=env,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, start_new_session=True)
+
+    def seen(where):
+        return [tuple(l.split()[1:]) for l in (here / 'seen').read_text().splitlines() if l.startswith(where)]
+
+    def left():
+        return {f.name: f.read_text().splitlines()[1] for f in timing.glob('[0-9]*')}
+
+    lane = [('check-plain', 'off'), ('check-timed', 'on')]
+    p = train()
+    rc = p.wait(timeout=120)
+    check(rc == 0 and seen('macOS') == lane * 2 and seen('Linux') == lane,
+          f'said "off" while each half builds and "on" for its timing checks (macOS {seen("macOS")}, Ubuntu {seen("Linux")})')
+    check(not left() and not (here / 'inside').exists(), f'nothing left as the gate ends ({left()})')
+
+    (here / 'hold-Linux').touch()
+    p = train()
+    try:
+        until = time.monotonic() + 120
+        while ('check-timed', 'on') not in seen('Linux') and time.monotonic() < until and p.poll() is None:
+            time.sleep(0.05)
+        during = left()
+        os.kill(p.pid, 9)
+        p.wait()
+        now = left()
+        check(during.get(str(p.pid)) == 'on' and all(not mt.calm.lives(n) for n in now),
+              f'a train killed in Ubuntu\'s timing checks: what it said names a process that is gone ({during}, {now})')
+    finally:
+        (here / 'hold-Linux').unlink()
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(p.pid, 15)
+
+    # A tree of before: its runner cannot ask from the container
+    (tree / 'tools/calm.py').unlink()
+    old = (mt.calm.DIR, mt.SAY.what)
+    mt.calm.DIR = timing
+    try:
+        with mt.SAY.in_box(tree) as args:
+            during = left().get(str(os.getpid()))
+        check(args == [] and during == 'on' and left().get(str(os.getpid())) == 'off',
+              f'a tree whose runner cannot ask: "on" for all of its Ubuntu half ({during})')
+    finally:
+        mt.SAY.end()
+        mt.calm.DIR, mt.SAY.what = old
+
+
 def main():
     tmp = Path(tempfile.mkdtemp(prefix='zyperos-mergetrain-'))
     try:
+        said(tmp)
         flakes(tmp)
         listed(tmp)
         shared(tmp)
@@ -1020,7 +1159,7 @@ def main():
             status = sh(tree, 'git', 'status', '--porcelain')
             check(status == '', f'and the train left as it was before that PR ({status!r})')
     finally:
-        subprocess.call(['rm', '-rf', str(tmp)])
+        subprocess.call(['rm', '-rf', str(tmp), CALM])
     print(f'check-mergetrain: {"all passed" if not fails else f"{len(fails)} FAILED"}')
     return 1 if fails else 0
 

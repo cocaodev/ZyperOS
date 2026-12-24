@@ -19,4 +19,7 @@ CHECKS += check-mergetrain
 #| going on with its gate kept, a kept gate without its Linux half or failed since not counted; two
 #| runs started together with a name each;
 #| and the language pictures shared between a gate's two halves, played with stand-ins for make and
-#| Docker: each half given its own part, one that skipped or shot another list failing the train
+#| Docker: each half given its own part, one that skipped or shot another list failing the train;
+#| and when time is measured, said for both halves (`tools/calm.py`), played with a stand-in for
+#| Docker: "off" while each half builds, "on" for its timing checks, nothing that counts left by a
+#| train killed in them

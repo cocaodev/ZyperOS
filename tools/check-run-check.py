@@ -51,6 +51,12 @@
 - --declared: the checks that say "#@ handhelds", no other
 - the quiet lane: the checks that say "#@ quiet" start once every other
   check of the run has ended, one at a time
+- the quiet lane said to others' small jobs (tools/calm.py): "off" while the
+  rest runs, "on" from before the lane's first check to its end, the first
+  check started once the small job that held a place has gone; no pause
+  without one, no wait for ever for one that stays; nothing left after the
+  run, after one stopped, or that counts after one killed; and the same asked
+  through the shared folder of a container
 - headless: every check's environment has SDL_VIDEODRIVER=dummy, whatever
   the run's own said, and ZYPEROS_HEADLESS and SDL_RENDER_DRIVER as the run
   had them (set or not: each check's own); one that says "#@ headless: no"
@@ -59,7 +65,9 @@
 
 make check-checkrun. No launcher: the stand-in check is this file.
 """
+import contextlib
 import importlib.util
+import io
 import os
 from pathlib import Path
 import random
@@ -84,7 +92,13 @@ def load():
     spec = importlib.util.spec_from_file_location('check_run', ROOT / 'tools' / 'check-run.py')
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
+    # Never this user's own: a stand-in lane would stop a real small job
+    m.calm.DIR, m.calm.LIGHT = CALM / 'timing', str(CALM / 'light.lock')
     return m
+
+
+CALM = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-calm-'))
+os.environ.pop('CHECK_TIMING_BOX', None)
 
 
 def shards(cr):
@@ -701,6 +715,186 @@ def limits_and_preflight(cr):
         subprocess.call(['rm', '-rf', str(tmp)])
 
 
+# A small job as it is seen from outside: its place is a folder with its pid,
+# and it goes once something says "on"; "small-gone" in the trace, as a check's
+# line. A second word: it stays whatever is said.
+SMALL = r'''
+import glob, os, shutil, sys, time
+place, timing, trace, stays = sys.argv[1], sys.argv[2], sys.argv[3], len(sys.argv) > 4
+os.makedirs(place)
+with open(place + '/pid', 'w') as f:
+    f.write('%d\n' % os.getpid())
+print('placed', flush=True)
+until = time.monotonic() + 60
+while time.monotonic() < until and (stays or not any(
+        open(f).read().splitlines()[1] == 'on' for f in glob.glob(timing + '/[0-9]*'))):
+    time.sleep(0.02)
+time.sleep(0.5)
+with open(trace, 'a') as f:
+    f.write('end small-gone\n')
+shutil.rmtree(place)
+'''
+
+# A run of its own to stop or kill, or one in a stand-in container
+RUN = r'''
+import importlib.util, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('check_run', sys.argv[1])
+cr = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cr)
+tmp = Path(sys.argv[2])
+cr.DECL_DIR, cr.LOGS, cr.TIMES = tmp / 'mk', tmp / 'logs-run', tmp / 'logs-run' / 'times.tsv'
+cr.RECORD_FILE, cr.SLOTS_DIR = tmp / 'record.tsv', tmp / 'slots'
+cr.MAKE = [sys.executable, str(tmp / 'stand-in.py')]
+sys.exit(cr.main(['-j', '3'] + sys.argv[3:]))
+'''
+
+
+def calm_said(cr):
+    """When the lane runs, said to others' small jobs (tools/calm.py)"""
+    calm = cr.calm
+    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-said-'))
+    (tmp / 'stand-in.py').write_text(STAND_IN)
+    trace, timing, light = tmp / 'trace', tmp / 'timing', str(tmp / 'light.lock')
+    old = (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR, calm.DIR, calm.LIGHT, calm.LEAD)
+    cr.DECL_DIR, cr.LOGS, cr.TIMES = tmp / 'mk', tmp / 'logs', tmp / 'logs' / 'times.tsv'
+    cr.RECORD_FILE, cr.SLOTS_DIR = tmp / 'record.tsv', tmp / 'slots'
+    cr.MAKE = [sys.executable, str(tmp / 'stand-in.py')]
+    calm.DIR, calm.LIGHT, calm.LEAD = timing, light, 30.0
+    env = dict(os.environ, CHECKRUN_TRACE=str(trace), CHECK_TIMING_DIR=str(timing), CHECK_LIGHT_LOCK=light)
+    os.environ['CHECKRUN_TRACE'] = str(trace)
+    for c in ('quiet-1', 'quiet-2', 'hang-quiet'):
+        declare(cr, c, 'quiet')
+    kids = []
+
+    def small(*more):
+        p = subprocess.Popen([sys.executable, '-c', SMALL, light, str(timing), str(trace), *more],
+                             stdout=subprocess.PIPE, text=True)
+        kids.append(p)
+        p.stdout.readline()
+        return p
+
+    def said_now():
+        """Each file's word, its pid alive or not"""
+        return {f.name: f.read_text().splitlines()[1] for f in timing.glob('[0-9]*')} if timing.is_dir() else {}
+
+    def ran(ok, seconds=30):
+        end = time.monotonic() + seconds
+        while not ok() and time.monotonic() < end:
+            time.sleep(0.02)
+        return ok()
+
+    try:
+        # What each check sees said, as it starts
+        words = {}
+        popen = subprocess.Popen
+
+        def seen(cmd, *a, **kw):
+            if cmd[:len(cr.MAKE)] == cr.MAKE:
+                words[cmd[-1]] = list(said_now().values())
+            return popen(cmd, *a, **kw)
+        trace.write_text('')
+        job = small()
+        cr.subprocess.Popen = seen
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                rc = cr.main(['-j', '4', 'quiet-1', 'light-1', 'quiet-2', 'light-2'])
+        finally:
+            cr.subprocess.Popen = popen
+        job.wait(timeout=30)
+        gone, sp = at(trace, 'end', 'small-gone'), spans(trace)
+        check(rc == 0 and words == {'light-1': ['off'], 'light-2': ['off'], 'quiet-1': ['on'], 'quiet-2': ['on']},
+              f'said: "off" while the rest runs, "on" as each check of the lane starts ({words})')
+        check(gone is not None and all(sp[c][0] > gone for c in ('quiet-1', 'quiet-2')) and
+              'all the same' not in out.getvalue(), f'the lane starts once the small job has gone ({events(trace)})')
+        check(not said_now(), f'nothing said once the run has ended ({said_now()})')
+
+        # No job: no pause at all. One that stays, or a place whose owner
+        # died: not waited for longer than LEAD, or at all
+        naps, sleep = [], calm.time.sleep
+        said = calm.Calm('a test')
+        calm.time.sleep = naps.append
+        try:
+            why = said.on()
+            Path(light).mkdir()
+            dead = popen([sys.executable, '-c', ''])
+            dead.wait()
+            (Path(light) / 'pid').write_text(f'{dead.pid}\n')
+            said.off()
+            why = why or said.on()
+            (Path(light) / 'pid').write_text(f'{os.getpid()}\n')
+            (Path(light) / 'born').write_text('Thu Jan  1 00:00:00 1970\n')
+            said.off()
+            why = why or said.on()
+        finally:
+            calm.time.sleep = sleep
+            said.end()
+        check(why == '' and not naps, f'no small job, a dead one, or its number given again: no pause ({naps}, {why!r})')
+        subprocess.call(['rm', '-rf', light])
+        calm.LEAD = 0.5
+        trace.write_text('')
+        job = small('stays')
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = cr.main(['-j', '2', 'quiet-1', 'light-1'])
+        check(rc == 0 and f'the quiet lane begins all the same: a small job still holds {light}' in out.getvalue(),
+              'a small job that stays: the lane begins, and says so')
+        job.kill()
+        job.wait()
+        subprocess.call(['rm', '-rf', light])
+        calm.LEAD = 30.0
+
+        # A run stopped, and one killed, in its lane
+        for how, sig in (('stopped', signal.SIGTERM), ('killed', signal.SIGKILL)):
+            trace.write_text('')
+            p = popen([sys.executable, '-c', RUN, str(ROOT / 'tools/check-run.py'), str(tmp), 'light-1', 'hang-quiet'],
+                      env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            kids.append(p)
+            check(ran(lambda: any(l.startswith('pids ') and l.endswith('\n') for l in
+                                  trace.read_text().splitlines(True))) and said_now() == {str(p.pid): 'on'},
+                  f'a run to be {how}: in its lane, and said ({said_now()})')
+            p.send_signal(sig)
+            p.wait(timeout=30)
+            if how == 'killed':
+                for q in [l for l in trace.read_text().splitlines() if l.startswith('pids ')][0].split()[1:]:
+                    with contextlib.suppress(ProcessLookupError):
+                        os.kill(int(q), signal.SIGKILL)
+                left = said_now()
+                said = calm.Calm('the next run')
+                said.off()
+                check(list(left) == [str(p.pid)] and not alive(p.pid) and list(said_now()) == [str(os.getpid())],
+                      f'a run killed: its file names a process that is gone, and the next run takes it away ({left})')
+                said.end()
+            else:
+                check(not said_now(), f'a run stopped: nothing left ({said_now()})')
+
+        # In a container: asked through the shared folder, said outside
+        trace.write_text('')
+        job = small()
+        said = calm.Calm('a train')
+        with said.in_box(ROOT) as args:
+            box = args[args.index('-v') + 1].rpartition(':')[0]
+            before = said_now()
+            p = popen([sys.executable, '-c', RUN, str(ROOT / 'tools/check-run.py'), str(tmp), 'light-1', 'quiet-1'],
+                      env=dict(env, CHECK_TIMING_BOX=box, CHECK_TIMING_DIR=str(tmp / 'inside')),
+                      stdout=subprocess.DEVNULL)
+            kids.append(p)
+            rc = p.wait(timeout=60)
+            after = ran(lambda: list(said_now().values()) == ['off'])
+        said.end()
+        gone, sp = at(trace, 'end', 'small-gone'), spans(trace)
+        check(rc == 0 and before == {str(os.getpid()): 'off'} and gone is not None and sp['quiet-1'][0] > gone
+              and after and not (tmp / 'inside').exists(),
+              f'in a container: its lane said outside, waited for, and "off" again after it ({events(trace)})')
+        check(not Path(box).exists() and not said_now(), 'in a container: the shared folder and the word gone')
+    finally:
+        for p in kids:
+            if p.poll() is None:
+                p.kill()
+                p.wait()
+        (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR, calm.DIR, calm.LIGHT, calm.LEAD) = old
+        subprocess.call(['rm', '-rf', str(tmp)])
+
+
 def made_headless():
     """Run by make, this check's own environment is a check's: the
     Makefile exports the dummy driver to every check run alone"""
@@ -785,7 +979,9 @@ def main():
     declarations(cr)
     slots(cr)
     limits_and_preflight(cr)
+    calm_said(cr)
     made_headless()
+    subprocess.call(['rm', '-rf', str(CALM)])
     print(f'check-checkrun: {"all passed" if not fails else f"{len(fails)} FAILED"}')
     return 1 if fails else 0
 
