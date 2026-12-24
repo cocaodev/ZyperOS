@@ -230,6 +230,8 @@ while not shown(rule):
         break
     time.sleep(0.005)
 say('end')
+if name == 'fast-fails':
+    print('FAIL the stand-in, on purpose')
 sys.exit(1 if name in ('light-fails', 'fast-fails') else 0)
 '''
 
@@ -688,6 +690,17 @@ def limits_and_preflight(cr):
         check(rc == 1 and 'FAIL fast-fails' in said and str(tmp / 'logs' / 'fast-fails.log') in said
               and '1 preflight failures, each with its log:' in said,
               f'preflight: a planted fast failure found and named with its log, in {time.monotonic() - t0:.1f} s')
+        lines = said.splitlines()
+        at_ = next(i for i, l in enumerate(lines) if l.startswith('FAIL fast-fails'))
+        check(lines[at_ + 1].startswith('     fast-fails: ') and lines[at_ + 1].split(': ', 1)[1] and
+              not any(l.startswith('     light-1') for l in lines),
+              f'a failure\'s reason under its line, as it comes ({lines[at_ + 1]!r})')
+        for text, want in (('ok   a\nFAIL b: no\nFAIL c\nmake: *** [x] Error 1\n', 'FAIL b: no'),
+                           ('x.c:3: error: y\nmake[1]: *** [x] Error 1\n', 'x.c:3: error: y'),
+                           ('make: *** [x] Error 1\n', ''), (None, '')):
+            log = cr.LOGS / 'said-1.log'
+            log.unlink(missing_ok=True) if text is None else log.write_text(text)
+            check(cr.first_said('said-1') == want, f'a failure\'s reason: {want!r} ({cr.first_said("said-1")!r})')
         check('left to make check: slow-1' in said, 'preflight: says what it leaves to make check')
 
         # The checks the change touches, however long: the slow one in when

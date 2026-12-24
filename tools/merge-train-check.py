@@ -57,7 +57,8 @@ GitHub, no network):
   alone, none with these heads once a gate with them failed after it, and one
   git dropped objects of is passed over
 - two runs of the same PRs started together: a name and refs each
-- every screen in English before make check: a failure stops the gate there
+- a failed check and its reason said by the train while the gate goes on
+- every screen in English before the preflight: a failure ends the gate there
 - the language pictures shared between the two halves: the real list's two
   parts, asked of the tree before the gate; a gate played with stand-ins for
   make and Docker gives each half its own part, through make and the runner
@@ -330,6 +331,37 @@ def slot_wait(tmp):
     check(got == mt.SLOTS[1], f'a slot wait: a free one taken at once ({got})')
     mt.give_slot(got)
     mt.SLOTS = old[0]
+
+
+def at_once(tmp):
+    """run_group says a check's failure while the run goes on: the stand-in
+    ends well only once it was said"""
+    d = tmp / 'at-once'
+    d.mkdir()
+    script = ('echo "ok   check-a  1.0 s"; echo "FAIL check-b   2.0 s"; echo "     check-b: FAIL the reason"; '
+              'echo "FAIL tour.menu.now: another check\'s own line"; '
+              'i=0; while [ ! -e %s ]; do i=$((i+1)); [ $i -gt 300 ] && exit 3; sleep 0.1; done; '
+              'printf "FAIL check-c   3.0 s\\n     check-c: the last"' % (d / 'said'))
+
+    class Out(io.StringIO):
+        def write(self, text):
+            if 'check-b: FAIL the reason' in text:
+                (d / 'said').write_text('')
+            return super().write(text)
+    want = ['merge train:   FAIL check-b   2.0 s (x.log)', 'merge train:     check-b: FAIL the reason',
+            'merge train:   FAIL check-c   3.0 s (x.log)', 'merge train:     check-c: the last']
+    out = Out()
+    with contextlib.redirect_stdout(out):
+        rc = mt.run_group(['sh', '-c', script], d, d / 'x.log')
+    check(rc == 0 and out.getvalue().splitlines() == want,
+          f'a failed check and why said while the run goes on, the last ones too ({rc}, {out.getvalue()!r})')
+    # The Linux half's log is one file for its jobs, open already
+    (d / 'said').write_text('')
+    out = Out()
+    with contextlib.redirect_stdout(out), open(d / 'x.log', 'w') as f:
+        rcs = [mt.run_group(['sh', '-c', script], d, f), mt.run_group(['sh', '-c', 'exit 4'], d, f)]
+    check(rcs == [0, 4] and out.getvalue().splitlines() == want and
+          (d / 'x.log').read_text().count('FAIL check-b') == 1, f'and from a log two jobs share, once ({rcs})')
 
 
 def bisect(tmp):
@@ -1007,7 +1039,7 @@ def listed(tmp):
 # says the part it was given, or what its file "says" holds
 SHARED = {
     'Makefile': 'SHOTS_PART ?=\nCHECKS_SKIP ?=\nCHECKS = check-i18n-shots check-one check-two\n'
-                'preflight:\n\t@true\ncheck:\n\t@echo "given:$(SHOTS_PART):"; '
+                'preflight check-prep:\n\t@true\ncheck:\n\t@echo "given:$(SHOTS_PART):"; '
                 'python3 tools/check-run.py $(filter-out $(CHECKS_SKIP),$(CHECKS))\n'
                 'check-i18n-shots:\n\t@python3 tools/i18n-shots.py '
                 '$(if $(SHOTS_ENGLISH),--english,$(addprefix --part ,$(SHOTS_PART)))\n'
@@ -1086,8 +1118,8 @@ def shared(tmp):
               'Linux part 1/2: the shots of 1; macOS part 2/2: the shots of 2; together the whole list' in shots[0][0],
               f'each half shoots its own part, and the report says which ({[p[:2] for p in parts]}, {given})')
         parts, shots, given = gate('english', undrawn='')
-        check([p[1] for p in parts] == [True, True, False] and parts[-1][0].startswith('make check-i18n-shots') and
-              given is None, f'a string no shot draws: English first fails, make check not run ({[p[:2] for p in parts]})')
+        check([p[1] for p in parts] == [True, False] and parts[-1][0].startswith('make check-i18n-shots') and
+              given is None, f'a string no shot draws: English first fails, the preflight and make check not run ({[p[:2] for p in parts]})')
         kept, mt.KEPT, mt.FAILURES = (mt.KEPT, mt.FAILURES), top / 'kept', top / 'kept/failures.tsv'
         try:
             mt.register('train-shared', parts)
@@ -1398,6 +1430,7 @@ def main():
         moved(tmp)
         slot_wait(tmp)
         bisect(tmp)
+        at_once(tmp)
         d = repo(tmp)
         a = branch(d, 'alpha', adds('check-alpha', 'alpha\'s row', 'check-one:\n\t@true\n'))
         b = branch(d, 'beta', adds('check-beta', 'beta\'s row', 'check-two:\n\t@echo two\n'))

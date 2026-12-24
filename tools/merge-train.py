@@ -47,10 +47,11 @@ writes it; a conflict anywhere else, or in a list's prose or rules, stops
 the train at that PR, which then needs main merged in by hand.
 
 The gate is the CI the PRs would have had, here and once for all: a fresh
-worktree, so a fresh build-native/ (no object of another tree's), make
-preflight on this Mac first (every check whose usual time is under a minute,
-on every core: a few minutes), every screen in English on every handheld
-(tools/i18n-shots.py --english), then make check on this Mac, and the Linux
+worktree, so a fresh build-native/ (no object of another tree's), every
+screen in English on every handheld first (tools/i18n-shots.py --english),
+make preflight on this Mac (every check whose usual time is under a minute,
+on every core: a few minutes), either of which ends it at a failure, then
+make check on this Mac, and the Linux
 job's own commands (read from
 .github/workflows/check.yml: check-linux's make check with its CHECKS_SKIP,
 and the devices job's make check-device-compile) in ubuntu:24.04 set up by
@@ -850,13 +851,12 @@ def linux_half(tree, tmp, log):
         # here between trains (tools/check-run.py's CHECK_TIMES_FILE)
         LINUX_TIMES.mkdir(parents=True, exist_ok=True)
         with SAY.in_box(tree) as said:
-            r = subprocess.run(["docker", "run", "--rm", "--init", "-u", "ci", "-e", "CHECK_JOBS=" + jobs,
-                                "-e", "CHECK_TIMES_FILE=/times/check-times.tsv",
-                                "--security-opt", "seccomp=%s" % seccomp,
-                                "-v", "%s:/in:ro" % tar.parent, "-v", "%s:/times" % LINUX_TIMES] + said +
-                               [tag, "bash", "-c", script],
-                               stdout=log, stderr=subprocess.STDOUT)
-        results.append((job, line, r.returncode, time.time() - t0))
+            rc = run_group(["docker", "run", "--rm", "--init", "-u", "ci", "-e", "CHECK_JOBS=" + jobs,
+                            "-e", "CHECK_TIMES_FILE=/times/check-times.tsv",
+                            "--security-opt", "seccomp=%s" % seccomp,
+                            "-v", "%s:/in:ro" % tar.parent, "-v", "%s:/times" % LINUX_TIMES] + said +
+                           [tag, "bash", "-c", script], None, log)
+        results.append((job, line, rc, time.time() - t0))
     tar.unlink()
     return results
 
@@ -881,33 +881,52 @@ def gblink_core(tree, tmp):
     return ("Gambatte for check-gblink (tools/gblink-core.sh)", r.returncode == 0, time.time() - t0, log)
 
 
+# A check's failure as tools/check-run.py says it, and the line under it, why
+FAILED_NOW = re.compile(r"^(?:FAIL check-\S+ +[\d.]+ s.*|     check-\S+: .*)$")
+
+
 def run_group(cmd, cwd, log):
-    """cmd's exit status, its output in log, run in a process group of its
-    own: a train stopped (TERM, ^C) stops it with TERM to the group, so
-    make check's runner stops every check it started (tools/check-run.py)"""
-    with open(log, "w") as f:
+    """cmd's exit status, its output in log (a path, or a file open for it
+    already), run in a process group of its own: a train stopped (TERM, ^C)
+    stops it with TERM to the group, so make check's runner stops every
+    check it started (tools/check-run.py).
+
+    What check-run says as it goes is said here too, a few seconds after: a
+    check that failed and why, at once, as a repair can start then and not
+    when the gate ends; and a heavy check waiting on a slot (with who holds
+    it), every SAY_EVERY s at most. In the log alone both are silence"""
+    f = open(log, "w") if isinstance(log, (str, Path)) else log
+    seen, said = os.path.getsize(f.name), [0.0]
+
+    def say_new(seen, last=False):
+        try:
+            with open(f.name, "rb") as r:
+                r.seek(seen)
+                new = r.read()
+        except OSError:
+            return seen
+        # Whole lines alone: the rest of one comes with the next look
+        new = new if last else new[:new.rfind(b"\n") + 1]
+        lines = new.decode(errors="replace").splitlines()
+        for l in lines:
+            if FAILED_NOW.match(l):
+                print("merge train:   %s (%s)" % (l.strip(), Path(f.name).name) if l.startswith("FAIL") else
+                      "merge train:     " + l.strip(), flush=True)
+        waits = [l for l in lines if "waiting for a heavy slot" in l]
+        if waits and time.time() - said[0] >= SAY_EVERY:
+            print("merge train: " + waits[-1], flush=True)
+            said[0] = time.time()
+        return seen + len(new)
+    try:
         p = subprocess.Popen(cmd, cwd=cwd, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
         try:
-            # check-run's line for a heavy check waiting on a slot (with who
-            # holds it) said here too, every SAY_EVERY s at most: in the log
-            # alone, a wait is silence
-            seen, said = 0, 0.0
             while True:
                 try:
-                    return p.wait(timeout=5)
+                    rc = p.wait(timeout=5)
+                    say_new(seen, last=True)
+                    return rc
                 except subprocess.TimeoutExpired:
-                    pass
-                try:
-                    with open(log, errors="replace") as r:
-                        r.seek(seen)
-                        new = r.read()
-                        seen = r.tell()
-                except OSError:
-                    new = ""
-                waits = [l for l in new.splitlines() if "waiting for a heavy slot" in l]
-                if waits and time.time() - said >= SAY_EVERY:
-                    print("merge train: " + waits[-1], flush=True)
-                    said = time.time()
+                    seen = say_new(seen)
         except BaseException:
             try:
                 os.killpg(p.pid, signal.SIGTERM)
@@ -918,6 +937,9 @@ def run_group(cmd, cwd, log):
                 except OSError:
                     pass
             raise
+    finally:
+        if f is not log:
+            f.close()
 
 
 def check_logs(text):
@@ -1042,7 +1064,22 @@ def gate(tree, tmp, name, docker):
     slot = take_slot(name, "make check" + (", the Linux job and check-device-compile in Docker" if docker else ""))
     try:
         parts.append(gblink_core(tree, tmp))
-        # The preflight first: every quick check, on every core, in a few
+        # Every screen in English on every handheld first, a tenth of the
+        # language pictures: most of the trains they failed since 2026-12-15
+        # failed for a string no shot draws, which this half's part does not
+        # look for and the Linux half's would say an hour later
+        print("merge train: every screen in English, before the rest", flush=True)
+        t0 = time.time()
+        failed, log = run_checks(tree, tmp, [SHOTS], "macOS", english=True)
+        ok = not failed[SHOTS]
+        parts.append(("make %s (macOS), in English first" % SHOTS, ok, time.time() - t0, log))
+        print("merge train: every screen in English %s in %.0f s" % ("passed" if ok else "FAILED", time.time() - t0),
+              flush=True)
+        if not ok:
+            print("merge train: English failed: %s (log %s): nothing else run" % (
+                failures(log).get(SHOTS, "it did not run"), log), flush=True)
+            return parts
+        # Then the preflight: every quick check, on every core, in a few
         # minutes; its failures stop the train before the slow checks, all
         # of them said at once
         log = tmp / "preflight.log"
@@ -1061,21 +1098,6 @@ def gate(tree, tmp, name, docker):
                 print("merge train:   FAIL %s: %s (log %s)" % (check, line, tree / "build-native/check-logs" /
                                                                 ("%s.log" % check)), flush=True)
             print("merge train: the preflight failed: make check and the Linux half not run", flush=True)
-            return parts
-        # Then every screen in English on every handheld, a tenth of the
-        # language pictures: four of the five trains they failed since
-        # 2026-12-15 failed for a string no shot draws, which this half's
-        # part does not look for and the Linux half's would say an hour later
-        print("merge train: every screen in English, before make check", flush=True)
-        t0 = time.time()
-        failed, log = run_checks(tree, tmp, [SHOTS], "macOS", prep=False, english=True)
-        ok = not failed[SHOTS]
-        parts.append(("make %s (macOS), in English first" % SHOTS, ok, time.time() - t0, log))
-        print("merge train: every screen in English %s in %.0f s" % ("passed" if ok else "FAILED", time.time() - t0),
-              flush=True)
-        if not ok:
-            print("merge train: English failed: %s (log %s): make check and the Linux half not run" % (
-                failures(log).get(SHOTS, "it did not run"), log), flush=True)
             return parts
         log = tmp / "make-check.log"
         print("merge train: make check (CHECK_JOBS=%s), log %s" % (os.environ.get("CHECK_JOBS") or "all", log),

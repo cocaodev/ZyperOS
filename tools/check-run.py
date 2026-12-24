@@ -723,6 +723,18 @@ def skipped(checks, failed):
     return got
 
 
+def first_said(check):
+    """Why a check failed, a line: its log's first with FAIL in it, else its
+    last that is not make's own"""
+    try:
+        lines = [l.strip() for l in (LOGS / f'{check}.log').read_text(errors='replace').splitlines() if l.strip()]
+    except OSError:
+        return ''
+    line = next((l for l in lines if 'FAIL' in l), None) or \
+        next((l for l in reversed(lines) if not re.match(r'make(\[\d+\])?: ', l)), '')
+    return line[:300]
+
+
 def times_from(logs):
     """CI's per-check times from its job logs into tools/check-times.tsv; a
     check in more than one log (a SPLIT one) at its longest"""
@@ -929,8 +941,11 @@ def main(argv=None):
             wait = f'  (waited {wait:.0f} s for a slot)' if wait >= 1 else ''
             why = f'  ({timed_out[check]})' if late else f'  ({beside})' if beside else ''
             if not stopping[0]:
-                print(f'{"FAIL" if rc or late or beside else "ok  "} {check:<{width}} {dt:6.1f} s{wait}{why}',
-                      flush=True)
+                # A failure with its reason as it comes, not at the run's end
+                # alone; the train says both on (tools/merge-train.py)
+                reason = first_said(check) if rc and not late else ''
+                print(f'{"FAIL" if rc or late or beside else "ok  "} {check:<{width}} {dt:6.1f} s{wait}{why}'
+                      + (f'\n     {check}: {reason}' if reason else ''), flush=True)
                 if rc or late or beside:
                     print(f'     {check}: the computer as it began: {began}; as it ended: {fullness()}', flush=True)
 
