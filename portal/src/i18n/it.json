@@ -1639,7 +1639,7 @@
  "A release's items stand still": "Le richieste di un rilascio sono ferme",
  "{n} million rows read, of {all} million": "{n} milioni di righe lette, su {all} milioni",
  "Live updates are paused until {time}, to save the database's reads. Open the page again to see what is new.": "Gli aggiornamenti in tempo reale sono in pausa fino a {time}, per risparmiare le letture del database. Apri di nuovo la pagina per vedere le novità.",
- "This waits until {time}, since the Board saves its database's reads.": "Questo aspetta fino al {time}, perché il Board sta risparmiando le letture del suo database.",
+ "This waits until {time}, since the Board saves its database's reads.": "Questo aspetta fino a {time}, perché il Board sta risparmiando le letture del suo database.",
  "#{id}, votes: {a}, counted {b}": "#{id}, voti: {a}, contati {b}",
  "#{id}, comments: {a}, counted {b}": "#{id}, commenti: {a}, contati {b}",
  "#{id}, interested: {a}, counted {b}": "#{id}, interessati: {a}, contati {b}",
