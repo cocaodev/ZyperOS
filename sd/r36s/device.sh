@@ -80,6 +80,9 @@ device_log() {
 		echo "r36s: model $(tr -d '\0' < /proc/device-tree/model 2> /dev/null)"
 		echo "r36s: cmdline $(cat /proc/cmdline 2> /dev/null)"
 		ls /dev/mmcblk* 2> /dev/null | sed 's/^/r36s: card /'
+		# The board's own values (plastron's board/r36s boardreport), at each
+		# start: zyperos-board.txt has them from the first
+		[ -x /usr/sbin/boardreport ] && /usr/sbin/boardreport | sed '1d;s/^/r36s: /'
 		dmesg 2> /dev/null | grep -iE 'panel|dsi|st7703|generic-dsi|mmc[0-9]|battery at start|joypad|rk817|frame buffer device' |
 			sed 's/^/kernel: /'
 		grep -E '^(N|H):' /proc/bus/input/devices 2> /dev/null | sed 's/^/r36s: input /'

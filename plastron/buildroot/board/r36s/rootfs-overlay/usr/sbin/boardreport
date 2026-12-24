@@ -1,0 +1,100 @@
+#!/bin/sh
+# boardreport: what this R36S's board says about itself, in one short text.
+#
+# The R36S is sold with many boards and panels under one name, and a card
+# has to be told which one it is in (docs/devices/r36s.md, "Which board").
+# These are the values a unit can say about itself without anything being
+# driven: two inputs of the RK3326's ADC, the memory's type and size, and
+# the parts on its MMC buses. Not its panel's ID: a panel that does not
+# answer that read leaves the screen dark ("Which board", way 3). Nothing
+# here picks a board: the player's pick stays as it is.
+#
+#   boardreport                 the report, on stdout (the card's log)
+#   boardreport save DIR [LOG]  as DIR/zyperos-board.txt, for a computer:
+#                               setuplog's, on R36SBOOT at the first start
+#                               and at an update. LOG is setuplog's, which
+#                               has the memory's lines
+#
+# A value that cannot be read says so ("-"), and never stops the start.
+
+SYS=${BOARDREPORT_ROOT:-}
+FILE=zyperos-board.txt
+
+# One ADC input, read five times: an input nothing is wired to drifts, one
+# with a resistor on the board stays
+adc() {
+	local d f v n=0 all=
+	for d in "$SYS"/sys/bus/iio/devices/iio:device*; do
+		f=$d/in_voltage$1_raw
+		[ -r "$f" ] || continue
+		while [ $n -lt 5 ]; do
+			v=
+			read -r v < "$f"
+			all="$all ${v:--}"
+			n=$((n + 1))
+		done 2> /dev/null
+		break
+	done
+	echo "${all# }"
+}
+
+# The word after KEY= on the kernel's command line
+arg() {
+	local w
+	for w in $(cat "$SYS/proc/cmdline" 2> /dev/null); do
+		case $w in
+		"$1"=*) echo "${w#*=}"; return ;;
+		esac
+	done
+}
+
+# Every part on the MMC buses, its kind and its name: "SD SC32G", "MMC
+# AJTD4R" (an eMMC), "SDIO 5347:3e" (a Wi-Fi chip's vendor and device).
+# No serial number.
+parts() {
+	local d type name f
+	for d in "$SYS"/sys/bus/mmc/devices/*; do
+		[ -r "$d/type" ] || continue
+		type=
+		name=
+		read -r type < "$d/type"
+		[ -r "$d/name" ] && read -r name < "$d/name"
+		for f in "$d"/*:*/vendor; do
+			[ -z "$name" ] && [ -r "$f" ] || continue
+			name=$(cat "$f"):$(cat "${f%/vendor}/device" 2> /dev/null)
+		done
+		d=${d##*/}
+		echo "${d%%:*}: $type ${name:--}"
+	done
+}
+
+report() {
+	local v log=$1
+	echo "ZyperOS board report"
+	v=
+	read -r v < "$SYS/usr/share/zyperos/card/ZyperOS/VERSION"
+	echo "ZyperOS: ${v:--}"
+	v=$(arg zyperos.board)
+	echo "board picked: ${v:-none}"
+	echo "tree: $(tr -d '\0' < "$SYS/proc/device-tree/model")"
+	v=$(adc 0)
+	echo "adc 0: ${v:--}"
+	v=$(adc 2)
+	echo "adc 2: ${v:--}"
+	[ -n "$log" ] && awk '/^=== ZyperOS / { m = d = "" } /^memory: / { m = $0 } /^DDR: / { d = $0 }
+		END { if (m) print m; if (d) print d }' "$log"
+	parts
+}
+
+case "$1" in
+save)
+	[ -d "$2" ] || exit 0
+	new=$(report "$3" 2> /dev/null)
+	# Only when it says something else: the boot partition is not written
+	# for nothing
+	[ "$new" = "$(cat "$2/$FILE" 2> /dev/null)" ] && exit 0
+	{ echo "$new" > "$2/$FILE" && sync; } 2> /dev/null
+	;;
+*) report 2> /dev/null ;;
+esac
+exit 0
