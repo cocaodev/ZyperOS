@@ -211,12 +211,16 @@ start() {
 		done
 		if [ $n -lt "$TRIES" ] && mkdir -p "$MNT" &&
 			mount -t vfat -o ro,noatime,nosuid,nodev,noexec "$CARD" "$MNT"; then
+			# Stopped (USB Drive, a power-off): never a half file,
+			# nor the partition left writable
+			trap 'rm -f "$MNT/$FILE.new" 2> /dev/null; umount "$MNT"; exit 1' HUP INT TERM
 			new=$(report "" "$MNT")
 			if differs "$MNT" "$new" && mount -o remount,rw "$MNT"; then
 				put "$MNT" "$new"
 				mount -o remount,ro "$MNT"
 			fi
 			umount "$MNT"
+			trap - HUP INT TERM
 		fi
 		exec 9>&-
 	fi

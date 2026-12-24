@@ -224,6 +224,14 @@ chmod +x "$T/bin/dd"
 start
 cmp -s "$T/before" "$T/mnt/zyperos-board.txt" && [ ! -e "$T/mnt/zyperos-board.txt.new" ] &&
 	ok "a full partition: the old file whole, and nothing left beside it" || bad "a full partition: $(ls "$T/mnt" | tr '\n' ' ')"
+# Stopped in the middle of the write: the shell ends between the new file and
+# its name
+printf '#!/bin/sh\nfor a in "$@"; do case $a in of=*) echo part > "${a#of=}" ;; esac; done\nkill -TERM $PPID\n' > "$T/bin/dd"
+start
+cmp -s "$T/before" "$T/mnt/zyperos-board.txt" && [ ! -e "$T/mnt/zyperos-board.txt.new" ] &&
+	[ "$(tail -n 1 "$T/calls" | cut -d' ' -f1)" = umount ] &&
+	ok "stopped in the middle: the old file whole, nothing beside it, the partition let go" ||
+	bad "stopped in the middle: $(ls "$T/mnt" | tr '\n' ' ')$(tr '\n' '|' < "$T/calls")"
 rm "$T/bin/dd"
 for no in LABEL=OTHER BUSY=1 NOMOUNT=1; do
 	start "$no" BOARDREPORT_TRIES=1
