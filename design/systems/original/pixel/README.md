@@ -22,7 +22,6 @@ solid or empty, every color one of the palette's, the same budgets.
 | `case.txt` | the whole picture with nothing moved: 128 rows of 128 letters, or 256 rows of 256 |
 | `poses/<name>.txt` | each pose of the loop: the cells of the region that moves |
 | `scene.json` | the region (`x, y, w, h` in cells), the frames (`[pose, ms]`) and the still's pose |
-| `model.py` | the drafting tool: the moving parts as a small 3D model, and the loop |
 | `make.py` | the design's own kit: it draws every pose again from the case and the model |
 | `draft-case.txt`, `bare.txt` | the case as it was taken from the drawing, before the clean-up and the hand-set cells |
 | `touch.txt` | the cells set by hand on the case: small print, ports, vents, outlines (`tools/polish.py` says how a line reads) |
@@ -36,8 +35,10 @@ A design that does not move has one frame, no region and no poses: its picture
 is `case.txt`. A design that is not a shelf's names its `kind` in `scene.json`
 (`utility`, `card-folder`).
 
-The cells are the source. `model.py` draws the poses again from its model and
-its hand touches; it does not ship, and nothing reads it at build time.
+The cells are the source of the atlas: `design/tools/systemart-pixel.py` reads
+`palette.txt`, `case.txt`, `poses/` and `scene.json`, and nothing else. The
+other files are what a design's kit draws those from; keep them, or a design
+cannot be changed.
 
 ## How a design is made
 
@@ -48,8 +49,8 @@ its hand touches; it does not ship, and nothing reads it at build time.
    is repaired by hand in `case.txt`: marks and words, keys, lights, ports.
 2. **The camera.** A case is drawn in a parallel view. Its across, depth and
    up axes are measured from its own edges (the PlayStation's from the ring of
-   its lid, the NES's from the strip of its chamber lid), and `model.py`
-   records them.
+   its lid, the NES's from the strip of its chamber lid), and the design's kit
+   (`make.py`) records them.
 3. **The moving parts.** Each is a small model in that camera, at its size
    against the case, on its own hinge or rail: it has thickness, an underside
    and a rim. `design/tools/pixelmodel.py` draws a pose as cells: the nearest
@@ -62,10 +63,12 @@ its hand touches; it does not ship, and nothing reads it at build time.
    loop ends there.
 5. **The facts** come from the hardware: its manual, its measures and how its
    mechanism works. No pixel of a photograph or of another artist's work goes
-   in. A design's `model.py` names what it rests on and what it estimates.
+   in. A design's kit names what it rests on and what it estimates.
 
 ```sh
-/usr/bin/python3 design/systems/original/pixel/PS1/model.py     # the poses, from the model
+cd design/systems/original/pixel && /usr/bin/python3 second.py NES   # a console's poses, from its kit
+/usr/bin/python3 screens.py GG                                    # a handheld's
+cd -
 /usr/bin/python3 design/tools/systemart-pixel.py                # animations/ and the catalogue
 /usr/bin/python3 design/tools/systemart.py                      # the launcher's atlases and frame tables
 /usr/bin/python3 tools/systemart-original-check.py
@@ -84,11 +87,10 @@ The marks and names of the hardware stay their makers'.
 
 | State | Designs |
 |---|---|
-| Finished | `PS1`, `DC` |
-| In work | every other design in this folder |
+| Finished | every design in this folder |
 
-A design in work may still change in any cell, pose or time. Take art for
-another use (the site, a video, a mock) only from a finished design, or from
+`PS1` and `DC` are also closed in `second.py` (`DONE`): no kit draws them
+again. Take art for another use (the site, a video, a mock) from
 `../animations/` as `main` has it.
 
 ## The kits
