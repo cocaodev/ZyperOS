@@ -7,6 +7,7 @@
   {"id": "UCN8hBNq7MBAywO-S5xjEdnw", "name": "Sabrina", "handle": "@sabrinabroch1", "picture": "creators/sabrina.jpg", "subscribers": 16900, "language": "pt-BR"},
   {"id": "UCMObFdI4xBrff0U9r2XqnkQ", "name": "SjslTech", "handle": "@SjslTech", "picture": "creators/sjsltech.jpg", "subscribers": 11600, "language": "en"},
   {"id": "UCrzTsbhpaU5Rme4XHEvLFlg", "name": "Bill Games", "handle": "@billgamesoficial", "picture": "creators/billgames.jpg", "subscribers": 5620, "language": "pt-BR"},
+  {"id": "UCyJSaDIKoms4K_B7tUAB7hg", "name": "Chris' Cave", "handle": "@aunsoh", "picture": "pixel/icons/youtube.png", "subscribers": 737, "language": "en"},
   {"id": "UC2EBkpQ-j5G1nNxEXo2aTtw", "name": "Aretro", "handle": "@Aretro.45", "picture": "creators/aretro.jpg", "subscribers": 41, "language": "fr"}
  ],
  "videos": [
@@ -17,7 +18,8 @@
   {"channel": "UCrzTsbhpaU5Rme4XHEvLFlg", "id": "-swcwEm2WS8", "title": "COLOCAMOS O ZYPEROS À PROVA! ⚡ JOGOS E PORTS NO R36S!", "date": "2026-12-14", "views": 5748, "seconds": 892, "language": "pt-BR", "handheld": "r36s", "version": "1.1.1", "quote": null, "embed": true},
   {"channel": "UCrzTsbhpaU5Rme4XHEvLFlg", "id": "kjd1WiSAuyU", "title": "ZYPEROS 1.1.2 CHEGOU! 🤯 O R36S FICOU AINDA MELHOR!", "date": "2026-12-20", "views": 5116, "seconds": 531, "language": "pt-BR", "handheld": "r36s", "version": "1.1.2", "quote": null, "embed": true},
   {"channel": "UCN8hBNq7MBAywO-S5xjEdnw", "id": "gBxJLDnuevA", "title": "Instalação do ZyperOS", "date": "2026-12-22", "views": 4449, "seconds": 1111, "language": "pt-BR", "handheld": "r36s", "version": "1.1.2", "quote": {"text": "É o booting mais rápido do oeste com certeza. E do leste também.", "second": 631, "translations": {"en": "It is the fastest boot in the West, for sure. And in the East too.", "zh-Hans": "这绝对是西部最快的开机。东部也是。", "es": "Sin duda es el arranque más rápido del Oeste. Y del Este también.", "fr": "C’est à coup sûr le démarrage le plus rapide de l’Ouest. Et de l’Est aussi.", "de": "Das ist ganz sicher der schnellste Start im Westen. Und im Osten auch.", "ja": "間違いなく西部一速い起動です。東部でも一番です。", "it": "È di sicuro l’avvio più veloce del West. E pure dell’Est.", "vi": "Chắc chắn đây là màn khởi động nhanh nhất miền viễn Tây. Và cả miền Đông nữa.", "ko": "확실히 서부에서 가장 빠른 부팅이에요. 동부에서도요."}}, "embed": true, "clone": true},
-  {"channel": "UC2EBkpQ-j5G1nNxEXo2aTtw", "id": "SgDmX8lLFw4", "title": "ZyperOS nouveau système pour ta R36S", "date": "2026-12-19", "views": 1159, "seconds": 73, "language": "fr", "handheld": null, "version": null, "quote": null, "embed": true}
+  {"channel": "UC2EBkpQ-j5G1nNxEXo2aTtw", "id": "SgDmX8lLFw4", "title": "ZyperOS nouveau système pour ta R36S", "date": "2026-12-19", "views": 1159, "seconds": 73, "language": "fr", "handheld": null, "version": null, "quote": null, "embed": true},
+  {"channel": "UCyJSaDIKoms4K_B7tUAB7hg", "id": "JCtCTK2WOTE", "title": "Fantastic OS for TrimUI Brick", "date": "2026-12-24", "views": 0, "seconds": 235, "language": "en", "handheld": "brick", "version": null, "quote": null, "embed": true}
  ],
  "not_listed": {"heks-PqV0Ig": "our own", "_5epLwM2SM8": "our own", "iXER5QcH06E": "does not speak of ZyperOS"}
 }
