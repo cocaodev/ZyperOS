@@ -1,24 +1,31 @@
 # System art drawn as cells
 
-A design here is pixel art on one grid: 128 cells square, a cell two pixels in
-the 256-pixel atlas and one pixel in the 128-pixel still. Everything in the
-picture is on that grid, in one palette, with one outline and one light: the
-case, and every part that moves. No part is a bitmap that is scaled, turned or
-blended, and no pixel is half transparent.
+A design here is pixel art on one grid, in one palette: the case, and every
+part that moves. No part is a bitmap that is scaled, turned or blended, no
+pixel is half transparent, and no color is outside the design's palette.
+
+The grid is 128 or 256 cells square; it is the one `case.txt` has. On the 128
+grid a cell is two pixels in the 256-pixel atlas. On the 256 grid a cell is
+one pixel, which holds the small print a case has: a mark, the words on a
+key, a port.
 
 `design/tools/systemart-pixel.py` builds a design into `../animations/`, as the
 pack does for the designs that are not here yet, and
 `tools/systemart-original-check.py` holds it: every cell whole, every pixel
-solid or empty, the same budgets.
+solid or empty, every color one of the palette's, the same budgets.
 
 ## A design's files
 
 | File | What |
 |---|---|
 | `palette.txt` | one letter a color, `k #131622  outline`; `.` is empty |
-| `case.txt` | the whole picture with nothing moved: 128 rows of 128 letters |
+| `case.txt` | the whole picture with nothing moved: 128 rows of 128 letters, or 256 rows of 256 |
 | `poses/<name>.txt` | each pose of the loop: the cells of the region that moves |
 | `scene.json` | the region (`x, y, w, h` in cells), the frames (`[pose, ms]`) and the still's pose |
+
+A design that does not move has one frame, no region and no poses: its picture
+is `case.txt`. A design that is not a shelf's names its `kind` in `scene.json`
+(`utility`, `card-folder`).
 | `model.py` | the drafting tool: the moving parts as a small 3D model, and the loop |
 
 The cells are the source. `model.py` draws the poses again from its model and

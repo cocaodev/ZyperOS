@@ -20,11 +20,21 @@ CARTRIDGES = {'32X','A2600','A5200','A7800','GENESIS','N64','NEOGEO','PCE','SMS'
 PIXEL_TOOL = '../../tools/systemart-pixel.py'
 
 
-def whole_cells(image):
-    """A design drawn as cells: every cell two pixels square, each pixel solid or empty."""
-    half = image.resize((image.width//2, image.height//2), Image.Resampling.NEAREST)
-    return (half.resize(image.size, Image.Resampling.NEAREST).tobytes() == image.tobytes()
+PIXEL_GRIDS = (128, 256)
+
+
+def whole_cells(image, grid):
+    """A design drawn as cells: every cell whole (256 / grid pixels square), each pixel solid or empty."""
+    step = 256//grid
+    small = image.resize((image.width//step, image.height//step), Image.Resampling.NEAREST)
+    return (small.resize(image.size, Image.Resampling.NEAREST).tobytes() == image.tobytes()
             and set(image.getchannel('A').getdata()) <= {0, 255})
+
+
+def palette_colors(path):
+    """The colors a design drawn as cells may show: its palette.txt, 'letter #rrggbb name' a line."""
+    lines = [line.split() for line in path.read_text().splitlines() if line.strip() and not line.startswith('#')]
+    return {tuple(int(parts[1][i:i+2], 16) for i in (1, 3, 5)) for parts in lines}
 
 
 def main():
@@ -68,6 +78,8 @@ def main():
             if asset.get('pixel'):
                 # A design drawn as cells (design/systems/original/pixel): its cells are its inputs
                 assert PIXEL_TOOL in asset['renderer_sha256'], f'{key}: its cells have no builder'
+                assert asset.get('grid') in PIXEL_GRIDS, f'{key}: its grid is not one of {PIXEL_GRIDS}'
+                assert f'pixel/{key}/palette.txt' in asset['input_sha256'], f'{key}: its palette is missing'
                 assert f'pixel/{key}/case.txt' in asset['input_sha256'] and f'pixel/{key}/scene.json' in asset['input_sha256'], f'{key}: its cells are missing'
             elif key in LIDS:
                 assert 'groups/console-lids.js' in asset['renderer_sha256'], f'{key}: mechanical lid/tray action is missing'
@@ -87,7 +99,11 @@ def main():
                 assert image.mode == 'RGBA', f'{key}: transparency is missing'
                 assert image.getchannel('A').getextrema()[0] == 0, f'{key}: no transparent background'
                 if asset.get('pixel'):
-                    assert whole_cells(image), f'{key}: the {kind} has a blended pixel or a part between two cells'
+                    assert whole_cells(image, asset.get('grid', 128)), f'{key}: the {kind} has a blended pixel or a part between two cells'
+                    # One hard palette: no color that the design's palette.txt does not name
+                    shown = {color[:3] for _, color in image.getcolors(image.width*image.height) if color[3]}
+                    extra = shown - palette_colors(directory.parent/'pixel'/key/'palette.txt')
+                    assert not extra, f'{key}: the {kind} has {len(extra)} colors its palette does not name'
                 if kind=='atlas':
                     assert image.width*image.height*4 == asset['decoded_atlas_bytes']
                     assert asset['decoded_atlas_bytes'] <= 16*1024*1024

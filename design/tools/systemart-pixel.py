@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 """Build the system art that is drawn as cells; Python 3.9+ and Pillow 9.1+.
 
-A design in design/systems/original/pixel/<KEY>/ is pixel art on one grid of
-128 cells square, written as text (design/pixel's way: one letter a cell,
-'.' empty):
+A design in design/systems/original/pixel/<KEY>/ is pixel art on one grid,
+128 or 256 cells square, written as text (design/pixel's way: one letter a
+cell, '.' empty):
 
   palette.txt     one letter a color: "k #131622  outline"
-  case.txt        the whole picture with nothing moved, 128 rows of 128 cells
+  case.txt        the whole picture with nothing moved: 128 rows of 128 cells,
+                  or 256 rows of 256 (the grid is the one case.txt has)
   poses/<n>.txt   each pose of the loop: the cells of the region that moves
   scene.json      the region (x, y, w, h in cells), the frames ([pose, ms]) and
                   the pose the still shows
 
+A design that does not move has one frame and no region and no poses: its
+picture is case.txt.
+
 This writes what design/tools/systemart-original-pack.py writes for the other
 designs, so the launcher's compiler (design/tools/systemart.py) and the PNG
 check read them the same way: animations/<KEY>.png (each pose a 256-pixel
-tile, a cell two pixels), <KEY>-still.png, <KEY>.json, and the catalogue.
+tile; a cell is two pixels on the 128 grid and one on the 256 grid),
+<KEY>-still.png, <KEY>.json, and the catalogue.
 
     systemart-pixel.py            every design in pixel/
     systemart-pixel.py KEY ...    these designs
@@ -33,7 +38,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "design/systems/original"
 PIXEL = ART / "pixel"
 OUT = ART / "animations"
-GRID, CELL = 128, 256
+GRIDS, CELL = (128, 256), 256
+KINDS = ("system", "utility", "card-folder")     # as design/systems/original/export.js names them
 MAX_POSES, MAX_FRAMES = 64, 72
 SELF = "../../tools/systemart-pixel.py"     # as the catalogue names a renderer: from design/systems/original
 
@@ -65,9 +71,18 @@ def cells(path, width, height):
     return rows
 
 
+def grid_of(path):
+    """A design's grid: the number of rows case.txt has."""
+    count = sum(1 for line in path.read_text().splitlines() if line.strip() and not line.startswith("#"))
+    if count not in GRIDS:
+        raise CellError(f"{path}: {count} rows; a design is {' or '.join(map(str, GRIDS))} cells square")
+    return count
+
+
 def picture(case, region, rows, colors, name):
-    """One pose whole: the case with the region's cells put over it, a cell two pixels."""
+    """One pose whole: the case with the region's cells put over it, a cell CELL / grid pixels."""
     x0, y0, w, h = region
+    GRID = len(case)
     image = Image.new("RGBA", (GRID, GRID))
     pixels = image.load()
     for y in range(GRID):
@@ -98,11 +113,12 @@ def build(key):
     if scene.get("key") != key:
         raise CellError(f"{key}: scene.json names another design")
     colors = palette(folder / "palette.txt")
+    GRID = grid_of(folder / "case.txt")
     case = cells(folder / "case.txt", GRID, GRID)
-    region = scene["region"]
-    x0, y0, w, h = region
-    if not (0 <= x0 and 0 <= y0 and w > 0 and h > 0 and x0 + w <= GRID and y0 + h <= GRID):
-        raise CellError(f"{key}: the region is outside the grid")
+    step = CELL // GRID
+    kind = scene.get("kind", "system")
+    if kind not in KINDS:
+        raise CellError(f"{key}: the kind {kind!r} is not one of {', '.join(KINDS)}")
     order, timeline = [], scene["frames"]
     if not 1 <= len(timeline) <= MAX_FRAMES:
         raise CellError(f"{key}: frame count out of bounds")
@@ -111,19 +127,30 @@ def build(key):
             raise CellError(f"{key}: {name} is shown for {ms} ms")
         if name not in order:
             order.append(name)
-    if not 2 <= len(order) <= MAX_POSES:
+    if not 1 <= len(order) <= MAX_POSES:
         raise CellError(f"{key}: pose count out of bounds")
     if scene["still"] not in order:
         raise CellError(f"{key}: the still's pose is not in the loop")
+    static = len(order) == 1
     tiles, seen = {}, {}
-    for name in order:
-        tiles[name] = picture(case, region, cells(folder / "poses" / f"{name}.txt", w, h), colors, f"{key}/{name}")
-        same = seen.setdefault(tiles[name].tobytes(), name)
-        if same != name:
-            raise CellError(f"{key}: the poses {same} and {name} are the same picture")
-    extra = sorted(p.stem for p in (folder / "poses").glob("*.txt") if p.stem not in order)
-    if extra:
-        raise CellError(f"{key}: poses the loop never shows: {', '.join(extra)}")
+    if static:
+        # A design that does not move: its picture is the case, shown by one frame
+        if len(timeline) != 1 or "region" in scene or any((folder / "poses").glob("*.txt")):
+            raise CellError(f"{key}: a design of one pose has one frame, no region and no poses")
+        x0, y0, w, h = 0, 0, GRID, GRID
+        tiles[order[0]] = picture(case, (0, 0, 0, 0), None, colors, f"{key}/{order[0]}")
+    else:
+        x0, y0, w, h = region = scene["region"]
+        if not (0 <= x0 and 0 <= y0 and w > 0 and h > 0 and x0 + w <= GRID and y0 + h <= GRID):
+            raise CellError(f"{key}: the region is outside the grid")
+        for name in order:
+            tiles[name] = picture(case, region, cells(folder / "poses" / f"{name}.txt", w, h), colors, f"{key}/{name}")
+            same = seen.setdefault(tiles[name].tobytes(), name)
+            if same != name:
+                raise CellError(f"{key}: the poses {same} and {name} are the same picture")
+        extra = sorted(p.stem for p in (folder / "poses").glob("*.txt") if p.stem not in order)
+        if extra:
+            raise CellError(f"{key}: poses the loop never shows: {', '.join(extra)}")
     cols = min(8, len(order))
     rows = -(-len(order) // cols)
     atlas = Image.new("RGBA", (cols * CELL, rows * CELL))
@@ -135,13 +162,13 @@ def build(key):
             still_at = at
         at += ms
     inputs = [f"pixel/{key}/{name}" for name in ("palette.txt", "case.txt", "scene.json")] + \
-             [f"pixel/{key}/poses/{name}.txt" for name in sorted(order)]
+             ([] if static else [f"pixel/{key}/poses/{name}.txt" for name in sorted(order)])
     atlas_png, still_png = png(atlas), png(tiles[scene["still"]])
     meta = {
         "key": key, "name": scene["name"], "description": scene["description"],
         "cell": CELL, "cols": cols, "rows": rows, "unique": len(order), "duration_ms": at,
-        "kind": "system", "static": False, "expected_poses": len(order), "pixel": True,
-        "motion_bounds": [x0 * 2, y0 * 2, w * 2, h * 2],
+        "kind": kind, "static": static, "expected_poses": len(order), "pixel": True, "grid": GRID,
+        "motion_bounds": [x0 * step, y0 * step, w * step, h * step],
         "frames": [{"tile": order.index(name), "ms": ms} for name, ms in timeline],
         "still_time_ms": still_at, "decoded_atlas_bytes": atlas.width * atlas.height * 4,
         "inputs": inputs, "renderers": [SELF],

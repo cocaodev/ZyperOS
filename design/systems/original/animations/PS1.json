@@ -11,6 +11,7 @@
   "static": false,
   "expected_poses": 16,
   "pixel": true,
+  "grid": 128,
   "motion_bounds": [
     94,
     28,
@@ -135,7 +136,7 @@
     "pixel/PS1/poses/up3.txt": "22fad6c8378c27e574806874048f4688d7b62043fea3e10b1241145dcfb21a81"
   },
   "renderer_sha256": {
-    "../../tools/systemart-pixel.py": "738aba41916a173a67c5a5265c5a2a597c2676dcc7940d2a449396ac14d7f684"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PS1.png",
   "still": "PS1-still.png",
