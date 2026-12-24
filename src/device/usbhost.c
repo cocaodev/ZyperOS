@@ -122,13 +122,9 @@ bool plat_phone_link(bool act, char *ifname, size_t in, char *ip, size_t n)
 		return false;
 	}
 	snprintf(name, sizeof name, "%s", names[k]);
-	if (act && strcmp(name, PHONELINK_IF) && !netdev_up(name)) {
-		char *argv[] = { "/sbin/ip", "link", "set", "dev", name, "name", PHONELINK_IF, NULL };
-		int r = spawn_capture(argv, NULL, 0, 3);
-
-		fprintf(stderr, "usb: the phone's network (%s, %s) renamed %s (%d)\n", name, drivers[k],
-		        PHONELINK_IF, r);
-		if (r == 0) snprintf(name, sizeof name, "%s", PHONELINK_IF);
+	if (act) {
+		if (!phoneclient_name(name)) return false;
+		snprintf(name, sizeof name, "%s", PHONELINK_IF);
 	}
 	if (act && !netdev_up(name)) {
 		char *argv[] = { "/sbin/ip", "link", "set", name, "up", NULL };

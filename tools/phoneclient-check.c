@@ -21,12 +21,14 @@ static int failed;
 #define CHECK(c, what) do { if (!(c)) { printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, what); failed++; } } while (0)
 
 /* gone-links is tools/gone-links-check.sh's: here only that it is asked */
-static int asked;
+static int asked, renames, rename_result;
 int spawn_capture(char *const argv[], char *out, size_t cap, int timeout_s)
 {
 	(void)out; (void)cap; (void)timeout_s;
 	asked += strstr(argv[1], "gone-links") != NULL;
-	return 0;
+	if (strcmp(argv[1], "link")) return 0;
+	renames++;
+	return rename_result;
 }
 
 static void put(const char *path, const char *text)
@@ -71,6 +73,16 @@ static int client(const char *file)
 	return 0;
 }
 
+/* The stand-in has written `text`, a line for each renewal asked of it */
+static bool renewed(const char *text)
+{
+	struct timespec t = { 0, 10 * 1000 * 1000 };
+	int i;
+
+	for (i = 0; i < 1500 && !is("renews", text); i++) nanosleep(&t, NULL);
+	return is("renews", text);
+}
+
 /* Ended: init has it as its child, so its pid goes soon after the signal */
 static bool ended(int pid)
 {
@@ -101,7 +113,8 @@ int main(void)
 	 * the shell's own, so the signal ends it at once */
 	put("udhcpc", "#!/bin/sh\necho \"$*\" > args\nwhile [ \"$1\" != -p ]; do shift; done\n"
 	              "mkdir -p proc/$$\necho $$ > \"$2\"\necho udhcpc > proc/$$/comm\n"
-	              "trap 'kill $!; exit 0' TERM\nsleep 60 &\nwait\n");
+	              "trap 'kill $s; exit 0' TERM\ntrap 'echo renew >> renews' USR1\nsleep 60 &\n"
+	              "s=$!\nwhile kill -0 $s 2> /dev/null; do wait $s; done\n");
 	chmod("udhcpc", 0755);
 
 	/* A kernel with no IPv6 has no file to write, and that is no fault */
@@ -117,6 +130,35 @@ int main(void)
 	put("args", "");
 	phoneclient_follow("phone0");
 	CHECK(is("args", "") && kill(first, 0) == 0, "a second client beside the first");
+
+	/* The phone shares no more and keeps its interface: its name servers go
+	 * once, and its link's return asks for the lease again, once */
+	CHECK(!phoneclient_linked(), "a link with no carrier file taken for up");
+	put("net/phone0/carrier", "1\n");
+	CHECK(phoneclient_linked(), "a link that is up not seen");
+	put("resolv.conf", "nameserver 192.168.42.129 # phone0\n");
+	put("renews", "");
+	asked = 0;
+	phoneclient_follow("phone0");
+	renewed("renew\n");
+	CHECK(asked == 0, "the name server of a link that is up taken out");
+	put("net/phone0/carrier", "0\n");
+	phoneclient_follow("phone0");
+	CHECK(asked == 1 && !phoneclient_linked(), "the name server of a link that went down left");
+	put("resolv.conf", "");
+	phoneclient_follow("phone0");
+	CHECK(asked == 1 && kill(first, 0) == 0, "asked again, or the client ended with the link");
+	put("net/phone0/carrier", "1\n");
+	phoneclient_follow("phone0");
+	phoneclient_follow("phone0");
+	CHECK(renewed("renew\nrenew\n"), "the lease not asked for again when the link came back");
+	asked = 0;
+
+	/* The name first: without it the interface is not used */
+	CHECK(phoneclient_name("phone0") && renames == 0, "a phone's name given again");
+	CHECK(phoneclient_name("usb1") && renames == 1, "a new interface not named");
+	rename_result = 1;
+	CHECK(!phoneclient_name("usb1"), "an interface with another name taken for the phone's");
 
 	/* A quick replug: the same name, another index, the old client alive */
 	put("net/phone0/ifindex", "8\n");

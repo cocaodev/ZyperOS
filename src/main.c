@@ -96,6 +96,7 @@
 #include "usblink.h"
 #include "usbport.h"   /* usbport_cable_first: File Transfer's way */
 #include "usblog.h"
+#include "phoneclient.h"
 #include "phonelink.h"
 #include "chargedark.h"
 #include "pace.h"
@@ -5047,7 +5048,7 @@ bool net_internet(bool *metered)
 		char route[4096];     /* about 30 routes; a line is 128 bytes */
 
 		route_table(route, sizeof route);
-		out = phonelink_way_out(menu_wifi(NULL, 0) == WIFI_CONNECTED, route, &meter);
+		out = phonelink_way_out(menu_wifi(NULL, 0) == WIFI_CONNECTED, route, phoneclient_linked(), &meter);
 		at = now ? now : 1;
 	}
 	if (metered) *metered = out && meter;
@@ -5058,7 +5059,7 @@ static bool g_shot_phone_online;    /* --phone-online */
 
 /* Online through a phone's USB tethering: the route out to the internet
  * with the lowest metric is the phone's link (phonelink_way_out's metered),
- * Wi-Fi or not. The top bar's link mark (#481). /proc/net/route alone, no
+ * Wi-Fi or not. The top bar's link mark (#481). Two small files alone, no
  * fork, so it may be asked on every draw; read again at most twice a
  * second, as net_internet's is. */
 bool net_via_phone(void)
@@ -5072,7 +5073,7 @@ bool net_via_phone(void)
 		char route[4096];
 
 		route_table(route, sizeof route);
-		phonelink_way_out(false, route, &via);
+		phonelink_way_out(false, route, phoneclient_linked(), &via);
 		at = now ? now : 1;
 	}
 	return via;

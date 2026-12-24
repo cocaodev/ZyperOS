@@ -4,7 +4,6 @@
 #include <dirent.h>
 #include <fcntl.h>
 #include <signal.h>
-#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -56,12 +55,12 @@ static pid_t client_pid(const char *path)
 }
 
 /* Every client of a phone's network ended but the one of index `keep` (0 for
- * none): true when that one runs */
-static bool clients_end(int keep)
+ * none), whose pid it is, 0 when it does not run */
+static pid_t clients_end(int keep)
 {
 	DIR *d = opendir(PHONECLIENT_RUN);
 	struct dirent *e;
-	bool runs = false;
+	pid_t runs = 0;
 
 	while (d && (e = readdir(d))) {
 		char path[320];
@@ -71,7 +70,7 @@ static bool clients_end(int keep)
 		snprintf(path, sizeof path, PHONECLIENT_RUN "/%s", e->d_name);
 		pid = client_pid(path);
 		if (keep > 0 && atoi(e->d_name + strlen(PID_HEAD)) == keep) {
-			runs = pid > 0;
+			runs = pid;
 			continue;
 		}
 		if (pid) {
@@ -82,6 +81,27 @@ static bool clients_end(int keep)
 	}
 	if (d) closedir(d);
 	return runs;
+}
+
+bool phoneclient_name(const char *ifname)
+{
+	static bool said;
+	char *argv[] = { "/sbin/ip", "link", "set", "dev", (char *)ifname, "name", PHONELINK_IF, NULL };
+	int r;
+
+	if (!strcmp(ifname, PHONELINK_IF)) return true;
+	r = spawn_capture(argv, NULL, 0, 3);
+	/* one that fails is asked about again twice a second, and said once */
+	if (r == 0 || !said) fprintf(stderr, "usb: the phone's network %s renamed %s (%d)\n", ifname, PHONELINK_IF, r);
+	said = r != 0;
+	return r == 0;
+}
+
+bool phoneclient_linked(void)
+{
+	char buf[8];
+
+	return read_file(PHONECLIENT_NET "/" PHONELINK_IF "/carrier", buf, sizeof buf) && buf[0] == '1';
 }
 
 static void setting(const char *family, const char *ifname, const char *name)
@@ -125,24 +145,33 @@ static void client_start(const char *ifname, int index)
 	fprintf(stderr, "usb: the phone's network %s: asking it for an address\n", ifname);
 }
 
+/* The phone's lines out of the resolver's file, if it has any (gone-links) */
+static void servers_out(void)
+{
+	char resolv[1024];
+	char *argv[] = { "/bin/sh", PHONELINK_GONE, "deconfig", NULL };
+
+	if (!read_file(PHONECLIENT_RESOLV, resolv, sizeof resolv) || !phonelink_left(resolv)) return;
+	fprintf(stderr, "usb: the phone's name server taken out (%d)\n", spawn_capture(argv, NULL, 0, 3));
+}
+
 void phoneclient_follow(const char *ifname)
 {
+	static int was = -1;               /* the link's carrier the last time, -1 for not known */
 	char path[128], buf[16];
-	int index;
+	int index, now = phoneclient_linked();
+	pid_t pid;
 
 	snprintf(path, sizeof path, PHONECLIENT_NET "/%s/ifindex", ifname);
 	if (!read_file(path, buf, sizeof buf) || (index = atoi(buf)) <= 0) return;
-	if (!clients_end(index)) client_start(ifname, index);
+	if (!(pid = clients_end(index))) client_start(ifname, index);
+	else if (!now && was != 0) servers_out();
+	else if (now && was == 0) kill(pid, SIGUSR1);   /* udhcpc's: renew now */
+	was = now;
 }
 
 void phoneclient_gone(void)
 {
-	char resolv[1024];
-
 	clients_end(0);
-	if (read_file(PHONECLIENT_RESOLV, resolv, sizeof resolv) && phonelink_left(resolv)) {
-		char *argv[] = { "/bin/sh", PHONELINK_GONE, "deconfig", NULL };
-
-		fprintf(stderr, "usb: the phone's name server taken out (%d)\n", spawn_capture(argv, NULL, 0, 3));
-	}
+	servers_out();
 }

@@ -11,6 +11,17 @@
 #ifndef PHONECLIENT_H
 #define PHONECLIENT_H
 
+#include <stdbool.h>
+
+/* `ifname`, still down, given the phone's name (PHONELINK_IF); true when it
+ * has it. Everything about a phone's network goes by that name, SSH's rule
+ * for the cable among it, so one that did not get it is not brought up. */
+bool phoneclient_name(const char *ifname);
+
+/* The phone's link is up: it has a carrier. The kernel lists a route over a
+ * link that is down as any other, and does not take it. */
+bool phoneclient_linked(void);
+
 /* `ifname`, named and still down, made ready to come up. A route over it
  * counts only while the link has its carrier: a phone may keep its interface
  * when it stops sharing, and what the launcher does about that
@@ -22,7 +33,9 @@ void phoneclient_prepare(const char *ifname);
 /* A client for `ifname`, if it has none. The interface's index tells the
  * phone's network now from the one before a replug, whose client may not have
  * noticed yet that it went: that one is ended, as it can get this one no
- * address. Asked twice a second at most: a few small reads. */
+ * address. A link that went down takes its name servers with it, and one that
+ * came back asks for its lease again, which brings them. Asked twice a second
+ * at most: a few small reads. */
 void phoneclient_follow(const char *ifname);
 
 /* The phone's network is gone: its client ended, and its name server taken

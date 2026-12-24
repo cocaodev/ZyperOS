@@ -13,10 +13,10 @@ fails=0
 export T
 mkdir "$T/bin" "$T/net"
 export PATH="$T/bin:$PATH" RESOLV_CONF="$T/resolv.conf" NET_DIR="$T/net"
-: > "$T/routes"; : > "$T/rules"; : > "$T/calls"
+: > "$T/routes"; : > "$T/rules"; : > "$T/calls"; : > "$T/addrs"
 
-# routes: "TABLE DEST [via R] dev IF [metric N]", as the kernel lists them,
-# the lowest metric first and of two alike the one added last
+# routes: "TABLE DEST [via R] dev IF [src A] [metric N]", as the kernel lists
+# them, the lowest metric first and of two alike the one added last
 cat > "$T/bin/ip" <<'EOF'
 #!/bin/sh
 echo "$*" >> "$T/calls"
@@ -28,23 +28,26 @@ if [ -e "$T/no-tables" ]; then
 fi
 case "$what $do" in
 "route add" | "route del" | "route show" | "route flush")
-	dest= via= dev= metric= table=main
+	dest= via= dev= metric= src= table=main
 	case $1 in dev | table | via) ;; *) dest=$1; shift ;; esac
 	while [ $# -gt 0 ]; do
 		case $1 in
-		via) via=$2 ;; dev) dev=$2 ;; metric) metric=$2 ;; table) table=$2 ;;
+		via) via=$2 ;; dev) dev=$2 ;; src) src=$2 ;; metric) metric=$2 ;; table) table=$2 ;;
 		*) echo "ip: $1?" >&2; exit 1 ;;
 		esac
 		shift 2
 	done
 	[ ! -e "$T/no-tables" ] || [ "$do" != add ] || table=main
-	line="$table $dest${via:+ via $via} dev $dev${metric:+ metric $metric}"
+	line="$table $dest${via:+ via $via} dev $dev${src:+ src $src}${metric:+ metric $metric}"
 	case $do in
 	add)
 		grep -qxF "$line" "$T/routes" && { echo "ip: File exists" >&2; exit 2; }
 		{ echo "$line"; cat "$T/routes"; } > "$T/new" && mv "$T/new" "$T/routes" ;;
 	del)
-		n=$(grep -nE "^$table $dest${via:+ via $via} dev $dev( |\$)" "$T/routes" | head -1 | cut -d: -f1)
+		# of several, the one of the lowest metric, none being 0
+		n=$(grep -nE "^$table $dest${via:+ via $via} dev $dev( |\$)" "$T/routes" |
+			awk -F: '{ m = 0; if (match($2, /metric [0-9]+/)) m = substr($2, RSTART + 7, RLENGTH - 7); print m, $1 }' |
+			sort -s -n | head -1 | cut -d' ' -f2)
 		[ -n "$n" ] || { echo "ip: No such process" >&2; exit 2; }
 		sed "${n}d" "$T/routes" > "$T/new" && mv "$T/new" "$T/routes" ;;
 	show) grep "^$table .*dev $dev" "$T/routes" | cut -d' ' -f2- ;;
@@ -56,16 +59,26 @@ case "$what $do" in
 	[ -n "$n" ] || exit 2
 	sed "${n}d" "$T/rules" > "$T/new" && mv "$T/new" "$T/rules" ;;
 "rule show") cat "$T/rules" ;;
+"addr show") awk '{ print NR ": " $1 ": <UP>"; print "    inet " $2 " scope global " $1 }' "$T/addrs" ;;
 *) echo "ip: $what $do?" >&2; exit 1 ;;
 esac
 exit 0
 EOF
 # An address of the same interface again is nothing new; 0.0.0.0 takes the
 # interface's routes with it, out of every table
+# A new one brings the kernel's own route to its network, with no metric.
 cat > "$T/bin/ifconfig" <<'EOF'
 #!/bin/sh
-if [ "$2" = 0.0.0.0 ]; then
+[ "$2" != up ] || exit 0
+echo "ifconfig $*" >> "$T/calls"
+# (the one /23 here is 10.0.0.0's)
+case $4 in 255.255.254.0) bits=23 net=10.0.0 ;; *) bits=24 net=${2%.*} ;; esac
+if [ "$2" = 0.0.0.0 ] || ! grep -qxF "$1 $2/$bits" "$T/addrs"; then
 	grep -v " dev $1" "$T/routes" > "$T/new"; mv "$T/new" "$T/routes"
+	grep -v "^$1 " "$T/addrs" > "$T/new"; mv "$T/new" "$T/addrs"
+	[ "$2" != 0.0.0.0 ] || exit 0
+	echo "$1 $2/$bits" >> "$T/addrs"
+	{ echo "main $net.0/$bits dev $1 src $2"; cat "$T/routes"; } > "$T/new" && mv "$T/new" "$T/routes"
 fi
 exit 0
 EOF
@@ -133,18 +146,24 @@ same "Wi-Fi off: its rule and its table go" "$(grep -c 120 "$T/rules") $(grep -c
 env interface=wlan0 ip=192.168.1.7 subnet=255.255.255.0 mask=24 router=192.168.1.1 \
 	staticroutes='10.8.0.0/16 192.168.1.2 169.254.169.254/32 0.0.0.0 0.0.0.0/0 192.168.1.1' "$SCRIPT" bound
 same "the server's own routes, its default among them, by the rank" \
-	"$(grep '^main .*wlan0' "$T/routes" | sort | tr '\n' '|')" \
-	"main 0.0.0.0/0 via 192.168.1.1 dev wlan0 metric 120|main 10.8.0.0/16 via 192.168.1.2 dev wlan0 metric 120|main 169.254.169.254/32 dev wlan0 metric 120|"
+	"$(grep '^main .*wlan0' "$T/routes" | grep -v src | sort | tr '\n' '|')" \
+	"main 10.8.0.0/16 via 192.168.1.2 dev wlan0 metric 120|main 169.254.169.254 dev wlan0 metric 120|main default via 192.168.1.1 dev wlan0 metric 120|"
+: > "$T/calls"
+env interface=wlan0 ip=192.168.1.7 subnet=255.255.255.0 mask=24 router=192.168.1.1 \
+	staticroutes='10.8.0.0/16 192.168.1.2 169.254.169.254/32 0.0.0.0 0.0.0.0/0 192.168.1.1' "$SCRIPT" renew
+env interface=phone0 ip=192.168.42.9 subnet=255.255.255.0 mask=24 router='192.168.42.129 192.168.42.130' \
+	dns=192.168.42.129 "$SCRIPT" renew
+same "its renewal, and one that names two routers, touch no route" "$(grep -c ' add \| del \| flush ' "$T/calls")" 0
 
 # a link with no rank (QEMU's eth0): Buildroot's behavior, no table and no rule
-: > "$T/routes"; : > "$T/rules"; printf '# mine\nnameserver 9.9.9.9\n' > "$T/resolv.conf"; there eth0
+: > "$T/routes"; : > "$T/rules"; : > "$T/addrs"; printf '# mine\nnameserver 9.9.9.9\n' > "$T/resolv.conf"; there eth0
 env interface=eth0 ip=10.0.2.15 subnet=255.255.255.0 mask=24 router=10.0.2.2 dns=10.0.2.3 "$SCRIPT" bound
-same "a link with no rank: a plain route" "$(cat "$T/routes" "$T/rules")" "main default via 10.0.2.2 dev eth0"
+same "a link with no rank: a plain route" "$(grep -v src "$T/routes"; cat "$T/rules")" "main default via 10.0.2.2 dev eth0"
 same "a line that is no link's stays, first" "$(tr '\n' '|' < "$T/resolv.conf")" "# mine|nameserver 9.9.9.9|nameserver 10.0.2.3 # eth0|"
 
 # a kernel with no tables (the QEMU image's): the order holds, and no route
 # without a metric goes before it
-: > "$T/routes"; : > "$T/resolv.conf"; : > "$T/no-tables"; there phone0
+: > "$T/routes"; : > "$T/addrs"; : > "$T/resolv.conf"; : > "$T/no-tables"; there phone0
 wifi bound
 phone bound
 wifi renew
@@ -154,6 +173,56 @@ same "each route by its rank" "$(grep '^main default' "$T/routes" | sort | tr '\
 : > "$T/calls"
 phone renew
 same "a renewal touches no route there either" "$(grep -c 'route add\|route del' "$T/calls")" 0
+
+rm "$T/no-tables"
+
+# what is taken from a lease: only what is known as good
+fresh() { : > "$T/routes"; : > "$T/rules"; : > "$T/addrs"; : > "$T/resolv.conf"; there wlan0; there phone0; phone bound; wifi bound; }
+state() { cat "$T/routes" "$T/rules" "$T/addrs" "$T/resolv.conf"; }
+refused() {
+	what=$1; shift
+	fresh; before=$(state)
+	env interface=wlan0 subnet=255.255.255.0 mask=24 router=192.168.1.1 dns=192.168.1.1 "$@" "$SCRIPT" renew 2> /dev/null
+	same "a lease with $what changes nothing" "$([ "$(state)" = "$before" ] && echo same || state)" same
+}
+refused "no address" ip=
+refused "the address 0.0.0.0" ip=0.0.0.0 mask=0 subnet=0.0.0.0
+refused "a loopback address" ip=127.0.0.5
+refused "a multicast address" ip=224.0.0.5
+refused "the broadcast address" ip=255.255.255.255
+refused "its network's own address" ip=192.168.1.0
+refused "its network's broadcast" ip=192.168.1.255
+refused "words for an address" ip='192.168.1.7 x'
+refused "a number over 255" ip=192.168.1.700
+refused "a mask of 0" ip=192.168.1.7 mask=0 subnet=0.0.0.0
+refused "a mask under 8 bits" ip=192.168.1.7 mask=1 subnet=128.0.0.0
+refused "the address another link has" ip=192.168.42.9
+fresh; wifi deconfig
+env interface=wlan0 ip=192.168.1.7 mask=24 router='0.0.0.0 192.168.9.1 192.168.1.7 192.168.1.1' dns='0.0.0.0 127.0.0.1 1.1.1.1' "$SCRIPT" bound
+same "of its routers the first that is a device of the network, of its name servers the good ones" \
+	"$(grep '^main default.*wlan0' "$T/routes") $(sed -n 's/^nameserver \(.*\) # wlan0/\1/p' "$T/resolv.conf")" \
+	"main default via 192.168.1.1 dev wlan0 metric 120 1.1.1.1"
+fresh; wifi deconfig
+env interface=wlan0 ip=192.168.1.7 mask=24 staticroutes='0.0.0.0/1 192.168.1.1 128.0.0.0/1 192.168.1.1 10.8.0.0/16 10.9.0.1 0.0.0.0/0 192.168.1.1' "$SCRIPT" bound
+same "no route to half the internet, none through a router elsewhere" \
+	"$(grep '^main .*wlan0' "$T/routes" | grep -v src)" "main default via 192.168.1.1 dev wlan0 metric 120"
+fresh
+env interface=wlan0 ip=192.168.1.7 mask=24 router=192.168.1.1 dns=192.168.1.1 search='lan
+more' "$SCRIPT" renew
+same "a search list with anything but names is left out" "$(grep -c 'search\|more' "$T/resolv.conf")" 0
+wifi deconfig; phone deconfig
+same "and nothing of either link stays" "$(cat "$T/resolv.conf")" ""
+
+# the same network on both links: the order is the rank's, whichever came first
+same_net() { env interface="$1" ip="$2" mask=24 router=192.168.1.1 dns=192.168.1.1 "$SCRIPT" bound; }
+own() { grep '^main 192.168.1.0/24' "$T/routes" | sort | tr '\n' '|'; }
+both="main 192.168.1.0/24 dev phone0 src 192.168.1.9 metric 110|main 192.168.1.0/24 dev wlan0 src 192.168.1.7 metric 120|"
+: > "$T/routes"; : > "$T/rules"; : > "$T/addrs"
+same_net phone0 192.168.1.9; same_net wlan0 192.168.1.7
+same "one network on both links, the phone in first: by the rank" "$(own)" "$both"
+wifi deconfig; phone deconfig
+same_net wlan0 192.168.1.7; same_net phone0 192.168.1.9
+same "and with Wi-Fi first" "$(own)" "$both"
 
 [ -x "$SCRIPT" ] || fail "udhcpc can't run it"
 grep -q 'udhcpc/default.script"' plastron/buildroot/board/brick/post-build.sh ||
