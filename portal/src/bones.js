@@ -126,11 +126,11 @@ export async function giveToy(env, ctx, personId, toy, ref = null) {
   const p = await env.DB.prepare("SELECT blocked FROM people WHERE id = ?").bind(personId).first();
   if (!p || p.blocked) return false;
   const r = await env.DB.prepare("INSERT OR IGNORE INTO toys (person_id, toy, ref, at) VALUES (?, ?, ?, ?)").bind(personId, toy, ref, now()).run();
-  if (!r.meta.changes) return false;
-  const t = TOYS[toy];
-  // The Gold Ball is named in the release's thank-you post instead
-  if (t && t.big && toy !== "gold") await queueShout(env, ctx, personId, "toy", toy, t.secret ? `found a secret toy: **the ${t.name}**!` : `got the **${t.name}**: ${t.why.toLowerCase()}!`);
-  return true;
+  const t = TOYS[toy], given = !!r.meta.changes;
+  // The Gold Ball is named in the release's thank-you post instead. A toy of
+  // this same deed again: its words may be missing, and are kept once
+  if (t && t.big && toy !== "gold" && (given || await env.DB.prepare("SELECT 1 FROM toys WHERE person_id = ? AND toy = ? AND ref = ?").bind(personId, toy, ref).first())) await queueShout(env, ctx, personId, "toy", toy, t.secret ? `found a secret toy: **the ${t.name}**!` : `got the **${t.name}**: ${t.why.toLowerCase()}!`);
+  return given;
 }
 
 // A final release ends the season: its ok bones carry the version, the top 3
@@ -154,11 +154,18 @@ export async function closeSeason(env, ctx, version) {
 // Maintainers merge for a living: their own PRs earn no bones
 const isMaint = (db, personId) => db.prepare(`SELECT 1 FROM identities i JOIN role_cache rc ON rc.github_id = i.provider_id
   WHERE i.person_id = ? AND i.provider = 'github' AND rc.role = 'maint'`).bind(personId).first();
+const hasBone = (db, personId, kind, ref) => db.prepare("SELECT 1 FROM bones WHERE person_id = ? AND kind = ? AND ref = ? AND status != 'revoked'").bind(personId, kind, ref).first();
 export async function onPrMerged(env, ctx, personId, n) {
   if (await isMaint(env.DB, personId)) return;
-  if (await award(env, personId, "pr_merged", `pr:${n}`, 30, { ctx })) await giveToy(env, ctx, personId, "tag", `pr:${n}`);
+  const paid = await award(env, personId, "pr_merged", `pr:${n}`, 30, { ctx });
+  // Paid before: by a request that was cut short, maybe before what follows
+  if (!paid) {
+    if (!(await hasBone(env.DB, personId, "pr_merged", `pr:${n}`))) return;
+    await checkRank(env, ctx, personId);
+  }
+  await giveToy(env, ctx, personId, "tag", `pr:${n}`);
 }
-// again: a release's work was cut short in this item (src/release.js). A bone
+// again: the work was cut short in this item (src/release.js, src/github.js). A bone
 // that is there already pays nothing more, but what follows it may be missing
 export async function onShipped(env, ctx, requestId, version, { again = false } = {}) {
   const db = env.DB;
@@ -167,7 +174,7 @@ export async function onShipped(env, ctx, requestId, version, { again = false } 
   if (r.person_id) {
     if (r.kind === "bug") await award(env, r.person_id, "bug_fixed", `req:${r.id}`, 20, { ctx });
     else if (await award(env, r.person_id, "idea_shipped", `req:${r.id}`, 40, { ctx })
-      || (again && await db.prepare("SELECT 1 FROM bones WHERE person_id = ? AND kind = 'idea_shipped' AND ref = ? AND status != 'revoked'").bind(r.person_id, `req:${r.id}`).first())) {
+      || (again && await hasBone(db, r.person_id, "idea_shipped", `req:${r.id}`))) {
       await giveToy(env, ctx, r.person_id, "frisbee", `req:${r.id}`);
       await queueShout(env, ctx, r.person_id, "shipped", `req:${r.id}`, `'s idea **${safe(r.title)}** shipped${version ? ` in ${version}` : ""}! 40 bones and the Frisbee.`);
     }
