@@ -1,12 +1,12 @@
 {
  "key": "AW",
  "name": "Atomiswave",
- "description": "The cartridge slides off its connector and is lifted out of the bay; it is put back and slid home; the test and service switches",
+ "description": "The cartridge is lifted out of its bay and put back on its connector; the test key, then two coins on the service key",
  "region": [
-  60,
-  38,
-  102,
-  156
+  62,
+  40,
+  98,
+  154
  ],
  "still": "seated",
  "frames": [
@@ -112,23 +112,35 @@
   ],
   [
    "test",
-   140
+   150
   ],
   [
    "seated",
-   200
+   420
   ],
   [
    "service",
+   120
+  ],
+  [
+   "seated",
    140
   ],
   [
-   "seated",
-   1900
+   "service",
+   120
   ],
   [
    "seated",
-   240
+   700
+  ],
+  [
+   "service",
+   120
+  ],
+  [
+   "seated",
+   850
   ]
  ]
 }

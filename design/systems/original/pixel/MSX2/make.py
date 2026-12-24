@@ -38,12 +38,24 @@ if __name__ == '__main__':
     m = dict(carts2.M['MSX2']); m.pop('mode'); shut, cart, letters = carts2.layers('MSX2', m)
     with open(os.path.join(here, 'palette.txt'), 'w') as f:
         for c, L in sorted(letters.items(), key=lambda kv: kv[1].swapcase()): f.write(f'{L} #{c[0]:02x}{c[1]:02x}{c[2]:02x}\n')
+    import polish
+    shut = polish.case(shut, here, 'MSX2')                # the clean case with its hand-set cells (touch.txt)
     cart = [(x, y, cart[y][x]) for y in range(256) for x in range(256) if cart[y][x] != '.']
-    Pc = lambda deg, a, e=0: picture(shut, cart, deg, a, e)
-    out = {'seated': Pc(OPEN, 1), 'up1': Pc(OPEN, 0.86), 'up2': Pc(OPEN, 0.55), 'up3': Pc(OPEN, 0.18), 'over': Pc(OPEN, 0, 2), 'up': Pc(OPEN, 0),
-           'shut1': Pc(46, 0), 'shut2': Pc(14, 0), 'shut': Pc(0, 0), 'open1': Pc(24, 0), 'open2': Pc(58, 0), 'open-over': Pc(86, 0),
-           'down1': Pc(OPEN, 0.42), 'down2': Pc(OPEN, 0.80), 'rest': Pc(OPEN, 1, 3)}
-    frames = [('seated', 1000), ('up1', 70), ('up2', 60), ('up3', 60), ('over', 80), ('up', 300), ('shut1', 70), ('shut2', 60), ('shut', 900),
-              ('open1', 70), ('open2', 60), ('open-over', 80), ('up', 260), ('down1', 90), ('down2', 80), ('rest', 220), ('seated', 1270), ('seated', 1270)]
+    import motion
+    k = 256 / 1254; T = int(round(m['travel'][1] * k)); clear = max(y for _, y, _ in cart) + T - int(m['lip'][0][1] * k) + 1      # the lift at which the cartridge's foot is out of the slot
+    L = clear + 16; Pl = lambda v, deg: picture(shut, cart, deg, 1.0, v)                                                         # v cells above home, the cover at deg degrees
+    # the cartridge holds the cover open. Pulled out, the cover springs shut behind it and bounces once; put back, the cartridge's foot pushes the cover open
+    seq = [(v, OPEN, ms) for v, ms in motion.pull(L, 5)]; i = next(n for n, f in enumerate(seq) if f[0] >= clear)
+    fall = [46, 14, 0, 7, 0]
+    for n in range(i + 1, len(seq)): seq[n] = (seq[n][0], fall.pop(0) if fall else 0, seq[n][2])
+    seq += [(L, deg, 60) for deg in fall] + [(v, 0, ms) for v, ms in motion.hold(L, 600)]
+    seq += [(v, OPEN if v < clear + 2 else 58 if v < clear + 7 else 24 if v < clear + 12 else 0, ms) for v, ms in motion.push(L, 5)]
+    out = {'seated': Pl(0, OPEN)}; frames = [('seated', 1000)]
+    for v, deg, ms in seq:
+        g = Pl(v, deg); n = next((o for o in out if out[o] == g), None) or ('deep' if v < 0 else 'l%d-%d' % (v, deg))
+        out[n] = g; frames.append((n, ms))
+    left = 6000 - sum(ms for _, ms in frames)
+    while left > 0: frames.append(('seated', min(left, 1500))); left -= min(left, 1500)
+    print('MSX2 clear', clear, 'hover', L, [(v, deg) for v, deg, _ in seq])
     px.save(os.path.join(here, 'case.txt'), out['seated'])
-    traykit.finish(here, out['seated'], out, frames, 'MSX2', 'MSX2', 'The cartridge is pulled out and the slot cover falls shut; the cover is lifted, the cartridge goes in and is seated', still='seated')
+    traykit.finish(here, out['seated'], out, frames, 'MSX2', 'MSX2', 'The cartridge is pulled out and the slot cover springs shut behind it; put back, the cartridge pushes the cover open and is seated', still='seated')

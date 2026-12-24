@@ -34,8 +34,4 @@ M #895341
 N #ef352d
 O #ff6a5a  power light, bright
 P #5a1a22  power light, off
-Q #a75c22  a key that is down
-R #6b4634  a key that is down
-S #c26c26  a key that is down
-T #ab5b14  a key that is down
-U #5c4238  a key that is down
+Q #0a0a12  a key that is down

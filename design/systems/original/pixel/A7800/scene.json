@@ -3,10 +3,10 @@
  "name": "Atari 7800",
  "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
  "region": [
-  47,
+  35,
   4,
-  140,
-  197
+  163,
+  208
  ],
  "still": "seated",
  "frames": [
@@ -119,36 +119,60 @@
    140
   ],
   [
-   "on-left",
-   320
+   "on-r",
+   200
   ],
   [
-   "seated",
-   110
+   "on-r+a",
+   100
   ],
   [
-   "on-right",
-   260
-  ],
-  [
-   "on-right-a",
-   110
-  ],
-  [
-   "on-right",
+   "on-r",
    90
   ],
   [
-   "on-right-a",
-   110
-  ],
-  [
-   "on-right",
-   160
+   "on-r+b",
+   100
   ],
   [
    "seated",
-   1240
+   130
+  ],
+  [
+   "on-l",
+   280
+  ],
+  [
+   "seated",
+   60
+  ],
+  [
+   "on-r",
+   110
+  ],
+  [
+   "on-r+a+b",
+   340
+  ],
+  [
+   "seated",
+   220
+  ],
+  [
+   "on-b",
+   80
+  ],
+  [
+   "seated",
+   90
+  ],
+  [
+   "on-a",
+   80
+  ],
+  [
+   "seated",
+   520
   ]
  ]
 }

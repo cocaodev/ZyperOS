@@ -33,12 +33,9 @@ L #4d71c0
 M #c9454a
 N #7784aa
 0 #2e2f3f  dark strip and d-pad hub
-O #b6a28a  a key that is down
-P #566da6  a key that is down
-Q #1f2336  a key that is down
-R #a4885d  a key that is down
-S #3e322e  a key that is down
-T #ff5a50  power light, bright
-U #3a1820  power light, off
-V #7d7d80  a key that is down
-W #c0bfc2  a key that is down
+O #566da6  a key that is down
+P #1f2336  a key that is down
+Q #ff5a50  power light, bright
+R #3a1820  power light, off
+S #7d7d80  a key that is down
+T #c0bfc2  a key that is down

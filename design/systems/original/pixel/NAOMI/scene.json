@@ -1,11 +1,11 @@
 {
  "key": "NAOMI",
  "name": "NAOMI",
- "description": "The ROM case comes off its connectors and is lifted; it is put back and pressed home; the test and service keys",
+ "description": "The ROM case is lifted off its connectors, put back and pressed home; the test key, then two coins on the service key",
  "region": [
-  22,
+  24,
   43,
-  141,
+  137,
   121
  ],
  "still": "seated",
@@ -120,23 +120,35 @@
   ],
   [
    "test",
-   140
+   150
   ],
   [
    "seated",
-   200
+   420
   ],
   [
    "service",
+   120
+  ],
+  [
+   "seated",
    140
   ],
   [
-   "seated",
-   1900
+   "service",
+   120
   ],
   [
    "seated",
+   700
+  ],
+  [
+   "service",
    120
+  ],
+  [
+   "seated",
+   730
   ]
  ]
 }

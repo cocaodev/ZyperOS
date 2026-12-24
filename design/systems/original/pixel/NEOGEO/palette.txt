@@ -32,4 +32,9 @@ K #bba07a
 L #8c7257
 M #a99273
 N #fce5ca
-O #534337  a key that is down
+1 #2a2342  label, its night
+2 #7a3f4e  label, its dusk
+3 #c8693f  label, its low light
+O #a05432  a key that is down
+P #534337  a key that is down
+Q #62323e  a key that is down

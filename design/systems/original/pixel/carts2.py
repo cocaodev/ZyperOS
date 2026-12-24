@@ -36,7 +36,7 @@ UNDER = [[[280, 120], [1140, 120], [1140, 570], [850, 603], [610, 595], [430, 59
 FLAP = [[779, 442], [1055, 442], [1055, 499], [765, 499], [765, 461]]
 NAMES = {'32X': 'Sega 32X', 'A2600': 'Atari 2600', 'A5200': 'Atari 5200', 'A7800': 'Atari 7800', 'GENESIS': 'Sega Genesis', 'N64': 'Nintendo 64', 'NEOGEO': 'Neo Geo',
          'PCE': 'PC Engine', 'SMS': 'Sega Master System', 'VB': 'Virtual Boy', 'COLECO': 'ColecoVision', 'MSX2': 'MSX2', 'SNES': 'Super Nintendo', 'AW': 'Atomiswave', 'NAOMI': 'NAOMI'}
-TEXT = {'AW': 'The cartridge slides off its connector and is lifted out of the bay; it is put back and slid home; the test and service switches', 'NAOMI': 'The ROM case comes off its connectors and is lifted; it is put back and pressed home; the test and service keys', 'PCE': 'The card is pulled out of the front slot, put back and pushed home', 'VB': 'The Game Pak is pulled out of the slot under the visor, put back and pushed home'}
+TEXT = {'AW': 'The cartridge is lifted out of its bay and put back on its connector; the test key, then two coins on the service key', 'NAOMI': 'The ROM case is lifted off its connectors, put back and pressed home; the test key, then two coins on the service key', 'PCE': 'The card is pulled out of the front slot, put back and pushed home', 'VB': 'The Game Pak is pulled out of the slot under the visor, put back and pushed home'}
 T = 'The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push'
 
 def inside(poly, x, y):
@@ -121,6 +121,12 @@ def make(key):
             put[(X, Y)] = L
         for (X, Y), L in put.items(): res[Y][X] = L
         if not shade or lift <= 0: return res
+        if not lip:                                  # a board that is lifted out of its bay: where it sat, the bay is in its shade, less as it rises
+            k_ = 0.78 if lift < 12 else 0.88
+            for x, y, L in cells:
+                X, Y = x + dx, y + ty
+                if (X, Y) not in put and 0 <= X < 256 and 0 <= Y < 256 and res[Y][X] != '.' and lum(res[Y][X]) > 34: res[Y][X] = P.darker(base[Y][X], k_)
+            return res
         low = {}
         for (X, Y) in put: low[X] = max(low.get(X, 0), Y)
         if lip:

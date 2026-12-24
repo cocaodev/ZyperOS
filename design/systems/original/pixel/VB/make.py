@@ -30,8 +30,14 @@ def pose(case, out):
 if __name__ == '__main__':
     import polish
     case = polish.case(px.load(os.path.join(here, 'bare.txt')), here, 'VB')
-    R = {'seated': SEAT, 'up1': SEAT + 1, 'up2': SEAT + 5, 'up3': SEAT + 11, 'over': SEAT + 21, 'up': SEAT + 19, 'down1': SEAT + 13, 'down2': SEAT + 6, 'rest': SEAT + 2}
-    out = {n: pose(case, r) for n, r in R.items()}
-    frames = [('seated', 1000), ('up1', 90), ('up2', 60), ('up3', 60), ('over', 80), ('up', 1460), ('down1', 80), ('down2', 70), ('rest', 260), ('seated', 1420), ('seated', 1420)]
+    import motion                                        # gripped, a slow start, past its top and back, held alive, down to the connector, pushed one cell too deep
+    L = 19; path = motion.pull(L, 4) + motion.hold(L, 700) + motion.push(L, 4); name = lambda v: 'seated' if v == 0 else 'deep' if v < 0 else 'l%d' % v
+    out = {'seated': pose(case, SEAT)}; frames = [('seated', 1000)]
+    for v, ms in path:
+        r = SEAT + v
+        if name(v) not in out: out[name(v)] = pose(case, r)
+        frames.append((name(v), ms))
+    left = 6000 - sum(ms for _, ms in frames)
+    while left > 0: frames.append(('seated', min(left, 1500))); left -= min(left, 1500)
     px.save(os.path.join(here, 'case.txt'), out['seated'])
     traykit.finish(here, out['seated'], out, frames, 'VB', 'Virtual Boy', 'The Game Pak is pulled out of the slot under the visor, put back and pushed home; the power switch on the controller', still='seated')

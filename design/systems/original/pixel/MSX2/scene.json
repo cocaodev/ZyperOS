@@ -1,12 +1,12 @@
 {
  "key": "MSX2",
  "name": "MSX2",
- "description": "The cartridge is pulled out and the slot cover falls shut; the cover is lifted, the cartridge goes in and is seated",
+ "description": "The cartridge is pulled out and the slot cover springs shut behind it; put back, the cartridge pushes the cover open and is seated",
  "region": [
-  48,
-  40,
-  169,
-  112
+  47,
+  54,
+  170,
+  98
  ],
  "still": "seated",
  "frames": [
@@ -19,71 +19,87 @@
    150
   ],
   [
-   "up1+",
+   "l1-78+",
+   100
+  ],
+  [
+   "l2-78+",
    70
   ],
   [
-   "up2+",
+   "l4-46+",
    60
   ],
   [
-   "up3+",
+   "l9-14+",
    60
   ],
   [
-   "over+",
+   "l13-0+",
+   60
+  ],
+  [
+   "l17-7+",
+   60
+  ],
+  [
+   "l20-0+",
    80
   ],
   [
-   "up+",
-   300
-  ],
-  [
-   "shut1+",
+   "l19-0+",
    70
   ],
   [
-   "shut2+",
+   "l18-0+",
+   180
+  ],
+  [
+   "l17-0+",
+   240
+  ],
+  [
+   "l18-0+",
+   180
+  ],
+  [
+   "l19-0+",
+   80
+  ],
+  [
+   "l17-0+",
    60
   ],
   [
-   "shut+",
-   900
+   "l13-24+",
+   60
   ],
   [
-   "open1+",
+   "l9-24+",
+   60
+  ],
+  [
+   "l5-58+",
+   60
+  ],
+  [
+   "l3-78+",
+   170
+  ],
+  [
+   "l4-58+",
    70
   ],
   [
-   "open2+",
+   "deep+",
    60
-  ],
-  [
-   "open-over+",
-   80
-  ],
-  [
-   "up+",
-   260
-  ],
-  [
-   "down1+",
-   90
-  ],
-  [
-   "down2+",
-   80
-  ],
-  [
-   "rest+",
-   220
   ],
   [
    "off",
    150
   ],
   [
-   "on",
+   "seated",
    200
   ],
   [
@@ -91,7 +107,7 @@
    100
   ],
   [
-   "on",
+   "seated",
    70
   ],
   [
@@ -99,7 +115,7 @@
    100
   ],
   [
-   "on",
+   "seated",
    70
   ],
   [
@@ -107,7 +123,7 @@
    100
   ],
   [
-   "on",
+   "seated",
    70
   ],
   [
@@ -115,7 +131,7 @@
    100
   ],
   [
-   "on",
+   "seated",
    70
   ],
   [
@@ -123,7 +139,7 @@
    100
   ],
   [
-   "on",
+   "seated",
    70
   ],
   [
@@ -131,7 +147,7 @@
    100
   ],
   [
-   "on",
+   "seated",
    70
   ],
   [
@@ -139,7 +155,7 @@
    100
   ],
   [
-   "on",
+   "seated",
    70
   ],
   [
@@ -147,7 +163,7 @@
    100
   ],
   [
-   "on",
+   "seated",
    70
   ],
   [
@@ -155,7 +171,7 @@
    100
   ],
   [
-   "on",
+   "seated",
    70
   ],
   [
@@ -163,12 +179,8 @@
    100
   ],
   [
-   "on",
-   230
-  ],
-  [
    "seated",
-   330
+   1240
   ]
  ]
 }

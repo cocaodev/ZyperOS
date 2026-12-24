@@ -32,9 +32,13 @@ K #d22c2c
 L #f6503c
 M #cca770
 N #8e171e
+1 #d9540a  label, a dark flash
+2 #ff9144  label, its lit edge
 O #ca9d25  a key that is down
 P #ca540c  a key that is down
-Q #696181  a key that is down
-R #b8a180  a key that is down
-S #ff5a50  power light, bright
-T #3a1820  power light, off
+Q #ae4308  a key that is down
+R #696181  a key that is down
+S #23222f  a key that is down
+T #b8a180  a key that is down
+U #ff5a50  power light, bright
+V #3a1820  power light, off

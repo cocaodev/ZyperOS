@@ -34,7 +34,10 @@ M #83634a
 N #540e1d
 0 #bdb6c3  silver band, one tone
 1 #fdc729  the first yellow of the rainbow
-O #212230  a key that is down
-P #ff4a44  power light, on
-Q #d94236  a key that is down
-R #972e26  a key that is down
+O #1666c9  a key that is down
+P #212230  a key that is down
+Q #ca3e32  a key that is down
+R #ff4a44  power light, on
+S #858388  a key that is down
+T #97101e  a key that is down
+U #cd9968  a key that is down

@@ -38,9 +38,9 @@ N #3a9d95
 O #c6b09b  a key that is down
 P #b2323a  a key that is down
 Q #751c2a  a key that is down
-R #332926  a key that is down
-S #af9d90  a key that is down
-T #ff6a6a  power light, bright
-U #5a1a2a  power light, off
-V #326ecb  a key that is down
-W #246335  a key that is down
+R #af9d90  a key that is down
+S #ff6a6a  power light, bright
+T #5a1a2a  power light, off
+U #54a96b  a key that is down
+V #266e3e  a key that is down
+W #db6460  a key that is down

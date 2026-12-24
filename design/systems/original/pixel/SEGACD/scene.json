@@ -1,146 +1,202 @@
 {
  "key": "SEGACD",
  "name": "Sega CD",
- "description": "The door folds down, the tray comes out over it with its disc and goes back in, the door shuts; the access light reads the disc",
+ "description": "The door folds down to its stop, the tray comes out over it, the disc is changed, the tray goes back in and the door shuts; the access light reads the disc",
  "region": [
   30,
-  102,
-  168,
-  117
+  106,
+  160,
+  113
  ],
  "still": "closed",
  "frames": [
   [
    "closed",
-   300
+   560
   ],
   [
-   "lit",
+   "reset",
+   130
+  ],
+  [
+   "closed",
+   110
+  ],
+  [
+   "door1",
+   90
+  ],
+  [
+   "door2",
+   60
+  ],
+  [
+   "door3",
+   60
+  ],
+  [
+   "flat",
+   70
+  ],
+  [
+   "bounce",
+   60
+  ],
+  [
+   "flat",
+   90
+  ],
+  [
+   "out1",
+   90
+  ],
+  [
+   "out2",
+   60
+  ],
+  [
+   "out3",
+   60
+  ],
+  [
+   "out4",
+   60
+  ],
+  [
+   "out5",
+   60
+  ],
+  [
+   "over",
+   80
+  ],
+  [
+   "open",
+   420
+  ],
+  [
+   "disc1",
+   80
+  ],
+  [
+   "disc2",
+   70
+  ],
+  [
+   "disc3",
    260
   ],
   [
-   "lit-reset",
-   130
-  ],
-  [
-   "lit",
-   110
-  ],
-  [
-   "door1+",
-   80
-  ],
-  [
-   "door2+",
+   "disc4",
    70
   ],
   [
-   "flat+",
-   80
+   "disc5",
+   60
   ],
   [
-   "out1+",
-   80
+   "new",
+   380
   ],
   [
-   "out2+",
-   80
-  ],
-  [
-   "out3+",
-   80
-  ],
-  [
-   "out4+",
+   "gripb",
    110
   ],
   [
-   "open+",
-   1800
+   "out5b",
+   60
   ],
   [
-   "out4+",
-   110
+   "out4b",
+   60
   ],
   [
-   "out3+",
+   "out3b",
+   60
+  ],
+  [
+   "out2b",
+   60
+  ],
+  [
+   "out1",
    80
   ],
   [
-   "out2+",
-   80
+   "flat",
+   140
   ],
   [
-   "out1+",
-   80
+   "door3",
+   60
   ],
   [
-   "flat+",
-   80
+   "door2",
+   60
   ],
   [
-   "door2+",
+   "door1",
    70
   ],
   [
-   "door1+",
-   80
-  ],
-  [
-   "lit",
-   160
+   "closed",
+   180
   ],
   [
    "read",
-   130
+   90
   ],
   [
-   "lit",
+   "closed",
+   70
+  ],
+  [
+   "read",
+   90
+  ],
+  [
+   "closed",
    110
   ],
   [
    "read",
-   240
+   320
   ],
   [
-   "lit",
-   160
+   "closed",
+   220
   ],
   [
-   "lit-a",
-   200
-  ],
-  [
-   "lit",
-   80
-  ],
-  [
-   "lit-b",
-   110
-  ],
-  [
-   "lit",
-   80
-  ],
-  [
-   "lit-b",
-   110
-  ],
-  [
-   "lit",
-   110
-  ],
-  [
-   "lit-c",
-   200
-  ],
-  [
-   "lit",
+   "a",
    200
   ],
   [
    "closed",
-   350
+   80
+  ],
+  [
+   "b",
+   110
+  ],
+  [
+   "closed",
+   80
+  ],
+  [
+   "b",
+   110
+  ],
+  [
+   "closed",
+   110
+  ],
+  [
+   "c",
+   200
+  ],
+  [
+   "closed",
+   290
   ]
  ]
 }

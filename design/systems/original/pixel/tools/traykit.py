@@ -15,7 +15,7 @@ class Tray:
         s.case = px.load(os.path.join(d, 'case.txt'))
         s.light = pm.norm((-0.3, -0.5, 0.81))
 
-    def pose(s, r, spin=0.6, touch=None):
+    def pose(s, r, spin=0.6, touch=None, lift=0.0):
         c = s.c; res = [list(row) for row in s.case]
         if touch: touch(res)
         if r <= 0: return res
@@ -29,14 +29,16 @@ class Tray:
         f = pm.box(ins, 0.0, zb, W - ins, L, zt, 'tray', body)
         cx, cy, R = W / 2, c.get('disc_at', L * 0.5), c['disc_r']
         f += pm.disc(R + 1.2, zt, 'tray', c['well_letter'], cx=cx, cy=cy, bias=0.002)
-        f += pm.disc(R, zt, 'disc', '2', r0=R * 0.12, cx=cx, cy=cy, bias=0.004)
-        f += pm.disc(R * 0.34, zt, 'disc', '3', r0=R * 0.12, cx=cx, cy=cy, bias=0.006)
+        zd = zt + lift
+        if lift > 0: f += pm.disc(R * (1.0 - min(lift, 12.0) / 40.0), zt, 'tray', c.get('shade_letter', c['side_letter']), cx=cx + lift * 0.25, cy=cy, bias=0.003)      # the disc's shadow in the well
+        f += pm.disc(R, zd, 'disc', '2', r0=R * 0.12, cx=cx, cy=cy, bias=0.004)
+        f += pm.disc(R * 0.34, zd, 'disc', '3', r0=R * 0.12, cx=cx, cy=cy, bias=0.006)
         for a0 in (spin, spin + math.pi):
             n = 6; wdt = 0.34
             for k in range(n):
                 a, b = a0 - wdt / 2 + wdt * k / n, a0 - wdt / 2 + wdt * (k + 1) / n
                 f += pm.poly([(cx + R * 0.36 * math.cos(a), cy + R * 0.36 * math.sin(a)), (cx + R * 0.98 * math.cos(a), cy + R * 0.98 * math.sin(a)),
-                              (cx + R * 0.98 * math.cos(b), cy + R * 0.98 * math.sin(b)), (cx + R * 0.36 * math.cos(b), cy + R * 0.36 * math.sin(b))], zt, 'disc', '1', bias=0.006)
+                              (cx + R * 0.98 * math.cos(b), cy + R * 0.98 * math.sin(b)), (cx + R * 0.36 * math.cos(b), cy + R * 0.36 * math.sin(b))], zd, 'disc', '1', bias=0.006)
         f = pm.clip(f, 1, out)                                              # what is still inside the case does not show
         N = len(s.case); grid = pm.render(f, cam, s.light, N, N)
         for y, row in enumerate(grid):
@@ -66,18 +68,28 @@ class Tray:
         return res
 
 def make(d, cfg, key, name, description):
-    tray = Tray(d, cfg); R = cfg['travel']; led = cfg.get('led')
-    steps = cfg.get('steps') or [max(1, round(R * f)) for f in (0.08, 0.28, 0.55, 0.82, 0.96)]
+    """The tray starts slowly, runs, passes its stop by a row and comes back; the disc is changed; the tray is pushed and goes in."""
+    tray = Tray(d, cfg); R = cfg['travel']; led = cfg.get('led'); new = 1.5
+    steps = cfg.get('steps') or [max(1, round(R * f)) for f in (0.06, 0.2, 0.45, 0.72, 0.92)]
     poses = {'closed': 0}
     for i, r in enumerate(steps): poses[f'out{i + 1}'] = r
-    poses['open'] = R
+    poses['over'] = R + 1; poses['open'] = R; poses['grip'] = R - 1
     out = {n: tray.pose(r) for n, r in poses.items()}
-    frames = [('closed', 900)] + [(f'out{i + 1}', ms) for i, ms in zip(range(len(steps)), (110, 90, 90, 90, 110))] + [('open', 1900)]
-    frames += [(f'out{i + 1}', ms) for i, ms in zip(reversed(range(len(steps))), (110, 90, 90, 90, 110))]
+    for n, (lift, spin) in {'disc1': (3, 0.6), 'disc2': (8, 0.9), 'disc3': (11, new), 'disc4': (6, new), 'disc5': (1, new), 'new': (0, new)}.items(): out[n] = tray.pose(R, spin=spin, lift=lift)
+    for n in [f'out{i + 1}' for i in range(len(steps))] + ['grip']: out[n + 'b'] = tray.pose(poses[n], spin=new)       # the way in, with the new disc
+    go = [(f'out{i + 1}', ms) for i, ms in zip(range(len(steps)), (100, 70, 60, 60, 70))]
+    frames = [('closed', 900)] + go + [('over', 80), ('open', 460), ('disc1', 80), ('disc2', 70), ('disc3', 260), ('disc4', 70), ('disc5', 60), ('new', 400), ('gripb', 110)]
+    frames += [(f'out{i + 1}b', ms) for i, ms in zip(reversed(range(len(steps))), (60, 60, 60, 70, 90))]
     if led:
         out['read'] = tray.pose(0, touch=led)
-        frames += [('closed', 200), ('read', 140), ('closed', 120), ('read', 140), ('closed', 120), ('read', 260)]
-    frames += [('closed', 6000 - sum(ms for _, ms in frames))]
+        frames += [('closed', 200), ('read', 90), ('closed', 70), ('read', 90), ('closed', 110), ('read', 320)]
+    same = {}                                            # two names of one picture: the first name stays
+    for n in list(out):
+        first = next(o for o in out if out[o] == out[n])
+        if first != n: same[n] = first; del out[n]
+    frames = [(same.get(n, n), ms) for n, ms in frames]
+    rest = 6000 - sum(ms for _, ms in frames)
+    while rest > 0: frames.append(('closed', min(rest, 1500))); rest -= min(rest, 1500)
     case = tray.case; xs, ys = [], []
     for g in out.values():
         for y in range(len(case)):
@@ -118,7 +130,8 @@ class DoorTray:
         s.case = px.load(os.path.join(d, 'case.txt'))
         s.light = pm.norm((-0.3, -0.5, 0.81))
 
-    def pose(s, theta, r, touch=None, spin=0.6):
+    def pose(s, theta, r, touch=None, spin=0.6, lift=0.0):
+        """theta: the door's angle (90 = flat). r: the tray's way out, in rows. lift: the disc above its well, in cells."""
         c = s.c; res = [list(row) for row in s.case]
         if touch: touch(res)
         if theta <= 0 and r <= 0: return res
@@ -135,14 +148,16 @@ class DoorTray:
             t = pm.box(ins, -out, zb, W - ins, L - out, zt, 'tray', body)
             cx, cy, R = W / 2, -out + c['disc_at'], c['disc_r']
             t += pm.disc(R + 1.2, zt, 'tray', c['well_letter'], cx=cx, cy=cy, bias=0.002)
-            t += pm.disc(R, zt, 'disc', '2', r0=R * 0.12, cx=cx, cy=cy, bias=0.004)
-            t += pm.disc(R * 0.34, zt, 'disc', '3', r0=R * 0.12, cx=cx, cy=cy, bias=0.006)
+            zd = zt + lift
+            if lift > 0: t += pm.disc(R * (1.0 - min(lift, 12.0) / 40.0), zt, 'tray', c.get('shade_letter', c['side_letter']), cx=cx + lift * 0.25, cy=cy, bias=0.003)      # the disc's shadow in the well: smaller as the disc rises
+            t += pm.disc(R, zd, 'disc', '2', r0=R * 0.12, cx=cx, cy=cy, bias=0.004)
+            t += pm.disc(R * 0.34, zd, 'disc', '3', r0=R * 0.12, cx=cx, cy=cy, bias=0.006)
             for a0 in (spin, spin + math.pi):
                 n = 6; wdt = 0.34
                 for k in range(n):
                     p, q = a0 - wdt / 2 + wdt * k / n, a0 - wdt / 2 + wdt * (k + 1) / n
                     t += pm.poly([(cx + R * 0.36 * math.cos(p), cy + R * 0.36 * math.sin(p)), (cx + R * 0.98 * math.cos(p), cy + R * 0.98 * math.sin(p)),
-                                  (cx + R * 0.98 * math.cos(q), cy + R * 0.98 * math.sin(q)), (cx + R * 0.36 * math.cos(q), cy + R * 0.36 * math.sin(q))], zt, 'disc', '1', bias=0.006)
+                                  (cx + R * 0.98 * math.cos(q), cy + R * 0.98 * math.sin(q)), (cx + R * 0.36 * math.cos(q), cy + R * 0.36 * math.sin(q))], zd, 'disc', '1', bias=0.006)
             f += pm.clip(t, 1, 0.0)                                         # what is still inside the case does not show
         N = len(s.case); grid = pm.render(f, cam, s.light, N, N)
         inside = lambda x, y: y0 <= y < y1 and x0 <= x < x1
@@ -153,6 +168,14 @@ class DoorTray:
         for y, row in enumerate(grid):
             for x, g in enumerate(row):
                 if g: res[y][x] = g[1]
+        hgt = int(round(H * (math.cos(-a) - ry * math.sin(-a))))            # the door's outer face, as high as the camera still sees it: its own print goes with it, in whole rows
+        if hgt >= 3:
+            lean = sl * ry * H * math.sin(-a)
+            for j in range(hgt):
+                sy = y0 + min(H - 1, int((j + 0.5) * H / hgt)); dy = y1 - hgt + j; dx = int(round(lean * (hgt - 1 - j) / max(1, hgt - 1)))
+                for x in range(x0, x1):
+                    X = x + dx
+                    if 0 <= X < N and grid[dy][X] is not None and grid[dy][X][0] == 'door': res[dy][X] = s.case[sy][x]
         for y, row in enumerate(grid):                                      # the cell round the parts
             for x, g in enumerate(row):
                 if g is None: continue

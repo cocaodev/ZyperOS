@@ -3,9 +3,9 @@
  "name": "Neo Geo",
  "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
  "region": [
-  48,
+  50,
   5,
-  144,
+  142,
   199
  ],
  "still": "seated",
@@ -127,36 +127,60 @@
    140
   ],
   [
+   "on-l1",
+   50
+  ],
+  [
    "on-left",
-   320
+   540
   ],
   [
-   "seated",
-   110
-  ],
-  [
-   "on-right",
-   260
-  ],
-  [
-   "on-right-a",
-   110
+   "on-right+a",
+   150
   ],
   [
    "on-right",
    90
   ],
   [
-   "on-right-a",
-   110
-  ],
-  [
-   "on-right",
-   160
+   "on-r1",
+   50
   ],
   [
    "seated",
-   1110
+   210
+  ],
+  [
+   "on-a",
+   80
+  ],
+  [
+   "on-b",
+   80
+  ],
+  [
+   "on-c",
+   80
+  ],
+  [
+   "on-d",
+   130
+  ],
+  [
+   "seated",
+   190
+  ],
+  [
+   "on-l1+c+d",
+   180
+  ],
+  [
+   "on-l1",
+   50
+  ],
+  [
+   "seated",
+   390
   ]
  ]
 }

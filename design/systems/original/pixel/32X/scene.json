@@ -3,10 +3,10 @@
  "name": "Sega 32X",
  "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
  "region": [
-  49,
+  34,
   8,
-  136,
-  204
+  151,
+  205
  ],
  "still": "seated",
  "frames": [
@@ -107,7 +107,7 @@
    90
   ],
   [
-   "on",
+   "seated",
    200
   ],
   [
@@ -115,68 +115,64 @@
    120
   ],
   [
-   "on",
+   "seated",
    140
   ],
   [
-   "on-a",
-   240
-  ],
-  [
-   "on",
-   90
-  ],
-  [
-   "on-b",
-   110
-  ],
-  [
-   "on",
-   80
-  ],
-  [
-   "on-b",
-   110
-  ],
-  [
-   "on",
-   140
-  ],
-  [
-   "on-c",
-   220
-  ],
-  [
-   "on",
-   200
-  ],
-  [
-   "on-a",
-   200
-  ],
-  [
-   "on",
-   100
-  ],
-  [
-   "on-c",
-   110
-  ],
-  [
-   "on",
-   80
-  ],
-  [
-   "on-c",
-   110
-  ],
-  [
-   "on",
-   160
+   "on-left",
+   180
   ],
   [
    "seated",
-   470
+   60
+  ],
+  [
+   "on-right",
+   180
+  ],
+  [
+   "seated",
+   60
+  ],
+  [
+   "on-left",
+   260
+  ],
+  [
+   "on-left+b",
+   160
+  ],
+  [
+   "on-left+b+c",
+   80
+  ],
+  [
+   "on-left+b",
+   80
+  ],
+  [
+   "on-left+b+c",
+   80
+  ],
+  [
+   "on-b",
+   220
+  ],
+  [
+   "seated",
+   260
+  ],
+  [
+   "on-right",
+   90
+  ],
+  [
+   "on-right+c",
+   120
+  ],
+  [
+   "seated",
+   590
   ]
  ]
 }

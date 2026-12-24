@@ -36,8 +36,14 @@ if __name__ == '__main__':
     import polish
     case = polish.case(px.load(os.path.join(here, 'bare.txt')), here, 'PCE')
     floor = {(x, y) for y in range(127, 147) for x in range(140, 190) if case[y][x] in 'cdefh' and 152 - LEAN * (y - 127) <= x <= 187 - LEAN * (y - 127)}
-    R = {'seated': SEAT, 'up1': SEAT + 1, 'up2': SEAT + 5, 'up3': SEAT + 13, 'up4': SEAT + 22, 'over': SEAT + 29, 'up': SEAT + 27, 'down1': SEAT + 16, 'down2': SEAT + 7, 'rest': SEAT + 3}
-    out = {n: pose(case, r, floor) for n, r in R.items()}
-    frames = [('seated', 1000), ('up1', 90), ('up2', 60), ('up3', 60), ('up4', 60), ('over', 80), ('up', 1400), ('down1', 80), ('down2', 70), ('rest', 260), ('seated', 1420), ('seated', 1420)]
+    import motion                                        # gripped, a slow start, past its top and back, held alive, down to the connector, pushed one cell too deep
+    L = 27; path = motion.pull(L, 4) + motion.hold(L, 700) + motion.push(L, 4); name = lambda v: 'seated' if v == 0 else 'deep' if v < 0 else 'l%d' % v
+    out = {'seated': pose(case, SEAT, floor)}; frames = [('seated', 1000)]
+    for v, ms in path:
+        r = SEAT + v
+        if name(v) not in out: out[name(v)] = pose(case, r, floor)
+        frames.append((name(v), ms))
+    left = 6000 - sum(ms for _, ms in frames)
+    while left > 0: frames.append(('seated', min(left, 1500))); left -= min(left, 1500)
     px.save(os.path.join(here, 'case.txt'), out['seated'])
     traykit.finish(here, out['seated'], out, frames, 'PCE', 'PC Engine', 'The card is pulled out of the front slot, put back and pushed home; the power switch locks it', still='seated')

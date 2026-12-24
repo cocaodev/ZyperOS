@@ -1,207 +1,291 @@
 {
   "key": "SEGACD",
   "name": "Sega CD",
-  "description": "The door folds down, the tray comes out over it with its disc and goes back in, the door shuts; the access light reads the disc",
+  "description": "The door folds down to its stop, the tray comes out over it, the disc is changed, the tray goes back in and the door shuts; the access light reads the disc",
   "cell": 256,
   "cols": 8,
-  "rows": 2,
-  "unique": 15,
+  "rows": 4,
+  "unique": 29,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 15,
+  "expected_poses": 29,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
     30,
-    102,
-    168,
-    117
+    106,
+    160,
+    113
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 300
+      "ms": 560
     },
     {
       "tile": 1,
-      "ms": 260
+      "ms": 130
+    },
+    {
+      "tile": 0,
+      "ms": 110
     },
     {
       "tile": 2,
-      "ms": 130
-    },
-    {
-      "tile": 1,
-      "ms": 110
+      "ms": 90
     },
     {
       "tile": 3,
-      "ms": 80
+      "ms": 60
     },
     {
       "tile": 4,
-      "ms": 70
+      "ms": 60
     },
     {
       "tile": 5,
-      "ms": 80
+      "ms": 70
     },
     {
       "tile": 6,
-      "ms": 80
+      "ms": 60
+    },
+    {
+      "tile": 5,
+      "ms": 90
     },
     {
       "tile": 7,
-      "ms": 80
+      "ms": 90
     },
     {
       "tile": 8,
-      "ms": 80
+      "ms": 60
     },
     {
       "tile": 9,
-      "ms": 110
+      "ms": 60
     },
     {
       "tile": 10,
-      "ms": 1800
+      "ms": 60
     },
     {
-      "tile": 9,
+      "tile": 11,
+      "ms": 60
+    },
+    {
+      "tile": 12,
+      "ms": 80
+    },
+    {
+      "tile": 13,
+      "ms": 420
+    },
+    {
+      "tile": 14,
+      "ms": 80
+    },
+    {
+      "tile": 15,
+      "ms": 70
+    },
+    {
+      "tile": 16,
+      "ms": 260
+    },
+    {
+      "tile": 17,
+      "ms": 70
+    },
+    {
+      "tile": 18,
+      "ms": 60
+    },
+    {
+      "tile": 19,
+      "ms": 380
+    },
+    {
+      "tile": 20,
       "ms": 110
     },
     {
-      "tile": 8,
-      "ms": 80
+      "tile": 21,
+      "ms": 60
+    },
+    {
+      "tile": 22,
+      "ms": 60
+    },
+    {
+      "tile": 23,
+      "ms": 60
+    },
+    {
+      "tile": 24,
+      "ms": 60
     },
     {
       "tile": 7,
       "ms": 80
     },
     {
-      "tile": 6,
-      "ms": 80
-    },
-    {
       "tile": 5,
-      "ms": 80
+      "ms": 140
     },
     {
       "tile": 4,
-      "ms": 70
+      "ms": 60
     },
     {
       "tile": 3,
-      "ms": 80
+      "ms": 60
     },
     {
-      "tile": 1,
-      "ms": 160
+      "tile": 2,
+      "ms": 70
     },
     {
-      "tile": 11,
-      "ms": 130
+      "tile": 0,
+      "ms": 180
     },
     {
-      "tile": 1,
+      "tile": 25,
+      "ms": 90
+    },
+    {
+      "tile": 0,
+      "ms": 70
+    },
+    {
+      "tile": 25,
+      "ms": 90
+    },
+    {
+      "tile": 0,
       "ms": 110
     },
     {
-      "tile": 11,
-      "ms": 240
+      "tile": 25,
+      "ms": 320
     },
     {
-      "tile": 1,
-      "ms": 160
+      "tile": 0,
+      "ms": 220
     },
     {
-      "tile": 12,
-      "ms": 200
-    },
-    {
-      "tile": 1,
-      "ms": 80
-    },
-    {
-      "tile": 13,
-      "ms": 110
-    },
-    {
-      "tile": 1,
-      "ms": 80
-    },
-    {
-      "tile": 13,
-      "ms": 110
-    },
-    {
-      "tile": 1,
-      "ms": 110
-    },
-    {
-      "tile": 14,
-      "ms": 200
-    },
-    {
-      "tile": 1,
+      "tile": 26,
       "ms": 200
     },
     {
       "tile": 0,
-      "ms": 350
+      "ms": 80
+    },
+    {
+      "tile": 27,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 27,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 110
+    },
+    {
+      "tile": 28,
+      "ms": 200
+    },
+    {
+      "tile": 0,
+      "ms": 290
     }
   ],
   "still_time_ms": 0,
-  "decoded_atlas_bytes": 4194304,
+  "decoded_atlas_bytes": 8388608,
   "inputs": [
     "pixel/SEGACD/palette.txt",
     "pixel/SEGACD/case.txt",
     "pixel/SEGACD/scene.json",
+    "pixel/SEGACD/poses/a.txt",
+    "pixel/SEGACD/poses/b.txt",
+    "pixel/SEGACD/poses/bounce.txt",
+    "pixel/SEGACD/poses/c.txt",
     "pixel/SEGACD/poses/closed.txt",
-    "pixel/SEGACD/poses/door1+.txt",
-    "pixel/SEGACD/poses/door2+.txt",
-    "pixel/SEGACD/poses/flat+.txt",
-    "pixel/SEGACD/poses/lit.txt",
-    "pixel/SEGACD/poses/lit-a.txt",
-    "pixel/SEGACD/poses/lit-b.txt",
-    "pixel/SEGACD/poses/lit-c.txt",
-    "pixel/SEGACD/poses/lit-reset.txt",
-    "pixel/SEGACD/poses/open+.txt",
-    "pixel/SEGACD/poses/out1+.txt",
-    "pixel/SEGACD/poses/out2+.txt",
-    "pixel/SEGACD/poses/out3+.txt",
-    "pixel/SEGACD/poses/out4+.txt",
-    "pixel/SEGACD/poses/read.txt"
+    "pixel/SEGACD/poses/disc1.txt",
+    "pixel/SEGACD/poses/disc2.txt",
+    "pixel/SEGACD/poses/disc3.txt",
+    "pixel/SEGACD/poses/disc4.txt",
+    "pixel/SEGACD/poses/disc5.txt",
+    "pixel/SEGACD/poses/door1.txt",
+    "pixel/SEGACD/poses/door2.txt",
+    "pixel/SEGACD/poses/door3.txt",
+    "pixel/SEGACD/poses/flat.txt",
+    "pixel/SEGACD/poses/gripb.txt",
+    "pixel/SEGACD/poses/new.txt",
+    "pixel/SEGACD/poses/open.txt",
+    "pixel/SEGACD/poses/out1.txt",
+    "pixel/SEGACD/poses/out2.txt",
+    "pixel/SEGACD/poses/out2b.txt",
+    "pixel/SEGACD/poses/out3.txt",
+    "pixel/SEGACD/poses/out3b.txt",
+    "pixel/SEGACD/poses/out4.txt",
+    "pixel/SEGACD/poses/out4b.txt",
+    "pixel/SEGACD/poses/out5.txt",
+    "pixel/SEGACD/poses/out5b.txt",
+    "pixel/SEGACD/poses/over.txt",
+    "pixel/SEGACD/poses/read.txt",
+    "pixel/SEGACD/poses/reset.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
     "pixel/SEGACD/palette.txt": "2af29b158ccc8486db736e08752cf92e0d9799400bb58cb9d8a94e409be52069",
-    "pixel/SEGACD/case.txt": "b0abfe15782af1c8d3517d1df51a185ede42c4b2cd44936fbdb1b3461ab699d4",
-    "pixel/SEGACD/scene.json": "a325318bc2de469734482bd28df3f8c6f05c0f1aec439f4b27f74c695d3ec669",
-    "pixel/SEGACD/poses/closed.txt": "5aff42d68531d8d95ff8af2b233eebc2c1424a6c167d5717e9bb7d11a938df98",
-    "pixel/SEGACD/poses/door1+.txt": "07d4a86e9c6212f8492e478e36c88d0d471418be3c5f3b807e36a79918827e56",
-    "pixel/SEGACD/poses/door2+.txt": "75dc6c394802d094f4617525f52f1bc6cb0b65324d4bc2de6c95d2e379074f16",
-    "pixel/SEGACD/poses/flat+.txt": "ba0d62ea6e349ca2a7b01854eea5e229c55367aff4bd9aa9930d7fe3350e002b",
-    "pixel/SEGACD/poses/lit.txt": "b09c9c2fc01f6c4c851fb5dc716d2ae52c41315b7978682b3ad659357132efb4",
-    "pixel/SEGACD/poses/lit-a.txt": "5cbad5b7a7c9edf2aa1ad6e04a6fb0c2cc58ce51704ac32bf3c2b857eb7d35bb",
-    "pixel/SEGACD/poses/lit-b.txt": "0654723b44b4cbc652ac8eab9ab2667d86e77db9d31e9c2e4770afaf4699a819",
-    "pixel/SEGACD/poses/lit-c.txt": "238a6a44aaed23b2c262bbe275376467fb75e4d28f50678f463be01ca6dd33ba",
-    "pixel/SEGACD/poses/lit-reset.txt": "18ad1ba2ceb0967195af4dbf11ccedb64a145fb3f71b4c87fae9f9abf2f098ac",
-    "pixel/SEGACD/poses/open+.txt": "1604953e637fadd0afcc035a1b21c14cb7e885662154025a8903f1ec1556bcbf",
-    "pixel/SEGACD/poses/out1+.txt": "d5c9ed5067c0e08961169d7481e558a1ca4952d73d163181a65867d004a179ab",
-    "pixel/SEGACD/poses/out2+.txt": "bf58e49d750170c0047446b7d7acd6c4f6ae8c36a7ee91a3901f774eea9e67d8",
-    "pixel/SEGACD/poses/out3+.txt": "294b3a41a9f6d98686a3615c0d4fbaedebce498fd0819449ac05fff52f36d972",
-    "pixel/SEGACD/poses/out4+.txt": "bedfe9c74c6a8435cf4978bf39d3f740d05b406854cadecbff25d4695689c335",
-    "pixel/SEGACD/poses/read.txt": "ae69b92d667f3ba9d74abef8d35b2c7b4b530c57a45837223410cf2ca43aa98b"
+    "pixel/SEGACD/case.txt": "f928b06a7d52e46959497ef31e81e5eaacc4241951a01f5360a0ca27a367bca0",
+    "pixel/SEGACD/scene.json": "5b1d7926d9e3cb855bd34af5e43037d795c6bf4f92e323a8bde63b5ca2779054",
+    "pixel/SEGACD/poses/a.txt": "08db59958ab73391128f612ebc3bac201789041d50a926a57d69d01fb9a9ac28",
+    "pixel/SEGACD/poses/b.txt": "efa51d5c0d4e5e5caa68743fa017163694f1aedea164e12a6b6a538982e14d1b",
+    "pixel/SEGACD/poses/bounce.txt": "94227676cb92cd02add9fce58d7a6ab3e33123b444ca9ec76bc8e4ff3b1e696d",
+    "pixel/SEGACD/poses/c.txt": "df6f58cb64507a72258585259c842c17ca38adca75d50d56cfea6515789864fc",
+    "pixel/SEGACD/poses/closed.txt": "c1ecd540602ab55e0f8e748abcb7b56f25fe7347500d74a9b5f0084520d23649",
+    "pixel/SEGACD/poses/disc1.txt": "d198ee38b6769aa9ab65877e83bc8287af4a9187bd6ecd7ab38cc5bfee37fcaa",
+    "pixel/SEGACD/poses/disc2.txt": "43241b467964dca036fc8efb043858483eb23d052969d9b0b3c01b24affbea04",
+    "pixel/SEGACD/poses/disc3.txt": "c7f4d05711d4aeeb22cdf7030048b5645f604fc6ab962036224861b2af9c4fa4",
+    "pixel/SEGACD/poses/disc4.txt": "5e5e68352f3c3410dc05b0cf1be8213c2c4f426b06b60659b0bda7b4723b5f77",
+    "pixel/SEGACD/poses/disc5.txt": "7a4eadcf8e8cacb1807c57b01da64b6e224a5cf07fc13d9c00428f9d9a6d0a2d",
+    "pixel/SEGACD/poses/door1.txt": "7f1cd1fe91fb5c751939fa190de199176eae9299cd05e1c05cc494f53c30684c",
+    "pixel/SEGACD/poses/door2.txt": "755e9f783f56cc9d08b67a33f7efe236296d9b687cbfdaaccfc79274b8fcbdf6",
+    "pixel/SEGACD/poses/door3.txt": "4e215688a4e228bde3d4b2d1e8667fc83a1b52e569ebe2a395a28a67fe5bda03",
+    "pixel/SEGACD/poses/flat.txt": "208b0e6ccf45cf23fecf7cb8a68041f7270abee0c49df58744e9c7031c05c718",
+    "pixel/SEGACD/poses/gripb.txt": "5d1c8c406adc832ca8a381e6341893a0955b9594b31aa1512dc80b4454222696",
+    "pixel/SEGACD/poses/new.txt": "800d377b3ec4f5e58da094ec2575dd469a3a9e9052e8f524835ff843646b9b69",
+    "pixel/SEGACD/poses/open.txt": "0d2d0dfd914fcd41e04168038dc770f2c4d264a02cc13c4ad2585d4d5c41ca6f",
+    "pixel/SEGACD/poses/out1.txt": "311f58f9d0ac83031fb5165b823202cfd23a4a01634c1986c3e7926832a1d0da",
+    "pixel/SEGACD/poses/out2.txt": "50f5b5506a6be2bcc38e9d0655503173bafc3d838de1f69d317e3aee64c45227",
+    "pixel/SEGACD/poses/out2b.txt": "cf90f6c3fb52c85dc93757996dcf0bf216ba2ed060c7826a46ff7bb88ddec481",
+    "pixel/SEGACD/poses/out3.txt": "49c4ed0346d182cf91ed349dbde659e6c4a489eb5be94802f43d78afa38cfe22",
+    "pixel/SEGACD/poses/out3b.txt": "cf95c42367183dbdbb66aa50d906c4d7afca6e206f9c60aee5d1af04d713abdb",
+    "pixel/SEGACD/poses/out4.txt": "43869dc3c1d0da4cca10439c9d3e2d78ae62e8ba78da05bf41af91c3b0a00915",
+    "pixel/SEGACD/poses/out4b.txt": "13a6db36b11e12bfb0c5e01a9a102dcc657657491cecc0b3071674bfb1474498",
+    "pixel/SEGACD/poses/out5.txt": "a6fcc07e7b38c90f438138dcbd650fa76d86ea1179d85065a6843e6beff81f3c",
+    "pixel/SEGACD/poses/out5b.txt": "e9fda85f4e58c1b868964abfc5d051240acdf71108361b3f2a0c3f0ce8ed6e9b",
+    "pixel/SEGACD/poses/over.txt": "4320d12929b7c9e04fed505398133236649c04432aa16577355ca68fa98567b7",
+    "pixel/SEGACD/poses/read.txt": "6770b0fd2b8cb46521e4f143f75461560157b644965e60d06319936f391309c1",
+    "pixel/SEGACD/poses/reset.txt": "c978f183954c816d81b6f76c0107cb5f6b86dc80c1747f31b61ee63e28a671b1"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "SEGACD.png",
   "still": "SEGACD-still.png",
-  "atlas_sha256": "a6a9abed49557ec287b3e6df8d2c3ed006305ffad3f07ba24ed9340fb5c79ff2",
-  "still_sha256": "23c83ec87bb7702d3066956b5bbc7323d5b986a42ff9efb44628d452267a677b"
+  "atlas_sha256": "ba3cd342444de5ed8ec21daa9adea014a1083bad1382474e012a241db19a336e",
+  "still_sha256": "2e02d3b173407217fa7422152869af404e5c3d3004f93eac901c9bc43e78ce40"
 }

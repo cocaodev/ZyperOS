@@ -5,18 +5,18 @@
   "cell": 256,
   "cols": 8,
   "rows": 3,
-  "unique": 20,
+  "unique": 21,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 20,
+  "expected_poses": 21,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    59,
-    36,
-    131,
-    175
+    54,
+    35,
+    136,
+    183
   ],
   "frames": [
     {
@@ -80,7 +80,7 @@
       "ms": 80
     },
     {
-      "tile": 11,
+      "tile": 8,
       "ms": 60
     },
     {
@@ -92,11 +92,11 @@
       "ms": 60
     },
     {
-      "tile": 5,
+      "tile": 12,
       "ms": 60
     },
     {
-      "tile": 12,
+      "tile": 13,
       "ms": 170
     },
     {
@@ -104,7 +104,7 @@
       "ms": 70
     },
     {
-      "tile": 13,
+      "tile": 14,
       "ms": 60
     },
     {
@@ -112,11 +112,11 @@
       "ms": 150
     },
     {
-      "tile": 14,
+      "tile": 15,
       "ms": 90
     },
     {
-      "tile": 15,
+      "tile": 0,
       "ms": 200
     },
     {
@@ -124,68 +124,60 @@
       "ms": 120
     },
     {
-      "tile": 15,
+      "tile": 0,
       "ms": 140
     },
     {
       "tile": 17,
-      "ms": 240
-    },
-    {
-      "tile": 15,
-      "ms": 90
-    },
-    {
-      "tile": 18,
-      "ms": 110
-    },
-    {
-      "tile": 15,
-      "ms": 80
-    },
-    {
-      "tile": 18,
-      "ms": 110
-    },
-    {
-      "tile": 15,
-      "ms": 140
-    },
-    {
-      "tile": 19,
-      "ms": 220
-    },
-    {
-      "tile": 15,
-      "ms": 200
-    },
-    {
-      "tile": 17,
-      "ms": 200
-    },
-    {
-      "tile": 15,
-      "ms": 100
-    },
-    {
-      "tile": 19,
-      "ms": 110
-    },
-    {
-      "tile": 15,
-      "ms": 80
-    },
-    {
-      "tile": 19,
-      "ms": 110
-    },
-    {
-      "tile": 15,
-      "ms": 160
+      "ms": 420
     },
     {
       "tile": 0,
-      "ms": 470
+      "ms": 110
+    },
+    {
+      "tile": 18,
+      "ms": 200
+    },
+    {
+      "tile": 19,
+      "ms": 80
+    },
+    {
+      "tile": 18,
+      "ms": 60
+    },
+    {
+      "tile": 19,
+      "ms": 80
+    },
+    {
+      "tile": 18,
+      "ms": 60
+    },
+    {
+      "tile": 19,
+      "ms": 80
+    },
+    {
+      "tile": 18,
+      "ms": 90
+    },
+    {
+      "tile": 17,
+      "ms": 360
+    },
+    {
+      "tile": 20,
+      "ms": 210
+    },
+    {
+      "tile": 17,
+      "ms": 180
+    },
+    {
+      "tile": 0,
+      "ms": 490
     }
   ],
   "still_time_ms": 0,
@@ -197,21 +189,22 @@
     "pixel/GENESIS/poses/deep+.txt",
     "pixel/GENESIS/poses/l1+.txt",
     "pixel/GENESIS/poses/l13+.txt",
-    "pixel/GENESIS/poses/l16+.txt",
     "pixel/GENESIS/poses/l17+.txt",
     "pixel/GENESIS/poses/l18+.txt",
     "pixel/GENESIS/poses/l19+.txt",
     "pixel/GENESIS/poses/l2+.txt",
+    "pixel/GENESIS/poses/l20+.txt",
     "pixel/GENESIS/poses/l3+.txt",
     "pixel/GENESIS/poses/l4+.txt",
-    "pixel/GENESIS/poses/l8+.txt",
+    "pixel/GENESIS/poses/l5+.txt",
+    "pixel/GENESIS/poses/l9+.txt",
     "pixel/GENESIS/poses/off.txt",
     "pixel/GENESIS/poses/offsw.txt",
-    "pixel/GENESIS/poses/on.txt",
-    "pixel/GENESIS/poses/on-a.txt",
-    "pixel/GENESIS/poses/on-b.txt",
-    "pixel/GENESIS/poses/on-c.txt",
+    "pixel/GENESIS/poses/on-down.txt",
+    "pixel/GENESIS/poses/on-down+b.txt",
     "pixel/GENESIS/poses/on-reset.txt",
+    "pixel/GENESIS/poses/on-right.txt",
+    "pixel/GENESIS/poses/on-right+c.txt",
     "pixel/GENESIS/poses/seated.txt",
     "pixel/GENESIS/poses/sw.txt"
   ],
@@ -219,35 +212,36 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/GENESIS/palette.txt": "23b40b5b850f01b1e558a7293267e38e6eb8c1509f84a95b31378702df25bdd8",
-    "pixel/GENESIS/case.txt": "105cf56c9da151d6ccf56a9ca57bac292e4dce17dcbad7ab06c6385b3e89cb96",
-    "pixel/GENESIS/scene.json": "bbb7d7d30318589a72fb5c85fdfa40c95d4457ee2c68b195d54aa5c8e9a3c638",
-    "pixel/GENESIS/poses/deep+.txt": "3ab28368a4e38a7191d67de153bb5057faf85309a065bdfccf8bf55428523642",
-    "pixel/GENESIS/poses/l1+.txt": "65263ce10e196cebf9bcb9f3652e3455f26d97e2ab9c2fb655bb679e3e39801a",
-    "pixel/GENESIS/poses/l13+.txt": "581f303ff574823c5d5f8a693b1d73f8a3e7266400cba8151b22d0a1bb50e875",
-    "pixel/GENESIS/poses/l16+.txt": "76f268d04af66899f74b2cf739240907d6978bf6bc37a9dda6f553ee164fdd07",
-    "pixel/GENESIS/poses/l17+.txt": "0926a01d1fc2e109d7d11577223efbe2c8db30c8931f63bb4af6f6875ce3068b",
-    "pixel/GENESIS/poses/l18+.txt": "cbc5aff0208457aa6b4628d731ac7b6c469922b788bdf43139bd79f8b4db17fd",
-    "pixel/GENESIS/poses/l19+.txt": "77604e03da4af0b1f2c625ab0044a7ae15da8d0e97c5b9d65a1b96c2343e01af",
-    "pixel/GENESIS/poses/l2+.txt": "5f9ad80e28a723ea904250a4a8da3273901b714b62610b7dc752c652429d463d",
-    "pixel/GENESIS/poses/l3+.txt": "4d5240c570afbd18dab0fc08410522cf97424be637b5a17507679492cf4e6a62",
-    "pixel/GENESIS/poses/l4+.txt": "c1a6857131beceee106042d52a849755461df38b85ddb0d88e403f3ce337749a",
-    "pixel/GENESIS/poses/l8+.txt": "b7b901aadae37c8ce396cb24cfe7e8ca3bacf37ab70215ea4d653c1f083e8888",
-    "pixel/GENESIS/poses/off.txt": "6ffa82b144278d45bbf3c56d2242b8a74afbab7196a62e6453ae77a674a033d2",
-    "pixel/GENESIS/poses/offsw.txt": "948caa586b765040b0610131580a16fccdadb5d89bacc666164c354be4207144",
-    "pixel/GENESIS/poses/on.txt": "9e75da3f3b4fa2b81efcf20a457a5a11ecb969ce475631334623960c134f28f6",
-    "pixel/GENESIS/poses/on-a.txt": "359f2835941936737b94dee03148223cd89a14ec596f531f6f9164234e1acf9e",
-    "pixel/GENESIS/poses/on-b.txt": "1136d320a2e64739dc78c9a6cd0495031e11daff3a0f32b68dcc76cf7e6df860",
-    "pixel/GENESIS/poses/on-c.txt": "8516f6dd8acecaed90169d27d42e8102632c57407d2006f03240377a99ddccce",
-    "pixel/GENESIS/poses/on-reset.txt": "dd82890577f1b7bfb775fd4b37e42e2cafb4007d0b0be6d08941c608e3aeabf1",
-    "pixel/GENESIS/poses/seated.txt": "7fa39d97be740a46ba5b603a9dcbc246886d88037e1d37aafe7d505a19454acc",
-    "pixel/GENESIS/poses/sw.txt": "6c6ad0325296f16b518b8ba55804060dc022eeb0f3fb73925cbac0ceacbed079"
+    "pixel/GENESIS/palette.txt": "689b350c2c2589017bede0846fa48df5da80ba99c262b399fcdf57623d4d7fe0",
+    "pixel/GENESIS/case.txt": "f6aa93b938fd0869491367b118782f4241e3114823093e65756c1cc9852d23b9",
+    "pixel/GENESIS/scene.json": "a4b7d5fba479878c3b6769e3b06f04157cb96b7b0b1b7eb703b2e3fb6f073f47",
+    "pixel/GENESIS/poses/deep+.txt": "c4d367692653fc0b00d7159a77f53220a7960aa7d4e8944365eae718fafdd6ef",
+    "pixel/GENESIS/poses/l1+.txt": "9415c2af0e0ecd823b6b90c1b3382cb7b83fa483fea87f6db7674b1dc4861226",
+    "pixel/GENESIS/poses/l13+.txt": "f2b2fec97e41d7d9b5205bf2253e549c1f4b6354261d99d0095b30d3571be097",
+    "pixel/GENESIS/poses/l17+.txt": "47cad947b33f4cf0824edc6542b778ac18226a5a1cd7b86bd75c67d713b5dbb2",
+    "pixel/GENESIS/poses/l18+.txt": "1e3ccbe3fa5e252746045f6c7cdd9410eb88673694b2a15802520323dcf86137",
+    "pixel/GENESIS/poses/l19+.txt": "3263bf0ea2514e2f86d9b6891bdf673086f814eb8fb0a225f41e53947cd9520c",
+    "pixel/GENESIS/poses/l2+.txt": "45c077e1823b474f1732703eac38ea1f19058542a018289585c74c475de914f3",
+    "pixel/GENESIS/poses/l20+.txt": "acd4f085ee0e59ded5b7cdf05c49ff1d4885ef3e19cc52284eafc2325e499d15",
+    "pixel/GENESIS/poses/l3+.txt": "3612207438f9dbb4fd1f3bd9792aa45d849ccd362e50acdecdbc91b583a0b750",
+    "pixel/GENESIS/poses/l4+.txt": "6a53268abb1299f758d4f3cdc4248683b46cf2103d8fa8531ceaf57c5f2e21ff",
+    "pixel/GENESIS/poses/l5+.txt": "88db8662d2f536461d61e81431a17047d2350fdb40c7ebdde14ca833c030a512",
+    "pixel/GENESIS/poses/l9+.txt": "517a73ad37b351d7fc0da73ae8f21064c19b1614075639fb315d7fc39feb8c38",
+    "pixel/GENESIS/poses/off.txt": "90c664e6c5d7f8d54379e910fe2c23e1b75fb1d2626192461d1027480b0b644c",
+    "pixel/GENESIS/poses/offsw.txt": "a6cd6dc7403f92706581428f566f93aafde50797694adde1e87acce10100ad76",
+    "pixel/GENESIS/poses/on-down.txt": "92bc09ee583d950a60abeea556f89522b5f4d25cd39952ab1dc3e75e19f87942",
+    "pixel/GENESIS/poses/on-down+b.txt": "178807def9f895455785678b5e6045afb8b0409d2bd93198be7a98af8cb76ac3",
+    "pixel/GENESIS/poses/on-reset.txt": "c667a9d4e5bb12d79325d942a8e20cba09347a23b4713c491d8758957c168b54",
+    "pixel/GENESIS/poses/on-right.txt": "c18266b59aa59cae47e4c870d0e357fede3622ff75502f6442d47cc73a41fcf9",
+    "pixel/GENESIS/poses/on-right+c.txt": "be45f10f6c03579caec449c45ce8865895a956e195dec15534010c1fca5dcb94",
+    "pixel/GENESIS/poses/seated.txt": "abdd58f1d24c7e732722e1b5fc933ea848a9f5ceb9b4c94742fa787c5a483baf",
+    "pixel/GENESIS/poses/sw.txt": "d85663d4067c5cb9dbabdb51b8327aed4af216332896ce9ef1bd4e780f07ce33"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "GENESIS.png",
   "still": "GENESIS-still.png",
-  "atlas_sha256": "c6752e3a8fe93d57f9ce559e13012ba581b892b3de15e38c8053e2c0125be2ab",
-  "still_sha256": "fd4c598bd89a3b005c37dd76e53891d85715ae9a873c6dd1e5959dd858966f51"
+  "atlas_sha256": "ff592306d8adea29174d6cc6a77b21cd48fad0e5647b0bf393c67108fc3e542b",
+  "still_sha256": "6c6fe792984d58cd14e11cfc1e755680bcf8839cdbafe9fe5887d5f18d64ca50"
 }

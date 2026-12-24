@@ -18,14 +18,17 @@ print('word cells', len(model.WORD))
 R = 10.0 / 3        # one row of depth
 # name: lid angle (degrees), Game Pak out of the mouth (units), pressed down (units)
 POSES = {'lid1': (12, 0, 3), 'lid2': (38, 0, 3), 'lid3': (68, 0, 3), 'lid-over': (85, 0, 3), 'lid-open': (80, 0, 3), 'pak-pop': (80, 0, -1), 'pak-up': (80, 0, 0),
-         'out1': (80, 1 * R, 0), 'out2': (80, 3 * R, 0), 'out3': (80, 5 * R, 0), 'out4': (80, 7 * R, 0), 'pak-half': (80, 0, 2)}
-FRAMES = [('on', 700), ('off', 350), ('lid1', 70), ('lid2', 60), ('lid3', 60), ('lid-over', 80), ('lid-open', 260),
-          ('pak-pop', 70), ('pak-up', 160), ('out1', 90), ('out2', 70), ('out3', 70), ('out4', 900),
-          ('out3', 80), ('out2', 70), ('out1', 70), ('pak-up', 200), ('pak-half', 50), ('lid-open', 300),
-          ('lid3', 80), ('lid2', 70), ('lid1', 60), ('off', 400), ('on', 1680)]
+         'out1': (80, 0.6 * R, 0), 'out2': (80, 2 * R, 0), 'out3': (80, 4.5 * R, 0), 'out4': (80, 7 * R, 0), 'out-over': (80, 9.5 * R, 0), 'out': (80, 8.5 * R, 0), 'out-low': (80, 8 * R, 0),
+         'pak-half': (80, 0, 2)}
+# the Game Pak: gripped, a slow start, a run, past its place and back, held alive; in again, slow at the connector, then pressed down
+FRAMES = [('on', 700), ('off', 350), ('lid1', 70), ('lid2', 60), ('lid3', 60), ('lid-over', 80), ('lid-open', 200),
+          ('pak-pop', 70), ('pak-up', 140), ('out1', 100), ('out2', 60), ('out3', 60), ('out4', 60), ('out-over', 80), ('out', 220), ('out-low', 280), ('out', 200),
+          ('out4', 70), ('out3', 60), ('out2', 60), ('out1', 110), ('pak-up', 150), ('pak-half', 60), ('lid-open', 240),
+          ('lid3', 70), ('lid2', 60), ('lid1', 60), ('off', 300), ('on', 1000), ('on', 970)]
 LIGHT = (53, 144, 61, 153)        # the power light's place on the case
 if __name__ == '__main__':
-    P = acts.Pal(here); on = P.lamp(case, LIGHT, '#f2503f', 'power light, on', sat=30); key = P.press((64, 143, 88, 153), sink=True)    # power on: the light, and the key stays in
+    P = acts.Pal(here); on = P.lamp(case, LIGHT, '#f2503f', 'power light, on', sat=30); key = P.cap(case, (64, 143, 88, 153), wide=True)    # power on: the light, and the key stays in
+    P.lamp(case, LIGHT, '#5c1f22', 'power light, off', sat=30)(case)                # with power off the light is dark
     g = [row[:] for row in case]; on(g); key(g); out = {'on': g, 'off': [row[:] for row in case]}        # the drawing's own light is the light that is off
     for name, (deg, o, d) in POSES.items(): out[name] = model.pose(case, math.radians(deg), o, d)
     traykit.finish(here, case, out, FRAMES, 'NES', 'Nintendo Entertainment System',

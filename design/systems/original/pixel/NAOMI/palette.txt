@@ -32,3 +32,22 @@ K #caac8f
 L #9f7a60
 M #f95e2f
 N #11224e
+0 #e6a83c  orange switches of the front board
+O #c3bead  a key that is down
+P #0c2524  a key that is down
+Q #125830  a key that is down
+R #7c5f4b  a key that is down
+S #9e8670  a key that is down
+T #dcd7c3  a key that is down
+U #0d3e2d  a key that is down
+V #413d43  a key that is down
+W #635755  a key that is down
+X #a28d84  a key that is down
+Y #b2977e  a key that is down
+Z #2b2d3c  a key that is down
+1 #86ab88  a key that is down
+2 #423d52  a key that is down
+3 #4b8b5d  a key that is down
+4 #ca9435  a key that is down
+5 #d8c083  a key that is down
+6 #0d0d19  a key that is down

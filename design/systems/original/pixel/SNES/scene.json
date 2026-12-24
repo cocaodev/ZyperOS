@@ -3,10 +3,10 @@
  "name": "Super Nintendo",
  "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
  "region": [
-  45,
+  32,
   59,
-  152,
-  161
+  165,
+  169
  ],
  "still": "seated",
  "frames": [
@@ -115,60 +115,48 @@
    140
   ],
   [
-   "on-a",
-   240
+   "on-right",
+   180
+  ],
+  [
+   "on-right+run",
+   380
+  ],
+  [
+   "on-right+run+jump",
+   90
+  ],
+  [
+   "on-right+run",
+   170
+  ],
+  [
+   "on-right+run+jump",
+   290
+  ],
+  [
+   "on-right+run",
+   130
+  ],
+  [
+   "seated",
+   190
+  ],
+  [
+   "on-left",
+   130
   ],
   [
    "seated",
    90
   ],
   [
-   "on-b",
-   110
+   "on-left+spin",
+   170
   ],
   [
    "seated",
-   80
-  ],
-  [
-   "on-b",
-   110
-  ],
-  [
-   "seated",
-   140
-  ],
-  [
-   "on-c",
-   220
-  ],
-  [
-   "seated",
-   200
-  ],
-  [
-   "on-a",
-   200
-  ],
-  [
-   "seated",
-   100
-  ],
-  [
-   "on-c",
-   110
-  ],
-  [
-   "seated",
-   80
-  ],
-  [
-   "on-c",
-   110
-  ],
-  [
-   "seated",
-   710
+   680
   ]
  ]
 }

@@ -5,18 +5,18 @@
   "cell": 256,
   "cols": 8,
   "rows": 3,
-  "unique": 22,
+  "unique": 23,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 22,
+  "expected_poses": 23,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    44,
+    69,
     22,
-    156,
-    164
+    131,
+    172
   ],
   "frames": [
     {
@@ -116,76 +116,72 @@
       "ms": 90
     },
     {
-      "tile": 17,
+      "tile": 0,
       "ms": 200
     },
     {
-      "tile": 18,
+      "tile": 17,
       "ms": 120
     },
     {
-      "tile": 17,
+      "tile": 0,
       "ms": 140
     },
     {
-      "tile": 19,
-      "ms": 240
+      "tile": 18,
+      "ms": 50
     },
     {
-      "tile": 17,
+      "tile": 19,
+      "ms": 460
+    },
+    {
+      "tile": 20,
+      "ms": 80
+    },
+    {
+      "tile": 19,
       "ms": 90
     },
     {
       "tile": 20,
-      "ms": 110
-    },
-    {
-      "tile": 17,
       "ms": 80
-    },
-    {
-      "tile": 20,
-      "ms": 110
-    },
-    {
-      "tile": 17,
-      "ms": 140
-    },
-    {
-      "tile": 21,
-      "ms": 220
-    },
-    {
-      "tile": 17,
-      "ms": 200
     },
     {
       "tile": 19,
-      "ms": 200
+      "ms": 170
     },
     {
-      "tile": 17,
-      "ms": 100
+      "tile": 20,
+      "ms": 430
     },
     {
-      "tile": 21,
+      "tile": 19,
       "ms": 110
     },
     {
-      "tile": 17,
-      "ms": 80
+      "tile": 18,
+      "ms": 50
+    },
+    {
+      "tile": 0,
+      "ms": 210
     },
     {
       "tile": 21,
-      "ms": 110
-    },
-    {
-      "tile": 17,
       "ms": 160
     },
     {
       "tile": 0,
-      "ms": 470
+      "ms": 130
+    },
+    {
+      "tile": 22,
+      "ms": 100
+    },
+    {
+      "tile": 0,
+      "ms": 300
     }
   ],
   "still_time_ms": 0,
@@ -209,11 +205,12 @@
     "pixel/N64/poses/l9+.txt",
     "pixel/N64/poses/off.txt",
     "pixel/N64/poses/offsw.txt",
-    "pixel/N64/poses/on.txt",
-    "pixel/N64/poses/on-a.txt",
-    "pixel/N64/poses/on-b.txt",
-    "pixel/N64/poses/on-c.txt",
+    "pixel/N64/poses/on-bomb.txt",
+    "pixel/N64/poses/on-half.txt",
+    "pixel/N64/poses/on-pull.txt",
+    "pixel/N64/poses/on-pull+fire.txt",
     "pixel/N64/poses/on-reset.txt",
+    "pixel/N64/poses/on-view.txt",
     "pixel/N64/poses/seated.txt",
     "pixel/N64/poses/sw.txt"
   ],
@@ -221,37 +218,38 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/N64/palette.txt": "37d4a9d4582678733e766a956f24c2e6bb06266e557c10f28b66e237663c309a",
-    "pixel/N64/case.txt": "59b29f9702d49b913e6c4175faac5ce838259edea3af6a86e2180ec0857332aa",
-    "pixel/N64/scene.json": "43aed6225a2a28ddddb80ba175f59d85184d983a7919d8a279c3e079bf958b4b",
-    "pixel/N64/poses/deep+.txt": "53d8996e41496ee51451c929d874506a8c73701993659d399234706d2741e1de",
-    "pixel/N64/poses/l1+.txt": "57212b5f151d76ff8c6b577db03a5d1eeded58b074fb03014e78b5a49401518c",
-    "pixel/N64/poses/l10+.txt": "a8de7959d56f939388af760fc3677e0624ae19d96246ec0216a0d93c62cff350",
-    "pixel/N64/poses/l15+.txt": "aae717e1a424c11c0c85599de41c043db7235b7974cfc483b4d0f0254faf5b5b",
-    "pixel/N64/poses/l19+.txt": "dbb1d940c27ac439255187944e7b9c24f4b46d689a4a4c1d0ab414f2cea0bf8f",
-    "pixel/N64/poses/l2+.txt": "a8a18a1ea02d23257049dfbff01fcf69552b392e1ec8a6d03825448d8a3d97cb",
-    "pixel/N64/poses/l20+.txt": "50fd05472e56c62d286d31502e74ff90f2d0b92eeecfcc962364c8010ef9990e",
-    "pixel/N64/poses/l21+.txt": "ebdb106ce78e98c48d1dabe1d4a15f7c889b072557e2161b4b51af2074b5c6ef",
-    "pixel/N64/poses/l22+.txt": "14a1038cb0adaac301e4437c8b85e5f1c81a4d4cb2d09d63a3f226af08774c6d",
-    "pixel/N64/poses/l3+.txt": "727eab7cce3328da26111e3e1a801f0da6476ff2340f5a39308b7dc6c26efa95",
-    "pixel/N64/poses/l4+.txt": "ed4872582767539f62ee10d0d86d83844ba3fe0da9a6fe89ad6f745ef9751179",
-    "pixel/N64/poses/l5+.txt": "91b6704f2495fec5dbdc2d271060f9a6d44fe4bf6ee8f864680a96f16f9e907e",
-    "pixel/N64/poses/l9+.txt": "2d72a4306b26b1577055a3f0136cbd0b154a34b3704651c7d7536aa7c66dc87d",
-    "pixel/N64/poses/off.txt": "5be59cead4c5d1df32eda4d121deb84bc6c4b620b99ae142d249ba5aa6f9e424",
-    "pixel/N64/poses/offsw.txt": "c22a433b4c8574927ba3c450da671040aac0e45aca6a4786fe3d980fb0650915",
-    "pixel/N64/poses/on.txt": "a25a99c323b0e063efc9e6ddce3f51efb97fdc8dac2a65e144c98867bc1a76ef",
-    "pixel/N64/poses/on-a.txt": "949f2eb8ff2c9d0d7bf6e4aece3c75fa2786fc0e7994335152d9afefaf12da47",
-    "pixel/N64/poses/on-b.txt": "c0794a3984df6bd3d1fe42aed6eb528c938f4e9939aa04109ed0a89e64233ea5",
-    "pixel/N64/poses/on-c.txt": "882c6455b274bc1f072d6deb4d514f79bc5705393e8f799549a23101c1e08740",
-    "pixel/N64/poses/on-reset.txt": "433eec2f40afdc97260803d0a492afa0fe90b59db19b4bd0039c53a1e1114167",
-    "pixel/N64/poses/seated.txt": "b13fa91df15e1d4a8b303c7d0b5704408a93446229407c6eea5ce355ff1b70b1",
-    "pixel/N64/poses/sw.txt": "bd2a3300b95e0133fa49c251ea8d40eae4d8cc09eb581958df0498e06324d855"
+    "pixel/N64/palette.txt": "6b1be8067bbbcb17427989b0eb7912bd08777a01a1a61b5833b74d48bf842cc4",
+    "pixel/N64/case.txt": "4096b6339f9f559a41c082b0509009f56cfefe728c58513ddf8cfb2b06dc280d",
+    "pixel/N64/scene.json": "d0fccd5dccc91734cc57bced680d73004f0ada5acca408f3d1cc0bcfe37a4c8e",
+    "pixel/N64/poses/deep+.txt": "03cb6085f9e323f2d8025720703dc0c26e1e95f7fc13b55185ef428dd0e7caa1",
+    "pixel/N64/poses/l1+.txt": "04fa5a97e1c69209d79c73b736cabe732dc14d2152a336c0afbb401a3a068cb8",
+    "pixel/N64/poses/l10+.txt": "5ed40b9dfd5bd5b1131aa1471a2d314cf67d6b21049ebad4928510f61221ab9b",
+    "pixel/N64/poses/l15+.txt": "06a45e32b46f3a244183ee78125d8682d7864be2548da659da71fdd7b6508ad3",
+    "pixel/N64/poses/l19+.txt": "d55b01c0bea74ee946f2db7158d89d084f1c2eda1cb6ebe5b4faca66a14305dc",
+    "pixel/N64/poses/l2+.txt": "80820b171330b3d1d1e15ecaf5d24aa9a3533d50c2e4e8a61b3fc28a40a62ee7",
+    "pixel/N64/poses/l20+.txt": "44af9f4a16978162650b20320682d3fbc644563b7854396d835605f2c65d6709",
+    "pixel/N64/poses/l21+.txt": "8ac5aa51cf7ffee84ce5e79e210949a6388cb4088eb4d04ea3185248dd1e2a45",
+    "pixel/N64/poses/l22+.txt": "d1ae9913cb7446e90e82f27b54eba551d3cd19ffe42c55e84ebdf8fd4203447c",
+    "pixel/N64/poses/l3+.txt": "d434fa33277aa649c4820171d899447122219f804d8ab08d13c0f9aa2e44cf68",
+    "pixel/N64/poses/l4+.txt": "99743aac6f2f6c6ad0cc0f9e7e58b2e1c83ee559409d722f77f0e1921a0576fa",
+    "pixel/N64/poses/l5+.txt": "a2fc6f55d38c2b006be4277db3018dd28163d8a4f7fdad19d3682b0205be313b",
+    "pixel/N64/poses/l9+.txt": "384bf44a1806c90f59860c058133cfc59d3d1078e228eac65510f8e3c4b73385",
+    "pixel/N64/poses/off.txt": "19912037ceb233b3ba160c806adaea792bcbcb2374f0ea3787fca1c885b38622",
+    "pixel/N64/poses/offsw.txt": "e607d5b5ca8dadb324d46298859a5ecace579d0e6c3f2f6a1bfb3030b4483c8a",
+    "pixel/N64/poses/on-bomb.txt": "cee763f495bbd887521fab68522ecc82ca0d18ff4b4b96d51423891f9f075831",
+    "pixel/N64/poses/on-half.txt": "83afecf321a25f0438c888c29d1790e46a690f00a54b34d0f79df6e2799c98de",
+    "pixel/N64/poses/on-pull.txt": "e5f9c93ac4252e2238523312d0edb67a34328b75abd25131ae95b6409c4781d9",
+    "pixel/N64/poses/on-pull+fire.txt": "00751ce46af326f82f3960e6098c3ff1b4c92e766fe85c249e2af7899ae8ae14",
+    "pixel/N64/poses/on-reset.txt": "f879a8a8a3df4e6fc34aa84be2428238c71ab677d394bc674bbece1d031626e8",
+    "pixel/N64/poses/on-view.txt": "24106a8cb587d86a89ffe9d4af9525570f5d2add8ab2f7c1aac5e0d2e76fbbbb",
+    "pixel/N64/poses/seated.txt": "23b8d482e532ed4a4ff6d78959ca67396015eb65cb3dab88df15beb2fb00fbab",
+    "pixel/N64/poses/sw.txt": "2ca7467220b72eac3558701efb17bf0c5375fed404b78533df8418fea12b43f2"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "N64.png",
   "still": "N64-still.png",
-  "atlas_sha256": "90dd36932015ba0af4d5db6f5f6297afe93c1f9a57f3fd781abfc13a6fe444ff",
-  "still_sha256": "c01a2a8a719da6d41a7284b5769c3f486e5263b2584ba83e3a189d8a78601683"
+  "atlas_sha256": "b73a8536394d48ade76d70acefc4be76ec1ed365de205d03e6a5918418f2918a",
+  "still_sha256": "b7841a84ebb6fb64e2d6fa444f231f465efbc26ed55a16a14171a887d71eb9b1"
 }

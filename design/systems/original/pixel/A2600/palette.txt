@@ -32,7 +32,9 @@ K #c4a786
 L #ba2f34
 M #a78361
 N #ea831f
-O #90857b  a key that is down
-P #a89b8f  a key that is down
-Q #c9564e  a key that is down
-R #70492c  a key that is down
+u #f2b42c  yellow stripe of the label
+v #35507a  sky of the label
+w #22304f  night sky of the label
+O #a0282d  a key that is down
+P #c9564e  a key that is down
+Q #70492c  a key that is down

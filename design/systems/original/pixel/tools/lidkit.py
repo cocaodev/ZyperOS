@@ -26,6 +26,8 @@ class Lid:
         s.T = cfg['thick']
         greys = sorted([L for L in s.pal if L.islower()], key=lambda L: sum(s.pal[L][:3]))
         s.shade = {L: greys[max(0, i - cfg.get('shadow_steps', 2))] for i, L in enumerate(greys)}
+        plain = [L for L in greys if max(s.pal[L][:3]) - min(s.pal[L][:3]) < 36]     # a grey cell in the lid's shade stays grey: it does not take a light's color
+        s.shade.update({L: plain[max(0, i - cfg.get('shadow_steps', 2))] for i, L in enumerate(plain)})
         s.shade.update({'1': '2', '2': '3', '3': '4', '4': '4'})
         cx = sum(p[0] for p in s.poly) / len(s.poly); cy = sum(p[1] for p in s.poly) / len(s.poly); s.mid = (cx, cy)
         # the lid's own cells in the closed picture, and its most common letter

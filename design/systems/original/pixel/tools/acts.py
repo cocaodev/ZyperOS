@@ -142,7 +142,7 @@ def tail(d, seq, poses):
 class Pal:
     """The design's palette, for a key that goes down (a darker letter of the same color) and a light that goes on."""
     def __init__(s, d):
-        s.path = os.path.join(d, 'palette.txt'); s.pal = {k: v[:3] for k, v in px.load_palette(s.path).items()}; s.seen = []
+        s.path = os.path.join(d, 'palette.txt'); s.pal = {k: v[:3] for k, v in px.load_palette(s.path).items()}; s.seen = []; s.made = {}
     def _new(s, rgb, name):
         for L in 'IJKLMNOPQRSTUVWXYZ0123456789':
             if L not in s.pal:
@@ -156,11 +156,15 @@ class Pal:
             if c == rgb: return L
         return s._new(rgb, name)
     def darker(s, L, k=0.68):
+        if (L, k) in s.made: return s.made[(L, k)]
+        r = s._darker(L, k); s.made[(L, k)] = r; return r
+    def _darker(s, L, k):
         c = s.pal[L]; t = tuple(int(round(v * k)) for v in c); lum = lambda v: 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]
         ch = lambda v: max(v) - min(v); ok = [o for o in s.pal if abs(ch(s.pal[o]) - ch(t)) <= 14] or list(s.pal)        # a grey key does not go brown
         best = min(ok, key=lambda o: sum((a - b) ** 2 for a, b in zip(s.pal[o], t)))
         if sum((a - b) ** 2 for a, b in zip(s.pal[best], t)) <= 26 ** 2 and lum(s.pal[best]) < lum(c) - 6: return best
-        return s._new(t, 'a key that is down')
+        same = [o for o in s.pal if s.pal[o] == t]                              # the shade is a color the design has: no second letter for it
+        return same[0] if same else s._new(t, 'a key that is down')
     def press(s, box, only=None, sink=False):
         """-> a movement: the cells of the box go one step darker (the outline stays); a key that sinks shows the rim's shade on its top row."""
         lum = lambda v: 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]
@@ -176,12 +180,17 @@ class Pal:
                     g[y][x] = s.darker(L)
         return fn
 
-    def key(s, case, box, spread=26, look=1, color=0, sink=False, four=False):
+    def key(s, case, box, spread=26, look=1, color=0, sink=False, four=False, face=False):
         """-> a movement: the key under the middle of the box goes one step darker. The key is the cells of about the
         same brightness that touch its middle, inside the box."""
         lum = lambda L: 0.3 * s.pal[L][0] + 0.59 * s.pal[L][1] + 0.11 * s.pal[L][2]
         x0, y0, x1, y1 = box; mx, my = (x0 + x1) // 2, (y0 + y1) // 2
         sx, sy = max(((x, y) for y in range(my - look, my + look + 1) for x in range(mx - look, mx + look + 1) if case[y][x] != '.'), key=lambda p: lum(case[p[1]][p[0]]))   # a letter on the key is not the key
+        if face:                                                               # the key's face is the color most cells round the middle have: light print on a dark key is not the key
+            near = [(x, y) for y in range(max(y0, my - 3), min(y1, my + 4)) for x in range(max(x0, mx - 4), min(x1, mx + 5)) if case[y][x] != '.']; cnt = {}
+            for (x, y) in near: cnt[case[y][x]] = cnt.get(case[y][x], 0) + 1
+            if cnt:
+                top = max(cnt, key=cnt.get); sx, sy = min(((x, y) for (x, y) in near if case[y][x] == top), key=lambda p: abs(p[0] - mx) + abs(p[1] - my))
         ref = lum(case[sy][sx]); cells, todo = {(sx, sy)}, [(sx, sy)]; rc = s.pal[case[sy][sx]]
         like = (lambda L: sum((a - b) ** 2 for a, b in zip(s.pal[L], rc)) <= color ** 2) if color else (lambda L: abs(lum(L) - ref) <= spread)
         while todo:
@@ -204,11 +213,12 @@ class Pal:
         lum = lambda L: 0.3 * s.pal[L][0] + 0.59 * s.pal[L][1] + 0.11 * s.pal[L][2]
         x0, y0, x1, y1 = box
         if wide: cells = {(x, y) for y in range(y0, y1) for x in range(x0, x1) if case[y][x] != '.'}
-        else: cells = set(s.key(case, box, spread, look, color, four=four).cells); s.seen.pop()
+        else: cells = set(s.key(case, box, spread, look, color, four=four, face=True).cells); s.seen.pop()
         rows = {}; cols = {}
         for x, y in cells: rows.setdefault(y, []).append(x); cols.setdefault(x, []).append(y)
         cells = {(x, y) for y, xs in rows.items() for x in range(min(xs), max(xs) + 1) if x in cols and min(cols[x]) <= y <= max(cols[x]) and case[y][x] != '.'}   # the print on the face goes with it
         face = sorted(lum(case[y][x]) for x, y in cells); mid = face[len(face) // 2]
+        top = [(x, y) for (x, y) in cells if (x, y - 1) not in cells]; lit = sum(1 for (x, y) in top if lum(case[y][x]) > mid + 22) >= 0.6 * len(top)      # a light along the key's top edge; bright print up there is not one
         def fn(g):
             old = {(x, y): case[y][x] for (x, y) in cells}
             for (x, y) in cells:
@@ -218,7 +228,7 @@ class Pal:
                     g[y][x] = up if up != '.' and lum(up) < mid - 30 else s.darker(old[(x, y)], 0.6)
                 else:
                     L = src
-                    if lum(L) > mid + 22 and (x, y - depth - 2) not in cells: L = min((c for c in old.values() if abs(lum(c) - mid) < 8), key=lambda c: abs(lum(c) - mid), default=L)   # the top light goes
+                    if lit and lum(L) > mid + 22 and (x, y - depth - 1) not in cells: L = min((c for c in old.values() if abs(lum(c) - mid) < 8), key=lambda c: abs(lum(c) - mid), default=L)   # the top light goes
                     g[y][x] = s.darker(L, dim) if dim and lum(L) > 45 else L
         fn.cells = cells; s.seen = getattr(s, 'seen', []) + [sorted(cells)]
         return fn

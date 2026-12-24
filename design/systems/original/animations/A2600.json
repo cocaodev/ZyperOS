@@ -5,18 +5,18 @@
   "cell": 256,
   "cols": 8,
   "rows": 3,
-  "unique": 20,
+  "unique": 21,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 20,
+  "expected_poses": 21,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
     40,
-    50,
+    48,
     167,
-    139
+    143
   ],
   "frames": [
     {
@@ -117,7 +117,23 @@
     },
     {
       "tile": 16,
-      "ms": 380
+      "ms": 260
+    },
+    {
+      "tile": 17,
+      "ms": 90
+    },
+    {
+      "tile": 16,
+      "ms": 120
+    },
+    {
+      "tile": 17,
+      "ms": 90
+    },
+    {
+      "tile": 16,
+      "ms": 150
     },
     {
       "tile": 15,
@@ -125,39 +141,55 @@
     },
     {
       "tile": 0,
-      "ms": 120
+      "ms": 240
     },
     {
-      "tile": 17,
+      "tile": 18,
       "ms": 60
     },
     {
-      "tile": 18,
-      "ms": 300
-    },
-    {
       "tile": 19,
-      "ms": 110
+      "ms": 420
     },
     {
       "tile": 18,
-      "ms": 100
-    },
-    {
-      "tile": 19,
-      "ms": 110
-    },
-    {
-      "tile": 18,
-      "ms": 180
-    },
-    {
-      "tile": 17,
       "ms": 60
     },
     {
       "tile": 0,
-      "ms": 1070
+      "ms": 90
+    },
+    {
+      "tile": 20,
+      "ms": 80
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 20,
+      "ms": 80
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 20,
+      "ms": 80
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 20,
+      "ms": 160
+    },
+    {
+      "tile": 0,
+      "ms": 270
     }
   ],
   "still_time_ms": 0,
@@ -179,47 +211,49 @@
     "pixel/A2600/poses/l4+.txt",
     "pixel/A2600/poses/l6+.txt",
     "pixel/A2600/poses/off.txt",
-    "pixel/A2600/poses/on-left.txt",
-    "pixel/A2600/poses/on-left1.txt",
+    "pixel/A2600/poses/on-fire.txt",
+    "pixel/A2600/poses/on-l1.txt",
+    "pixel/A2600/poses/on-l2.txt",
+    "pixel/A2600/poses/on-l2+fire.txt",
+    "pixel/A2600/poses/on-r1.txt",
+    "pixel/A2600/poses/on-r2.txt",
     "pixel/A2600/poses/on-reset.txt",
-    "pixel/A2600/poses/on-right.txt",
-    "pixel/A2600/poses/on-right1.txt",
-    "pixel/A2600/poses/on-rightfire.txt",
     "pixel/A2600/poses/seated.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/A2600/palette.txt": "ee0a1293c528255d8f29dbec376a23dfb2f0f5489283e2782580af65cf9e8633",
-    "pixel/A2600/case.txt": "a25a6f7c331f0e2fdbbafb11adb184c0763088909c67cad341af92b1ab9dc2ff",
-    "pixel/A2600/scene.json": "43c8ca3011243f551462af44171de87b9357ab2f8c6410cb8c1e8817b4ef5890",
-    "pixel/A2600/poses/deep+.txt": "0fa505d5967c098511860fdb53bac37d6163f43139f0b4fbcc2727e33dfd7f2b",
-    "pixel/A2600/poses/l1+.txt": "7712c67df5d6ff34efbbd5ef1fd43acf70de3914d865eb786b9bfa9b6fed1526",
-    "pixel/A2600/poses/l12+.txt": "7307c47f08b2232a4afb36eb8af5da12fc8472a552e32588ed7da50279293f5d",
-    "pixel/A2600/poses/l18+.txt": "91b8ef5823f804303fa11e179f9e121235306751e72f7538744d8bc799d60fed",
-    "pixel/A2600/poses/l19+.txt": "2f77258babf388da0780067f19ada6786b7e182292cbb3f431dc19834e677c3f",
-    "pixel/A2600/poses/l2+.txt": "ebf65d407f48afe5f4c0c6d84f3ec759fbad7d49dc5d4c6bc1fc2e31ad3eeba3",
-    "pixel/A2600/poses/l20+.txt": "b2c4783c743a11e77956291b308da5ca00d2f5dff4f83870ce35dc10284fa470",
-    "pixel/A2600/poses/l21+.txt": "91d36e0d93de5dda1c46cae8fa82cf6f8aaf2513404fac55a99c41686c4d3a6e",
-    "pixel/A2600/poses/l22+.txt": "85686d76e937051c7139095c64fbd4b62017372b4828c3dcea6d2b58192f5009",
-    "pixel/A2600/poses/l3+.txt": "16f58217f2248bd5d8cbc8ccd35fbd8686d1ea425ddbafe380a5a2878380f249",
-    "pixel/A2600/poses/l4+.txt": "577b7de7c80e386176de05ec10912b984605c47de5d9136b08f16a49e4b81d4a",
-    "pixel/A2600/poses/l6+.txt": "de1b61ffc4e929fdef6e6cc4aae936e1568e805f50d8d5b7577a4be1391bea9a",
-    "pixel/A2600/poses/off.txt": "9fbc44e26aab3fddb9027781d716f0c7ebec29b6854bb7c444609f18fd637093",
-    "pixel/A2600/poses/on-left.txt": "f5bcaf54ce555c0dbeea92064eca6530b4eb265385a24a5f083c26073f7b1858",
-    "pixel/A2600/poses/on-left1.txt": "9bf46c340b1728e5c37f4ca46ac59623c73f2f24baf775aca0fd9a5679f9cc6d",
-    "pixel/A2600/poses/on-reset.txt": "7e9d00349c1d567fc60bb0010727547d8c58314c690d270e836a7c1d2aa64c20",
-    "pixel/A2600/poses/on-right.txt": "206b7d273e6eb090e0ba4934329a203e16aa60ee59acb562fca2853864ea7264",
-    "pixel/A2600/poses/on-right1.txt": "e8a1f583d17e2ae59f5afdcc9b0429c04d1ca2ea0ca105e459de1a36182ad9b1",
-    "pixel/A2600/poses/on-rightfire.txt": "47994aa73fde14453e021979149ab44988905c963f9f1dd20f3f4a82f2f381ed",
-    "pixel/A2600/poses/seated.txt": "9c8ceec6d96eabdcb7f26211601c0474e1eaaf85fde79d16696ec1eeeb1ab9d2"
+    "pixel/A2600/palette.txt": "08daca225edb30e7fc01aaa1508ba9940a1970771c046a5d2a7d127e3b5bc668",
+    "pixel/A2600/case.txt": "0d2f72a6b3a48892e5e4a8622fc46eb7af6856abf5eef7a854f842bb7ad54a23",
+    "pixel/A2600/scene.json": "58b0c7f7bea671cb01c7d0688c85667c3241fc61d8ee4866b81ece46b648f5df",
+    "pixel/A2600/poses/deep+.txt": "b3a5f8215b17f63d40f1d4ab0f72fca9db06baf68eb371268b85ea4256e7fcac",
+    "pixel/A2600/poses/l1+.txt": "d41c4f1d26a9815bbc7542c523edced8400fcaf4dba16b57cbb391d7bfc69b60",
+    "pixel/A2600/poses/l12+.txt": "b9773f7d77db26071b9c4fc15ed73422b33fdc3a547e4d5bb3f3894b997cf060",
+    "pixel/A2600/poses/l18+.txt": "30a52c9bda9521e18d73e72c259e7e9b94d8ddd09c78a8d409c37735504308e5",
+    "pixel/A2600/poses/l19+.txt": "40ef534aac0278c16d41feb5b58a41dd87d3bad6ecef05fb16d36be85ef3cb64",
+    "pixel/A2600/poses/l2+.txt": "ef6580d3f989fc44b54643464c5e32bbbe63d6a3b75b2beae0ec3a9476811043",
+    "pixel/A2600/poses/l20+.txt": "b5ae0d0d06a67b9b23ace5d8b2ca4e605ff8ce27117ae7aa4ccedcb29a523f5f",
+    "pixel/A2600/poses/l21+.txt": "09843386e67303746a19dbfb320cea2a854c4e968c4cbc7968caebf979cdc2ff",
+    "pixel/A2600/poses/l22+.txt": "f4342058d614e4d4aa1367b417b043c3f5e9e7101f921017eb01a32f12dd6da9",
+    "pixel/A2600/poses/l3+.txt": "1e77e4a0ea2a961c3f1c88f024dca3c400ba1367e46d0e2553ed3b25d64ca7ba",
+    "pixel/A2600/poses/l4+.txt": "f4a86906141416472737284929c7d8f67069c28fe0fd4196137d924327195f83",
+    "pixel/A2600/poses/l6+.txt": "99d1b96b8a8b1f27dc3991b5ca0955b0892c2504b913a6b6d918ea0097d7872b",
+    "pixel/A2600/poses/off.txt": "08812272f28915b771d958e69af5f2b850ccbbdea0f420cb3011056d9865a77c",
+    "pixel/A2600/poses/on-fire.txt": "9e06cf817fda1ff33d6c970847270e79e7997111cde51cc7b436a142142d4b77",
+    "pixel/A2600/poses/on-l1.txt": "edc33c26ab020d80cb853a7478d379aa7c3930bf4d43a0962e5ef94d97c9648e",
+    "pixel/A2600/poses/on-l2.txt": "609fc35e2a7a8d978c6d33f851f488d5f331406d79d987bb3436ea3ac611dd39",
+    "pixel/A2600/poses/on-l2+fire.txt": "06a458f3e2623ada209713e77d91ef978b3637411c3814ef125db94ee1ccea9f",
+    "pixel/A2600/poses/on-r1.txt": "70ddd679898c08b1aded35fb482b68726a9a9026af8e7359483e2f5aa2e7ee28",
+    "pixel/A2600/poses/on-r2.txt": "b2f4a97aa9949501f8481aa064d92f168c67d11cb4799d312a0a679a9a09c493",
+    "pixel/A2600/poses/on-reset.txt": "ee074461aab90645c6600ffe6a0594d9e63d5464c186bbf4ac68d8718e703164",
+    "pixel/A2600/poses/seated.txt": "d47d49ea5266ed6d9dac38b0e3e86dddf324c83c55c3fee202358552affd42db"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "A2600.png",
   "still": "A2600-still.png",
-  "atlas_sha256": "a717abb1f628ea939d69d0bbd1f4c72efb46b5ed108efe2f77032a36d8b9331d",
-  "still_sha256": "44bbb535617091fae5fb59aa6a7d5710f8a87c976e5440d0fca87ffcbc2d14ed"
+  "atlas_sha256": "9f3400cf945ded37d98cd3ede5adb281fafd5a152988460343bd9142de2ecfd1",
+  "still_sha256": "07ad0be3452651d1ffe16b2e70dea6f3ce760a4a78faa93e9ba213d15a23503a"
 }

@@ -34,3 +34,4 @@ u #dfcec4  from the model
 v #ae292b  from the model
 w #f2503f  from the model
 x #5c2733  from the model
+M #5c1f22  power light, off

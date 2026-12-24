@@ -78,6 +78,17 @@ its hand touches; it does not ship, and nothing reads it at build time.
 
 The marks and names of the hardware stay their makers'.
 
+## Which designs are finished
+
+| State | Designs |
+|---|---|
+| Finished | `PS1`, `DC` |
+| In work | every other design in this folder |
+
+A design in work may still change in any cell, pose or time. Take art for
+another use (the site, a video, a mock) only from a finished design, or from
+`../animations/` as `main` has it.
+
 ## The kits
 
 The folder is also where a design is drawn. Run a kit here; it writes the

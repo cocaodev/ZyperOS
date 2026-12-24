@@ -15,13 +15,24 @@ if __name__ == '__main__':
                disc_r=30.0, disc_at=34.0, top_letter=N('#5d5e77'), front_letter=N('#484a61'), side_letter=N('#373742'), well_letter=N('#42424f'), slot=N('#14171f'), k=N('#14171f'), line=N('#2b2e3c'))
     t = traykit.DoorTray(here, CFG)
     led = acts.Pal(here).lamp(t.case, LED, '#ff5a4a', 'access light, on', sat=SAT) if LED else None
-    P = {'closed': (0, 0), 'door1': (40, 0), 'door2': (75, 2), 'flat': (90, 4), 'out1': (90, 10), 'out2': (90, 18), 'out3': (90, 26), 'out4': (90, 32), 'open': (90, 34)}
+    # the door: a slow start, a fall, its stop, a small bounce. The tray: a slow start, a run, two cells past its stop, back.
+    P = {'closed': (0, 0), 'door1': (12, 0), 'door2': (38, 0), 'door3': (68, 0), 'flat': (90, 0), 'bounce': (82, 0),
+         'out1': (90, 3), 'out2': (90, 8), 'out3': (90, 15), 'out4': (90, 23), 'out5': (90, 29), 'over': (90, 33), 'open': (90, 31), 'grip': (90, 30)}
     out = {n: t.pose(a, r) for n, (a, r) in P.items()}
-    go = [('door1', 80), ('door2', 70), ('flat', 80), ('out1', 80), ('out2', 80), ('out3', 80), ('out4', 110)]
-    frames = [('closed', 800)] + go + [('open', 1800)] + [(n, ms) for n, ms in reversed(go)]
-    if led:
-        out['read'] = t.pose(0, 0, touch=led)
-        frames += [('closed', 220), ('read', 140), ('closed', 120), ('read', 140), ('closed', 120), ('read', 260)]
+    out['disc1'] = t.pose(90, 31, lift=3); out['disc2'] = t.pose(90, 31, lift=8, spin=0.9); out['disc3'] = t.pose(90, 31, lift=11, spin=1.5)     # the disc is changed: the new one comes down turned
+    out['disc4'] = t.pose(90, 31, lift=6, spin=1.5); out['disc5'] = t.pose(90, 31, lift=1, spin=1.5); out['new'] = t.pose(90, 31, spin=1.5)
+    for n, (a, r) in P.items():
+        if r and n not in ('over', 'open'): out[n + 'b'] = t.pose(a, r, spin=1.5)        # the way in, with the new disc
+    frames = [('closed', 800), ('door1', 90), ('door2', 60), ('door3', 60), ('flat', 70), ('bounce', 60), ('flat', 90),
+              ('out1', 90), ('out2', 60), ('out3', 60), ('out4', 60), ('out5', 60), ('over', 80), ('open', 420),
+              ('disc1', 80), ('disc2', 70), ('disc3', 260), ('disc4', 70), ('disc5', 60), ('new', 380),
+              ('gripb', 110), ('out5b', 60), ('out4b', 60), ('out3b', 60), ('out2b', 60), ('out1b', 80), ('flat', 140),
+              ('door3', 60), ('door2', 60), ('door1', 70)]
+    same = {}                                            # two names of one picture: the first name stays
+    for n in list(out):
+        first = next(o for o in out if out[o] == out[n])
+        if first != n: same[n] = first; del out[n]
+    frames = [(same.get(n, n), ms) for n, ms in frames]
     rest = 6000 - sum(ms for _, ms in frames)
-    frames += [('closed', rest // 2), ('closed', rest - rest // 2)] if rest > 2000 else [('closed', rest)]
-    traykit.finish(here, t.case, out, frames, 'SEGACD', 'Sega CD', 'The door folds down, the tray comes out over it with its disc and goes back in, the door shuts; the access light reads the disc')
+    while rest > 0: frames.append(('closed', min(rest, 1500))); rest -= min(rest, 1500)
+    traykit.finish(here, t.case, out, frames, 'SEGACD', 'Sega CD', 'The door folds down to its stop, the tray comes out over it, the disc is changed, the tray goes back in and the door shuts; the access light reads the disc')

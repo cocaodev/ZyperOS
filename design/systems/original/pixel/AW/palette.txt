@@ -32,6 +32,20 @@ K #9b6f37
 L #8172a2
 M #83d38e
 N #1eb461
-O #453c3f  a key that is down
-P #7b6f67  a key that is down
-Q #aaa59f  a key that is down
+0 #4c5c9c  blue face of the serial port
+O #c4815c  a key that is down
+P #571e2c  a key that is down
+Q #811e2e  a key that is down
+R #796c67  a key that is down
+S #a1343a  a key that is down
+T #c3bdb7  a key that is down
+U #be9542  a key that is down
+V #79572b  a key that is down
+W #dd794f  a key that is down
+X #dd9268  a key that is down
+Y #542f36  a key that is down
+Z #dcdbd8  a key that is down
+1 #d7a84b  a key that is down
+2 #332030  a key that is down
+3 #464056  a key that is down
+4 #13101c  a key that is down

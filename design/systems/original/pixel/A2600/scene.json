@@ -4,9 +4,9 @@
  "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
  "region": [
   40,
-  50,
+  48,
   167,
-  139
+  143
  ],
  "still": "seated",
  "frames": [
@@ -103,52 +103,84 @@
    140
   ],
   [
-   "on-left1",
+   "on-l1",
    60
   ],
   [
-   "on-left",
-   380
+   "on-l2",
+   260
   ],
   [
-   "on-left1",
-   60
+   "on-l2+fire",
+   90
   ],
   [
-   "seated",
+   "on-l2",
    120
   ],
   [
-   "on-right1",
-   60
+   "on-l2+fire",
+   90
   ],
   [
-   "on-right",
-   300
+   "on-l2",
+   150
   ],
   [
-   "on-rightfire",
-   110
-  ],
-  [
-   "on-right",
-   100
-  ],
-  [
-   "on-rightfire",
-   110
-  ],
-  [
-   "on-right",
-   180
-  ],
-  [
-   "on-right1",
+   "on-l1",
    60
   ],
   [
    "seated",
-   1070
+   240
+  ],
+  [
+   "on-r1",
+   60
+  ],
+  [
+   "on-r2",
+   420
+  ],
+  [
+   "on-r1",
+   60
+  ],
+  [
+   "seated",
+   90
+  ],
+  [
+   "on-fire",
+   80
+  ],
+  [
+   "seated",
+   80
+  ],
+  [
+   "on-fire",
+   80
+  ],
+  [
+   "seated",
+   80
+  ],
+  [
+   "on-fire",
+   80
+  ],
+  [
+   "seated",
+   80
+  ],
+  [
+   "on-fire",
+   160
+  ],
+  [
+   "seated",
+   270
   ]
  ]
 }

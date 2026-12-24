@@ -4,18 +4,18 @@
   "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
   "cell": 256,
   "cols": 8,
-  "rows": 4,
-  "unique": 26,
+  "rows": 5,
+  "unique": 33,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 26,
+  "expected_poses": 33,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    48,
+    50,
     5,
-    144,
+    142,
     199
   ],
   "frames": [
@@ -137,39 +137,63 @@
     },
     {
       "tile": 23,
-      "ms": 320
-    },
-    {
-      "tile": 0,
-      "ms": 110
+      "ms": 50
     },
     {
       "tile": 24,
-      "ms": 260
+      "ms": 540
     },
     {
       "tile": 25,
-      "ms": 110
+      "ms": 150
     },
     {
-      "tile": 24,
+      "tile": 26,
       "ms": 90
     },
     {
-      "tile": 25,
-      "ms": 110
-    },
-    {
-      "tile": 24,
-      "ms": 160
+      "tile": 27,
+      "ms": 50
     },
     {
       "tile": 0,
-      "ms": 1110
+      "ms": 210
+    },
+    {
+      "tile": 28,
+      "ms": 80
+    },
+    {
+      "tile": 29,
+      "ms": 80
+    },
+    {
+      "tile": 30,
+      "ms": 80
+    },
+    {
+      "tile": 31,
+      "ms": 130
+    },
+    {
+      "tile": 0,
+      "ms": 190
+    },
+    {
+      "tile": 32,
+      "ms": 180
+    },
+    {
+      "tile": 23,
+      "ms": 50
+    },
+    {
+      "tile": 0,
+      "ms": 390
     }
   ],
   "still_time_ms": 0,
-  "decoded_atlas_bytes": 8388608,
+  "decoded_atlas_bytes": 10485760,
   "inputs": [
     "pixel/NEOGEO/palette.txt",
     "pixel/NEOGEO/case.txt",
@@ -195,51 +219,65 @@
     "pixel/NEOGEO/poses/l5+.txt",
     "pixel/NEOGEO/poses/l6+.txt",
     "pixel/NEOGEO/poses/off.txt",
+    "pixel/NEOGEO/poses/on-a.txt",
+    "pixel/NEOGEO/poses/on-b.txt",
+    "pixel/NEOGEO/poses/on-c.txt",
+    "pixel/NEOGEO/poses/on-d.txt",
+    "pixel/NEOGEO/poses/on-l1.txt",
+    "pixel/NEOGEO/poses/on-l1+c+d.txt",
     "pixel/NEOGEO/poses/on-left.txt",
+    "pixel/NEOGEO/poses/on-r1.txt",
     "pixel/NEOGEO/poses/on-reset.txt",
     "pixel/NEOGEO/poses/on-right.txt",
-    "pixel/NEOGEO/poses/on-right-a.txt",
+    "pixel/NEOGEO/poses/on-right+a.txt",
     "pixel/NEOGEO/poses/seated.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/NEOGEO/palette.txt": "39d8864ba1a2148d2a5161ee5c78bb7d7501d1ccf037f2acfec63a522524f611",
-    "pixel/NEOGEO/case.txt": "929fbabb903dc6c5a6ba2b74c43561bd55f02862e44ca02cf5f349b673f76f5f",
-    "pixel/NEOGEO/scene.json": "8194d6f13a48d50ef19c9b9cfcaa60747826e5c19fc2feb2dc1dae0da8f2cc74",
-    "pixel/NEOGEO/poses/deep+.txt": "89842d50494071010c2029ef47a54a9888ee38b56adc3f92d5a6a162eee90938",
-    "pixel/NEOGEO/poses/l1+.txt": "c769d4be56960bbbeca14f1764b7a47747a66df9fe93b6d7a0dcbd42888a3586",
-    "pixel/NEOGEO/poses/l11+.txt": "7896de0c7a26387522f3b8a988c227088e3b174d6bb44b75dde42d6413ab9ec8",
-    "pixel/NEOGEO/poses/l13+.txt": "29f8462091211a67e5fbfcd9171d7adf4ac8a725a0a02ab70c93612b022273b0",
-    "pixel/NEOGEO/poses/l19+.txt": "5771c088716ad7d898f425863782d1ed737669a986d5677994229a3afd4aae3f",
-    "pixel/NEOGEO/poses/l2+.txt": "42327a04ba86329f63e7557b3f4d96ab642a441dc8681ba2cdb38a480a804b1b",
-    "pixel/NEOGEO/poses/l21+.txt": "e083cdf5bd964929144bf26f33cdcff3cfa1eed0051ee73b10a3dd064bdb0797",
-    "pixel/NEOGEO/poses/l28+.txt": "a202ca06076a54658951dfb307c83527548e19464cadf51bc309f0c03bcb8907",
-    "pixel/NEOGEO/poses/l3+.txt": "e6e03ea0e951617df788285c56b0d1f560d5570cb28e3c21a485c9ff6ed5eaaf",
-    "pixel/NEOGEO/poses/l30+.txt": "10a3b9d1230c977f04feaf2dd776bd9266ce2b1ff3c77527dd2c91d10b43e08a",
-    "pixel/NEOGEO/poses/l36+.txt": "c5ac7d86ba0eb004e14549c982a4d7192b96c0d71da23c0c32a2cd4807ac6e76",
-    "pixel/NEOGEO/poses/l37+.txt": "7e62d7f1d555af152724f7be44407b84cf16135abd432a77d09a2bb4235d7a8d",
-    "pixel/NEOGEO/poses/l4+.txt": "dc86aed0c0bb4a8d619d5169a1c1be943fa1ab507016e3227f3477e5faec8554",
-    "pixel/NEOGEO/poses/l41+.txt": "622ca048694c1ee13addee8969c359999f8e23d10e571c36f381a71f263577c5",
-    "pixel/NEOGEO/poses/l42+.txt": "2712cdf5058e376a26d964274aa6094e87415ae53f73baf9a64d17835cc99bc5",
-    "pixel/NEOGEO/poses/l43+.txt": "038fc9b9d4e0886f66713d8672f1ee8b95c9d2046844415ce1ed6fd5a46da19d",
-    "pixel/NEOGEO/poses/l44+.txt": "1b996050ed35cca193a4ae0931d6af4b2d1703450ef6423d21cb3895a404543b",
-    "pixel/NEOGEO/poses/l45+.txt": "439dae2db43a5e9433adf8bfd49cb942c042f4b3b3792cf9400539f3e78ce245",
-    "pixel/NEOGEO/poses/l5+.txt": "42b533e3a2bf1378e09fb4ecd7d718a3798c927417cf7874ef7199dd90b5c2d9",
-    "pixel/NEOGEO/poses/l6+.txt": "f9082e1d2817b64f9b5c82b666e42cd6b4c7d25d84885db5d42595f2bcf7cbd5",
-    "pixel/NEOGEO/poses/off.txt": "16ba08c8b417333d3db3139cf919e656ed9e7f06251ea7c4b3b9e70e56272749",
-    "pixel/NEOGEO/poses/on-left.txt": "f07e7986387e26619ea447a09cd516ad421140bc8edb50b726fe82aa5d14c249",
-    "pixel/NEOGEO/poses/on-reset.txt": "aa767473b1144ea62cfc512050165abbe35173033010fc995e16798e8770bb4d",
-    "pixel/NEOGEO/poses/on-right.txt": "ecc4ae8b4156dd256e2736b95b8206e25771f8bccc5dd0867dedb96287ff18af",
-    "pixel/NEOGEO/poses/on-right-a.txt": "700d64ba401da85d3c0d38bbd53bbdde57bf5e2689d2b1ade49b85a926deafaf",
-    "pixel/NEOGEO/poses/seated.txt": "36f95047f48b2e0c0119cde6d4fd694bddc182e2a2b7a9cde8ba2433368ae083"
+    "pixel/NEOGEO/palette.txt": "84c017ef26fd5cff2ec6004f8be98d9e6d31836c82296fbefe3f035ecefed7ea",
+    "pixel/NEOGEO/case.txt": "14ad6d72c60cec618025d2e61544ee7ae481fa0434229b6ec4d5753470d76a9f",
+    "pixel/NEOGEO/scene.json": "d9849ab4f18eadbb335b84ac1c4dacc5d710607c04d5843f06037f3ffe418763",
+    "pixel/NEOGEO/poses/deep+.txt": "226666c207d4d261c3e7f1c6106871a8d99797ff7770170cefe504d4bcd22319",
+    "pixel/NEOGEO/poses/l1+.txt": "41edf2be64ae6e70532a32b3c156ae43d4b5dcf362777ee8f9b4fbfa4042b864",
+    "pixel/NEOGEO/poses/l11+.txt": "069e11c757a257dec9580b106e0496469969dda2ece87b7dc33e7420bbae160a",
+    "pixel/NEOGEO/poses/l13+.txt": "c61f7833c39c8c40620a635a55b8d76f550185dc573b0e5ca3462dcbb4be9f23",
+    "pixel/NEOGEO/poses/l19+.txt": "e51abc0661eb9a725a53ea2f01a31b138ccb805ebbd8c7498c465c0840d0b053",
+    "pixel/NEOGEO/poses/l2+.txt": "0ab8f4394802a93e3366f69749df5155b3a505a650c7fc403b936f035e98d525",
+    "pixel/NEOGEO/poses/l21+.txt": "ed0885a95f7ebbb94cdcc84128625fc481bfb5e7463120a89eaf2f567d8a2baf",
+    "pixel/NEOGEO/poses/l28+.txt": "e803cd3e222d2cf64cce2472c59db77f46ad33f1609414e9b8cfa9bd2d70b4c9",
+    "pixel/NEOGEO/poses/l3+.txt": "92ef6cf0bc9b384e196ad2985c0e86e5144e31649964c75300006f0841cc2a1f",
+    "pixel/NEOGEO/poses/l30+.txt": "3bf742e547b71ff75cc911962b14e9949ae4f4bc5fa2952fc6320f02241a4f11",
+    "pixel/NEOGEO/poses/l36+.txt": "c1e54aa190528d23db4bdceb737e2bcd5e4d7a7eacd5c0c31b1f8377b4863f07",
+    "pixel/NEOGEO/poses/l37+.txt": "3d1e0ac5dd327e868bad4b12b9793787532e68c5c6b783d7f732e4daf5925bc2",
+    "pixel/NEOGEO/poses/l4+.txt": "8cfd4ce522001007102e6b2fbd6bc37113f1fe283eca40f1760231631c7d2658",
+    "pixel/NEOGEO/poses/l41+.txt": "feba335cef7803400a9907e5af3383429ccf9ddb655534ce35c2c5c46b964015",
+    "pixel/NEOGEO/poses/l42+.txt": "06a1d7278ea5f05ccfcbd16f43a1c9b909d910c3f17ce855714d92b66f8ab08b",
+    "pixel/NEOGEO/poses/l43+.txt": "baf741c11de6aad19ea33dbdbc9b977b230f9622ad551efa4d33435769a67802",
+    "pixel/NEOGEO/poses/l44+.txt": "81bc2d56515a064620cccad5a687893022b0f4cac46c740f15e8da4dff473917",
+    "pixel/NEOGEO/poses/l45+.txt": "1861af0fbdfd8f7d8b3ecc88a33609601358e7b238618ad50257532b0202fe10",
+    "pixel/NEOGEO/poses/l5+.txt": "be16062770884271b3511adef54f6d3f8596bed7b693204c5705af032691e4fe",
+    "pixel/NEOGEO/poses/l6+.txt": "fbe6f9f4600dc62125a16b55fc40fba183164e6feb28200d3fc48e5fb4969ca0",
+    "pixel/NEOGEO/poses/off.txt": "3dd2ec21de99f1d3b0093760a8764dc230fd02c752393348b0632db627149e8b",
+    "pixel/NEOGEO/poses/on-a.txt": "006ab4fabdfeea66eb7f4f036530dfddca40ffd862af1550ef00e087f44f168a",
+    "pixel/NEOGEO/poses/on-b.txt": "c0a3563d5ec63ffd4c67da4d95790c649ec7a775ee3cee05905a8f5e1fb63127",
+    "pixel/NEOGEO/poses/on-c.txt": "e6b879164af559f47a82b6a40ba4dcfb3913dd1d2b319057c7e81f0353a1d59e",
+    "pixel/NEOGEO/poses/on-d.txt": "6d24b7f2dbd0eb4a216199c42f46c7b8ce0f25263b3488d22062ae9e98a674e7",
+    "pixel/NEOGEO/poses/on-l1.txt": "544846cdcd241c3fc8fdb51dced31cae271bc72c8b0e32b45a5b35df02685432",
+    "pixel/NEOGEO/poses/on-l1+c+d.txt": "a9c83e755c3733e67293a831921e019177761df6a8dba53afe537767b4dd7526",
+    "pixel/NEOGEO/poses/on-left.txt": "e5b9a04acb8be519bfce7ca2a93e727168a3de894c77b67540b77355b9658df1",
+    "pixel/NEOGEO/poses/on-r1.txt": "ffc322eae5fcbcce79772bda3c2b1bf1c7997502abc0968c60e45a7ffaef4027",
+    "pixel/NEOGEO/poses/on-reset.txt": "e256721f488ccfb42f2669f922dc0a80c3d6887e7a040573731d966cef12459c",
+    "pixel/NEOGEO/poses/on-right.txt": "2b12692a99b4b93d375d659e3a7086a2f538588f42360703d172ac73f66ec9be",
+    "pixel/NEOGEO/poses/on-right+a.txt": "78e07aafb6ba4dd4691a565d68d87f31bc11b5fcb2b819fdac07f651e838ff99",
+    "pixel/NEOGEO/poses/seated.txt": "5aada0a6ae24f1293fd318b993838d3c74ae27d6a2e441ea57a72b4540743df7"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "NEOGEO.png",
   "still": "NEOGEO-still.png",
-  "atlas_sha256": "f2bc6280cd240f74fd893b8c6a661e5959cf871e9a2e136b7fce70d48246d3b6",
-  "still_sha256": "59a0fa2760675ce3250c2b96e19a28af1e3c8c1d491987775454ce4c0c16b79a"
+  "atlas_sha256": "1ec0bedd4134b8274c3c1811827055352d0e637feb7169744ca4f414b52bc23b",
+  "still_sha256": "bb549b649be8ef6bddb2e3b4cd93fd69459e39ef77c278a634cdc971db4d3369"
 }

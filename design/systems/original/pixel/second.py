@@ -62,6 +62,7 @@ def power(d, moves, play=None, sw_on=None, sw_off=None, key=None, lamp=None, dar
     (the open key, the eject key). after_on: [(name, ms)] right after power on (the reset key)."""
     case = px.load(os.path.join(d, 'case.txt')); P = power.P; more = extra(d, P, case, moves)
     if more: play = more
+    if lamp and dark: acts.bake(d, [lamp]); lamp = None                                       # one lit level: the still shows the light as bright as it is in play
     if not (sw_off or dark) and (sw_on or lamp) and not (key and not lamp):                    # the drawing shows it off: the design shows it on, as it is when one plays
         def inverse(fn):
             g = [row[:] for row in case]; fn(g); return acts.differ(g, case)
@@ -75,6 +76,7 @@ def power(d, moves, play=None, sw_on=None, sw_off=None, key=None, lamp=None, dar
         if key: pre.append(('pk', 110)); poses['pk'] = [key]
         elif sw_off and dark: pre.append(('offsw', 80)); poses['offsw'] = [sw_off]            # the light is still on for a moment
         pre.append(('off', 150)); poses['off'] = off
+    if key and not off: pre.append(('pk', 110)); poses['pk'] = [key]                          # no light to show it: the key alone says that power goes off
     for n, ms in first: pre.append(('first-' + n, ms)); poses['first-' + n] = off + moves[n]
     post.append(('off', 150) if off else ('rest', 140))
     if key: post.append(('pk2', 110) if off else ('pk', 110)); poses['pk2' if off else 'pk'] = off + [key]
@@ -116,14 +118,12 @@ def ps1(d, P, case):
 def segacd(d, P, case):
     m = dict(a=[P.key(case, (28, 207, 37, 215))], b=[P.key(case, (76, 211, 85, 220))], c=[P.key(case, (87, 207, 96, 216))], reset=[P.cap(case, (75, 103, 99, 114))])
     green = P.get('#7cf06a', 'ready light, on'); red = P.get('#ff4a44', 'light, on')
-    ready = lambda g: acts.fill(g, (145, 157, 151, 161), green); access = lambda g: acts.fill(g, (191, 157, 198, 161), red)
+    ready = lambda g: acts.fill(g, (145, 157, 151, 162), green); access = lambda g: acts.fill(g, (187, 157, 190, 162), red)
     led = P.lamp(case, (154, 99, 162, 106), '#ff4a44', 'light, on', sat=20, inner=True)
-    on = [ready, led]; pre = [('lit', 260), ('lit-reset', 130), ('lit', 110)]
-    poses = {'lit': on, 'lit-reset': on + m['reset'], 'read': on + [access]}
-    post = [('lit', 160), ('read', 130), ('lit', 110), ('read', 240), ('lit', 160)]
-    for n, ms in PADS[2]: post.append(('lit' if n == 'rest' else 'lit-' + n, ms)); poses['lit-' + n] = on + m.get(n, [])
-    del poses['lit-rest']; post.append(('lit', 200))
-    acts.compose(d, pre=pre, post=post, poses=poses, onto=on)
+    acts.bake(d, [ready, led])                                                                # it is on, as it is when one plays: READY and the power light are lit
+    poses = {'reset': m['reset'], 'read': [access]}; poses.update({n: m[n] for n in 'abc'})
+    post = [('rest', 180), ('read', 90), ('rest', 70), ('read', 90), ('rest', 110), ('read', 320), ('rest', 220)] + PADS[2]
+    acts.compose(d, pre=[('reset', 130), ('rest', 110)], post=post, poses=poses)
 def _3do(d, P, case):
     m = dict(a=[P.key(case, (48, 179, 57, 187))], b=[P.key(case, (114, 177, 125, 188))], c=[P.key(case, (126, 173, 137, 184))])
     key = P.key(case, (142, 122, 153, 130)); dx, dy = -21, 16                                  # the key is on the tray's own front: it goes out with it
@@ -131,9 +131,9 @@ def _3do(d, P, case):
         for (x, y) in key.cells: g[y + dy][x + dx] = P.darker(g[y + dy][x + dx])
     poses = {'key': [key]}; poses.update({'play-' + n: f for n, f in m.items()})
     post = [('rest' if n == 'rest' else 'play-' + n, ms) for n, ms in PADS[1]]
-    acts.compose(d, pre=[('key', 130)], post=post, poses=poses, cut={'open': (130, [moved])})
+    acts.compose(d, pre=[('key', 130)], post=post, poses=poses, cut={'new': (130, [moved])})
 def nes(d, P, case):
-    m = dict(a=[K(P, case, (25, 102, 29, 105))], b=[K(P, case, (58, 102, 63, 107))], c=[K(P, case, (50, 102, 55, 107))], reset=[P.press((93, 143, 117, 153), sink=True)])
+    m = dict(a=[K(P, case, (25, 102, 29, 105))], b=[K(P, case, (58, 102, 63, 107))], c=[K(P, case, (50, 102, 55, 107))], reset=[P.cap(case, (93, 143, 117, 153), wide=True)])
     seq = [('rest', 200), ('reset', 120), ('rest', 180)] + PADS[2]
     acts.compose(d, post=seq, poses=m)
 def n64(d, P, case):
@@ -231,12 +231,11 @@ def vb(d, P, case):
             for x in range(69, 73): g[y][x] = case[y][68]
             for i, ch in enumerate(knob): g[y][73 + i] = ch
     power(d, m, sw_on=on)
+ARCADE = [('rest', 260), ('test', 150), ('rest', 420), ('service', 120), ('rest', 140), ('service', 120), ('rest', 700), ('service', 120)]      # the test key, then coins
 def aw(d, P, case):
-    m = dict(test=[P.press((114, 186, 124, 192))], service=[P.press((124, 188, 133, 194))])
-    acts.compose(d, post=[('rest', 260), ('test', 140), ('rest', 200), ('service', 140)], poses=m)
+    acts.compose(d, post=ARCADE, poses=dict(test=[P.cap(case, (114, 186, 124, 192))], service=[P.cap(case, (124, 188, 133, 194))]))
 def naomi(d, P, case):
-    m = dict(test=[P.press((28, 156, 35, 164), sink=True)], service=[P.press((36, 156, 43, 164), sink=True)])
-    acts.compose(d, post=[('rest', 260), ('test', 140), ('rest', 200), ('service', 140)], poses=m)
+    acts.compose(d, post=ARCADE, poses=dict(test=[P.cap(case, (28, 156, 35, 164))], service=[P.cap(case, (36, 156, 43, 164))]))
 # a stick's own cells on the fine grid: x0, y0, x1, y1; the last row is its foot
 BOX = {'NEOGEO': (53, 169, 74, 198), 'A2600': (60, 146, 79, 191), 'A7800': (62, 163, 79, 181), 'A5200': (34, 157, 45, 180)}
 ALL = {'PS1': ps1, 'NES': nes, 'SATURN': saturn, 'DC': dc, 'NEOCD': neocd, 'SEGACD': segacd, '3DO': _3do, 'NEOGEO': neogeo, 'GENESIS': genesis, 'N64': n64, 'SNES': snes, 'SMS': sms,

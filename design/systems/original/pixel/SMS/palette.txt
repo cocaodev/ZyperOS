@@ -34,6 +34,9 @@ M #05752f
 N #505880
 0 #a5a1a9  port frames
 1 #3e3d4a  d-pad face
-O #bd8288  a key that is down
-P #ff6a6a  power light, bright
-Q #6a1e2a  power light, off
+2 #d6cdd6  label, its grid
+O #5f565d  a key that is down
+P #202237  a key that is down
+Q #ff6a6a  power light, bright
+R #6a1e2a  power light, off
+S #0a0b14  a key that is down

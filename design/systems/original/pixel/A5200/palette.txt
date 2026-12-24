@@ -32,4 +32,9 @@ K #09a1d7
 L #52925c
 M #5dacca
 N #fba331
-O #a57954  a key that is down
+O #42754a  a key that is down
+P #409536  a key that is down
+Q #c0553e  a key that is down
+R #a57954  a key that is down
+S #d2ba0e  a key that is down
+T #86312e  a key that is down

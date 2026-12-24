@@ -3,10 +3,10 @@
  "name": "Nintendo 64",
  "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
  "region": [
-  44,
+  69,
   22,
-  156,
-  164
+  131,
+  172
  ],
  "still": "seated",
  "frames": [
@@ -107,7 +107,7 @@
    90
   ],
   [
-   "on",
+   "seated",
    200
   ],
   [
@@ -115,68 +115,64 @@
    120
   ],
   [
-   "on",
+   "seated",
    140
   ],
   [
-   "on-a",
-   240
+   "on-half",
+   50
   ],
   [
-   "on",
+   "on-pull",
+   460
+  ],
+  [
+   "on-pull+fire",
+   80
+  ],
+  [
+   "on-pull",
    90
   ],
   [
-   "on-b",
-   110
-  ],
-  [
-   "on",
+   "on-pull+fire",
    80
   ],
   [
-   "on-b",
+   "on-pull",
+   170
+  ],
+  [
+   "on-pull+fire",
+   430
+  ],
+  [
+   "on-pull",
    110
   ],
   [
-   "on",
-   140
+   "on-half",
+   50
   ],
   [
-   "on-c",
-   220
+   "seated",
+   210
   ],
   [
-   "on",
-   200
-  ],
-  [
-   "on-a",
-   200
-  ],
-  [
-   "on",
-   100
-  ],
-  [
-   "on-c",
-   110
-  ],
-  [
-   "on",
-   80
-  ],
-  [
-   "on-c",
-   110
-  ],
-  [
-   "on",
+   "on-bomb",
    160
   ],
   [
    "seated",
-   470
+   130
+  ],
+  [
+   "on-view",
+   100
+  ],
+  [
+   "seated",
+   300
   ]
  ]
 }

@@ -5,11 +5,11 @@
   "cell": 256,
   "cols": 8,
   "rows": 3,
-  "unique": 18,
+  "unique": 21,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 18,
+  "expected_poses": 21,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
@@ -45,7 +45,7 @@
     },
     {
       "tile": 6,
-      "ms": 260
+      "ms": 200
     },
     {
       "tile": 7,
@@ -53,55 +53,75 @@
     },
     {
       "tile": 8,
-      "ms": 160
+      "ms": 140
     },
     {
       "tile": 9,
-      "ms": 90
+      "ms": 100
     },
     {
       "tile": 10,
-      "ms": 70
+      "ms": 60
     },
     {
       "tile": 11,
-      "ms": 70
+      "ms": 60
     },
     {
       "tile": 12,
-      "ms": 900
-    },
-    {
-      "tile": 11,
-      "ms": 80
-    },
-    {
-      "tile": 10,
-      "ms": 70
-    },
-    {
-      "tile": 9,
-      "ms": 70
-    },
-    {
-      "tile": 8,
-      "ms": 200
+      "ms": 60
     },
     {
       "tile": 13,
-      "ms": 50
-    },
-    {
-      "tile": 6,
-      "ms": 300
-    },
-    {
-      "tile": 4,
       "ms": 80
     },
     {
-      "tile": 3,
+      "tile": 14,
+      "ms": 220
+    },
+    {
+      "tile": 15,
+      "ms": 280
+    },
+    {
+      "tile": 14,
+      "ms": 200
+    },
+    {
+      "tile": 12,
       "ms": 70
+    },
+    {
+      "tile": 11,
+      "ms": 60
+    },
+    {
+      "tile": 10,
+      "ms": 60
+    },
+    {
+      "tile": 9,
+      "ms": 110
+    },
+    {
+      "tile": 8,
+      "ms": 150
+    },
+    {
+      "tile": 16,
+      "ms": 60
+    },
+    {
+      "tile": 6,
+      "ms": 240
+    },
+    {
+      "tile": 4,
+      "ms": 70
+    },
+    {
+      "tile": 3,
+      "ms": 60
     },
     {
       "tile": 2,
@@ -109,14 +129,14 @@
     },
     {
       "tile": 1,
-      "ms": 400
+      "ms": 300
     },
     {
       "tile": 0,
       "ms": 200
     },
     {
-      "tile": 14,
+      "tile": 17,
       "ms": 120
     },
     {
@@ -124,7 +144,7 @@
       "ms": 180
     },
     {
-      "tile": 15,
+      "tile": 18,
       "ms": 200
     },
     {
@@ -132,7 +152,7 @@
       "ms": 80
     },
     {
-      "tile": 16,
+      "tile": 19,
       "ms": 110
     },
     {
@@ -140,7 +160,7 @@
       "ms": 80
     },
     {
-      "tile": 16,
+      "tile": 19,
       "ms": 110
     },
     {
@@ -148,12 +168,12 @@
       "ms": 110
     },
     {
-      "tile": 17,
+      "tile": 20,
       "ms": 200
     },
     {
       "tile": 0,
-      "ms": 290
+      "ms": 580
     }
   ],
   "still_time_ms": 0,
@@ -172,6 +192,9 @@
     "pixel/NES/poses/lid3.txt",
     "pixel/NES/poses/off.txt",
     "pixel/NES/poses/on.txt",
+    "pixel/NES/poses/out.txt",
+    "pixel/NES/poses/out-low.txt",
+    "pixel/NES/poses/out-over.txt",
     "pixel/NES/poses/out1.txt",
     "pixel/NES/poses/out2.txt",
     "pixel/NES/poses/out3.txt",
@@ -185,33 +208,36 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/NES/palette.txt": "b19516c369debc211724c50c09a18104dfb88577806e614486388acf534a3ef3",
+    "pixel/NES/palette.txt": "cd356e4157f3b0117b52978ada1eec5e7c0d8f7c5ca8b04b03928884bde1c370",
     "pixel/NES/case.txt": "b6c2c20c4994b4f544ba0a3ae303c0eaef9bcdd6161ef57f37ebe283f721cefc",
-    "pixel/NES/scene.json": "fefe7d6e422ea2928e93a29f4f635d3099f464739de2a2d085749b0b961659b5",
-    "pixel/NES/poses/a.txt": "d99bf21a81acb7dc97dbc7c16eecc2d567b3c9d1ad39268723b8cbc4e94d6e3b",
-    "pixel/NES/poses/b.txt": "f0d1355bc2c9abcd9f79f9b580005913d7db9fa4ca8432b8fa0d5dfe55e4c641",
-    "pixel/NES/poses/c.txt": "1925da12041acfe179859dca202a8ea36bbc5385fefd41d56b7f9cf5a1d0c184",
-    "pixel/NES/poses/lid-open.txt": "5d011c8cecfdcf6275751b09b9ac70141c1908a6094a3b4bef94ce4bb284c94b",
-    "pixel/NES/poses/lid-over.txt": "a93d116dbd35043f2029149d6f1aebee77fc893981a8214cd1933e9bb3bdb1fc",
-    "pixel/NES/poses/lid1.txt": "cf3cbcbbd2a7763cb871fc6ee5810788453922f4d9ac85b9edc52e52c178d900",
-    "pixel/NES/poses/lid2.txt": "20fa8b76e3610ae4206d7915ee7ec1b2a1c858a53517ef4dad427a9e9b24bead",
-    "pixel/NES/poses/lid3.txt": "3a7306a7d79bbc2fea57730c5aab727a5ddaff06c334ac9ab7346a9ac7b6f72e",
-    "pixel/NES/poses/off.txt": "aaa7ac6d591f4b6066ba2cc5430fed3439f0960bf612dc22979968c3ed58faa1",
-    "pixel/NES/poses/on.txt": "10168f2c99a01cb4eeae5dd4b654891cff29537ac7fd3b4843839e8d6b4672dd",
-    "pixel/NES/poses/out1.txt": "067bc17f8c9ee6f10e3d91f82aa1acefd349168f3234b2698ba9f2b7c38fde0f",
-    "pixel/NES/poses/out2.txt": "db9d1d09d05ffbe3b4bbd58b50f1f66601c319ce8296345dd8b6f22c8d82cbc7",
-    "pixel/NES/poses/out3.txt": "7ed04d721dfa3edede5406669dc5974955794bc281e96182b83d0fd8f6a6fcf1",
-    "pixel/NES/poses/out4.txt": "33ae4ae6bd95ff21a11ccce347172397abd1d3b6b3be5ab5660534567feedf15",
-    "pixel/NES/poses/pak-half.txt": "4ca6af0245d2ddb3e4158e2022e492bd2791684cd3c2944f0f49977df50e88f9",
-    "pixel/NES/poses/pak-pop.txt": "82468f977ca7473c86af2a699a638b838dab18ad070aa6de540fb195e6c18d8e",
-    "pixel/NES/poses/pak-up.txt": "d89ceff65cd32a4eba68546644018f8d8fcb9cc1c9613939d072dc0dba2cc875",
-    "pixel/NES/poses/reset.txt": "f79042d36ad7b2e8696177f27023f479bd14f352eec27ca081dce5594f4fa9bc"
+    "pixel/NES/scene.json": "6688c1fdfd61cedc60030cd50f895dabe00fe3c47edd54f9edfd67c822dfea06",
+    "pixel/NES/poses/a.txt": "654679218b020892ee6d5f29b452e143d782f0aa835015ec4b7a95bd672895ff",
+    "pixel/NES/poses/b.txt": "70669136cfb9f6f79c88f54acae8c085c12fdfe285ef624ef90b7a34fd684f5c",
+    "pixel/NES/poses/c.txt": "10eb87faed9bcbae9f26cedc565746d6ef5fda17c36f83256d8d9bc7696786b2",
+    "pixel/NES/poses/lid-open.txt": "4a2a3f8434f586c69dff5fb06ab251488e823af09b194acc11e7a68a9ecc0bda",
+    "pixel/NES/poses/lid-over.txt": "c77cf6185d8ad13682dc48516203f8d34fb08b3d3f1fd81c548af03ef5a8fb04",
+    "pixel/NES/poses/lid1.txt": "6def64c42ff9e4fccd53de999da4b2cd8211f4137a10ab1dae16ac897f361dfa",
+    "pixel/NES/poses/lid2.txt": "00b5ad76f9ed13f76a244c9c7d9961b022e1483d8c49303b353d44bb58d8c9de",
+    "pixel/NES/poses/lid3.txt": "0773f24ef98f47af86bfb76aa4511e527125b2afaa2ca2fd82f574599d4546ad",
+    "pixel/NES/poses/off.txt": "d44f0f01edd81bfa2ec48b4cf4a6414757f23c7cd9521256a78314dc0583ae3c",
+    "pixel/NES/poses/on.txt": "58ea18e2bf2e611c8f69bfd4e6b7cccc413393051f3ceefb402768ad7f1d247b",
+    "pixel/NES/poses/out.txt": "fd66dfb675a5f732187f884f0ee7c81c42df1a83e57dded26dea7cd413ca25fb",
+    "pixel/NES/poses/out-low.txt": "7fa0bdba81ee1fe1ed2d97739cecfca2daafa10dc2dad0418b1054f35a970dbc",
+    "pixel/NES/poses/out-over.txt": "dc6915fb6f85272d93f3d1ac4dc52a5eed45db21e5132569ac98a30d3a7c4a63",
+    "pixel/NES/poses/out1.txt": "78624b697ef30f36cf2d444b818b46e9165427d6a9af54154258d283b2c0672d",
+    "pixel/NES/poses/out2.txt": "7ca28b3141536a60753d0ef8c1baccd7dab04a7fd61c0d8b00568c9d6d2873c4",
+    "pixel/NES/poses/out3.txt": "096f2a514fa728563f6c68f5e8993156776c24bf5a2cb8bd81b5d95cffa496c0",
+    "pixel/NES/poses/out4.txt": "3608d4e01f56f9c0179a71e3a324b73fbec00f5e6f125a2b78eefcb0798cf963",
+    "pixel/NES/poses/pak-half.txt": "0309938b0a22a2d7377f0ca8371e89ed924c756f24e0235c4ecd18215f6fa9bf",
+    "pixel/NES/poses/pak-pop.txt": "a8aea56452eaa3dbc325f9b8a39e15322eea70a30a73829944523e55e55b3645",
+    "pixel/NES/poses/pak-up.txt": "ef47cdee3c3123b09ef2f7d870566bc27ed3b5884c362978d2126f638fd4f63a",
+    "pixel/NES/poses/reset.txt": "65448fd0904e384ca87b630ab1a648eec5cfbf1ecd6c8b9d6185ff9834921a07"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "NES.png",
   "still": "NES-still.png",
-  "atlas_sha256": "d6534b2533f7a5bd6ba1933b6b0a68621929f473a1fbe5ad4dead80350440dc4",
-  "still_sha256": "3ebfc6bb3dd7fb95469e582483fb7c85c561b742c54af28e41e6e50860144bad"
+  "atlas_sha256": "2610501e506018c82a5419b5f62d87492a42ceac1f4220b0e338fe84b5b8da97",
+  "still_sha256": "b64c033e9bd0af3533fddb9b86a21ce36cc853a0ad9e56d48e08d9ffa0536f18"
 }
