@@ -8617,7 +8617,8 @@ Cover or Video opens its Cover and Video page (11.34); A on Names or
 Achievements gets them, and Get What's Missing everything it lacks, in the
 panel, each value `Getting…` until its file lands: names with the cover and
 the video in one ScreenScraper request, the set by the game's hash as a
-first play gets it.
+first play gets it. A cover that is there, under any name or kind the shelf
+shows, stays: no run writes over one, and only Cover and Video changes it.
 
 **Settings** (START), a panel: **SteamGridDB** with its key, **Video
 Snaps** (11.19's page), **Names and Details** (On or Off), **On the Card**

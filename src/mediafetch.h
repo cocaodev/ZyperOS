@@ -146,4 +146,27 @@ void mf_file_settle(const char *roms, const char *folder, const char *stem);
  * back, while that one was made smaller. */
 bool mf_file_shrunk(const char *path, const char *tmp, const struct stat *was);
 
+/* ---- a cover a run fetched (artscrape.c, ssrun.c, sgdbrun.c) ----------------
+ *
+ * NO RUN WRITES OVER A COVER. It may be the player's own, which nobody can
+ * fetch again, and a run has no Before to put it in: a game's cover is changed
+ * on its Cover and Video page alone. A run looks before it asks, but the
+ * picture takes seconds to come and the page and File Transfer are open
+ * meanwhile, so what counts is the look as it lands. */
+
+/* Whether there is a cover at `path`: a plain file with something in it, but
+ * for the text of a link (mf_link_target), which is no cover. Not whether it
+ * is a picture this version can draw: whatever it is, somebody put it there. */
+bool mf_file_there(const char *path);
+/* The text libretro's GitHub mirror answers for a cover stored as a symbolic
+ * link, the name of the file it points at: that name less ".png" into `out`;
+ * false for anything else. Four of those were saved as covers on 2026-10-05. */
+bool mf_link_target(const char *path, char *out, size_t n);
+/* Where the picture for `dest` is fetched to: beside it as <dest>.new, or
+ * `ram` when it is on the second card (card2io_landing). Never `dest`. */
+bool mf_file_landing(const char *dest, const char *ram, char *out, size_t n);
+/* The picture at `got` put at `dest`: 1. With a cover there by now, 0; it
+ * could not be put there, -1; `got` is gone then, and `dest` is as it was. */
+int mf_file_landed(const char *got, const char *dest);
+
 #endif

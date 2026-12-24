@@ -26,7 +26,8 @@
  * second and a third pick; with the power gone at each step of a change; and
  * where a version before this one left it, with the name Put Back gives a
  * cover between the two. On a card that takes no more at any of those steps
- * the change is said not to have worked, and none is lost. A change beside another thread's transaction on the
+ * the change is said not to have worked, and none is lost. What a run fetched
+ * lands only where there is no cover (mf_file_landed). A change beside another thread's transaction on the
  * library works, and leaves that one open.
  *
  * Links src/mediafile.c (by tools/media-cut.c), src/artsrc.c and src/db.c, and not SDL or the
@@ -484,6 +485,45 @@ static void beside_another(void)
 	CHECK(db_commit(db_lib()), "and it ends too");
 }
 
+/* What a run fetched, put in its place only where there is no cover */
+static void fetched(void)
+{
+	char dest[700], got[720], part[760], name[64] = "";
+	struct stat st;
+
+	printf("a cover a run fetched:\n");
+	snprintf(dest, sizeof dest, "%s/Fetched.png", root);
+	snprintf(part, sizeof part, "%s.part", dest);
+	CHECK(mf_file_landing(dest, "/ram.png", got, sizeof got) && strcmp(got, dest) && !strncmp(got, dest, strlen(dest)),
+	      "it is fetched to %s, beside its place", got);
+	CHECK(!mf_file_there(dest), "no file is no cover");
+	put(got, "\x89PNGnew");
+	CHECK(mf_file_landed(got, dest) == 1 && holds(dest, "\x89PNGnew") && stat(got, &st) != 0, "and lands with none there");
+
+	put(dest, "RIFF0000WEBP, as somebody put it there");
+	put(got, "\x89PNGnew");
+	CHECK(mf_file_there(dest), "a file this version cannot draw is one");
+	CHECK(!mf_file_landed(got, dest) && holds(dest, "RIFF0000WEBP, as somebody put it there") && stat(got, &st) != 0,
+	      "and stays, the one fetched gone");
+
+	put(dest, "");
+	CHECK(!mf_file_there(dest), "an empty file is none");
+	put(got, "\x89PNGnew");
+	CHECK(mf_file_landed(got, dest) == 1 && holds(dest, "\x89PNGnew"), "and is written over");
+
+	put(dest, "Fetched (USA).png\n");
+	CHECK(mf_link_target(dest, name, sizeof name) && !strcmp(name, "Fetched (USA)"), "a link's text names \"%s\"", name);
+	CHECK(!mf_file_there(dest), "and is no cover");
+	put(dest, "../Fetched.png");
+	CHECK(!mf_link_target(dest, name, sizeof name) && mf_file_there(dest), "a path is no name");
+	unlink(dest);
+
+	CHECK(mkdir(dest, 0700) == 0, "a folder in its place");
+	put(got, "\x89PNGnew");
+	CHECK(mf_file_landed(got, dest) == -1 && stat(got, &st) != 0 && stat(part, &st) != 0, "is said, with nothing left");
+	rmdir(dest);
+}
+
 static void be32(unsigned char *p, uint32_t v)
 {
 	p[0] = (unsigned char)(v >> 24); p[1] = (unsigned char)(v >> 16);
@@ -747,6 +787,7 @@ int main(int argc, char **argv)
 	records_first();
 	full_card();
 	beside_another();
+	fetched();
 	lengths();
 	crafted_files();
 	unreachable();

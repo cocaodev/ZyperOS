@@ -301,6 +301,54 @@ bool mf_file_shrunk(const char *path, const char *tmp, const struct stat *was)
 	return ok;
 }
 
+bool mf_link_target(const char *path, char *out, size_t n)
+{
+	char buf[256];
+	FILE *f = card2io_fopen(path, "rb");
+	size_t got;
+
+	if (!f) return false;
+	got = fread(buf, 1, sizeof buf - 1, f);
+	fclose(f);
+	buf[got] = '\0';
+	if (strlen(buf) != got) return false;          /* a picture's bytes */
+	buf[strcspn(buf, "\r\n")] = '\0';
+	got = strlen(buf);
+	if (got < 5 || got - 4 >= n || strcmp(buf + got - 4, ".png") || strchr(buf, '/')) return false;
+	snprintf(out, n, "%.*s", (int)(got - 4), buf);
+	return true;
+}
+
+bool mf_file_there(const char *path)
+{
+	long long size = size_of(path);
+	char name[256];
+
+	/* No link's text is longer than a name: only a file that small is read */
+	return size > 0 && !(size < (long long)sizeof name && mf_link_target(path, name, sizeof name));
+}
+
+bool mf_file_landing(const char *dest, const char *ram, char *out, size_t n)
+{
+	int len = card2io_rel(dest) ? snprintf(out, n, "%s", ram) : snprintf(out, n, "%s.new", dest);
+
+	return len > 0 && (size_t)len < n;
+}
+
+int mf_file_landed(const char *got, const char *dest)
+{
+	char part[MF_FILE_PATH];
+	int r = -1;
+
+	if (snprintf(part, sizeof part, "%s.part", dest) < (int)sizeof part) {
+		pthread_mutex_lock(&g_files);
+		r = mf_file_there(dest) ? 0 : card2io_place(got, part, dest) ? 1 : -1;
+		pthread_mutex_unlock(&g_files);
+	}
+	if (r != 1) card2io_unlink(got);
+	return r;
+}
+
 /* The two change places, by the name `swap`; false as they were, but for a
  * card that takes nothing back, which settle() puts right */
 static bool turn(const char *dest, const char *before, const char *swap)

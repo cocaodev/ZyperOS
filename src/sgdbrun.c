@@ -17,6 +17,7 @@
 #include "artshrink.h"
 #include "card2io.h"
 #include "fileio.h"
+#include "mediafetch.h"
 #include "monoclock.h"
 #include "net.h"
 #include "sgdb.h"
@@ -235,18 +236,13 @@ int sgdb_run_step(void)
 			g.phase = G_FAIL;
 			return -1;
 		}
-		/* Over the cover there, from beside it; onto the second card from
-		 * RAM, refused through a link (card2io_place) */
-		{
-			char part[SGDB_PATH_MAX + 8];
-
-			snprintf(part, sizeof part, "%s.part", g.dest);
-			if (!card2io_place(g.got, part, g.dest)) {
-				say("cover: %s - could not be put in its place", art_answer());
-				unlink(g.got);
-				g.phase = G_FAIL;
-				return -1;
-			}
+		/* From beside its place, or onto the second card from RAM, unless a
+		 * cover came there meanwhile */
+		if ((r = mf_file_landed(g.got, g.dest)) != 1) {
+			say("cover: %s - %s", art_answer(),
+			    r ? "could not be put in its place" : "one came meanwhile, and stays");
+			g.phase = G_FAIL;
+			return -1;
 		}
 		say("cover: %s, %ld bytes", art_answer(),
 		    card2io_stat(g.dest, &st) == 0 ? (long)st.st_size : 0L);
