@@ -16,7 +16,9 @@
 # connection keeps the address it began with, so a table of its own for each
 # link sends what has that link's address out through that link: a download
 # begun on Wi-Fi ends on Wi-Fi when a phone goes in, and new ones take the
-# phone.
+# phone. That table knows its own link only: what binds itself to Wi-Fi's
+# address does not see the routes another interface has in the main table, a
+# private network's for one.
 #
 # RESOLV_CONF is for tools/dhcp-script-check.sh.
 [ -n "$1" ] || { echo "Error: should be called from udhcpc" >&2; exit 1; }
