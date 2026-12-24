@@ -25,5 +25,6 @@ CHECKS += check-mergetrain
 #| train killed in them;
 #| and each half of a gate held to the tree's own list of checks, played with a stand-in for Docker:
 #| a half that ends early with 0 fails it with the missing checks' names, a `CHECKS_SKIP` or
-#| `CHECK_SHARD` left in the shell is taken out, a record that did not count what ran is no gate that
+#| `CHECK_SHARD` left in the shell is taken out, a check that skips where its `#@ skips` does not say
+#| so fails it, a record that did not count what ran is no gate that
 #| passed

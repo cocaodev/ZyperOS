@@ -45,6 +45,11 @@ that start "#@", beside its CHECKS line and its row of docs/building.md:
     #@ headless: no      it needs a video driver of its own (below)
     #@ quiet             it measures real time: it runs in the quiet lane
                          (below), alone
+    #@ skips: mac        it may say "skipped" (all of it or a part) in a
+                         merge train's half on a Mac, linux in the one in
+                         Ubuntu's container, "mac linux" in both; one that
+                         skips where it does not say so fails the train
+                         (tools/merge-train.py), nobody else's run
 
 A word it does not know, or a value it cannot read, stops the run before
 anything runs (exit 2): a slot asked as "#@ slot: 1" would otherwise be a
@@ -339,9 +344,12 @@ def declaration_problems(check, decl):
         elif word == 'quiet':
             if value is not True:
                 bad.append(f'{where}: "#@ quiet" takes no value')
+        elif word == 'skips':
+            if value is True or not set(value.split()) <= {'mac', 'linux'}:
+                bad.append(f'{where}: "#@ skips: {value}" is not "mac", "linux" or "mac linux"')
         else:
             bad.append(f'{where}: "#@ {word}" is not something a check says of itself '
-                       f'(slots, limit, handhelds, headless, quiet)')
+                       f'(slots, limit, handhelds, headless, quiet, skips)')
     return bad
 
 

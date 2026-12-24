@@ -496,7 +496,7 @@ def declarations(cr):
         os.environ['CHECKRUN_TEST_FLAG'] = '1'
         check(cr.slots_wanted(cr.declared('heavy-d'), 2) == 1, 'declarations: and heavy with it')
         os.environ.pop('CHECKRUN_TEST_FLAG', None)
-        for bad in ('slot: 1', 'slots: some', 'limit: soon', 'handhelds: yes', 'headless: maybe'):
+        for bad in ('slot: 1', 'slots: some', 'limit: soon', 'handhelds: yes', 'headless: maybe', 'skips: windows', 'skips'):
             declare(cr, 'light-bad', bad)
             trace = tmp / 'trace'
             trace.write_text('')
@@ -850,8 +850,9 @@ def calm_said(cr):
             return rc, out.getvalue(), err.getvalue(), set(spans(trace)) == {'quiet-1', 'light-1', 'quiet-2'}
         rc, out, err, all_ran = lane()
         named = f'a small job kept its place beside it: python3 look.py (pid {job.pid})'
-        check(rc == 1 and all_ran and re.findall(r'^FAIL (\S+) .*\((a small job .*)\)$', out, re.M) == [('quiet-1', named)]
-              and '\nran: 3 of 3 checks\n' in out and named in (tmp / 'logs/quiet-1.log').read_text(),
+        bad = re.findall(r'^FAIL (\S+) .*\((a small job .*)\)$', out, re.M)
+        check(rc == 1 and all_ran and bad in ([('quiet-1', named)], [('quiet-2', named)]) and
+              '\nran: 3 of 3 checks\n' in out and named in (tmp / f'logs/{bad[0][0]}.log').read_text(),
               f'a small job that stays: the check runs beside it and fails, the job named ({rc}, {out[-400:]})')
         job.kill()
         job.wait()

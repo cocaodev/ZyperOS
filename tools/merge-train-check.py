@@ -1197,8 +1197,18 @@ def counted(tmp):
         log = here / 'short.log'
         log.write_text('ok   check-a  0.1 s\nok   check-ab  0.1 s\nran: 2 of 2 checks\n')
         with contextlib.redirect_stdout(io.StringIO()):
-            short = [mt.ran_all('macOS', want, log)[1] for want in (['check-a', 'check-ab', 'check-c'], ['check-a', 'check-ab'])]
+            short = [mt.ran_all(tree, 'macOS', want, log)[1] for want in (['check-a', 'check-ab', 'check-c'], ['check-a', 'check-ab'])]
         check(short == [False, True], f'counted: a run content with a shorter list than the tree\'s fails ({short})')
+        # A check that skips, in a half its file names, in the other, in none
+        log.write_text('ok   check-a  0.1 s\nran: 1 of 1 checks\n1 passed but said they skipped\nskip check-a  skipped: no SDL\n')
+        got = []
+        for line in ('', '#@ skips: mac\n', '#@ skips: linux\n', '#@ skips: mac linux\n'):
+            (tree / 'mk/checks/check-a.mk').write_text('#| a\n' + line)
+            with contextlib.redirect_stdout(io.StringIO()):
+                got.append([mt.ran_all(tree, where, ['check-a'], log)[:2] for where in ('macOS', 'Ubuntu')])
+        check([[ok for _, ok in g] for g in got] == [[False, False], [True, False], [False, True], [True, True]] and
+              'says it may here: check-a' in got[0][0][0],
+              f'counted: a check that skips fails a half its file does not name ({got[0][0][0]})')
         cmd = mt.run_group
         mt.run_group = lambda c, cwd, to: (to.write_text('ok   check-ab  0.1 s\n'), 1)[1]
         got = mt.run_checks(tree, here / 'tmp', ['check-a', 'check-ab'], 'macOS')[0]

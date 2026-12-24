@@ -753,11 +753,20 @@ class Counted(str):
     more = {}
 
 
-def ran_all(where, want, log, whole_list=None):
+def may_skip(tree, check, where):
+    """Whether the check's own file in the tree says it may skip, all of it or
+    a part, in this half ("#@ skips: mac", tools/check-run.py)"""
+    f = Path(tree) / "mk/checks" / (check + ".mk")
+    m = re.search(r"^#@ skips: (.*)$", f.read_text(), re.M) if f.is_file() else None
+    return bool(m) and {"macOS": "mac", "Ubuntu": "linux"}[where] in m.group(1).split()
+
+
+def ran_all(tree, where, want, log, whole_list=None):
     """A gate's part: every check that had to run has its own line in the
     log, passed or failed, and the run's own count ("ran: N of M checks", one
     for each run in the log) is the list's. A run that ends with 0 is not
-    believed without: a check that never started has failed nothing. Its record
+    believed without: a check that never started has failed nothing. Nor is a
+    check that skipped here without saying it may (may_skip). Its record
     says, for the half: listed (the tree's whole list, whole_list, before what
     the half's command leaves out), ran, left_out (by that command), skipped
     (the checks that said they skipped) and missing, 20 names of each at most,
@@ -769,18 +778,22 @@ def ran_all(where, want, log, whole_list=None):
     counts = [(int(a), int(b)) for a, b in re.findall(r"^ran: (\d+) of (\d+) checks$", text, re.M)]
     ran, of = sum(a for a, _ in counts), sum(b for _, b in counts)
     never = [c for c in want if c not in seen]
-    ok = not never and ran == of == len(want)
+    skipped = re.findall(r"^skip (\S+)", text, re.M)
+    unsaid = [c for c in skipped if not may_skip(tree, c, where)]
+    ok = not never and ran == of == len(want) and not unsaid
     what = "every check on the list ran (%s): %d of %d" % (where, ran, len(want)) if ok else \
         "NOT every check on the list ran (%s): the list has %d, the run said %s; %s" % (
             where, len(want), "%d of %d" % (ran, of) if counts else "no count",
             "no line for " + ", ".join(never[:5]) + (" and %d more" % (len(never) - 5) if len(never) > 5 else "")
             if never else "each has its line")
+    if unsaid:
+        what += "; skipped, and no \"#@ skips\" in mk/checks says it may here: " + ", ".join(unsaid)
     print("merge train: " + ("" if ok else "FAILED: ") + what, flush=True)
     what = Counted(what)
     listed = whole_list or want
     what.more = {"half": where, "listed": len(listed), "ran": len(want) - len(never)}
     for key, names in (("left_out", [c for c in listed if c not in set(want)]),
-                       ("skipped", [l.split()[0] for l in skips(log)]), ("missing", never)):
+                       ("skipped", skipped), ("missing", never)):
         what.more[key], what.more[key + "_n"] = names[:20], len(names)
     return (what, ok, 0.0, log)
 
@@ -1022,7 +1035,7 @@ def gate(tree, tmp, name, docker):
                                                        time.time() - t0), flush=True)
         for l in skipped:
             print("merge train:   skipped  %s" % l, flush=True)
-        parts.append(ran_all("macOS", want["macOS"], log))
+        parts.append(ran_all(tree, "macOS", want["macOS"], log))
         if docker:
             if not shutil.which("docker") or subprocess.run(["docker", "info"], capture_output=True).returncode:
                 parts.append(("the Linux job in Docker: Docker is not running (--no-docker leaves it out)",
@@ -1035,7 +1048,7 @@ def gate(tree, tmp, name, docker):
                                       rc == 0, took, log))
                         print("merge train: %s %s in %.0f s" % (job, "passed" if rc == 0 else "FAILED", took),
                               flush=True)
-                parts.append(ran_all("Ubuntu", want["Ubuntu"], log, every))
+                parts.append(ran_all(tree, "Ubuntu", want["Ubuntu"], log, every))
                 said["Linux"] = shots_said(log)
                 parts.append(shots_part(shots, said))
                 print("merge train: %s%s" % ("" if parts[-1][1] else "FAILED: ", parts[-1][0]), flush=True)
