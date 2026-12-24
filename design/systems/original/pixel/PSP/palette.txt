@@ -38,5 +38,7 @@ w #dfeaf8  the screen
 x #8fc0f2  the screen
 y #8b8f99  the screen
 z #3f7fd6  the screen
+Q #050608  the screen at power-on: black
+U #1c1e28  the screen, off
 O #306201  a key that is down
 P #313139  a key that is down

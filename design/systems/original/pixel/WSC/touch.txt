@@ -4367,3 +4367,12 @@ cell 169 179 s
 cell 170 179 s
 cell 127 180 s
 cell 128 180 s
+# the screen at power-on, as the real device shows it
+color Z #06070a  the screen at power-on: black
+color Y #3fc04a  a letter, green
+color X #f0d030  a letter, yellow
+color W #38c8e0  a letter, cyan
+color V #e03a34  a letter, red
+color U #3a5ad8  a letter, blue
+color T #9a4ad0  a letter, purple
+color S #2a2f3a  the name under the mark

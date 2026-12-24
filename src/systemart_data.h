@@ -170,8 +170,8 @@ static const sa_frame SA_FRAMES_J2ME[] = {
 };
 
 static const sa_frame SA_FRAMES_LYNX[] = {
-    { 4, 1000 }, { 3, 300 }, { 4, 1000 }, { 3, 300 }, { 4, 760 }, { 5, 160 }, { 4, 80 }, { 0, 1000 },
-    { 0, 520 }, { 1, 160 }, { 0, 120 }, { 2, 80 }, { 0, 60 }, { 2, 90 }, { 3, 370 },
+    { 3, 2000 }, { 3, 1400 }, { 4, 160 }, { 3, 240 }, { 0, 1000 }, { 0, 520 }, { 1, 160 }, { 0, 120 },
+    { 2, 400 },
 };
 
 static const sa_frame SA_FRAMES_MAME[] = {
@@ -285,8 +285,8 @@ static const sa_frame SA_FRAMES_PS1[] = {
 };
 
 static const sa_frame SA_FRAMES_PSP[] = {
-    { 3, 400 }, { 4, 400 }, { 5, 400 }, { 3, 400 }, { 4, 400 }, { 5, 400 }, { 3, 400 }, { 4, 400 },
-    { 5, 400 }, { 3, 200 }, { 6, 150 }, { 3, 50 }, { 0, 500 }, { 1, 150 }, { 2, 1350 },
+    { 2, 400 }, { 3, 400 }, { 4, 400 }, { 2, 400 }, { 3, 400 }, { 4, 400 }, { 2, 400 }, { 3, 400 },
+    { 4, 400 }, { 2, 200 }, { 5, 150 }, { 2, 50 }, { 0, 500 }, { 1, 1500 },
 };
 
 static const sa_frame SA_FRAMES_RECENTS[] = {
@@ -364,9 +364,9 @@ static const sa_frame SA_FRAMES_VB[] = {
 };
 
 static const sa_frame SA_FRAMES_VECTREX[] = {
-    { 2, 1800 }, { 3, 1600 }, { 4, 150 }, { 3, 50 }, { 5, 520 }, { 6, 140 }, { 5, 40 }, { 7, 700 },
-    { 8, 700 }, { 9, 700 }, { 5, 520 }, { 6, 140 }, { 5, 40 }, { 7, 700 }, { 8, 700 }, { 9, 700 },
-    { 0, 740 }, { 1, 300 },
+    { 2, 450 }, { 3, 450 }, { 2, 450 }, { 3, 450 }, { 4, 1600 }, { 5, 150 }, { 4, 50 }, { 6, 520 },
+    { 7, 140 }, { 6, 40 }, { 8, 700 }, { 9, 700 }, { 10, 700 }, { 6, 520 }, { 7, 140 }, { 6, 40 },
+    { 8, 700 }, { 9, 700 }, { 10, 700 }, { 0, 740 }, { 1, 300 },
 };
 
 static const sa_frame SA_FRAMES_VIDEOS[] = {
@@ -379,8 +379,9 @@ static const sa_frame SA_FRAMES_WS[] = {
 };
 
 static const sa_frame SA_FRAMES_WSC[] = {
-    { 4, 2000 }, { 4, 1700 }, { 5, 150 }, { 4, 50 }, { 3, 150 }, { 2, 150 }, { 0, 900 }, { 0, 340 },
-    { 1, 160 }, { 0, 100 }, { 2, 150 }, { 3, 150 },
+    { 10, 2000 }, { 10, 1000 }, { 11, 150 }, { 10, 200 }, { 9, 150 }, { 12, 150 }, { 0, 500 }, { 0, 340 },
+    { 1, 160 }, { 0, 100 }, { 2, 200 }, { 3, 110 }, { 4, 110 }, { 5, 110 }, { 6, 110 }, { 7, 110 },
+    { 8, 350 }, { 9, 150 },
 };
 
 static const sa_asset SA_ASSETS[] = {
@@ -407,7 +408,7 @@ static const sa_asset SA_ASSETS[] = {
     { "GG", "system-icons/GG.png", "system-icons/GG-still.png", 256, 2, 3, 12, 96, 102, 117, 49, 6000, SA_FRAMES_GG },
     { "GW", "system-icons/GW.png", "system-icons/GW-still.png", 256, 2, 5, 16, 39, 114, 176, 55, 6000, SA_FRAMES_GW },
     { "J2ME", "system-icons/J2ME.png", "system-icons/J2ME-still.png", 256, 4, 4, 19, 95, 55, 72, 153, 6000, SA_FRAMES_J2ME },
-    { "LYNX", "system-icons/LYNX.png", "system-icons/LYNX-still.png", 256, 2, 3, 15, 63, 107, 103, 54, 6000, SA_FRAMES_LYNX },
+    { "LYNX", "system-icons/LYNX.png", "system-icons/LYNX-still.png", 256, 2, 3, 9, 63, 107, 103, 54, 6000, SA_FRAMES_LYNX },
     { "MAME", "system-icons/MAME.png", "system-icons/MAME-still.png", 256, 1, 2, 2, 13, 93, 183, 78, 800, SA_FRAMES_MAME },
     { "MP4", "system-icons/MP4.png", "system-icons/MP4-still.png", 256, 2, 1, 2, 170, 83, 69, 103, 800, SA_FRAMES_MP4 },
     { "MSX2", "system-icons/MSX2.png", "system-icons/MSX2-still.png", 256, 2, 12, 43, 47, 54, 170, 98, 6000, SA_FRAMES_MSX2 },
@@ -426,7 +427,7 @@ static const sa_asset SA_ASSETS[] = {
     { "PKMINI", "system-icons/PKMINI.png", "system-icons/PKMINI-still.png", 256, 4, 2, 11, 101, 94, 55, 110, 6000, SA_FRAMES_PKMINI },
     { "PORTS", "system-icons/PORTS.png", "system-icons/PORTS-still.png", 256, 2, 1, 2, 65, 37, 121, 191, 800, SA_FRAMES_PORTS },
     { "PS1", "system-icons/PS1.png", "system-icons/PS1-still.png", 256, 2, 12, 30, 51, 11, 150, 167, 6000, SA_FRAMES_PS1 },
-    { "PSP", "system-icons/PSP.png", "system-icons/PSP-still.png", 256, 2, 4, 15, 68, 95, 157, 63, 6000, SA_FRAMES_PSP },
+    { "PSP", "system-icons/PSP.png", "system-icons/PSP-still.png", 256, 2, 3, 14, 68, 95, 157, 63, 6000, SA_FRAMES_PSP },
     { "RECENTS", "system-icons/RECENTS.png", "system-icons/RECENTS-still.png", 256, 2, 1, 2, 120, 80, 32, 40, 800, SA_FRAMES_RECENTS },
     { "ROMS", "system-icons/ROMS.png", "system-icons/ROMS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_ROMS },
     { "SATURN", "system-icons/SATURN.png", "system-icons/SATURN-still.png", 256, 2, 14, 34, 34, 24, 165, 188, 6000, SA_FRAMES_SATURN },
@@ -440,10 +441,10 @@ static const sa_asset SA_ASSETS[] = {
     { "STATES", "system-icons/STATES.png", "system-icons/STATES-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_STATES },
     { "TIC80", "system-icons/TIC80.png", "system-icons/TIC80-still.png", 256, 2, 1, 2, 59, 72, 138, 62, 800, SA_FRAMES_TIC80 },
     { "VB", "system-icons/VB.png", "system-icons/VB-still.png", 256, 3, 8, 34, 37, 113, 100, 87, 6000, SA_FRAMES_VB },
-    { "VECTREX", "system-icons/VECTREX.png", "system-icons/VECTREX-still.png", 256, 5, 2, 18, 94, 65, 74, 164, 10240, SA_FRAMES_VECTREX },
+    { "VECTREX", "system-icons/VECTREX.png", "system-icons/VECTREX-still.png", 256, 4, 3, 21, 94, 65, 74, 164, 10240, SA_FRAMES_VECTREX },
     { "VIDEOS", "system-icons/VIDEOS.png", "system-icons/VIDEOS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_VIDEOS },
     { "WS", "system-icons/WS.png", "system-icons/WS-still.png", 256, 5, 1, 10, 104, 113, 61, 63, 6000, SA_FRAMES_WS },
-    { "WSC", "system-icons/WSC.png", "system-icons/WSC-still.png", 256, 3, 2, 12, 101, 109, 70, 68, 6000, SA_FRAMES_WSC },
+    { "WSC", "system-icons/WSC.png", "system-icons/WSC-still.png", 256, 3, 5, 18, 87, 102, 94, 75, 6000, SA_FRAMES_WSC },
 };
 #define SA_ASSET_COUNT (sizeof SA_ASSETS / sizeof SA_ASSETS[0])
 

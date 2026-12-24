@@ -123,31 +123,31 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/J2ME/palette.txt": "13722759802dcacf77c6168609c03623d6ef2f22ce6ce36bb7540dda475ebbcf",
-    "pixel/J2ME/case.txt": "cd59fb8cd4ea155622bc965e0fe51631496820f9947f080d394854dc597da2bd",
+    "pixel/J2ME/palette.txt": "48a130b1522d1277633b968e3297c96759e3a9a9564697b2580e429e43ece352",
+    "pixel/J2ME/case.txt": "5644258637017b311764a6a7e4cdc72875e22bf1104d8859c3bf6785e629f1a5",
     "pixel/J2ME/scene.json": "443f67a6b97e2ae5909f836754e8326c2844fd253d59370fd0b5956857fa99b2",
-    "pixel/J2ME/poses/lit.txt": "32fc377d53318bcecf2df63ce17aacf4164b899da11b9399aef8dfcef1813d75",
-    "pixel/J2ME/poses/load1.txt": "17fa5483a00781b5cd2f99bb57cd079904efc2e79d1fa8601c753628052ca551",
-    "pixel/J2ME/poses/load2.txt": "9b527a664d3c1222e40500e3d63d3f5d7c899aaf3703c6805160fac501cc5335",
-    "pixel/J2ME/poses/load3.txt": "1d2068394f6a9399b8ce48a6626a031da3bdbf30b900e62984387b5f5a6e9372",
-    "pixel/J2ME/poses/menu1.txt": "e8f06578faba0f6270f0a29a896411abbf79ff2420fef0ea5e3a8bf09a499036",
-    "pixel/J2ME/poses/menu2.txt": "3f9223702354c386c5c1c87d6b90cec211cadd80f429133f6f50e03cb8853e59",
-    "pixel/J2ME/poses/menu3.txt": "f5444464b387510eae8697f91172938949781c23b6569ed4140f9d46bab1f1d5",
-    "pixel/J2ME/poses/menu3+ok.txt": "c0cf16bf8d125a7e908b9156de6a6fa7793a339bc42d7393e17d227bd56a311c",
-    "pixel/J2ME/poses/name.txt": "15627235ad889e058b6d8cd333eff36f0a4842d230978db08b182c6b9d9205d5",
-    "pixel/J2ME/poses/off.txt": "f892ec8a7adddffd468ae0d0d796a9d9b6aa575b7354b90726f63bac0175dd1c",
-    "pixel/J2ME/poses/snake1.txt": "4673f0dcceca44fb7e66209ae50e57c2c60033bafcb22367fd66e0c7d3a2ff4e",
-    "pixel/J2ME/poses/snake1+six.txt": "031888cc06df4661a8c3123b8a513438eeb1754ef3c02f5e2aa87c2d5ff04d4b",
-    "pixel/J2ME/poses/snake2.txt": "efea6ab3adad8361e78d8357a1135e808aaf079f920fc937f1fdc0e63d1cc531",
-    "pixel/J2ME/poses/snake3.txt": "11f8c69422e047abec5d2011ea0537e4c3ab75e92ba71974a3ffdd464729f456",
-    "pixel/J2ME/poses/snake3+two.txt": "8a2021d25e418ac6746ddc86cf07ae39763a90f4b7042483cc50e753aeab619c",
-    "pixel/J2ME/poses/snake4.txt": "d0309b612a3278f386d763afaa97ec6734ed19d4c7d9c5a5d3bf58cdd5c4efc7"
+    "pixel/J2ME/poses/lit.txt": "d80a04cc897788ee8d15431944f9daa4119d6de31435eca4d9d778878c3ce394",
+    "pixel/J2ME/poses/load1.txt": "105290c61b39c911ff16af783c5d47e7cda882014b9016a9b56300f4ec6fbda4",
+    "pixel/J2ME/poses/load2.txt": "011c55cc5480176523951fdd0f58f293c4dd11d8fcc148e6c6154d0110bdb1b5",
+    "pixel/J2ME/poses/load3.txt": "24e08120088fcb8e6a9a768902bb54441636357513040d6a34f8792617491729",
+    "pixel/J2ME/poses/menu1.txt": "7fe232ee81bfbf30b7fcd47acca3ca2af0c1e8cf5dc6d597f9776c0278fa54cc",
+    "pixel/J2ME/poses/menu2.txt": "b01fed8f1fd81fd9d29f24ede540244e0baa30b49fa600461b30e8114970347c",
+    "pixel/J2ME/poses/menu3.txt": "185c585830eb10755c76bd16381afad145cd56500b65a9839f36543a5e335647",
+    "pixel/J2ME/poses/menu3+ok.txt": "c3733f9378c0907ab82630b651de548e3264035dc04c369c005c55321580e808",
+    "pixel/J2ME/poses/name.txt": "790990e10860e51ea260faadac589f23ff090441306a96751ceecf1bd06a5c2b",
+    "pixel/J2ME/poses/off.txt": "d35a326c2059665938b10461eee8ebe8bae657085d526cbcbfacc67198a08338",
+    "pixel/J2ME/poses/snake1.txt": "ff46df48435cb4f70ffe3f0dd7e7a451a3f2488164ecb98ec4644eb253016e21",
+    "pixel/J2ME/poses/snake1+six.txt": "d1ab9c3f12f915048995dc5154652a033b4a3a0dd98184341dc3fc26c3893343",
+    "pixel/J2ME/poses/snake2.txt": "10f61cd5a89f1a12f7b42811ca0a34f21d7236d4df07d44c7eeb72c7d18f41ff",
+    "pixel/J2ME/poses/snake3.txt": "3e7397ba19024e710de2ba62ead7bb4f13b4b5007bf12cc697a770be5e6fb92c",
+    "pixel/J2ME/poses/snake3+two.txt": "9788b0ebd6493e30f09650aed8839f2e1a94caabec12d69dfb0f7fd426a4263c",
+    "pixel/J2ME/poses/snake4.txt": "7472066463f986ba1a03bbed8e8c7bbbcd1a21930c446adaa90fac05057837a1"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "J2ME.png",
   "still": "J2ME-still.png",
-  "atlas_sha256": "68973eab097987bc157950816a234a2d59531d1aaab1a719936a02b4d7ab1144",
-  "still_sha256": "73530b23f4de951bd11e36942af2525d45d035aac91ac4ada9274e295d31d1a9"
+  "atlas_sha256": "d87057db81c1adfcd9079de2fd440941884b372b5ef50c392fbf39aa20a504c0",
+  "still_sha256": "a78c43b30fad659cc0154e739ebf840979a4c7121861c5e332902d309975d5e4"
 }

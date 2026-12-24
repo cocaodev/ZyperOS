@@ -35,6 +35,7 @@ N #0a4ca4
 u #6c7896  the screen
 v #c7d4e6  the screen
 w #2f55c8  the screen
+U #333747  the screen, off
 O #2978d6  a key that is down
 P #0e4792  a key that is down
 Q #7ea7d9  a key that is down

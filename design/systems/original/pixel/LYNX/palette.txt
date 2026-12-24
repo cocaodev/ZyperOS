@@ -29,6 +29,7 @@ H #f6910b
 I #f07e02
 J #ef8604
 K #f58c08
-u #b9c6d4  the screen
+u #08080a  the lit screen: black
 v #5d6a80  the screen
-w #1e2a44  the screen
+w #f2d024  INSERT GAME, yellow
+U #2f3240  the screen, off

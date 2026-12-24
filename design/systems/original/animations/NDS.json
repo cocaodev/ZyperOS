@@ -94,22 +94,22 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/NDS/palette.txt": "a968945fb3192f0f47450d6139eec24c4766b09e241e51eac06b798fa757ca1d",
-    "pixel/NDS/case.txt": "84330f3eb1d112d4fcd968c02ff9f7193507a7d92ee36c3d80c52c4bbe187fa5",
+    "pixel/NDS/palette.txt": "9f6f28a07e5ad09a1b8b1d794a27b28ba5e1d872ee8d2127147f9f970db12ce7",
+    "pixel/NDS/case.txt": "daa73e84ded4eb886857dade0d23ddcbcc84676f13dda27f3efa9dc320be10ec",
     "pixel/NDS/scene.json": "e0b564729634199aa2e41dd5e16c2cbe40cd24355a3d9af1f3066a6c2444c44d",
-    "pixel/NDS/poses/lit.txt": "ffef295ae8a0a59097f8578efb10c5cf08c97bf327878f579da3777927eb09e4",
-    "pixel/NDS/poses/logo.txt": "3f259c3452e3aef195e134631d0ae88a50e1fa31b64862935bf19f2695142279",
-    "pixel/NDS/poses/off.txt": "96375d7bc6630e599ef0ad4c8187ac6c7e43f2d54a6ae4796c044c7102b807cd",
-    "pixel/NDS/poses/off+power.txt": "dde05506e05092caba95dc40d74cd0f894c28fed63fbfcfa106d2254eea3c708",
-    "pixel/NDS/poses/wait.txt": "a367544ba237172320874760a9ca78c4b6dd2a090d7fec525e62e4375997e5d7",
-    "pixel/NDS/poses/warn.txt": "39fa2066d4349fdc2c3f40d1ecf6ca7ce54b458b364b4c254bcab2e72a2ac756",
-    "pixel/NDS/poses/warn+power.txt": "0b111d4e79abb1cc92401243d547989fe2e2ab37ce5b50d7aad6c9d597523f85"
+    "pixel/NDS/poses/lit.txt": "5682091e3b737a93f14212eb5c35761750a6fe49110008c5e70d4aacf448523e",
+    "pixel/NDS/poses/logo.txt": "6d7e0977ba0caf980261ea977f823bdba734a4a1f5ff0be180d8352e15a861cc",
+    "pixel/NDS/poses/off.txt": "c86053f49ef87a863bc9ef8ee5b3b4450a4b2c27f73af82ac23c1aed8bf6d80d",
+    "pixel/NDS/poses/off+power.txt": "8280d930769f4025154bff81df929a78dcc3e76ece3585744044bb292b6de2db",
+    "pixel/NDS/poses/wait.txt": "c9b1b5391dbdf57ba4426be2b6d8adf17542de36ec22b4af629c7bbe106e0e8c",
+    "pixel/NDS/poses/warn.txt": "0b24de11d5b228afd3b912f8bb5dec425aabe6096987627c164728808ad751cd",
+    "pixel/NDS/poses/warn+power.txt": "06fd2a5f41a13e0234febf039a9319937ad2f220177bda44b8fe769bd6da2415"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "NDS.png",
   "still": "NDS-still.png",
-  "atlas_sha256": "afac2d4139c81c182f7c46158356881380b708068d914059eba73234a0a761e3",
-  "still_sha256": "c081b814b523f743e041d90bfd4033a2590b90db52f59286a333eefb0e2f31c7"
+  "atlas_sha256": "6dffc45157c9eb4a9cb7f14168c42fe2dfc10e07aa77bb81a67d13ce76a2ca41",
+  "still_sha256": "870571868414077b1e377e6fc872577c22262cf4f5c8019a394b8422aac4d733"
 }

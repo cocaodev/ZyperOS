@@ -3,13 +3,13 @@
   "name": "Atari Lynx",
   "description": "The backlight flickers and lights; INSERT GAME blinks, as with no card in; the light goes off",
   "cell": 256,
-  "cols": 6,
+  "cols": 5,
   "rows": 1,
-  "unique": 6,
+  "unique": 5,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 6,
+  "expected_poses": 5,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
@@ -33,61 +33,36 @@
     },
     {
       "tile": 2,
-      "ms": 80
-    },
-    {
-      "tile": 0,
-      "ms": 60
-    },
-    {
-      "tile": 2,
-      "ms": 90
+      "ms": 400
     },
     {
       "tile": 3,
-      "ms": 370
-    },
-    {
-      "tile": 4,
-      "ms": 1000
+      "ms": 2000
     },
     {
       "tile": 3,
-      "ms": 300
+      "ms": 1400
     },
     {
       "tile": 4,
-      "ms": 1000
-    },
-    {
-      "tile": 3,
-      "ms": 300
-    },
-    {
-      "tile": 4,
-      "ms": 760
-    },
-    {
-      "tile": 5,
       "ms": 160
     },
     {
-      "tile": 4,
-      "ms": 80
+      "tile": 3,
+      "ms": 240
     },
     {
       "tile": 0,
       "ms": 1000
     }
   ],
-  "still_time_ms": 1400,
-  "decoded_atlas_bytes": 1572864,
+  "still_time_ms": 1200,
+  "decoded_atlas_bytes": 1310720,
   "inputs": [
     "pixel/LYNX/palette.txt",
     "pixel/LYNX/case.txt",
     "pixel/LYNX/scene.json",
-    "pixel/LYNX/poses/flick.txt",
-    "pixel/LYNX/poses/glow.txt",
+    "pixel/LYNX/poses/dark.txt",
     "pixel/LYNX/poses/off.txt",
     "pixel/LYNX/poses/off+on.txt",
     "pixel/LYNX/poses/text.txt",
@@ -97,21 +72,20 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/LYNX/palette.txt": "e7bb48fc4b6dac6bcadec8274d7f95ea58ba1fb7a0d1b3539cdb39e6c24aeca7",
-    "pixel/LYNX/case.txt": "b1612bf9576a2717c7821390fe71d8d6cedb005c9baa823f30524f548ed903c7",
-    "pixel/LYNX/scene.json": "809ac7fc8bd18650f823345f7317989ee99ed0395944db3d375aed3fd29a1078",
-    "pixel/LYNX/poses/flick.txt": "e54bfe31cfba07c833baa7fb850914e4b1cf3b06fb10b89ed8d87f9231c3cbb6",
-    "pixel/LYNX/poses/glow.txt": "5baf16866bbd42bc22c91d6abbadb4fd8001c261505d1ca5b588a857d7c9411f",
-    "pixel/LYNX/poses/off.txt": "c244af9a369ebde75f3824601574f4c29f15990e50bfc84eb1ae6c81b236fc41",
-    "pixel/LYNX/poses/off+on.txt": "eedd3f5eca71601fd99cc4a182c743efd206754795af3c242235ee3dae2be3f5",
-    "pixel/LYNX/poses/text.txt": "acf310a572837a1e76617f6e525bbf028149887731ac3731e0a45e3053c0984a",
-    "pixel/LYNX/poses/text+off.txt": "1601491f88d505d83b1b51df3bd44b47178633ba55ee40062feedcaf647c3c64"
+    "pixel/LYNX/palette.txt": "0ef024b922531111beaaa90b4f601e27b1f3a32a6f678f94d08b84bf59082a1c",
+    "pixel/LYNX/case.txt": "1e432c29630fc9739d0246a27c273eba752d587b95ee6033cef13c247d498553",
+    "pixel/LYNX/scene.json": "5b0d23a37ae2419ebfbd5bc0dc0bfc1183cbe94f28d01ec5791988969ca9cdde",
+    "pixel/LYNX/poses/dark.txt": "170ff94733f9989982134291b03c02b124e0d0eff562790a5c26026309b07e14",
+    "pixel/LYNX/poses/off.txt": "aa349a107b6a294f4dbf209130f260d2f6dc7413d47d56cea7ecb747a6c6cc24",
+    "pixel/LYNX/poses/off+on.txt": "c45928724153e3cc88eb7df0a2e0317238c50ea82a4251fbcb3359b69a83e840",
+    "pixel/LYNX/poses/text.txt": "cc260519b00b7253872d1b222527a17cbc8b758a200b0a97d0ac2e091a0aec91",
+    "pixel/LYNX/poses/text+off.txt": "6d3a98f2d2ad0bddb6e5d10d7230ff01460078c574d92f8dd397a7471f82f4b5"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "LYNX.png",
   "still": "LYNX-still.png",
-  "atlas_sha256": "4212a536e7eb1bcc88fd43196608649bc0628a2574263b4e4dc2f63f273921c8",
-  "still_sha256": "3276ca21dfa10521320d65da77c70eb2c9a5874ea2155c5a08e34817b6fa099f"
+  "atlas_sha256": "9e2fcedcddfc09bd96866c60c415be86cbd9c511f569a8ce5c77362666385720",
+  "still_sha256": "2456225879a3e9c3ea4256d0401d1d08d507aa463a1a3c47b76e9698babb3dd8"
 }

@@ -89,15 +89,15 @@
     "pixel/PKMINI/poses/blank+power.txt": "5e3e58a724c2e8aa0ce6cb604792a94b4ae8e23c740bf9bb64728b7fe2416fc7",
     "pixel/PKMINI/poses/full.txt": "ca685ab934762aa32e8dcedaf6a345a0e22a01eeb51023e3e4885286a035029d",
     "pixel/PKMINI/poses/full+power.txt": "114e53b5cd82e290bfcc33aecd1faa0137998f7e364f171125331c4602a1369f",
-    "pixel/PKMINI/poses/r1.txt": "0d93f66055a68180354fe6c90eaf6641e5bc9425bc0a77a785b45066fa3ce7bb",
-    "pixel/PKMINI/poses/r2.txt": "c3a0da99dd76b0e6db841ad79b013ac7b1f67ad92abcdc4849fec749024c9bd3",
-    "pixel/PKMINI/poses/word.txt": "84d691bf03f10372a907c32c12bf9490bb5f83f8c84024df328374663429ecd5"
+    "pixel/PKMINI/poses/r1.txt": "9ec1b06f53b17f710b81051a05486926b06920b5f7a3a5874d67554c99644898",
+    "pixel/PKMINI/poses/r2.txt": "a97e98a92cdaf686a6c6e821a297e8c1e2783d4a90171e6426665e1df6cbd624",
+    "pixel/PKMINI/poses/word.txt": "a795a39fe7c30a394e6902812e69eced3af382635d2a6ce152abe3fc7009465c"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PKMINI.png",
   "still": "PKMINI-still.png",
-  "atlas_sha256": "2251db3e335b10f2a678357035de6a2215c980cb31b06ddc6f71b39ef6bbbfab",
+  "atlas_sha256": "b1a823231ab42c695754ea377071993be6f18522fc5ead71d28d7418de0c603a",
   "still_sha256": "ef460189ef1fe784686e3c5920e6acb80c2f538dc2688625f18021bb35968350"
 }

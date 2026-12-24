@@ -85,12 +85,12 @@
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/GG/palette.txt": "93fe903b2d4aa744abdaa128b4506846c508c67c3dcbac79404c5f03938a9ea0",
-    "pixel/GG/case.txt": "94931345e09fdc31325e1835e5068c85eae5ec008369fe3f707ad5134c114f4d",
+    "pixel/GG/palette.txt": "ae095bc45756f37c388c7ec3ea20b7a58dc259fabca10051c9fdff78f5d1a6fc",
+    "pixel/GG/case.txt": "1d2e3ec73e157aa777226c1eff95a8a0540cfad435130d26dce8aaa78ed994bf",
     "pixel/GG/scene.json": "e784afd34200026d7261e741c7c961bb17f0a3c04bfeb9c5d569bc5d1639b9eb",
     "pixel/GG/poses/flick.txt": "3bdddc95d9b9d8511d97a4052c10ce762c8e17234c84642c239828415f66ea54",
     "pixel/GG/poses/glow.txt": "f849f08b036701321309977bdd987f0785e98cbb6b4979ecfd07dcc1109c4433",
-    "pixel/GG/poses/off.txt": "df1596354c51ec4b7900b45997bd88509aaf666e606570f34b0d6c533d829996",
+    "pixel/GG/poses/off.txt": "f7ae2266d5c7efa3951e7578e2f13b2dbe95ca932fa3bcfad938d9982bdf5520",
     "pixel/GG/poses/sega.txt": "6a73af02bc506ad7bdf26e5c72a669bf0ae3e85672e295a94d0df4862d931b93",
     "pixel/GG/poses/sega+one.txt": "a7bc7e492d3f86344ae3c1bcf78444f80807594e6bca88c4310cc1ae7dfde73a",
     "pixel/GG/poses/sega+start.txt": "f88c57c679d0bbabafab5b1c936c2af3551bf5b73efb9cda8397aee21cd262e6"
@@ -100,6 +100,6 @@
   },
   "atlas": "GG.png",
   "still": "GG-still.png",
-  "atlas_sha256": "43b049b755f548414cbb5a0ee6477f27a6c689f76fa7591be2946b33ca365dfe",
-  "still_sha256": "c2a0df514d434e95a1c6203c1bf4fbc75c11aa9a43b994f0cdbae72a798cb7d4"
+  "atlas_sha256": "8f852e46b9496e155187d8fafd781c5ee7702f59c305eb244e1605c2acafe88a",
+  "still_sha256": "b14963dd3e79b1938e70b411714915273123ec9dc1b41e5614fabbfdb47da05e"
 }

@@ -2,4 +2,4 @@
 cap on 63 111 70 122
 cap off 63 128 70 139
 at off 1 520 on 160
-at text 3 760 off 160
+at text 2 1400 off 160

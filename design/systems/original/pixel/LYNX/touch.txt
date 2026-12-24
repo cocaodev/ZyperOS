@@ -261,3 +261,61 @@ rect 195 104 196 118 t
 rect 193 161 195 162 g
 rect 189 177 196 178 t
 rect 195 153 196 178 t
+# the screen at power-on, as the real device shows it
+color u #08080a  the lit screen: black
+color w #f2d024  INSERT GAME, yellow
+# the screen is dark while the device is off
+color U #2f3240  the screen, off
+row 108 88 166 U
+row 109 88 166 U
+row 110 88 166 U
+row 111 88 166 U
+row 112 88 166 U
+row 113 88 166 U
+row 114 88 166 U
+row 115 88 166 U
+row 116 88 166 U
+row 117 88 166 U
+row 118 88 166 U
+row 119 88 166 U
+row 120 88 166 U
+row 121 88 166 U
+row 122 88 166 U
+row 123 88 166 U
+row 124 88 166 U
+row 125 88 166 U
+row 126 88 166 U
+row 127 88 166 U
+row 128 88 166 U
+row 129 88 166 U
+row 130 88 166 U
+row 131 88 166 U
+row 132 88 166 U
+row 133 88 166 U
+row 134 88 166 U
+row 135 88 166 U
+row 136 88 166 U
+row 137 88 166 U
+row 138 88 166 U
+row 139 88 166 U
+row 140 88 166 U
+row 141 88 166 U
+row 142 88 166 U
+row 143 88 166 U
+row 144 88 166 U
+row 145 88 166 U
+row 146 88 166 U
+row 147 88 166 U
+row 148 88 166 U
+row 149 88 166 U
+row 150 88 166 U
+row 151 88 166 U
+row 152 88 166 U
+row 153 88 166 U
+row 154 88 166 U
+row 155 88 166 U
+row 156 88 166 U
+row 157 88 166 U
+row 158 88 166 U
+row 159 88 166 U
+row 160 88 166 U
