@@ -868,10 +868,13 @@ file is stale), and the Rust tests (`cargo test --locked` in
 
     make -C plastron <id> DEV_KEYS=
 
-It writes `plastron/out/<id>-sdcard.img`. Testers get it in the handheld's
-Discord channel, with a short list of what changed, what to test and how
-to write it (ZyperOS Installer, Image file). The maintainer publishes it as
-a pre-release of its own; it is never a release. The card's log is in
+It writes `plastron/out/<id>-sdcard.img`. The maintainer publishes it with
+`tools/test-card.sh`, as a pre-release of its own with a short list of what
+changed, what to test and how to write it (ZyperOS Installer, Image file),
+and says so in the Discord channel of the handheld's family. It is never a
+release. A handheld that no release carries yet can also go out as a test
+kit, a pre-release with an installer of its own
+([releases/README.md](releases/README.md), "Test kits"). The card's log is in
 `zyperos-setup.txt` on the boot partition and in `.userdata/<id>/logs/` on
 the games partition; File Transfer's **Download logs** gets them too.
 
