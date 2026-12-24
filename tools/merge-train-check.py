@@ -402,6 +402,10 @@ def counted(tmp):
             mt.keep('b' * 40, prs, 'train-counted', 't', [], [('make check (macOS)', True, 1.0, None)], 'pass')
             check(mt.passed_before('b' * 40, prs) is None,
                   'counted: a kept gate that did not count what ran is not believed')
+            mt.keep('b' * 40, prs, 'train-counted', 't', [], [p for p in parts if 'Ubuntu' not in p[0]], 'pass',
+                    kind='no-docker')
+            check(mt.passed_before('b' * 40, prs) is None and mt.passed_before('b' * 40, prs, docker=False),
+                  'counted: a kept gate without the Ubuntu half is none for a run with it')
         finally:
             mt.KEPT = kept
         for where, n in (('macOS', 4), ('Ubuntu', 3)):

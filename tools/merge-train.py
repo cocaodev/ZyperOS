@@ -958,9 +958,10 @@ def record_path(base, prs):
     return KEPT / ("%s-%s" % (base[:12], "-".join(str(p["number"]) for p in prs)))
 
 
-def passed_before(base, prs):
-    """The kept record of a gate that passed on this main with these heads. One
-    without the count of what ran (ran_all) proves nothing: its gate runs"""
+def passed_before(base, prs, docker=True):
+    """The kept record of a gate that passed on this main with these heads, and
+    counted what ran (ran_all) in each half this run asks for: with docker, a
+    gate of this Mac's half alone is none, nor is one from before the count"""
     p = record_path(base, prs).with_suffix(".json")
     try:
         rec = json.loads(p.read_text())
@@ -968,7 +969,8 @@ def passed_before(base, prs):
         return None
     heads = {str(pr["number"]): pr["headRefOid"] for pr in prs}
     if rec.get("base") == base and rec.get("heads") == heads and rec.get("verdict") == "pass" and \
-            any("listed" in part for part in rec.get("parts") or []):
+            {"macOS"} | ({"Ubuntu"} if docker else set()) <= \
+            {part.get("half") for part in rec.get("parts") or [] if part.get("ok") and "listed" in part}:
         return rec
     return None
 
@@ -1196,7 +1198,7 @@ def main():
         parts, verdict = [], "not checked (--no-check)"
         kind = "no-docker" if args.no_docker else "full"
         if not args.no_check:
-            before = None if args.recheck else passed_before(base, prs)
+            before = None if args.recheck else passed_before(base, prs, not args.no_docker)
             if before and before.get("tree") == tree_sha:
                 print("merge train: these heads on this main passed the gate at %s; not run again "
                       "(--recheck runs it)" % before["when"], flush=True)
