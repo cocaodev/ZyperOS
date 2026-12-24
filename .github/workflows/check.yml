@@ -20,7 +20,7 @@ permissions:
 # A pull request has one run, its newest: a new push, and its close, stop the
 # older one. The group is the pull request's number, never github.ref, which
 # is main itself for one that was merged. A run of main ends, and of the
-# merges that come meanwhile the newest waits for it: cancelled by each next
+# merges that come meanwhile the newest waits for it. Cancelled by each next
 # merge, main had no whole run for a day (2026-12-23).
 concurrency:
   group: check-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
