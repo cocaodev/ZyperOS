@@ -87,6 +87,21 @@ describe("a maintainer links a pull request on the item's page", () => {
     await link(site, 5);
     expect(await status(site)).toBe("released");
   });
+  it.each([["a final", ["v1.1.3"], null], ["a test version and a final", ["v1.1.3-rc.1", "v1.1.3-rc.2", "v1.1.3"], "1.1.3-rc.1"]])("%s has the merge already: straight to Released, and everybody hears it once", async (_, tags, ready_in) => {
+    // Written by somebody with no account here, whom Zyper writes to, and followed by two: one is on Discord, one has the bell alone
+    const [id, fan] = await item({ person_id: null, origin_provider: "discord", origin_id: "222222222222222222" }), bell = await person("bell"), d = await dev();
+    await run("INSERT INTO follows (request_id, person_id) VALUES (?, ?)", id, bell);
+    merged(5); releases = tags.map(t => release(t)).reverse();
+    for (const said of ["linked", "linked-already", "linked-already"]) {
+      expect(toast(await link(id, 5))).toBe(said);
+      expect(await one("SELECT status, ready_in, released_in FROM requests WHERE id = ?", id)).toEqual({ status: "released", ready_in, released_in: "1.1.3" });
+      // One move and one notice, never "Ready to test" before it
+      expect(await lines(id)).toEqual(["Pull request #5 fixes it", "#5 merged", "Released in 1.1.3"]);
+      expect(await all("SELECT person_id, text FROM updates ORDER BY person_id")).toEqual([fan, bell].map(p => ({ person_id: p, text: "Released in 1.1.3." })));
+      expect(dms.map(t => t.split("\n")[0])).toEqual(["Released in 1.1.3.", "Released in 1.1.3."]);
+      expect(await all("SELECT person_id, kind FROM bones ORDER BY kind")).toEqual([{ person_id: d, kind: "pr_merged" }, { person_id: d, kind: "pr_released" }]);
+    }
+  });
   it("Part of links and moves nothing", async () => {
     const [id] = await item({ area: "site" }); await dev(); merged(5);
     await link(id, "#5", "part");
