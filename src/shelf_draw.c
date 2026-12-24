@@ -327,6 +327,8 @@ bool tick_theme(app *a)
 	 * the top bar; another handheld's ask opens on the shelf's own pass */
 	sync_tick(a, g_ctl_shelf_pass);
 	if (!g_ctl_shelf_pass) ctl_poll(a, CTL_AT_SCREEN);
+	/* A device's own work that can wait, started once (src/latework.h) */
+	late_work_tick();
 	tick_update_trial();
 	/* A list's cursor showing a language, a zone, an accent or a theme that
 	 * is not kept (src/ds/hover.h): what keeps the boot screen's words, the
@@ -2299,7 +2301,8 @@ void lastboot_bubble(const lastboot *lb)
 	snprintf(g_heatpop.line1, sizeof g_heatpop.line1, "%s",
 	         T(lastboot_crashed(lb) ? S_LASTBOOT_ZYPER_CRASH : S_LASTBOOT_ZYPER));
 	snprintf(g_heatpop.line2, sizeof g_heatpop.line2,
-	         T(lastboot_crashed(lb) ? S_LASTBOOT_CRASH : lastboot_froze(lb) ? S_LASTBOOT_FROZE : S_LASTBOOT_START), code);
+	         T(lastboot_crashed(lb) ? S_LASTBOOT_CRASH : lb->wifi ? S_LASTBOOT_WIFI
+	           : lastboot_froze(lb) ? S_LASTBOOT_FROZE : S_LASTBOOT_START), code);
 	g_heatpop.key = g_heatpop.wait = true;
 }
 
