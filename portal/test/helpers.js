@@ -41,6 +41,12 @@ export function call(path, { method = "GET", form, body: raw, headers = {}, cook
 }
 // All the timer's ticks that the releases written down need (src/release.js)
 export async function releaseTicks(e) { let n = 0; while (n < 100 && await releasePart(e)) n++; return n; }
+// A database that ends after so many queries, as a call that is cut short does
+export function ending(left) {
+  const spend = () => { if (left-- <= 0) throw new Error("cut short"); };
+  const st = s => ({ s, bind: (...v) => st(s.bind(...v)), first: async (...a) => { spend(); return s.first(...a); }, all: async () => { spend(); return s.all(); }, run: async () => { spend(); return s.run(); } });
+  return { DB: { prepare: sql => st(env.DB.prepare(sql)), batch: async l => { spend(); return env.DB.batch(l.map(x => x.s)); } }, over: () => left < 0 };
+}
 // The session cookie a response sets, ready for the next call
 export const sessionOf = r => { const m = (r.headers.get("set-cookie") || "").match(/zb_s=([^;]+)/); return m ? "zb_s=" + m[1] : null; };
 // A stand-in for the send_email binding that keeps what it was asked to send
