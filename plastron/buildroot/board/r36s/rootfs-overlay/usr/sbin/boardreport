@@ -29,8 +29,9 @@
 #
 # People put this file on a public page, so it says nothing of its owner:
 # no serial number, no Wi-Fi name or address, no name of a file on the card.
-# Each line is one of report()'s own, never a log's or a folder's as it is, and
-# the one text an owner types, a zy_ line's value, is kept to plain letters.
+# Each line is one of report()'s own, never a log's or a folder's as it is. What
+# an owner can type, a zy_ line's value and the picks and memory lines of this
+# file itself, is kept to plain letters.
 # make check-r36s-boardreport holds the whole text.
 
 SYS=${BOARDREPORT_ROOT:-}
@@ -95,7 +96,8 @@ parts() {
 # The pick in use: r36s-boot.txt's lines that choose a board's parts, as
 # U-Boot's env import -t takes them (spaces before a name passed over, the last
 # of two wins, an empty one is none; a Windows line end stays in the value,
-# which then names no file: "+CR"). A file the owner names is not named here.
+# which then names no file: "+CR"). A file the owner names is not named here: an
+# overlay, and a tree without the name ZyperOS's own have.
 picks() {
 	local v
 	v=$(LC_ALL=C awk '
@@ -108,7 +110,7 @@ picks() {
 			cr = sub(/\r$/, "", x) ? "+CR" : ""
 			gsub(/[^A-Za-z0-9._-]/, "", x)
 			x = substr(x, 1, 48)
-			if (name == "zy_overlay" && x != "") x = "(a file)"
+			if (name == "zy_overlay" && x != "" || name == "zy_dtb" && x != "" && x !~ /^rk3326-[a-z0-9-]+\.dtb$/) x = "(a file)"
 			val[name] = x == "" && cr == "" ? "" : x cr
 		}
 		END { for (i = 1; i <= n; i++) if (val[k[i]] != "") printf "%s%s=%s", c++ ? " " : "", k[i], val[k[i]] }
@@ -121,10 +123,11 @@ picks() {
 }
 
 # The picks ZyperOS started with, each with its number: the file's, kept to
-# plain ones, and the one in use when it is not the last of them
+# plain letters and to lines that are a pick, and the one in use when it is not
+# the last of them
 tried() {
 	LC_ALL=C awk -v now="$2" -v keep=$KEEP '
-		/^ *[0-9]+\. / {
+		/^ *[0-9]+\. (zy_|none$|overlays\/mipi-panel\.dtbo$)/ {
 			gsub(/[^A-Za-z0-9._+=()\/ -]/, "")
 			n = $1 + 0
 			sub(/^ *[0-9]+\. /, "")
@@ -155,18 +158,20 @@ report() {
 	fi
 	v=$(arg zyperos.board | LC_ALL=C tr -cd 'A-Za-z0-9:._-')
 	echo "started as: ${v:-none}"
-	echo "tree started, from the pick: $(tr -d '\0' < "$SYS/proc/device-tree/model")"
+	echo "tree started, from the pick: $(LC_ALL=C tr -cd 'A-Za-z0-9 ()._,/+-' < "$SYS/proc/device-tree/model")"
 	v=$(adc 0)
 	echo "adc 0: ${v:--}"
 	v=$(adc 2)
 	echo "adc 2: ${v:--}"
 	awk '/^=== ZyperOS / { m = d = "" } /^memory: / { m = $0 } /^DDR: / { d = $0 }
-		END { if (m) print m; if (d) print d }' "${log:-$old}"
+		END { if (m) print m; if (d) print d }' "${log:-$old}" |
+		LC_ALL=C tr -cd 'A-Za-z0-9 ():._,\n-'
 	parts
 }
 
-# The report's lines that are a reason to write it again: an ADC input drifts
-steady() { grep -v '^adc '; }
+# The report's lines that are a reason to write it again: an ADC input drifts,
+# and a second card comes and goes
+steady() { grep -Ev '^(adc |mmc[0-9]+: )'; }
 
 # Whether NEW says something that DIR's file does not: the boot partition is
 # not written for nothing
@@ -175,9 +180,15 @@ differs() {
 } 2> /dev/null
 
 # Whole under another name, on the card, and renamed over. This file alone, as
-# setuplog writes its own: a sync would wait for all the card has to write
+# setuplog writes its own: a sync would wait for all the card has to write. Once
+# more under its own name, which is not on the card before that; and a full
+# partition gets nothing, not the half that fitted
 put() {
-	echo "$2" | dd of="$1/$FILE.new" conv=fsync && mv "$1/$FILE.new" "$1/$FILE"
+	if echo "$2" | dd of="$1/$FILE.new" conv=fsync && mv "$1/$FILE.new" "$1/$FILE"; then
+		dd if=/dev/null of="$1/$FILE" conv=notrunc,fsync
+	else
+		rm -f "$1/$FILE.new"
+	fi
 } 2> /dev/null
 
 # Each start: the boot partition read-only, made writable for the write alone,

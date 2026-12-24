@@ -143,6 +143,9 @@ printf 'zy_panel=1\n \tzy_panel=3\nzy_clone=\nzy_board=motor\r\nzy_handheld=r36h
 run save "$T/boot"
 want "$F" "in use now: zy_panel=3 zy_board=motor+CR zy_handheld=r36h zy_dtb=rk3326-x.dtb zy_overlay=(a file)" \
 	"the lines as U-Boot takes them, a file of the owner's not named"
+printf 'zy_dtb=secretC.dtb\n' > "$T/boot/r36s-boot.txt"
+run save "$T/boot"
+want "$F" "in use now: zy_dtb=(a file)" "a tree of the owner's not named"
 printf 'zy_panel=a;b$(id)\033[2J\n' > "$T/boot/r36s-boot.txt"
 run save "$T/boot"
 want "$F" "in use now: zy_panel=abid2J" "odd bytes in a value kept to plain ones"
@@ -160,6 +163,11 @@ grep '^ *[0-9]*\. ' "$F" > "$T/tried"
 [ "$(wc -l < "$T/tried" | tr -d ' ')" = 30 ] && [ "$(sed -n 1p "$T/tried")" = ' 19. zy_panel=p19' ] &&
 	[ "$(tail -n 1 "$T/tried")" = ' 48. zy_panel=last' ] && ok "the last 30 picks, with their own numbers" ||
 	bad "a long list: $(sed -n '1p;$p' "$T/tried" | tr '\n' '|')"
+# What an owner writes into the file goes at the next write, or is kept plain
+printf 'memory: 1\033[2J MB\n9. my secretD\n' >> "$F"
+pick zy_panel=other
+run save "$T/boot"
+want "$F" "memory: 12J MB" "a line edited on a computer kept to plain letters"
 grep -q secret "$F" && bad "it holds what it must not: $(grep secret "$F" | tr '\n' '|')" || ok "still nothing of the owner's"
 rm -rf "$T/boot/overlays"
 
@@ -173,7 +181,7 @@ echo "${0##*/} $*" >> "$CALLS"
 case ${0##*/} in
 blkid) echo "/dev/x: LABEL=\"${LABEL-R36SBOOT}\"" ;;
 flock) [ -z "${BUSY-}" ] ;;
-mount) [ -z "${NOMOUNT-}" ] ;;
+mount) case $* in *remount,rw*) [ -z "${NORW-}" ] ;; *) [ -z "${NOMOUNT-}" ] ;; esac ;;
 esac
 E5
 	chmod +x "$T/bin/$c"
@@ -198,7 +206,25 @@ grep -q 'remount,rw' "$T/calls" && bad "a start with the same pick writes on the
 echo 'zy_panel=2' > "$T/mnt/r36s-boot.txt"
 start
 want "$T/mnt/zyperos-board.txt" "  2. zy_panel=2" "a pick changed on a computer is in the file at the next start"
+# A second card in or out is no pick
+mkdir -p "$T/root/sys/bus/mmc/devices/mmc3:0001"
+echo SD > "$T/root/sys/bus/mmc/devices/mmc3:0001/type"
+start
+grep -q 'remount,rw' "$T/calls" && bad "a second card is a reason to write" ||
+	{ grep -q '^mmc3: SD -$' "$T/start.out" && ok "a second card put in: in the log, nothing written" || bad "no second card in the log"; }
+rm -r "$T/root/sys/bus/mmc/devices/mmc3:0001"
 echo 'zy_panel=3' > "$T/mnt/r36s-boot.txt"
+cp "$T/mnt/zyperos-board.txt" "$T/before"
+start NORW=1
+cmp -s "$T/before" "$T/mnt/zyperos-board.txt" && grep -q 'zy_panel=3' "$T/start.out" && grep -q '^umount' "$T/calls" &&
+	ok "a card that refuses the write: the log has the pick, and it is let go" || bad "a refused remount: $(tr '\n' '|' < "$T/calls")"
+# A full partition: dd leaves part of the file and fails
+printf '#!/bin/sh\nfor a in "$@"; do case $a in of=*) echo part > "${a#of=}" ;; esac; done\nexit 1\n' > "$T/bin/dd"
+chmod +x "$T/bin/dd"
+start
+cmp -s "$T/before" "$T/mnt/zyperos-board.txt" && [ ! -e "$T/mnt/zyperos-board.txt.new" ] &&
+	ok "a full partition: the old file whole, and nothing left beside it" || bad "a full partition: $(ls "$T/mnt" | tr '\n' ' ')"
+rm "$T/bin/dd"
 for no in LABEL=OTHER BUSY=1 NOMOUNT=1; do
 	start "$no" BOARDREPORT_TRIES=1
 	grep -q 'zy_panel=3' "$T/mnt/zyperos-board.txt" && bad "$no: it wrote" ||
@@ -206,6 +232,15 @@ for no in LABEL=OTHER BUSY=1 NOMOUNT=1; do
 			bad "$no: $(cat "$T/start.out" "$T/start.err" | tr '\n' '|')"; }
 done
 echo 'zyperos.board=k36p4' > "$T/root/proc/cmdline"
+
+# After a cut: half of a new file beside the old one, or an empty file
+echo half > "$T/mnt/zyperos-board.txt.new"
+start
+want "$T/mnt/zyperos-board.txt" "  3. zy_panel=3" "a new file cut short: written whole at the next start"
+[ ! -e "$T/mnt/zyperos-board.txt.new" ] && ok "and none left" || bad "the .new is still there"
+: > "$T/mnt/zyperos-board.txt"
+start
+want "$T/mnt/zyperos-board.txt" "  1. zy_panel=3" "an empty file: written again"
 
 # A poor card's name: any bytes, kept to plain ones
 printf 'S\033[2J\377D1\n' > "$T/root/sys/bus/mmc/devices/mmc0:aaaa/name"
