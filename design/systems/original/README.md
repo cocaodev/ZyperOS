@@ -106,25 +106,11 @@ Their pixel regression check protects nearby lettering and the symbols' colors.
 
 ## Placeholders
 
-A placeholder holds a shelf's place until it has a design made like the others. There are four.
-Recents (`RECENTS`), the home's shelf of the games played last, is one.
-`placeholders/recents.py` draws it with Python and Pillow on a 32-cell grid, each cell 8 pixels, from simple shapes.
-It uses no image generation, no other artist's work, and no photograph.
-It is a clock with ZyperOS's lime rim; its two poses, 400 ms each as Favorites' heart, move the minute hand from twelve to one.
-The catalogue records the script as its input and renderer, with its hash, and marks the design `placeholder`.
-Change the script, and run it into `animations/` again before the PNG check: the check compares the script's hash.
+A placeholder holds a shelf's place until it has a design made like the others. There are two.
+Recents and Collections were placeholders; they are drawn as cells now (`pixel/RECENTS`, `pixel/COLLECTIONS`).
 
-Collections (`COLLECTIONS`), the home's group of the player's own lists of games, is another, made the same way.
-`placeholders/collections-card.py` draws it on the same grid: a stack of three cartridges, the top one's label in ZyperOS's lime.
-Its two poses, 400 ms each, lift the top cartridge off the stack.
-Its name is not `collections.py`, which would hide Python's own `collections` module from the script.
-
-```sh
-/usr/bin/python3 design/systems/original/placeholders/collections-card.py design/systems/original/animations
-```
-
-Screenshots (`SCREENSHOTS`), the home's group of the Screenshot hotkey's pictures, is another, made the same way.
-`placeholders/screenshots-card.py` draws it on the same grid: a camera, its lens ringed in ZyperOS's lime.
+Screenshots (`SCREENSHOTS`), the home's group of the Screenshot hotkey's pictures, is one.
+`placeholders/screenshots-card.py` draws it with Python and Pillow on a 32-cell grid, each cell 8 pixels, from simple shapes: a camera, its lens ringed in ZyperOS's lime.
 Its two poses, 400 ms each, fire the camera's flash.
 
 ```sh
