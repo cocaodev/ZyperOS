@@ -101,7 +101,7 @@ def leg(top, upper, lower):
 # ---- a pose ------------------------------------------------------------------------
 
 def pose(fore=(0.05, 0.05), fore_low=None, hind=(-0.08, -0.08), hind_low=None, lift=None,
-         pitch=0.0, rock=0.0, head=0.0, mouth=0.4, tail=0.5, ear=0.0, shut=False,
+         pitch=0.0, rock=0.0, head=0.0, mouth=0.0, tail=0.5, ear=0.0, shut=False,
          sit=False, lie=False, down=False, bow=False, squash=1.0, cape=0.0, cape_fly=0.0, ripple=0.0, breath=0.0):
     """His cells. fore and hind: the near and the far leg's upper angle;
     *_low the lower parts' (the same when not given). lift: his body's height
@@ -248,6 +248,12 @@ def pose(fore=(0.05, 0.05), fore_low=None, hind=(-0.08, -0.08), hind_low=None, l
         if squash != 1.0:
             poly = [(x, y * squash) for x, y in poly]
         out.append((color, poly))
+    # No part of him is cut off under his grid (its last row is the one under
+    # the ground's line): a pose that reaches lower (a jump with his nose up
+    # and his hind legs trailing) is raised by whole cells until it does not
+    rise = round(-1 - min(y for _, poly in out for _, y in poly))
+    if rise > 0:
+        out = [(color, [(x, y + rise) for x, y in poly]) for color, poly in out]
     return cells(out)
 
 
@@ -367,7 +373,7 @@ def walk(p, cape=0.0):
     h = (-swing * s - 0.05, swing * s - 0.05)
     fl = (f[0] - 0.55 * max(0, c), f[1] - 0.55 * max(0, -c))
     hl = (h[0] - 0.55 * max(0, -c), h[1] - 0.55 * max(0, c))
-    return dict(fore=f, fore_low=fl, hind=h, hind_low=hl, tail=0.62 + 0.08 * s, mouth=0.6, cape=cape, cape_fly=0.3)
+    return dict(fore=f, fore_low=fl, hind=h, hind_low=hl, tail=0.62 + 0.08 * s, cape=cape, cape_fly=0.3)
 
 
 def run(p, cape=0.0):
@@ -382,28 +388,32 @@ def run(p, cape=0.0):
 
 
 def frames(cape=1.0):
-    """{name: pose arguments}: the game's frames, in a cape or without one"""
+    """{name: pose arguments}: the game's frames, in a cape or without one.
+    His mouth is shut in most of them: his tongue is out when he runs, barks
+    and bows to play."""
     out = {}
     for i in range(8):
-        out[f"stand{i}"] = dict(tail=0.72 + 0.2 * math.sin(2 * math.pi * i / 8), mouth=0.6, cape=cape)
+        out[f"stand{i}"] = dict(tail=0.72 + 0.2 * math.sin(2 * math.pi * i / 8), cape=cape)
     for i in range(12):
         out[f"walk{i}"] = walk(i / 12, cape)
         out[f"run{i}"] = run(i / 12, cape)
     for i in range(8):
-        out[f"sit{i}"] = dict(sit=True, tail=0.3 + 0.1 * math.sin(2 * math.pi * i / 8), mouth=0.6, cape=cape)
+        out[f"sit{i}"] = dict(sit=True, tail=0.3 + 0.1 * math.sin(2 * math.pi * i / 8), cape=cape)
+    # A jump: his hind paws push off, his legs gather over the top (as high as
+    # the frames before and after it, which are raised by 3), his fore paws land
     out["jump0"] = dict(fore=(1.0, 0.8), fore_low=(0.2, 0.0), hind=(-0.9, -0.7), lift=0, rock=0.3, ear=0.3, tail=0.4, cape=cape, cape_fly=0.4)
-    out["jump1"] = dict(fore=(0.9, 0.7), fore_low=(-0.5, -0.7), hind=(0.3, 0.5), hind_low=(-0.9, -0.7), lift=0, ear=0.5, tail=0.5, cape=cape, cape_fly=0.5 if cape < 1 else 0.49)
+    out["jump1"] = dict(fore=(0.9, 0.7), fore_low=(-0.5, -0.7), hind=(0.3, 0.5), hind_low=(-0.9, -0.7), lift=3, ear=0.5, tail=0.5, cape=cape, cape_fly=0.5 if cape < 1 else 0.49)
     out["jump2"] = dict(fore=(0.7, 0.5), fore_low=(0.5, 0.3), hind=(-0.7, -0.5), hind_low=(-1.0, -0.8), lift=0, rock=-0.25, ear=1, tail=0.75, cape=cape, cape_fly=1)
-    out["squash"] = dict(fore=(0.25, 0.3), fore_low=(-0.25, -0.2), hind=(0.3, 0.35), hind_low=(-0.45, -0.4), mouth=0.3, tail=0.4, cape=cape)
-    out["lie"] = dict(lie=True, tail=0.45, mouth=0.6, cape=cape)
+    out["squash"] = dict(fore=(0.25, 0.3), fore_low=(-0.25, -0.2), hind=(0.3, 0.35), hind_low=(-0.45, -0.4), tail=0.4, cape=cape)
+    out["lie"] = dict(lie=True, tail=0.45, cape=cape)
     for name, rock in (("flyu", 0.33), ("fly", 0.0), ("flyd", -0.33)):
         for i in range(6):
-            out[f"{name}{i}"] = dict(fore=(1.45, 1.3), hind=(-1.4, -1.25), lift=0, rock=rock, ear=1, tail=0.5, mouth=0.7, head=-0.1,
+            out[f"{name}{i}"] = dict(fore=(1.45, 1.3), hind=(-1.4, -1.25), lift=0, rock=rock, ear=1, tail=0.5, head=-0.1,
                                      cape=cape, cape_fly=1, ripple=i / 6)
     out["sleep0"] = dict(lie=True, down=True, shut=True, mouth=0, tail=0.3)
     out["sleep1"] = dict(lie=True, down=True, shut=True, mouth=0, tail=0.3, breath=1)
     out["bark"] = dict(head=0.32, mouth=1.0, tail=0.85, cape=cape)
-    out["up"] = dict(head=0.6, mouth=0.4, tail=0.8, cape=cape)
+    out["up"] = dict(head=0.6, tail=0.8, cape=cape)
     out["bow"] = dict(bow=True, pitch=0.0, tail=0.95, mouth=0.8, head=0.15, cape=cape)
     return out
 

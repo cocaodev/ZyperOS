@@ -62,8 +62,8 @@
   // middle are from his paws, how far a step and a stride carry him, how
   // near a bubble has to be, and where his halo floats
   const DOGS = [
-    { art: 'sh-', w: 76, h: 54, nose: 22, top: 30, mid: 17, walk: 23, run: 42, shadow: 22, reach: 17, halo: [17, 43], low: [16, 19] },
-    { art: 'zy-', w: 48, h: 42, nose: 14, top: 21, mid: 13, walk: 12, run: 22, shadow: 17, reach: 15, halo: [12, 34], low: [12, 19] },
+    { art: 'sh-', w: 76, h: 54, nose: 22, top: 30, mid: 17, walk: 23, run: 42, shadow: 18, reach: 17, halo: [17, 43], low: [16, 19] },
+    { art: 'zy-', w: 48, h: 42, nose: 14, top: 21, mid: 13, walk: 12, run: 22, shadow: 12, reach: 15, halo: [12, 34], low: [12, 19] },
   ];
   // Each player's four toys, in their order: where the bubble is. Player 2's
   // teach the pad: a walk, a jump, a flight, a longer flight.
@@ -373,11 +373,16 @@
   function drawDog(p) {
     const name = pose(p), s = S[p.dog.art + name];
     const hop = p.hop > 0 ? Math.sin((1 - p.hop / 0.32) * Math.PI) * 8 : 0;
-    // His shadow stays on the meadow, smaller the higher he is
-    const wide = Math.max(7, p.dog.shadow - (GROUND - p.y + hop) / 9) | 0, x0 = Math.round(p.x);
-    for (let x = -wide; x <= wide; x++) {
-      fb[(GROUND + 1) * W + x0 + x] = ix.shadow;
-      if (Math.abs(x) < wide - 2) fb[(GROUND + 2) * W + x0 + x] = ix.shadow;
+    // His shadow stays on the meadow, an oval round his paws: smaller the
+    // higher he is, and thin (every second cell) once he is off the ground
+    const high = GROUND - p.y + hop, x0 = Math.round(p.x);
+    const wide = Math.max(4, Math.round(p.dog.shadow * (1 - high / 200)));
+    for (let row = -1; row <= 1; row++) {
+      const half = row ? wide - (wide > 6 ? 3 : 2) : wide;
+      for (let x = -half; x <= half; x++) {
+        if (high > 3 && (x0 + x + row) & 1) continue;
+        fb[(GROUND + row) * W + x0 + x] = ix.shadow;
+      }
     }
     blit(s, p.x - p.dog.w / 2, p.y - (p.dog.h - 1) - hop, p.face < 0);
     // His halo, over his head wherever his head is
