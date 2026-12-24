@@ -558,7 +558,7 @@ def run(desk, tmp, device):
         if p.poll() is None:
             try:
                 ask(sock, 'quit')
-            except OSError:   # stopped before its socket was up, or as it ended
+            except (OSError, ValueError):   # no socket yet, no answer (it hangs), or half of one
                 p.terminate()
             try:
                 p.wait(timeout=30)
