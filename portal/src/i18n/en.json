@@ -238,5 +238,9 @@
  "{v} is ready to test, with news on {n} posts": {
   "one": "{v} is ready to test, with news on 1 post",
   "other": "{v} is ready to test, with news on {n} posts"
+ },
+ "Its last step failed {n} times.": {
+  "one": "Its last step failed once.",
+  "other": "Its last step failed {n} times."
  }
 }

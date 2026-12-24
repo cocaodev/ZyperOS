@@ -374,7 +374,9 @@ left to a person, and the Release station names it. Redeliver, on GitHub, has th
 again, and changes nothing else: the same event twice, a tick cut short anywhere, two
 ticks at once and two releases close together all end in the same state (the rules are at
 the head of `src/release.js`, and `test/release.test.js` cuts a release short after each
-of its queries).
+of its queries). The station shows how many items are done, the alarm **A release's items
+stand still** is red after an hour with no step forward, and `control_room` has both
+(`release_out`).
 
 Resend's free plan sends 100 emails a day for the whole account. Sign-in links may take
 40 of them (`LINKS_A_DAY` in `src/auth/email.js`) and updates 40 (`A_DAY` in
@@ -483,7 +485,7 @@ requests, Build slots, Merge train, main, Test builds, Testers, Release). Each
 has a number against a limit, a lamp, and a mode: Auto (it runs alone), Assist
 (a tool does it and a person says yes) or Manual (a person does it). Over the
 line is what waits for the maintainer who looks ("For you", below), under it are
-nineteen alarms, the machines and a log. The stations, the alarms and the log
+twenty alarms, the machines and a log. The stations, the alarms and the log
 only read; For you answers what the Board itself can answer. An open page follows
 the Board within seconds (Live, below). The rules (limits, lamps, alarms, an item's stage) are
 `src/control-room.js`; the words and the page are `src/pages/control-room.js`.
@@ -918,7 +920,7 @@ tool and the reason, never what the tool was given. A title and a branch have 12
 at most, a folder 200, `refused_what` 120, `recap` 400, `ask` 200, a model 60, an app 40, and there
 are 4 answers of 40 at most.
 
-The nineteen alarms are kept over time (`src/alarms.js`, tables `alarms` and
+The twenty alarms are kept over time (`src/alarms.js`, tables `alarms` and
 `alarm_notes`): when each went on and off, who handles it and what they wrote.
 Which alarm is on is only the line's rule in `src/control-room.js`;
 `recordAlarms` there writes the changes: on the Board's timer, before
@@ -942,7 +944,7 @@ answered }`, never the words): the script keeps them in `decisions.json`, so a
 watcher can tell the session. The keys of the alarms: `queue`, `held`,
 `gates`, `checks`, `conflicts`, `contributors`, `review`, `flaky`, `bot`,
 `reporter`, `disk`, `machine`, `label`, `unplanned`,
-`asks`, `lost`, `device`, `kept`, `reads`.
+`asks`, `lost`, `device`, `kept`, `reads`, `parts`.
 
 The same line is the MCP's `control_room` tool, for a maintainer's coding tool:
 what waits for this maintainer (`for_you`: `{ id, kind, rank, since, who,
