@@ -47,6 +47,8 @@ GitHub, no network):
   in mk/checks; the Linux half's look at who reads those files (their
   access times), played here: a check not listed that reads one is named,
   the listed ones are not, and access times that do not move are said
+- another worktree's fetch holding the shared refs/remotes/origin/main: the
+  train reads main from a ref of its own, merges, and leaves none behind
 - the language pictures shared between the two halves: the real list's two
   parts, asked of the tree before the gate; a gate played with stand-ins for
   make and Docker gives each half its own part, through make and the runner
@@ -425,12 +427,43 @@ class Moved:
             os.environ.clear()
             os.environ.update(old[3])
 
+    def run(self, *args, gate=None):
+        """merge-train.py itself with these arguments, GitHub and the gate
+        stood in: its exit code and what it said"""
+        def gh_json(*a):
+            if a[0] == 'repo':
+                return {'nameWithOwner': 'me/repo'}
+            n = int(a[2])
+            return {'number': n, 'title': 'PR %d' % n, 'state': 'OPEN', 'isDraft': False, 'baseRefName': 'main',
+                    'headRefName': 'b%d' % n, 'headRefOid': self.refs[n - 1], 'headRepository': {'name': 'repo'},
+                    'headRepositoryOwner': {'login': 'me'}}
+        for n, ref in enumerate(self.refs, 1):
+            sh(self.d, 'git', 'push', '-q', 'origin', '%s:refs/pull/%d/head' % (ref, n))
+        names = 'ROOT', 'KEPT', 'gh_json', 'gate'
+        old, env, argv, out = [getattr(mt, k) for k in names], dict(os.environ), sys.argv, io.StringIO()
+        for k, v in zip(names, (self.d, self.tmp / 'kept', gh_json, gate)):
+            setattr(mt, k, v)
+        os.environ.update(FAKE_GH=str(self.tmp), PATH='%s:%s' % (self.tmp, os.environ['PATH']))
+        sys.argv = ['merge-train.py', *args]
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                return mt.main(), out.getvalue()
+        finally:
+            for k, v in zip(names, old):
+                setattr(mt, k, v)
+            sys.argv = argv
+            os.environ.clear()
+            os.environ.update(env)
+
+    def refs_of(self, name):
+        return sh(self.d, 'git', 'for-each-ref', '--format=%(refname)', 'refs/train/' + name).split()
+
     def merged(self):
         p = self.tmp / 'merged'
         return p.read_text().split() if p.exists() else []
 
     def main_has(self, path):
-        return sh(self.d, 'git', 'show', 'origin/main:' + path)
+        return sh(self.tmp / 'origin.git', 'git', 'show', 'main:' + path)
 
 
 LISTED = {'portal/': ('check-one', 'check-two'), 'tools/report.py': ('check-two',)}
@@ -553,7 +586,29 @@ def moved_kept(tmp):
         mt.KEPT, mt.ROOT = kept, root
 
 
-MOVED = [moved_as_it_was, moved_inside, moved_one_check, moved_stray,
+def moved_shared_ref(tmp):
+    # Another worktree's fetch has refs/remotes/origin/main in hand
+    m = Moved(tmp, 'shared-ref')
+    was = sh(m.d, 'git', 'rev-parse', m.base + '~')
+    sh(m.d, 'git', 'update-ref', 'refs/remotes/origin/main', was)
+    lock = m.d / '.git/refs/remotes/origin/main.lock'
+    lock.write_text('')
+    r = subprocess.run(['git', 'fetch', '-q', 'origin', '+refs/heads/main:refs/mine'], cwd=m.d, capture_output=True,
+                       text=True)
+    check(r.returncode and "cannot lock ref 'refs/remotes/origin/main'" in r.stderr,
+          f'the shared main held by another stops a fetch into any ref ({r.stderr.strip()[:80]})')
+    sh(m.tmp / 'clone', 'git', 'push', '-q', 'origin', 'HEAD:refs/tags/v1')
+    said, err = m.merge()
+    check(err is None and m.merged() == ['1', '2'], f'the shared main held by another: both PRs merged ({err})')
+    check(sh(m.d, 'git', 'rev-parse', mt.main_ref('t')) == sh(m.tmp / 'origin.git', 'git', 'rev-parse', 'main') and
+          sh(m.d, 'git', 'rev-parse', 'origin/main') == was and not sh(m.d, 'git', 'tag', '-l'),
+          'main read from the train\'s own ref, the shared one and the tags left alone')
+    rc, out = m.run('--no-check', '--name', 'own', '2')
+    check(rc == 0 and m.refs_of('own') == [], f'a whole run beside it too, its refs gone after ({rc}, {out[-300:]})')
+    lock.unlink()
+
+
+MOVED = [moved_shared_ref, moved_as_it_was, moved_inside, moved_one_check, moved_stray,
          moved_twice, moved_then_out, moved_race, moved_bad,
          moved_unproved, moved_kept]
 

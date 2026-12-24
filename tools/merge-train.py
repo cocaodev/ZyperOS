@@ -236,6 +236,22 @@ def git(*args, cwd=None, check=True, capture=True, env=None):
     return r
 
 
+def main_ref(name):
+    """Where this train keeps the main it fetched. Every worktree of a
+    repository shares refs/remotes/origin/main, and git stops a fetch that
+    finds it written by another one in between ("cannot lock ref ... is at
+    X but expected Y"), so nothing but this train writes here"""
+    return "refs/train/%s/main" % name
+
+
+def fetch_main(name, *more, base="main"):
+    """The base branch as GitHub has it now, with more refs beside it: its
+    commit. An empty --refmap keeps the shared ref out of it, which git
+    writes too whatever ref is asked for; --no-tags the shared tags"""
+    git("fetch", "-q", "--no-tags", "--refmap=", "origin", "+refs/heads/%s:%s" % (base, main_ref(name)), *more)
+    return git("rev-parse", main_ref(name)).stdout.strip()
+
+
 def gh_json(*args):
     r = subprocess.run(["gh", *args], cwd=ROOT, text=True, stdout=subprocess.PIPE,
                        stderr=subprocess.PIPE)
@@ -1219,8 +1235,7 @@ def merge_on_github(prs, after, base_tree, repo, name, tmp, listed):
         if now["state"] != "OPEN" or now["headRefOid"] != pr["headRefOid"]:
             raise Stop("#%d is %s at %s, not open at the head the gate took (%s): run again" % (
                 n, now["state"].lower(), now["headRefOid"][:12], pr["headRefOid"][:12]))
-        git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")
-        main = git("rev-parse", "origin/main").stdout.strip()
+        main = fetch_main(name)
         if git("rev-parse", main + "^{tree}").stdout.strip() != want:
             moved(main, n)
             again, line = merge_again([p for p, _ in left], want, main, gated, name, tmp)
@@ -1260,11 +1275,10 @@ def merge_on_github(prs, after, base_tree, repo, name, tmp, listed):
         else:
             raise Stop("gh pr merge %d: %s" % (n, r.stderr.strip()))
         for attempt in range(20):
-            git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")
-            if git("rev-parse", "origin/main").stdout.strip() != main:
+            now_main = fetch_main(name)
+            if now_main != main:
                 break
             time.sleep(3)
-        now_main = git("rev-parse", "origin/main").stdout.strip()
         got = git("rev-parse", now_main + "^{tree}").stdout.strip()
         left.pop(0)
         want = target
@@ -1362,15 +1376,13 @@ def main():
             prs.append(pr)
 
         t0 = time.time()
-        refs = ["+refs/heads/%s:refs/remotes/origin/%s" % (args.base, args.base)]
-        refs += ["+refs/pull/%d/head:refs/train/%s/%d" % (pr["number"], name, pr["number"]) for pr in prs]
+        refs = ["+refs/pull/%d/head:refs/train/%s/%d" % (pr["number"], name, pr["number"]) for pr in prs]
         print("merge train: fetching %s and %d heads" % (args.base, len(prs)), flush=True)
-        git("fetch", "-q", "origin", *refs)
+        base = fetch_main(name, *refs, base=args.base)
         for pr in prs:
             got = git("rev-parse", "refs/train/%s/%d" % (name, pr["number"])).stdout.strip()
             if got != pr["headRefOid"]:
                 raise Stop("#%d moved while it was fetched; run again" % pr["number"])
-        base = git("rev-parse", "origin/" + args.base).stdout.strip()
 
         tmp = Path(tempfile.mkdtemp(prefix="zyperos-train-"))
         tree = tmp / "train"
@@ -1468,8 +1480,8 @@ def main():
         print("merge train: stopped", file=sys.stderr)
         return 130
     finally:
-        for pr in prs:
-            git("update-ref", "-d", "refs/train/%s/%d" % (name, pr["number"]), check=False)
+        for ref in ["refs/train/%s/%d" % (name, pr["number"]) for pr in prs] + ([main_ref(name)] if name else []):
+            git("update-ref", "-d", ref, check=False)
         # An integration that stopped at a PR is nothing to build from
         if args.integrate_only and not done and not asked_keep:
             args.keep = False
