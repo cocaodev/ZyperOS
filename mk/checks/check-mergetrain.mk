@@ -16,6 +16,7 @@ CHECKS += check-mergetrain
 #| across the two, or with a listed check failing, refused; and `RECHECKED` itself, each path in the
 #| repository and each check in the gate, with the Linux half's look at which other checks read them;
 #| a merge with the shared origin/main held by another worktree's fetch, and one that stopped halfway
-#| going on with its gate kept;
+#| going on with its gate kept, a kept gate without its Linux half or failed since not counted; two
+#| runs started together with a name each;
 #| and the language pictures shared between a gate's two halves, played with stand-ins for make and
 #| Docker: each half given its own part, one that skipped or shot another list failing the train

@@ -1058,53 +1058,72 @@ def culprits(base, prs, name, tmp, parts):
 
 # ---- what was found, kept --------------------------------------------------------
 
-def record_path(base, prs):
-    return KEPT / ("%s-%s" % (base[:12], "-".join(str(p["number"]) for p in prs)))
+def record_path(base, prs, whole=True):
+    """One file for a main and its PRs, a gate without its Linux half in
+    one of its own: it says nothing of what Ubuntu said, so it never takes
+    the place of a whole gate's, passed or failed"""
+    return KEPT / ("%s-%s%s" % (base[:12], "-".join(str(p["number"]) for p in prs), "" if whole else "-no-docker"))
 
 
-def records(pattern="*.json"):
+def records():
     """The kept records, the newest first"""
-    for p in sorted(KEPT.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True):
+    for p in sorted(KEPT.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
         try:
             yield json.loads(p.read_text())
         except (OSError, ValueError):
             continue
 
 
-def passed_before(tree_sha):
+def passed_before(tree_sha, docker=True):
     """The kept record of a gate that passed on this very tree: the same
     heads on the same main again, or, after a train that stopped between two
     of its merges, the PRs left on the main it had come to. The newest gate
-    of the tree speaks for it"""
-    rec = next((r for r in records() if r.get("tree") == tree_sha), None)
-    return rec if rec and rec.get("verdict") == "pass" else None
+    of the tree speaks for it. One without its Linux half (it proved no
+    RECHECKED) stands only for a run without one (docker False)"""
+    for rec in records():
+        if rec.get("tree") != tree_sha:
+            continue
+        if rec.get("verdict") != "pass":
+            return None
+        if proved(rec["parts"]) or not docker:
+            return rec
+    return None
 
 
 def passed_on_older(base, prs):
     """The kept record of a gate that passed with these heads on an older
     main, when what moved since is in RECHECKED alone (look_again then holds
-    the train's new tree to that gate's); the newest"""
+    the train's new tree to that gate's); the newest, and none once a gate
+    with these heads failed after it, whatever main that was on"""
     heads = {str(pr["number"]): pr["headRefOid"] for pr in prs}
-    numbers = "-".join(str(p["number"]) for p in prs)
-    for rec in records("*-%s.json" % numbers):
-        if rec.get("heads") != heads or rec.get("verdict") != "pass" or not proved(rec["parts"]):
+    for rec in records():
+        if rec.get("heads") != heads:
             continue
-        # Its train's tree is in no branch by now: git may have dropped it
-        if any(git("cat-file", "-e", str(rec.get(k)) + "^{tree}", check=False).returncode for k in ("base", "tree")):
+        if rec.get("verdict") != "pass":
+            return None
+        if not proved(rec["parts"]):
             continue
-        if not strays(changed(rec["base"], base)):
-            return rec
+        try:
+            # Its train's tree is in no branch by now: git may have dropped
+            # it, or a part of it
+            changed(rec["base"], rec["tree"])
+            if not strays(changed(rec["base"], base)):
+                return rec
+        except Stop:
+            continue
     return None
 
 
-def keep(base, prs, name, tree_sha, notes, parts, verdict, merged=()):
+def keep(base, prs, name, tree_sha, notes, parts, verdict, merged=(), docker=True):
     """The report (and, for a gate, its record: an integration alone never
-    stands for a gate)"""
+    stands for a gate). docker: whether this run has a Linux half; one
+    without may have taken a whole gate's kept parts, which stay a whole
+    gate's"""
     KEPT.mkdir(parents=True, exist_ok=True)
     rec = {"base": base, "heads": {str(p["number"]): p["headRefOid"] for p in prs}, "name": name,
            "tree": tree_sha, "verdict": verdict, "when": time.strftime("%Y-%m-%d %H:%M"),
            "parts": [{"what": w, "ok": ok, "s": round(s)} for w, ok, s, _ in parts], "merged": list(merged)}
-    path = record_path(base, prs)
+    path = record_path(base, prs, docker or not parts or proved(parts))
     if parts:
         path.with_suffix(".json").write_text(json.dumps(rec, indent=1))
     else:
@@ -1303,12 +1322,25 @@ def merge_on_github(prs, after, base_tree, repo, name, tmp, listed):
 
 # ---- the train ------------------------------------------------------------------
 
+def claim(name):
+    """Where a train's name is held from the moment it is taken: its refs
+    (refs/train/NAME/) and its branch come later"""
+    return "refs/train/%s/name" % name
+
+
 def free_name(name):
-    if git("rev-parse", "--verify", "-q", "refs/heads/" + name, check=False).returncode:
-        return name
-    for k in range(2, 100):
-        if git("rev-parse", "--verify", "-q", "refs/heads/%s-%d" % (name, k), check=False).returncode:
-            return "%s-%d" % (name, k)
+    """The first of NAME, NAME-2 ... that no branch and no other running
+    train has, held for this one: git makes the claim only where there is
+    none, so of two trains started together one gets the next name, and
+    neither fetches into the other's refs or removes them. A train killed
+    outright leaves its claim, as it leaves its branch"""
+    at = git("rev-parse", "HEAD").stdout.strip()
+    for one in [name] + ["%s-%d" % (name, k) for k in range(2, 100)]:
+        if git("update-ref", claim(one), at, "0" * 40, check=False).returncode:
+            continue
+        if git("rev-parse", "--verify", "-q", "refs/heads/" + one, check=False).returncode:
+            return one
+        git("update-ref", "-d", claim(one))
     raise Stop("branches %s-2 to -99 are all taken: --name another" % name)
 
 
@@ -1398,7 +1430,7 @@ def main():
 
         parts, verdict = [], "not checked (--no-check)"
         if not args.no_check:
-            before = None if args.recheck else passed_before(tree_sha)
+            before = None if args.recheck else passed_before(tree_sha, not args.no_docker)
             if before:
                 print("merge train: this very tree passed the gate at %s; not run again "
                       "(--recheck runs it)" % before["when"], flush=True)
@@ -1421,7 +1453,7 @@ def main():
                 parts = gate(tree, tmp, name, not args.no_docker)
                 verdict = "pass" if all(ok for _, ok, _, _ in parts) else "FAIL"
         seen = register(name, parts) if verdict == "FAIL" else []
-        report = keep(base, prs, name, tree_sha, notes + seen, parts, verdict)
+        report = keep(base, prs, name, tree_sha, notes + seen, parts, verdict, docker=not args.no_docker)
         if verdict == "FAIL":
             args.keep = True
             for w, ok, _, log in parts:
@@ -1437,7 +1469,8 @@ def main():
                 said, bad = culprits(base, prs, name, tmp, parts)
                 for line in said:
                     print("merge train:   " + line, flush=True)
-                keep(base, prs, name, tree_sha, notes + seen + said, parts, verdict)
+                keep(base, prs, name, tree_sha, notes + seen + said, parts, verdict,
+                     docker=not args.no_docker)
                 rest = [p["number"] for p in prs if p["number"] not in bad]
                 if args.merge and bad and rest:
                     print("merge train: left out %s; a train of the rest: %s" % (
@@ -1451,7 +1484,8 @@ def main():
         if args.merge:
             merged = merge_on_github(prs, after, git("rev-parse", base + "^{tree}").stdout.strip(), repo,
                                      name, tmp, proved(parts))
-            report = keep(base, prs, name, tree_sha, notes, parts, verdict, merged)
+            report = keep(base, prs, name, tree_sha, notes, parts, verdict, merged,
+                          docker=not args.no_docker)
             print("merge train: all %d merged; report %s" % (len(prs), report))
         elif args.push:
             git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
@@ -1483,7 +1517,8 @@ def main():
         print("merge train: stopped", file=sys.stderr)
         return 130
     finally:
-        for ref in ["refs/train/%s/%d" % (name, pr["number"]) for pr in prs] + ([main_ref(name)] if name else []):
+        for ref in ["refs/train/%s/%d" % (name, pr["number"]) for pr in prs] + \
+                ([main_ref(name), claim(name)] if name else []):
             git("update-ref", "-d", ref, check=False)
         # An integration that stopped at a PR is nothing to build from
         if args.integrate_only and not done and not asked_keep:

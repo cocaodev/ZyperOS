@@ -52,6 +52,10 @@ GitHub, no network):
 - a train that stopped between two of its merges: the PRs left go on from
   there, the gate kept, as they make the tree it passed; another tree, or
   one that failed since, has its gate run
+- which kept gate counts: one without its Linux half for a run without one
+  alone, none with these heads once a gate with them failed after it, and one
+  git dropped objects of is passed over
+- two runs of the same PRs started together: a name and refs each
 - the language pictures shared between the two halves: the real list's two
   parts, asked of the tree before the gate; a gate played with stand-ins for
   make and Docker gives each half its own part, through make and the runner
@@ -641,7 +645,92 @@ def moved_go_on(tmp):
     check(rc == 1 and len(ran) == 4, f'the tree failed since it passed: the gate runs ({rc}, {len(ran)})')
 
 
-MOVED = [moved_shared_ref, moved_go_on, moved_as_it_was, moved_inside, moved_one_check, moved_stray,
+def moved_kept_counts(tmp):
+    # Which kept gate counts. A gate without its Linux half stands for a run
+    # without one alone
+    m = Moved(tmp, 'kept-counts')
+    ran, passes = [], [True]
+
+    def gate(tree, tmp_, name, docker):
+        ran.append(docker)
+        # Failed, it stopped at the preflight, before its Linux half
+        return [('make check', passes[0], 1.0, None)] + ([(mt.PROOF, True, 0.0, None)] if docker and passes[0] else [])
+
+    def runs(*args):
+        ran.clear()
+        rc, out = m.run('--no-bisect', *args, '1', '2', gate=gate)
+        return rc, list(ran)
+    got = [runs('--no-docker'), runs('--no-docker'), runs(), runs(), runs('--no-docker')]
+    check(got == [(0, [False]), (0, []), (0, [True]), (0, []), (0, [])],
+          f'a gate without its Linux half is kept for a run without one, not for a whole one ({got})')
+    half, whole = [json.loads((m.tmp / 'kept' / (mt.record_path(m.base, m.prs, w).name + '.json')).read_text())
+                   for w in (False, True)]
+    check(not mt.proved(half['parts']) and mt.proved(whole['parts']),
+          'each in a file of its own, a whole one kept by a run without the half too')
+    got = [runs('--recheck', '--no-docker'), runs()]
+    check(got == [(0, [False]), (0, [])], f'nor does it take the place of the whole one before it ({got})')
+
+    # Passed on one main, then on the next, which moved in listed files
+    # alone, whose checks pass: kept, until a whole gate there failed
+    looked, old = [], mt.run_checks
+    mt.run_checks = lambda tree, tmp_, checks, where, prep=True: (
+        looked.append(checks) or {c: False for c in checks}, tmp / 'x.log')
+    try:
+        m.move(PAGE)
+        got = [runs()]
+        check(got == [(0, [])] and len(looked) == 1, f'an older main\'s gate kept, the listed checks run ({got})')
+        passes[0] = False
+        got = [runs('--recheck'), runs()]
+        check(got == [(1, [True]), (1, [True])] and len(looked) == 1,
+              f'a gate that failed since hides the older main\'s pass ({got}, {looked})')
+        passes[0] = True
+        got = [runs('--no-docker')]
+        passes[0] = False
+        got += [runs()]
+        check(got == [(0, [False]), (1, [True])] and len(looked) == 1,
+              f'a pass without the Linux half does not hide that it failed ({got}, {looked})')
+        m.move("sed -i.bak s/new/newer/ portal/page.js && rm portal/page.js.bak")
+        got = [runs()]
+        check(got == [(1, [True])] and len(looked) == 1, f'on a third main too ({got}, {looked})')
+    finally:
+        mt.run_checks = old
+
+
+def moved_kept_lost(tmp):
+    # A kept record of a main some of whose objects git dropped
+    m = Moved(tmp, 'kept-lost')
+    kept, root = mt.KEPT, mt.ROOT
+    mt.KEPT, mt.ROOT = m.tmp / 'kept', m.d
+    try:
+        lost = subprocess.run(['git', 'mktree', '--missing'], input='040000 tree %s\tsrc\n' % ('1' * 40), cwd=m.d,
+                              text=True, capture_output=True, check=True).stdout.strip()
+        parts = [('make check', True, 1.0, None), (mt.PROOF, True, 0.0, None)]
+        mt.keep(lost, m.prs, 't', m.gated, [], parts, 'pass')
+        try:
+            rec = mt.passed_on_older(m.base, m.prs)
+        except mt.Stop as e:
+            rec = str(e)
+        check(rec is None, f'a kept gate git dropped objects of is passed over ({str(rec)[:80]})')
+    finally:
+        mt.KEPT, mt.ROOT = kept, root
+
+
+def moved_same_name(tmp):
+    # Two runs of the same PRs started together, neither with a branch yet
+    m = Moved(tmp, 'same-name')
+    root = mt.ROOT
+    mt.ROOT = m.d
+    try:
+        names = [mt.free_name('two'), mt.free_name('two')]
+        sh(m.d, 'git', 'branch', 'three', 'main')
+        names += [mt.free_name('three')]
+        check(names == ['two', 'two-2', 'three-2'] and m.refs_of('three') == [],
+              f'two runs started together have a name each, a branch\'s is not taken ({names})')
+    finally:
+        mt.ROOT = root
+
+
+MOVED = [moved_kept_counts, moved_kept_lost, moved_same_name, moved_shared_ref, moved_go_on, moved_as_it_was, moved_inside, moved_one_check, moved_stray,
          moved_twice, moved_then_out, moved_race, moved_bad,
          moved_unproved, moved_kept]
 
