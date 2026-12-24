@@ -3362,9 +3362,9 @@
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        95,
+        96,
         111,
-        72,
+        71,
         47
       ],
       "frames": [
@@ -3437,22 +3437,22 @@
       "input_sha256": {
         "pixel/GW/palette.txt": "62797e7c3adb2ccafd8c47977bf6b39d44e9369ef6c3f27df71cdb7fa236c94e",
         "pixel/GW/case.txt": "391f590c328ddc9e1831c39fb3e79eca920d715e2b15250d1aaee1608581c051",
-        "pixel/GW/scene.json": "25a011acd4e1569ab3912191449169b78fc89de9300b78c32e7680c395c1ea91",
-        "pixel/GW/poses/b0.txt": "0437e0a72538ccb879b40823ccf76d40e831fd2aa91363fa9997fd9250007cd4",
-        "pixel/GW/poses/b1.txt": "fc7197ac79088358730d398966a61a58a77991e0f0d223279cbdb007ccd6b49b",
-        "pixel/GW/poses/b2.txt": "dfac0b2430298b3f89744d14099343d1c52dc08a44f4c551d6ae481993486b69",
-        "pixel/GW/poses/b3.txt": "574a7b365142e14714f52c98eae0a5df448a686c9688e1720e3c9641f6cf6214",
-        "pixel/GW/poses/b4.txt": "b68c7102ebf24039bc534e7c5be6f034dbdcb4bbc78f66521943087c77924584",
-        "pixel/GW/poses/b5.txt": "da481f1d4560f089043ec371a044f37e0fe731a9e8fc0d484a95cced560cb7eb",
-        "pixel/GW/poses/b6.txt": "186cd8daaaecbc332f78dd833298a83b55548f209a382c866839ac5e531e921b"
+        "pixel/GW/scene.json": "216db5748f04f02bb4211b944d7626bc0b088406cc0d2f3d844715b6cda52ef4",
+        "pixel/GW/poses/b0.txt": "99b35b6a001aa08c849e5d87e88150abdb62b7839bc1bd26194827c772063169",
+        "pixel/GW/poses/b1.txt": "5ef204bbb2b4c97984726539c571518726925004446d91dc0788360936565068",
+        "pixel/GW/poses/b2.txt": "9dd722ae9d6fbbd5042c8c9b45a079a683bbd6dc3baeea23a31349f80a3357d2",
+        "pixel/GW/poses/b3.txt": "372bfced89fe9bc288279e00378c24e609eb066eeb6ccd26b88193f628e5ef96",
+        "pixel/GW/poses/b4.txt": "aad402e7b2c75bd8658ff5d7521d2aaf4aebf98cf79cd7f8d01a0b170f397749",
+        "pixel/GW/poses/b5.txt": "2cef716ac2a77647f8529abb72a5feb386f7e76e2e39565a74235d9e98b6b0fe",
+        "pixel/GW/poses/b6.txt": "8abc1826f08e0d9932cfe086a539e8913806872ea5381156b9fa2e5177547e7e"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "GW.png",
       "still": "GW-still.png",
-      "atlas_sha256": "da363ba041c58e299f283e944a82d98b1f7212e34854f9ca56942e8866bb8e9e",
-      "still_sha256": "acecd8ab03b3bfae0573c522b482b9976bbafb86a15b0526f2916c8e1d498b3c"
+      "atlas_sha256": "fcefe1f28c1fd9362e1e44c26e65a55f83f547a7707980b2d653efc20d92ff36",
+      "still_sha256": "e07fe3e6f6aef09877aec57bfd7d35bd35822ab0530071b5ac15f40222128322"
     },
     {
       "key": "J2ME",
@@ -3556,13 +3556,13 @@
         "pixel/J2ME/case.txt": "cd59fb8cd4ea155622bc965e0fe51631496820f9947f080d394854dc597da2bd",
         "pixel/J2ME/scene.json": "3ae75ba4cba49a90493b5bdeb99ca6f4850a9c3c526688e377f4a30b3fd593f1",
         "pixel/J2ME/poses/lit.txt": "285b646333d5ecad191c97ef62ac14b37ec0a7d47c93f639b3b04f9529326ec5",
-        "pixel/J2ME/poses/load1.txt": "a09a5f8b78991b5d98866b6a4ee0c4186b231587371529bf4b917d665c914610",
-        "pixel/J2ME/poses/load2.txt": "018230155815606fdbe071b81ddc994cc9fd794d483e49af742f4271f64d45fa",
-        "pixel/J2ME/poses/load3.txt": "d613c02ab489cd38ed687bb71f2b2195d138c5c0ac8e8e1ccdb36a88587914c1",
+        "pixel/J2ME/poses/load1.txt": "6a6d4ce7c2995d709d7f251b0ca9243fc8a7dc4abaf513cd2c325f2db951e15d",
+        "pixel/J2ME/poses/load2.txt": "25f8f62bda5d19592ebb904e3b6f3920e719386e780a4c08922ca3074c54adbf",
+        "pixel/J2ME/poses/load3.txt": "309f3b732e6a2dab9d136a3f0fea9e3b2dae06ed464eb02c7c6f863af28092c6",
         "pixel/J2ME/poses/menu1.txt": "d935e3db4d9965bcb57c8329ceeefd1f48284aed14fc6678c545f5e972011017",
         "pixel/J2ME/poses/menu2.txt": "12ef5a837c4368d777033492f114a51b0f2f718349dc1dc2cf298e8fc089d8a8",
         "pixel/J2ME/poses/menu3.txt": "6ffe1fc94b82d30119f0b030673b250cf920e0a65aae109176ae1ca1a28082a5",
-        "pixel/J2ME/poses/name.txt": "2a547cc704e818dcc14c8a146f874c9ad57655e34b25912f00df4974564b4645",
+        "pixel/J2ME/poses/name.txt": "b08436b003ec3a30154cbfe1ffb0c6f1526a55598699292e093db03c648822e0",
         "pixel/J2ME/poses/off.txt": "bca42030e16f75bd92b5f87ed04f7b20382b555083a161840138180fafa0690f",
         "pixel/J2ME/poses/snake1.txt": "3f772ae65753509010f65edf4fefd1c5bedbe46ab484e8c3aabe74e5f3492cef",
         "pixel/J2ME/poses/snake2.txt": "74a2451973a5220a749674db4967a77ed86b4b5d793f8b19cf4ba2012b29d7c2",
@@ -3574,7 +3574,7 @@
       },
       "atlas": "J2ME.png",
       "still": "J2ME-still.png",
-      "atlas_sha256": "fea0c96d562ea10787fddf0335901ee26d20f1d3d23d2057216704202b382b7f",
+      "atlas_sha256": "2fb53e9c8c1c9dff8369d3bd6a60c362de3e0548afdd7a6a9aaf771bc510de6b",
       "still_sha256": "73530b23f4de951bd11e36942af2525d45d035aac91ac4ada9274e295d31d1a9"
     },
     {
@@ -6046,10 +6046,10 @@
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        99,
-        93,
-        58,
-        33
+        101,
+        94,
+        55,
+        32
       ],
       "frames": [
         {
@@ -6099,20 +6099,20 @@
       "input_sha256": {
         "pixel/PKMINI/palette.txt": "f2175dc7f7b3941fbd721da5a3f390898f2e4f305186aa4011ecf7fff8d8b5c6",
         "pixel/PKMINI/case.txt": "e2ad538eefdac9fbdd98b1c1899db604d43e08cef85f2c6a4e95757349c90273",
-        "pixel/PKMINI/scene.json": "9614c7593fbf33f7332fc7514ef2a12bff81f101ac583986449cadea754feef1",
-        "pixel/PKMINI/poses/blank.txt": "28d0925dea5583c416487b357bf6ace46d97918d71f4f87eadf2970a85a83361",
-        "pixel/PKMINI/poses/full.txt": "adcd4f4a0e1e7fc45d40b5eae13205f7b457c3674d246d39cae7b79a907c8eb2",
-        "pixel/PKMINI/poses/r1.txt": "20a2d0f0054908c708507b2ea56d6b939058ec4b76af990914b3d0ed587caafa",
-        "pixel/PKMINI/poses/r2.txt": "fec26c9911cce65b54aea2782b346ee73f92b6009fe98b751c2547b35f008e78",
-        "pixel/PKMINI/poses/word.txt": "8a7b400e576d03dfb7df7732255a461b9835b09afd480c1e2f89767fbd194cde"
+        "pixel/PKMINI/scene.json": "c3d3e94b91931921cb5008270854725511b1b3d9e56ba9b67bb0486528bf022b",
+        "pixel/PKMINI/poses/blank.txt": "93670fa693ab1bb21aed76fd11255cbcf791ebb00a2f81451a3fad6f53da1866",
+        "pixel/PKMINI/poses/full.txt": "e89c6ffef01cdb79a542fdaefa363150abda62da881ae7c4e3220408afc5e3cc",
+        "pixel/PKMINI/poses/r1.txt": "6da38c56c58cf6b08135525b8acc2cc84a8fa54989e909e89c2f4bff04f7d7c4",
+        "pixel/PKMINI/poses/r2.txt": "0d005b6939e1d57fc198c2e94e3f843fd6c8e8d4fd36774dfc65afa8953cd62f",
+        "pixel/PKMINI/poses/word.txt": "d1ccd2b1ecc6c0a1694d2f4d07ec7d772e25bccd4c1985ca28844575f0155d07"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "PKMINI.png",
       "still": "PKMINI-still.png",
-      "atlas_sha256": "6ddebae2bddfc021ba9e507a608da0265d325024270964cf15c40d46cd6862d3",
-      "still_sha256": "34cf0b7840f99cdb10f88d516b1f98c5f2c1ca434d922ebc0d14e0c679e6b4be"
+      "atlas_sha256": "b9644327bcdb436989b6d3e2dd458f67fefdb7875acc2114b69864d573f57751",
+      "still_sha256": "ef460189ef1fe784686e3c5920e6acb80c2f538dc2688625f18021bb35968350"
     },
     {
       "key": "PORTMASTER",
@@ -8541,6 +8541,6 @@
       "still_sha256": "5fa9dcaadc3dfcd99e426a84944c8a3df91ca8b20031faca05c6db1babb2eddd"
     }
   ],
-  "total_png_bytes": 3184888,
+  "total_png_bytes": 3185132,
   "largest_decoded_atlas_bytes": 12582912
 }

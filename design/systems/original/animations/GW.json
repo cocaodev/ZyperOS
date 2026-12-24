@@ -13,9 +13,9 @@
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    95,
+    96,
     111,
-    72,
+    71,
     47
   ],
   "frames": [
@@ -88,20 +88,20 @@
   "input_sha256": {
     "pixel/GW/palette.txt": "62797e7c3adb2ccafd8c47977bf6b39d44e9369ef6c3f27df71cdb7fa236c94e",
     "pixel/GW/case.txt": "391f590c328ddc9e1831c39fb3e79eca920d715e2b15250d1aaee1608581c051",
-    "pixel/GW/scene.json": "25a011acd4e1569ab3912191449169b78fc89de9300b78c32e7680c395c1ea91",
-    "pixel/GW/poses/b0.txt": "0437e0a72538ccb879b40823ccf76d40e831fd2aa91363fa9997fd9250007cd4",
-    "pixel/GW/poses/b1.txt": "fc7197ac79088358730d398966a61a58a77991e0f0d223279cbdb007ccd6b49b",
-    "pixel/GW/poses/b2.txt": "dfac0b2430298b3f89744d14099343d1c52dc08a44f4c551d6ae481993486b69",
-    "pixel/GW/poses/b3.txt": "574a7b365142e14714f52c98eae0a5df448a686c9688e1720e3c9641f6cf6214",
-    "pixel/GW/poses/b4.txt": "b68c7102ebf24039bc534e7c5be6f034dbdcb4bbc78f66521943087c77924584",
-    "pixel/GW/poses/b5.txt": "da481f1d4560f089043ec371a044f37e0fe731a9e8fc0d484a95cced560cb7eb",
-    "pixel/GW/poses/b6.txt": "186cd8daaaecbc332f78dd833298a83b55548f209a382c866839ac5e531e921b"
+    "pixel/GW/scene.json": "216db5748f04f02bb4211b944d7626bc0b088406cc0d2f3d844715b6cda52ef4",
+    "pixel/GW/poses/b0.txt": "99b35b6a001aa08c849e5d87e88150abdb62b7839bc1bd26194827c772063169",
+    "pixel/GW/poses/b1.txt": "5ef204bbb2b4c97984726539c571518726925004446d91dc0788360936565068",
+    "pixel/GW/poses/b2.txt": "9dd722ae9d6fbbd5042c8c9b45a079a683bbd6dc3baeea23a31349f80a3357d2",
+    "pixel/GW/poses/b3.txt": "372bfced89fe9bc288279e00378c24e609eb066eeb6ccd26b88193f628e5ef96",
+    "pixel/GW/poses/b4.txt": "aad402e7b2c75bd8658ff5d7521d2aaf4aebf98cf79cd7f8d01a0b170f397749",
+    "pixel/GW/poses/b5.txt": "2cef716ac2a77647f8529abb72a5feb386f7e76e2e39565a74235d9e98b6b0fe",
+    "pixel/GW/poses/b6.txt": "8abc1826f08e0d9932cfe086a539e8913806872ea5381156b9fa2e5177547e7e"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "GW.png",
   "still": "GW-still.png",
-  "atlas_sha256": "da363ba041c58e299f283e944a82d98b1f7212e34854f9ca56942e8866bb8e9e",
-  "still_sha256": "acecd8ab03b3bfae0573c522b482b9976bbafb86a15b0526f2916c8e1d498b3c"
+  "atlas_sha256": "fcefe1f28c1fd9362e1e44c26e65a55f83f547a7707980b2d653efc20d92ff36",
+  "still_sha256": "e07fe3e6f6aef09877aec57bfd7d35bd35822ab0530071b5ac15f40222128322"
 }

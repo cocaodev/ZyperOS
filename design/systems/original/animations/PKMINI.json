@@ -13,10 +13,10 @@
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    99,
-    93,
-    58,
-    33
+    101,
+    94,
+    55,
+    32
   ],
   "frames": [
     {
@@ -66,18 +66,18 @@
   "input_sha256": {
     "pixel/PKMINI/palette.txt": "f2175dc7f7b3941fbd721da5a3f390898f2e4f305186aa4011ecf7fff8d8b5c6",
     "pixel/PKMINI/case.txt": "e2ad538eefdac9fbdd98b1c1899db604d43e08cef85f2c6a4e95757349c90273",
-    "pixel/PKMINI/scene.json": "9614c7593fbf33f7332fc7514ef2a12bff81f101ac583986449cadea754feef1",
-    "pixel/PKMINI/poses/blank.txt": "28d0925dea5583c416487b357bf6ace46d97918d71f4f87eadf2970a85a83361",
-    "pixel/PKMINI/poses/full.txt": "adcd4f4a0e1e7fc45d40b5eae13205f7b457c3674d246d39cae7b79a907c8eb2",
-    "pixel/PKMINI/poses/r1.txt": "20a2d0f0054908c708507b2ea56d6b939058ec4b76af990914b3d0ed587caafa",
-    "pixel/PKMINI/poses/r2.txt": "fec26c9911cce65b54aea2782b346ee73f92b6009fe98b751c2547b35f008e78",
-    "pixel/PKMINI/poses/word.txt": "8a7b400e576d03dfb7df7732255a461b9835b09afd480c1e2f89767fbd194cde"
+    "pixel/PKMINI/scene.json": "c3d3e94b91931921cb5008270854725511b1b3d9e56ba9b67bb0486528bf022b",
+    "pixel/PKMINI/poses/blank.txt": "93670fa693ab1bb21aed76fd11255cbcf791ebb00a2f81451a3fad6f53da1866",
+    "pixel/PKMINI/poses/full.txt": "e89c6ffef01cdb79a542fdaefa363150abda62da881ae7c4e3220408afc5e3cc",
+    "pixel/PKMINI/poses/r1.txt": "6da38c56c58cf6b08135525b8acc2cc84a8fa54989e909e89c2f4bff04f7d7c4",
+    "pixel/PKMINI/poses/r2.txt": "0d005b6939e1d57fc198c2e94e3f843fd6c8e8d4fd36774dfc65afa8953cd62f",
+    "pixel/PKMINI/poses/word.txt": "d1ccd2b1ecc6c0a1694d2f4d07ec7d772e25bccd4c1985ca28844575f0155d07"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PKMINI.png",
   "still": "PKMINI-still.png",
-  "atlas_sha256": "6ddebae2bddfc021ba9e507a608da0265d325024270964cf15c40d46cd6862d3",
-  "still_sha256": "34cf0b7840f99cdb10f88d516b1f98c5f2c1ca434d922ebc0d14e0c679e6b4be"
+  "atlas_sha256": "b9644327bcdb436989b6d3e2dd458f67fefdb7875acc2114b69864d573f57751",
+  "still_sha256": "ef460189ef1fe784686e3c5920e6acb80c2f538dc2688625f18021bb35968350"
 }
