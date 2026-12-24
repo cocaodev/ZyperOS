@@ -161,7 +161,7 @@
   const centered = (s, x, y, flip, map, over) => blit(s, x - (s.w >> 1), y - (s.h >> 1), flip, map, over);
 
   /* ---- the players ---- */
-  const newPlayer = (i, x, face) => ({ i, dog: DOGS[i], x, y: GROUND, vx: 0, vy: 0, face, mode: 'ground', held: 0, dist: 0, land: 0, bark: 0, barked: -1, hop: 0, count: 0, next: 0, moved: false, flew: false, lie: false, up: false, sleep: 0, waking: 0 });
+  const newPlayer = (i, x, face) => ({ i, dog: DOGS[i], x, y: GROUND, vx: 0, vy: 0, face, mode: 'ground', held: 0, dist: 0, land: 0, bark: 0, barked: -1, hop: 0, count: 0, next: 0, moved: false, flew: false, lie: false, up: false, sleep: 0, waking: 0, fast: 0, runs: false, shown: 0, pitch: 0 });
   const head = p => ({ x: p.x + p.face * p.dog.nose, y: p.y - p.dog.top });
 
   function bark(p) {
@@ -216,13 +216,29 @@
       if (p.y >= GROUND) { p.y = GROUND; p.vy = 0; p.mode = 'ground'; p.flew = false; p.land = 0.09; p.held = RUN_AFTER; }
     }
     if (p.mode === 'ground') p.dist += Math.abs(p.vx) * dt;
+    // His gait and, off the ground, his nose's pitch are kept from step to
+    // step, so neither is ever two or three frames of one pose in another: a
+    // run shows once he has been at a run's speed for a tenth of a second,
+    // and then for 0.15 s at the least; his nose goes up or down past 36
+    // px a second and comes level again under 24
+    const quick = p.mode === 'ground' && Math.abs(p.vx) > 72 * (p.i ? 1 : 0.82);
+    p.fast = quick ? p.fast + dt : 0;
+    p.shown += dt;
+    const runs = p.runs ? quick || p.shown < 0.15 : p.fast > 0.1;
+    if (runs !== p.runs) { p.runs = runs; p.shown = 0; }
+    if (p.mode === 'ground') p.pitch = 0;
+    else if (Math.abs(p.vy) > 36) p.pitch = Math.sign(p.vy);
+    else if (Math.abs(p.vy) < 24) p.pitch = 0;
   }
   function pose(p) {
     const now = elapsed * 1000;
     if (p.mode === 'nap') return p.sleep > 1.1 ? (Math.floor(elapsed / 1.3) & 1 ? 'sleep1' : 'sleep0') : 'lie';
     if (p.mode === 'fly' || (p.mode === 'air' && p.flew && p.vy < 40)) {
       const frame = Math.floor(now / (RIPPLE_MS / 6)) % 6;
-      return (p.vy < -30 ? 'flyu' : p.vy > 30 ? 'flyd' : 'fly') + frame;
+      // Let go, he glides level until he falls (the jump's frames): a nose
+      // down there would show for one frame between the two
+      const pitch = p.mode === 'fly' ? p.pitch : Math.min(0, p.pitch);
+      return (pitch < 0 ? 'flyu' : pitch > 0 ? 'flyd' : 'fly') + frame;
     }
     if (p.mode === 'air') return p.vy < -70 ? 'jump0' : p.vy < 70 ? 'jump1' : 'jump2';
     if (p.land > 0) return 'squash';
@@ -230,7 +246,7 @@
     if (p.waking > 0) return 'bow';
     if (p.lie) return 'lie';
     const speed = Math.abs(p.vx);
-    if (speed > 72 * (p.i ? 1 : 0.82)) return 'run' + Math.floor(p.dist / p.dog.run * 12) % 12;
+    if (p.runs && speed > 5) return 'run' + Math.floor(p.dist / p.dog.run * 12) % 12;
     if (speed > 5) return 'walk' + Math.floor(p.dist / p.dog.walk * 12) % 12;
     if (p.up) return 'up';
     return 'stand' + Math.floor(now / (WAG_MS / 8)) % 8;
@@ -273,6 +289,24 @@
    * (his first at once, and all of his once the visitor has all four), and
    * waits near by, wagging, the rest of the time. Left to wait a long time he
    * lies down and sleeps; a bark, or the visitor's next toy, wakes him. */
+  /* Which way he steers for a toy at `at`: -1, 0 or 1. His reach is from his
+   * middle to his nose, so a toy anywhere along it is his: he goes on while
+   * it is past his nose, turns only when it is well behind his middle, and
+   * else keeps his way. (Steering by his nose alone turned him at every step
+   * under a toy: his nose changes sides as he turns, so the toy was always
+   * on the other side of it.) */
+  const aim = (p, at) => {
+    const ahead = (at.x - p.x) * p.face;
+    // Once he goes he goes until the toy is well inside his reach, and he
+    // sets off again only for one past his nose: never a step of three frames
+    if (ahead < -6) ai.going = true;
+    else if (ai.going) ai.going = ahead > p.dog.nose * 0.6;
+    else ai.going = ahead > p.dog.nose + 3;
+    return ahead < -6 ? -p.face : ai.going ? p.face : 0;
+  };
+  /* He turns to the other dog only when that one is clearly to a side, so
+   * two dogs at one place do not turn back and forth */
+  const toward = (p, other) => { if (Math.abs(other.x - p.x) > 6) p.face = Math.sign(other.x - p.x); };
   function playerOne(dt) {
     const p = players[0], you = players[1], b = bubbles[0];
     const input = { x: 0, y: 0, a: false, aPress: false, bPress: false, pace: 0.82 };
@@ -293,7 +327,7 @@
       if (p.mode !== 'ground') return input;
       if (Math.abs(dx) > 58) input.x = Math.sign(dx);
       else {
-        p.face = Math.sign(dx) || 1;
+        toward(p, you);
         if (p.hop === 0 && beat !== ai.hopped) { ai.hopped = beat; glad(p); if (beat % 3 === 0) input.bPress = true; }
       }
       return input;
@@ -301,7 +335,7 @@
     if (!may) {
       if (p.mode !== 'ground') return input;         // down from a flight first
       ai.idle += dt;
-      p.face = Math.sign(you.x - p.x) || p.face;
+      toward(p, you);
       input.y = you.y < GROUND - 50 && Math.abs(p.vx) < 5 ? -1 : 0;   // he watches a flight
       if (ai.idle > 13) { p.mode = 'nap'; p.sleep = 0; p.vx = 0; }
       else if (b && ai.idle > 4 && Math.floor(ai.idle / 4.5) !== ai.called) { ai.called = Math.floor(ai.idle / 4.5); input.bPress = true; }
@@ -310,20 +344,18 @@
     ai.idle = 0; ai.called = 0;
     // How far over his head it is: he walks into a low one, jumps for one a
     // jump away, and flies to the rest
-    const at = bubbleAt(b), h = head(p), dx = at.x - p.x, height = GROUND - at.y - p.dog.top;
+    const at = bubbleAt(b), h = head(p), dx = at.x - p.x, height = GROUND - at.y - p.dog.top, way = aim(p, at);
     if (height < 8) {
-      input.x = Math.abs(at.x - h.x) > 3 ? Math.sign(at.x - h.x) : 0;
+      input.x = way;
     } else if (height < 34) {
-      if (p.mode === 'ground') {
-        if (Math.abs(dx) > 9) input.x = Math.sign(dx);
-        else input.aPress = true;
-      } else input.x = Math.abs(dx) > 4 ? Math.sign(dx) : 0;
+      if (p.mode === 'ground' && !way) input.aPress = true;
+      else input.x = way;
     } else if (p.mode === 'ground') {
       if (Math.abs(dx) > 34) input.x = Math.sign(dx);
       else { input.aPress = true; input.a = true; }
     } else {
       input.a = true;
-      input.x = Math.abs(at.x - h.x) > 4 ? Math.sign(at.x - h.x) : 0;
+      input.x = way;
       input.y = Math.abs(at.y - h.y) > 4 ? Math.sign(at.y - h.y) : 0;
     }
     return input;
@@ -356,7 +388,7 @@
       }
       // Left alone, Zyper turns to his friend and hops with him
       const beat = Math.floor(elapsed * 1.4 + 0.5), still = you.mode === 'ground' && !mine.x && Math.abs(you.vx) < 5;
-      if (still) you.face = Math.sign(players[0].x - you.x) || you.face;
+      if (still) toward(you, players[0]);
       if (still && you.hop === 0 && beat !== ai.youHopped) { ai.youHopped = beat; glad(you); }
       if (elapsed - partyAt > PARTY) { complete = true; stop(t('All eight toys. You did it together.')); }
     }
@@ -477,7 +509,7 @@
     cancelAnimationFrame(raf); raf = 0; previous = 0; accumulator = 0;
     releaseAll(); score = 0; elapsed = 0; partyAt = 0; hint = -1;
     players = [newPlayer(0, 98, 1), newPlayer(1, 170, -1)];
-    bubbles = [null, null]; fx = []; ai = { idle: 0, called: 0, answer: 0, hopped: 0, youHopped: 0 };
+    bubbles = [null, null]; fx = []; ai = { idle: 0, called: 0, answer: 0, hopped: 0, youHopped: 0, going: false };
     showScore();
     showControls(motionBlocked ? t('Press Play under the handhelds at the top to start.') : t('Start the demo. You are Zyper, in the green cape.'));
     draw();
@@ -685,7 +717,7 @@
       get state() {
         return {
           running, started, complete, visible, motionBlocked, score, party: Boolean(partyAt), elapsed, pad, sent: demo ? demo.sent : 0,
-          players: players.map(p => ({ x: p.x, y: p.y, mode: p.mode, count: p.count, pose: pose(p) })),
+          players: players.map(p => ({ x: p.x, y: p.y, face: p.face, mode: p.mode, count: p.count, pose: pose(p) })),
           bubbles: bubbles.map(b => b && { toy: b.toy, ...bubbleAt(b) }),
         };
       },
