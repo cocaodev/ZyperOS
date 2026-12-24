@@ -205,7 +205,9 @@ runs the file for each handheld.
 
 **Ports' other needs.** `board/zyperos/ports-libs.txt` lists the libraries
 ports load from the system, and a board adds its GPU's in its own
-`ports-libs.txt` (the Pixel 2's and the Smart Pro S's). In `device.sh`,
+`ports-libs.txt` (the Pixel 2's and the Smart Pro S's). Every library any of
+PortMaster's ports asks for is in `board/zyperos/ports-asked.txt`, with what
+is done about it; the release holds each image to both. In `device.sh`,
 `HAS_PORT_STILL` holds the loading screen until a port draws (plastron's
 `splash --still`, which the Brick's framebuffer splash lacks), and
 `HAS_PORT_TURN` turns a port onto a panel mounted turned (SDL's kmsdrm
