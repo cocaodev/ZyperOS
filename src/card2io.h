@@ -97,11 +97,13 @@ const char *card2io_landing(const char *dest, const char *ram);
  * out before it answers (src/safemove.h):
  * card2io_rename_new: card2io_rename for a `to` that must be free, -1 with
  * EEXIST where something has it. 0 done, 1 renamed and not written out.
+ * card2io_rename_out: the same over what `to` has, for a caller that knows it.
  * card2io_place_new: card2io_place for the same. 1 done, 0 where something
  * has the name, -1 not done or not written out.
  * card2io_aside: `path` renamed to a hidden .<name>.zyperos-kept beside it,
  * that path in `out`. 0, or -1 with `path` as it was. */
 int card2io_rename_new(const char *from, const char *to);
+int card2io_rename_out(const char *from, const char *to);
 int card2io_place_new(const char *got, const char *part, const char *dest);
 int card2io_aside(const char *path, char *out, size_t n);
 

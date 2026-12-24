@@ -285,7 +285,7 @@ const char *card2io_landing(const char *dest, const char *ram)
 	return card2io_rel(dest) ? ram : dest;
 }
 
-int card2io_rename_new(const char *from, const char *to)
+static int rename_out(const char *from, const char *to, bool fresh)
 {
 	const char *lf, *lt;
 	int df, dt, r, err;
@@ -296,12 +296,22 @@ int card2io_rename_new(const char *from, const char *to)
 	}
 	if ((df = parent_fd(from, &lf)) < 0) return -1;
 	if ((dt = parent_fd(to, &lt)) < 0) return done(df, -1);
-	r = safemove_new_at(df, lf, dt, lt);
+	r = fresh ? safemove_new_at(df, lf, dt, lt) : safemove_at(df, lf, dt, lt);
 	err = errno;
 	close(dt);
 	close(df);
 	errno = err;
 	return r;
+}
+
+int card2io_rename_new(const char *from, const char *to)
+{
+	return rename_out(from, to, true);
+}
+
+int card2io_rename_out(const char *from, const char *to)
+{
+	return rename_out(from, to, false);
 }
 
 int card2io_place_new(const char *got, const char *part, const char *dest)

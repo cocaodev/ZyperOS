@@ -932,6 +932,7 @@ int main(void)
 	CHECK_EQ(st_media_suffix("Tetris.mp4.part", &video), 9);
 	CHECK(video);
 	CHECK_EQ(st_media_suffix("Tetris.png.sgdb", NULL), 9);
+	CHECK_EQ(st_media_suffix("Tetris.png.sgdb.part", NULL), 14);
 	CHECK_EQ(st_media_suffix("Tetris.png.new", &video), 8);
 	CHECK(!video);
 	CHECK_EQ(st_media_suffix("Tetris.png.new.part", NULL), 13);

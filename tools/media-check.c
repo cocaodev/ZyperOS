@@ -48,6 +48,9 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+extern int media_cut, media_full, media_refused;      /* tools/media-cut.c */
+extern bool media_full_once;
+extern const char *media_meanwhile;
 static char root[] = "/tmp/zyperos-media-check-XXXXXX";
 static int failures;
 
@@ -250,6 +253,13 @@ static void players_own(void)
 	CHECK(stat(c.dest, &was) == 0 && mf_file_put_back(c.roms, "SNES", "Own") && !mf_file_shrunk(c.dest, small, &was) &&
 	      holds(c.dest, REAL), "nor over the one put back");
 
+	lay(&c, "Own", "the first", NULL, NULL);
+	CHECK(pick(&c, "Own", "us-box", &us), "a source's again");
+	put(small, "s1");
+	media_meanwhile = c.dest;
+	CHECK(stat(c.dest, &was) == 0 && !mf_file_shrunk(c.dest, small, &was) && !media_meanwhile &&
+	      holds(c.dest, "the player's own, meanwhile"), "nor over one that came while its record was written");
+
 	/* One put there by hand over a source's: the record is not its */
 	lay(&c, "Own", "the first", NULL, NULL);
 	CHECK(pick(&c, "Own", "us-box", &us) && pick(&c, "Own", "the jp-box", &jp) && mf_file_put_back(c.roms, "SNES", "Own") &&
@@ -343,8 +353,6 @@ static void left_between(void)
 
 /* ---- the power ----------------------------------------------------------- */
 
-extern int media_cut, media_full, media_refused;      /* tools/media-cut.c */
-extern bool media_full_once;
 static const char *g_me;
 static const art_source ONE = { .src = AS_SS, .kind = AK_BOX, .region = "us" }, TWO = { .src = AS_LR, .kind = AK_BOX, .by = "Game (Japan)" };
 

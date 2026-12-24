@@ -6,6 +6,7 @@
  * declarations are in src/mediafetch.h. */
 #include "mediafetch.h"
 #include "card2io.h"
+#include "monoclock.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -272,31 +273,34 @@ static bool cover_of(const char *path, char *folder, size_t fn, char *stem, size
 	return true;
 }
 
+static bool same_file(const char *path, const struct stat *was)
+{
+	struct stat st;
+
+	return card2io_stat(path, &st) == 0 && st.st_size == was->st_size && st.st_mtime == was->st_mtime;
+}
+
 bool mf_file_shrunk(const char *path, const char *tmp, const struct stat *was)
 {
 	char folder[256], stem[512];
 	art_source as, before;
-	struct stat now, st;
+	struct stat st;
 	bool ok;
-	FILE *f;
-
-	if ((f = card2io_fopen(tmp, "rb"))) {
-		(void)!fsync(fileno(f));
-		fclose(f);
-	}
 
 	pthread_mutex_lock(&g_files);
-	ok = card2io_stat(path, &now) == 0 && now.st_size == was->st_size && now.st_mtime == was->st_mtime &&
-	     card2io_stat(tmp, &st) == 0;
+	ok = same_file(path, was) && card2io_stat(tmp, &st) == 0;
 	/* First the record, with both sizes: a power cut between the two leaves
 	 * one that knows the file either way */
 	if (ok && cover_of(path, folder, sizeof folder, stem, sizeof stem) &&
-	    artsrc_get(folder, stem, &as) && as.size == (long long)now.st_size) {
+	    artsrc_get(folder, stem, &as) && as.size == (long long)was->st_size) {
 		as.small = (long long)st.st_size;
 		artsrc_get_before(folder, stem, &before);
 		ok = artsrc_records(folder, stem, &as, &before);
 	}
-	ok = ok && card2io_rename(tmp, path) == 0;
+	/* Looked at again: File Transfer knows no lock of ours, and can have put
+	 * the player's own there while the record was written. Renamed over it
+	 * and not with it moved aside, so a power cut always finds a cover */
+	ok = ok && same_file(path, was) && card2io_rename_out(tmp, path) >= 0;
 	pthread_mutex_unlock(&g_files);
 	return ok;
 }
@@ -398,6 +402,7 @@ static int land_instead(const char *got, const char *part, const char *dest, boo
 static int land(const char *got, const char *dest, bool (*is)(const char *), bool (*there)(const char *))
 {
 	char part[MF_FILE_PATH];
+	long t0 = now_ms();
 	int r = -1;
 
 	if (is(got) && snprintf(part, sizeof part, "%s.part", dest) < (int)sizeof part) {
@@ -406,7 +411,9 @@ static int land(const char *got, const char *dest, bool (*is)(const char *), boo
 		if (!r && !there(dest)) r = land_instead(got, part, dest, there);
 		pthread_mutex_unlock(&g_files);
 	}
-	if (r != 1) card2io_unlink(got);
+	/* Its writes wait for the card in the run's own step: the log has how long */
+	if (r == 1) fprintf(stderr, "cover or video: on the card in %ld ms\n", now_ms() - t0);
+	else card2io_unlink(got);
 	return r;
 }
 

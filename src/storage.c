@@ -103,7 +103,7 @@ size_t st_media_suffix(const char *name, bool *video)
 {
 	/* The longest first: ".png.part" before ".part" would never be asked,
 	 * but ".mp4.snap" must not read as ".snap" */
-	static const char *const SUF[] = { ".png.part", ".mp4.part", ".mp4.snap", ".png.sgdb",
+	static const char *const SUF[] = { ".png.part", ".mp4.part", ".mp4.snap", ".png.sgdb.part", ".png.sgdb",
 	                                   ".png.new.part", ".png.new", ".png.tmp", ".png", ".mp4" };
 	size_t n = strlen(name), i;
 
