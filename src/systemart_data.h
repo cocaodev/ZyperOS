@@ -66,6 +66,10 @@ static const sa_frame SA_FRAMES_A7800[] = {
     { 0, 520 },
 };
 
+static const sa_frame SA_FRAMES_ADD[] = {
+    { 0, 1400 }, { 1, 70 }, { 2, 100 }, { 3, 60 }, { 4, 90 }, { 5, 100 },
+};
+
 static const sa_frame SA_FRAMES_ARCADE[] = {
     { 0, 400 }, { 1, 400 },
 };
@@ -394,6 +398,7 @@ static const sa_asset SA_ASSETS[] = {
     { "A2600", "system-icons/A2600.png", "system-icons/A2600-still.png", 256, 2, 11, 43, 40, 48, 167, 143, 6000, SA_FRAMES_A2600 },
     { "A5200", "system-icons/A5200.png", "system-icons/A5200-still.png", 256, 2, 11, 40, 12, 38, 201, 183, 6000, SA_FRAMES_A5200 },
     { "A7800", "system-icons/A7800.png", "system-icons/A7800-still.png", 256, 2, 14, 41, 35, 4, 163, 208, 6000, SA_FRAMES_A7800 },
+    { "ADD", "system-icons/ADD.png", "system-icons/ADD-still.png", 256, 2, 3, 6, 52, 30, 172, 186, 1820, SA_FRAMES_ADD },
     { "ARCADE", "system-icons/ARCADE.png", "system-icons/ARCADE-still.png", 256, 2, 1, 2, 116, 99, 26, 22, 800, SA_FRAMES_ARCADE },
     { "AW", "system-icons/AW.png", "system-icons/AW-still.png", 256, 3, 7, 35, 62, 40, 98, 154, 6000, SA_FRAMES_AW },
     { "BGM", "system-icons/BGM.png", "system-icons/BGM-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_BGM },

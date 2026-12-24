@@ -10581,9 +10581,9 @@ src/shots_screen.h's list.)*
 (first when there are none of the three), once the card has a shot: no shot,
 no card, as an empty Favorites shows none. Named **Screenshots** in the
 language that is on, "5 screenshots" under its name, A's hint **Open**. Its
-card is a placeholder until a real design comes: a pixel camera, its lens
-ringed in lime, its flash firing, two poses of 400 ms each as Favorites'
-heart beats (`design/systems/original/placeholders/screenshots-card.py`).
+card is two prints, a picture and a video: the front one is pulled out and
+goes behind, the other comes forward, and they change back
+(`design/systems/original/pixel/SCREENSHOTS`).
 Home Systems (11.48) has its row once the card has a shot, On as it ships;
 its tag is SHOT.
 
