@@ -1,0 +1,162 @@
+#!/bin/sh
+# What a DHCP lease does to the system: the address, the ways out and the
+# name servers. udhcpc runs it for every interface that asks for a lease.
+#
+# Buildroot's own (package/busybox/udhcpc.script), whose place it takes, with
+# two links at once in mind: Wi-Fi, and a phone on the USB cable. Buildroot's
+# adds each link's default route with no metric, and of two such routes the
+# kernel takes the one added last. A renewal takes its route out and adds it
+# again, so which link had the internet changed with every renewal, and with
+# it whether a download went over the phone's mobile data. Here each link has
+# a rank of its own (link_rank, the one place that says the order), so the
+# first is always the first, the next takes over when it goes, and the name
+# servers are asked in the same order.
+#
+# What is under way when the first link changes is left where it is. A
+# connection keeps the address it began with, so a table of its own for each
+# link sends what has that link's address out through that link: a download
+# begun on Wi-Fi ends on Wi-Fi when a phone goes in, and new ones take the
+# phone.
+#
+# RESOLV_CONF is for tools/dhcp-script-check.sh.
+[ -n "$1" ] || { echo "Error: should be called from udhcpc" >&2; exit 1; }
+
+RESOLV_CONF=${RESOLV_CONF:-/etc/resolv.conf}
+
+# The order of the links, the lowest first: the phone the player plugged in
+# and turned on for it, then Wi-Fi. The number is the route's metric, the
+# table's and its rule's. None for any other (QEMU's eth0): as Buildroot's.
+link_rank() {
+	case $1 in
+	phone0) echo 110 ;;
+	wlan*) echo 120 ;;
+	esac
+}
+RANK=$(link_rank "$interface")
+
+# The network of an address: 192.168.1.7 24 is 192.168.1.0/24
+network() {
+	bits=$2
+	old_ifs=$IFS
+	IFS=.
+	# shellcheck disable=SC2086
+	set -- $1
+	IFS=$old_ifs
+	n=$((($1 << 24 | $2 << 16 | $3 << 8 | $4) & (0xffffffff << (32 - bits))))
+	echo "$((n >> 24 & 255)).$((n >> 16 & 255)).$((n >> 8 & 255)).$((n & 255))/$bits"
+}
+
+# The link's own table and its rule gone, whatever address it was for
+own_table_drop() {
+	[ -n "$RANK" ] || return 0
+	while ip rule del table "$RANK" 2> /dev/null; do :; done
+	ip route flush table "$RANK" > /dev/null 2>&1
+	return 0
+}
+
+# A route of this link's: in the main table by its rank, and in its own.
+# $1 the destination, $2 the router, 0.0.0.0 for none (RFC 3442)
+route_add() {
+	via=
+	[ "$2" = 0.0.0.0 ] || via="via $2"
+	# shellcheck disable=SC2086
+	ip route add "$1" $via dev "$interface" ${RANK:+metric "$RANK"}
+	# shellcheck disable=SC2086
+	[ -z "$RANK" ] || ip route add "$1" $via dev "$interface" table "$RANK"
+}
+
+# Every route through a router on this link, out of the main table
+routes_drop() {
+	ip route show dev "$interface" | while read -r dest word rest; do
+		if [ "$word" = via ]; then
+			ip route del "$dest" via "${rest%% *}" dev "$interface"
+		fi
+	done
+}
+
+# The main table already has this lease's one default route, by its rank: a
+# renewal, as nearly every one, changes nothing, and nothing is taken out for
+# a moment in which the other link would be the first
+routes_right() {
+	[ "$ACTION" = renew ] && [ -z "$staticroutes" ] && [ -n "$RANK" ] || return 1
+	have=$(ip route show dev "$interface" | grep ' via \|^default')
+	case $have in
+	"default via $router "*"metric $RANK"*) ;;
+	*) return 1 ;;
+	esac
+	[ "$(printf '%s\n' "$have" | wc -l)" -eq 1 ] || return 1
+	ip rule show | grep -q "from $ip lookup $RANK"
+}
+
+# /etc/resolv.conf with this link's lines new ($1, none at a deconfig), and
+# the links' lines in their order. A line with no link's name first, as it is
+# nobody's here; one of a link with no rank last, in its order. Written in
+# place: it may be a link into /run
+servers() {
+	[ -e "$RESOLV_CONF" ] || : > "$RESOLV_CONF"
+	new=$(mktemp) || return 0
+	{
+		grep -vE "# $interface\$" "$RESOLV_CONF"
+		[ -z "$1" ] || printf '%s\n' "$1"
+	} | while IFS= read -r line; do
+		case $line in
+		*" # "*) rank=$(link_rank "${line##* # }"); echo "${rank:-999} $line" ;;
+		*) echo "000 $line" ;;
+		esac
+	done | sort -s -n -k 1,1 | cut -c 5- > "$new"
+	cat "$new" > "$RESOLV_CONF"
+	rm -f "$new"
+}
+
+ACTION=$1
+case $ACTION in
+deconfig)
+	ifconfig "$interface" up
+	ifconfig "$interface" 0.0.0.0
+	own_table_drop
+	servers ""
+	;;
+renew | bound)
+	# shellcheck disable=SC2086
+	ifconfig "$interface" "$ip" ${broadcast:+broadcast "$broadcast"} ${subnet:+netmask "$subnet"}
+
+	if ! routes_right; then
+		routes_drop
+		own_table_drop
+		if [ -n "$RANK" ]; then
+			[ -z "$mask" ] || ip route add "$(network "$ip" "$mask")" dev "$interface" table "$RANK"
+			ip rule add from "$ip" table "$RANK" pref "$RANK"
+		fi
+		# RFC 3442: a server that gives both classless static routes and
+		# a router is asked for the first alone
+		if [ -n "$staticroutes" ]; then
+			# shellcheck disable=SC2086
+			set -- $staticroutes
+			while [ -n "$1" ] && [ -n "$2" ]; do
+				route_add "$1" "$2"
+				shift 2
+			done
+		else
+			for r in $router; do
+				route_add default "$r"
+			done
+		fi
+	fi
+
+	lines=
+	# The search list (RFC 3397) before the one domain
+	[ -z "${search:-$domain}" ] || lines="search ${search:-$domain} # $interface"
+	for s in $dns; do
+		lines="$lines${lines:+
+}nameserver $s # $interface"
+	done
+	servers "$lines"
+	;;
+esac
+
+# The steps beside it (gone-links, ntp), as Buildroot's runs them
+for hook in "$0.d/"*; do
+	[ -f "$hook" ] && [ -x "$hook" ] || continue
+	"$hook" "$ACTION"
+done
+exit 0

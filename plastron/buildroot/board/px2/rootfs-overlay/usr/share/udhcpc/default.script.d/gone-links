@@ -11,7 +11,7 @@
 #
 # default.script runs this after each lease, any interface's, so the Wi-Fi
 # joined next puts it right by itself; the launcher runs it when the phone
-# goes (src/device/usbhost.c, src/device/rg35xxsp.c). The Pixel 2's and those
+# goes (src/phoneclient.c). The Pixel 2's and those
 # that share its files, and the TrimUI ones' (board/brick/post-build.sh).
 #
 # RESOLV_CONF and NET_DIR are for tools/gone-links-check.sh.
