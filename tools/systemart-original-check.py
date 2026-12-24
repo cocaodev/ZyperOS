@@ -81,6 +81,12 @@ def main():
                 assert asset.get('grid') in PIXEL_GRIDS, f'{key}: its grid is not one of {PIXEL_GRIDS}'
                 assert f'pixel/{key}/palette.txt' in asset['input_sha256'], f'{key}: its palette is missing'
                 assert f'pixel/{key}/case.txt' in asset['input_sha256'] and f'pixel/{key}/scene.json' in asset['input_sha256'], f'{key}: its cells are missing'
+                # Its loop is its scene.json's: the same poses, in the same order, for the same times
+                scene = json.loads((directory.parent/'pixel'/key/'scene.json').read_text())
+                names = list(dict.fromkeys(name for name, _ in scene['frames']))
+                assert asset['unique'] == asset.get('expected_poses') == len(names), f'{key}: its pose count is not its scene\'s'
+                assert asset['frames'] == [{'tile': names.index(name), 'ms': ms} for name, ms in scene['frames']], f'{key}: its loop is not its scene\'s'
+                assert asset['duration_ms'] == sum(ms for _, ms in scene['frames']), f'{key}: its duration is not its scene\'s'
             elif key in LIDS:
                 assert 'groups/console-lids.js' in asset['renderer_sha256'], f'{key}: mechanical lid/tray action is missing'
             elif key in CARTRIDGES:
