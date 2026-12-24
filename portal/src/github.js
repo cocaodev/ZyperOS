@@ -167,7 +167,7 @@ export async function settle(env, ctx, id, state = { rels: null, cache: {} }) {
   const r = await db.prepare("SELECT area FROM requests WHERE id = ?").bind(id).first();
   if (r.area !== "firmware") {
     if (await moveIf(db, id, "released", ["accepted", "progress"], en("Released"))) {
-      await notify(env, ctx, id, en("Released: it is live now."), { to: "followers", origin: true });
+      await notify(env, ctx, id, LIVE(), { to: "followers", origin: true });
       await onShipped(env, ctx, id, null);
     }
     return;
@@ -235,22 +235,93 @@ async function keepUnlinked(env, p, linked, state, sha, mergedAt) {
     .bind(p.number, String(p.title || "").slice(0, 200), String(p.html_url || ""), String(p.user.id), String(p.user.login || "").slice(0, 60), state, sha, mergedAt, now()).run();
 }
 
-// The review queue's Link: a maintainer's link from a PR to an item. It
+// ---- a maintainer's own link, from the review queue or from an item's page. It
 // counts as a link in the description would: the author's claim activity,
 // and for a merged PR the event, the author's bones and the item's move
+const SAID = { fixes: n => en("Pull request #{n} fixes it", { n }), part: n => en("Pull request #{n} is part of it", { n }) };
+const UNLINKED = n => en("Pull request #{n} is no longer linked", { n });
+// How the queue's link was written in the history before: these lines are still read
+const WAS_LINKED = n => en("#{n} linked", { n });
+const LIVE = () => en("Released: it is live now.");
+// A line of this pull request in the item's history, once since it was last unlinked
+const sayOnce = (db, id, n, text) => db.prepare(`INSERT INTO events (request_id, text, person_id, created_at, step, via) SELECT r.id, ?1, NULL, ?2, r.status, ?3 FROM requests r WHERE r.id = ?4
+  AND NOT EXISTS (SELECT 1 FROM events e WHERE e.request_id = r.id AND e.text = ?1 AND e.id > COALESCE((SELECT MAX(x.id) FROM events x WHERE x.request_id = r.id AND x.text = ?5), 0))`).bind(text, now(), viaTool(), id, UNLINKED(n));
+
+// One pull request of our repository as GitHub has it, in the form of a row of
+// unlinked_prs: null for no answer, { none } when there is none, { closed } for
+// one that was closed without a merge
+export async function askPull(env, n) {
+  if (!env.GITHUB_TOKEN) return null;
+  try {
+    const r = await gh(env, `/pulls/${n}`, { signal: inTime(env) });
+    if (r.status === 404) return { none: true };
+    const p = r.ok ? await r.json() : null;
+    if (!p || p.number !== n || !p.user) return null;
+    if (p.state === "closed" && !p.merged) return { closed: true };
+    return { number: n, state: p.merged ? "merged" : p.draft ? "draft" : "open", merge_sha: p.merged ? p.merge_commit_sha : null, merged_at: p.merged ? Date.parse(p.merged_at || "") || now() : null, author_id: String(p.user.id) };
+  } catch (e) { console.error("GitHub pull request", n, e && e.message || e); return null; }
+}
+
+// u: the pull request, as in unlinked_prs. Done again it does only what is
+// missing, so a request that was cut short is finished by the same link: the
+// link and its lines are one transaction, and what follows has keys of its own.
+// { already } when nothing of the link was new; { own } with the word of the
+// pull request's own text, which a link here does not change
 export async function linkPr(env, ctx, u, id, rel) {
-  const db = env.DB;
-  await db.batch([
+  const db = env.DB, n = u.number, merged = u.state === "merged";
+  const had = await db.prepare("SELECT rel, manual FROM prs WHERE number = ? AND request_id = ?").bind(n, id).first();
+  if (had && !had.manual && had.rel !== rel) return { own: had.rel };
+  const out = await db.batch([
+    sayOnce(db, id, n, SAID[rel](n)),
+    ...(merged ? [sayOnce(db, id, n, en("#{n} merged", { n }))] : []),
+    // A merge is never taken back: GitHub's event may have come meanwhile
     db.prepare(`INSERT INTO prs (number, request_id, rel, state, merge_sha, merged_at, manual) VALUES (?, ?, ?, ?, ?, ?, 1)
-      ON CONFLICT(number, request_id) DO UPDATE SET rel = excluded.rel, manual = 1`).bind(u.number, id, rel, u.state, u.merge_sha, u.merged_at),
-    db.prepare("DELETE FROM unlinked_prs WHERE number = ?").bind(u.number),
+      ON CONFLICT(number, request_id) DO UPDATE SET rel = excluded.rel, state = CASE state WHEN 'merged' THEN state ELSE excluded.state END,
+        merge_sha = COALESCE(merge_sha, excluded.merge_sha), merged_at = COALESCE(merged_at, excluded.merged_at)
+      WHERE rel IS NOT excluded.rel OR (state != 'merged' AND state IS NOT excluded.state)`).bind(n, id, rel, u.state, u.merge_sha, u.merged_at),
+    db.prepare("DELETE FROM unlinked_prs WHERE number = ?").bind(n),
   ]);
+  const already = !!had && out.every(r => !r.meta.changes);
   const author = await db.prepare("SELECT person_id FROM identities WHERE provider = 'github' AND provider_id = ?").bind(u.author_id).first();
   if (author) await touch(db, id, author.person_id);
-  if (u.state !== "merged") return addEvent(db, id, en("#{n} linked", { n: u.number }));
-  if (author && rel === "fixes") await onPrMerged(env, ctx, author.person_id, u.number);
-  await addEvent(db, id, en("#{n} merged", { n: u.number }));
-  if (rel === "fixes") await settle(env, ctx, id, { rels: null, cache: {} });
+  if (!merged || rel !== "fixes") return { already };
+  if (author) await onPrMerged(env, ctx, author.person_id, n);
+  await settle(env, ctx, id, { rels: null, cache: {} });
+  if (had) await finishMove(env, ctx, id, n);
+  return { already };
+}
+
+// The step the item came to by this link: not one that is older than the link's line
+const movedBy = (db, id, n) => db.prepare(`SELECT status, step_at, ready_in, released_in FROM requests WHERE id = ?1 AND status IN ('ready', 'released')
+  AND step_at >= COALESCE((SELECT MAX(created_at) FROM events WHERE request_id = ?1 AND text IN (?2, ?3)), 0)`).bind(id, SAID.fixes(n), WAS_LINKED(n)).first();
+
+// What comes after a move, when the link that made it was cut short in the last
+// day: the followers' message, when none of them has it, and the bones that are
+// missing. A reporter with no account is not written to again, since nothing says if they were
+async function finishMove(env, ctx, id, n) {
+  const db = env.DB, r = await movedBy(db, id, n);
+  if (!r || r.step_at < now() - 86400000) return;
+  const v = r.status === "ready" ? r.ready_in : r.released_in, text = v ? releaseSays(v, r.status === "ready") : LIVE();
+  const told = await db.prepare("SELECT 1 FROM follows f JOIN updates u ON u.person_id = f.person_id AND u.request_id = f.request_id WHERE f.request_id = ? AND u.text = ? LIMIT 1").bind(id, text).first();
+  if (!told && !(v && await isMoving(env, v))) await notify(env, ctx, id, text, { to: "followers" });
+  if (r.status === "released") await onShipped(env, ctx, id, v, { again: true });
+}
+
+// Take out a link that a maintainer made. { gone }, or why not: { none },
+// { own } (the pull request's own text makes it), { moved } (it moved the item, to that step)
+export async function unlinkPr(env, ctx, id, n) {
+  const db = env.DB, l = await db.prepare("SELECT rel, state, manual FROM prs WHERE number = ? AND request_id = ?").bind(n, id).first();
+  if (!l) return { none: true };
+  if (!l.manual) return { own: true };
+  const moved = l.rel === "fixes" && l.state === "merged" && await movedBy(db, id, n);
+  if (moved) return { moved: moved.status };
+  await db.batch([
+    db.prepare("INSERT INTO events (request_id, text, person_id, created_at, step, via) SELECT r.id, ?, NULL, ?, r.status, ? FROM prs p JOIN requests r ON r.id = p.request_id WHERE p.number = ? AND p.request_id = ? AND p.manual = 1").bind(UNLINKED(n), now(), viaTool(), n, id),
+    db.prepare("DELETE FROM prs WHERE number = ? AND request_id = ? AND manual = 1").bind(n, id),
+  ]);
+  // It may have been what held the item back, as a pull request that closes
+  await settle(env, ctx, id);
+  return { gone: true };
 }
 
 // What GitHub tells changes the Control Room: null when it does not, "read"
