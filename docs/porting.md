@@ -408,7 +408,7 @@ never guesses, each with where it came from.
   `check-devices` prints it for every handheld and fails one under the GKD
   Pixel 2's, 48.8 mm over 1024 units (0.0477 mm), the smallest screen
   ZyperOS ships, and its lit height over its canvas's height over the
-  R36S's, 52.5 mm over 768 units (0.0684 mm); see Known gaps.
+  R36S's, 52.5 mm over 768 units (0.0684 mm); see [Known gaps](#known-gaps).
 - **Buttons as printed** (`dev_button`): every control once, its label as
   the case prints it ("FN" where the R36S's MENU says FN), its cap (round,
   pill, rocker, d-pad, shoulder, stick) and its mark (DESIGN.md 11.9). A
@@ -427,7 +427,7 @@ never guesses, each with where it came from.
   before.
 - **Power:** `thermal_zones` by the device tree's names, `batt_empty_mv`,
   `pwron`, the power chip that keeps how long POWER is held to turn the
-  handheld on (section 4), and `throttle`, the trip of those zones that the
+  handheld on (step 4), and `throttle`, the trip of those zones that the
   tree's cooling maps hang on, its degrees and Slow Down At's default
   (`DEV_THROTTLE_PX30(85)` on an RK3326, whose trees all take px30.dtsi's
   zones), which MENU > System > Slow Down At moves 5 or 10 C up; leave it out

@@ -58,6 +58,7 @@ from "1. Boot, display, input"
 fact Step = 1 of 11
 page device-profile guide docs/porting.md
 title "The device profile"
+lead "The one file that tells the launcher what a handheld is: its screen, its buttons, its chips and its limits."
 from "2. The device profile"
 fact Step = 2 of 11
 page games-sound-power guide docs/porting.md
