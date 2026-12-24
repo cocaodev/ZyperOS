@@ -1,0 +1,50 @@
+{
+ "key": "GG",
+ "name": "Sega Game Gear",
+ "description": "The tube flickers and lights, brighter than the lens; a game's first word shows; the light goes off",
+ "region": [
+  48,
+  51,
+  32,
+  25
+ ],
+ "still": "sega",
+ "frames": [
+  [
+   "off",
+   900
+  ],
+  [
+   "flick",
+   80
+  ],
+  [
+   "off",
+   70
+  ],
+  [
+   "flick",
+   90
+  ],
+  [
+   "glow",
+   460
+  ],
+  [
+   "sega",
+   2000
+  ],
+  [
+   "sega",
+   400
+  ],
+  [
+   "glow",
+   300
+  ],
+  [
+   "off",
+   1700
+  ]
+ ]
+}

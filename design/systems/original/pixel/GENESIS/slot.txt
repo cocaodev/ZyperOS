@@ -1,0 +1,3 @@
+# the empty slot: a dark hole, its far wall one tone up
+rect 129 79 188 83 a
+row 79 130 187 b

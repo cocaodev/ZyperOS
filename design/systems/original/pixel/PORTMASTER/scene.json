@@ -1,0 +1,23 @@
+{
+ "key": "PORTMASTER",
+ "name": "PortMaster",
+ "description": "The crane lowers its load and lifts it; the rope gets longer",
+ "kind": "utility",
+ "region": [
+  128,
+  92,
+  50,
+  58
+ ],
+ "still": "rest",
+ "frames": [
+  [
+   "rest",
+   400
+  ],
+  [
+   "move",
+   400
+  ]
+ ]
+}

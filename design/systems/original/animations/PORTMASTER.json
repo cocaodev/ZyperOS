@@ -1,7 +1,7 @@
 {
   "key": "PORTMASTER",
   "name": "PortMaster",
-  "description": "Crane lowers a game cartridge",
+  "description": "The crane lowers its load and lifts it; the rope gets longer",
   "cell": 256,
   "cols": 2,
   "rows": 1,
@@ -10,11 +10,13 @@
   "kind": "utility",
   "static": false,
   "expected_poses": 2,
+  "pixel": true,
+  "grid": 256,
   "motion_bounds": [
-    120,
-    69,
-    64,
-    85
+    128,
+    92,
+    50,
+    58
   ],
   "frames": [
     {
@@ -26,26 +28,30 @@
       "ms": 400
     }
   ],
-  "still_time_ms": 700,
+  "still_time_ms": 0,
   "decoded_atlas_bytes": 524288,
   "inputs": [
-    "source/PORTMASTER.png"
+    "pixel/PORTMASTER/palette.txt",
+    "pixel/PORTMASTER/case.txt",
+    "pixel/PORTMASTER/scene.json",
+    "pixel/PORTMASTER/poses/move.txt",
+    "pixel/PORTMASTER/poses/rest.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/utility.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/PORTMASTER.png": "71e86c60861a70293e13c78c35818561fb031351785a0686e8eb0d56085cd599"
+    "pixel/PORTMASTER/palette.txt": "ed531e40d92d64d3f0dbb923613d6d731f16c05a80a0af3bd4701ab8ce171d40",
+    "pixel/PORTMASTER/case.txt": "8875e96d651af69be32af5235ba39cd714f19eb2e9ec35d9893c81e13ed6726d",
+    "pixel/PORTMASTER/scene.json": "f8747e230732188854562f9dd6512ef3815189add509c18d7b48102759414fb6",
+    "pixel/PORTMASTER/poses/move.txt": "f9e8a0b70add4432cf6e164e3e1ec581dff10966c4d99b689671743804a97989",
+    "pixel/PORTMASTER/poses/rest.txt": "cb9ea2460fedca39f41a25ebe1ee8780b5ee5922f0c41aad1e30ce20ef96209f"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/utility.js": "3e9f4302dffce99a22937b88c966df4deea66095873b9c6de0b48194573eaba2"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PORTMASTER.png",
   "still": "PORTMASTER-still.png",
-  "atlas_sha256": "492065d7585ee700e0a1689997791f6358e012d03e9701c5c0c4ca419227183d",
-  "still_sha256": "8eb9bb4c9e2d6f809590a232a335d224980cfedd32eb9367420752b6d667fb95"
+  "atlas_sha256": "09b8e62214c8b1e4b64567ec637c8640a9a4f2636bf879d416639ba195e4b20c",
+  "still_sha256": "973c7e8a5ee0c54aedc1c1029c73232332fea45fe0a8e5b08b2f9a91fbfc396c"
 }

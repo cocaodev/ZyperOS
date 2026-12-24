@@ -1,0 +1,22 @@
+a #121521
+b #111528
+c #10152e
+d #262735
+e #484859
+f #55505a
+g #656372
+h #716e7d
+i #8c8893
+j #a09ca4
+k #a4b19b
+l #b8b4ba
+m #c8bfc6
+n #cec4ca
+o #dad1d4
+p #e4dddc
+q #ede6e6
+r #fbf4ed
+0 #aab09c  panel
+1 #2b3229  ink
+2 #8c947f  ink, first step
+3 #5d6656  ink, second step

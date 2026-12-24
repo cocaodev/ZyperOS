@@ -1,0 +1,30 @@
+a #0b0e1b
+b #0d1122
+c #1c1e29
+d #292830
+e #352e27
+f #32333f
+g #3a3b47
+h #503828
+i #454652
+j #4a4b57
+k #545460
+l #61616e
+m #88817d
+n #878896
+o #9798a5
+p #c8bdb0
+q #c4c4d1
+r #f1e5d5
+A #f88b05
+B #e9800a
+C #d67d12
+D #b86a17
+E #89501a
+F #a35c17
+G #ca7317
+H #6a4425
+0 #2f3240  light off
+1 #5d6a80  first light
+2 #b9c6d4  lit
+3 #1e2a44  ink

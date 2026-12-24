@@ -4,19 +4,19 @@
   "description": "Power goes off, the chamber lid lifts, the Game Pak comes up and out, goes back in and is pressed down, the lid shuts, power on",
   "cell": 256,
   "cols": 8,
-  "rows": 2,
-  "unique": 14,
+  "rows": 3,
+  "unique": 18,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": 14,
+  "expected_poses": 18,
   "pixel": true,
-  "grid": 128,
+  "grid": 256,
   "motion_bounds": [
-    56,
-    68,
-    108,
-    86
+    51,
+    71,
+    113,
+    143
   ],
   "frames": [
     {
@@ -113,15 +113,58 @@
     },
     {
       "tile": 0,
-      "ms": 1680
+      "ms": 200
+    },
+    {
+      "tile": 14,
+      "ms": 120
+    },
+    {
+      "tile": 0,
+      "ms": 180
+    },
+    {
+      "tile": 15,
+      "ms": 200
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 16,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 16,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 110
+    },
+    {
+      "tile": 17,
+      "ms": 200
+    },
+    {
+      "tile": 0,
+      "ms": 290
     }
   ],
   "still_time_ms": 0,
-  "decoded_atlas_bytes": 4194304,
+  "decoded_atlas_bytes": 6291456,
   "inputs": [
     "pixel/NES/palette.txt",
     "pixel/NES/case.txt",
     "pixel/NES/scene.json",
+    "pixel/NES/poses/a.txt",
+    "pixel/NES/poses/b.txt",
+    "pixel/NES/poses/c.txt",
     "pixel/NES/poses/lid-open.txt",
     "pixel/NES/poses/lid-over.txt",
     "pixel/NES/poses/lid1.txt",
@@ -135,35 +178,40 @@
     "pixel/NES/poses/out4.txt",
     "pixel/NES/poses/pak-half.txt",
     "pixel/NES/poses/pak-pop.txt",
-    "pixel/NES/poses/pak-up.txt"
+    "pixel/NES/poses/pak-up.txt",
+    "pixel/NES/poses/reset.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/NES/palette.txt": "beba8bf726985543d06730cb48de6c66aa300e2c1a052585ea11e0852f2e3ff2",
-    "pixel/NES/case.txt": "a3c8cea5bca6b1c5a4c1b01d2a35318803ede9e01ad74f189abd82482987a9fb",
-    "pixel/NES/scene.json": "4861c24ae9f9805defdcbcc279f6bcc7ca80bb06d97eb0495d19a97066154117",
-    "pixel/NES/poses/lid-open.txt": "c2f286543432ea0906867288d2bff6861e091374f5fa88cc81501f1bf8d6d135",
-    "pixel/NES/poses/lid-over.txt": "f00a1d30cb44c8aed6dc503d2e9b6d1b94939c1258899f2d9c888431a0555321",
-    "pixel/NES/poses/lid1.txt": "716e425a0070fcd11aaa4a1d82d19dfc27ec49a1acfb6c79278b0c0a9bde1409",
-    "pixel/NES/poses/lid2.txt": "4bb884965d1d8664e09d75dda4acac3cf6ec262b5f41372e837cb5afcb997dff",
-    "pixel/NES/poses/lid3.txt": "3b380ffe02c464f7c444a77c0a5837b1d789bf9bc493a859750932272f2e0d94",
-    "pixel/NES/poses/off.txt": "25dba24ab7d43f507c10bc4dcfa59ff82a94d17a6524bbea02ec805251f138fa",
-    "pixel/NES/poses/on.txt": "6276035674b062e44029cc032d6a48a7f058362c18630c1cae9ab6a7fd87b1f0",
-    "pixel/NES/poses/out1.txt": "d61c2b28fd09907ecf77d14358635a984ae29ae9e8e9e67df98bc7021f5f95da",
-    "pixel/NES/poses/out2.txt": "ba36a88fabd3ddc764a808ed7e01709b3bf75bb9d7a038a7b680ef9a350b6d42",
-    "pixel/NES/poses/out3.txt": "fb4e62db603b92162957dddadec0373a5c7ecd411316cf26b73c623cda171340",
-    "pixel/NES/poses/out4.txt": "8b702dd8ae103346ebca310592731bacdf8e6502c4dbc4068156c405d6e8a45a",
-    "pixel/NES/poses/pak-half.txt": "dab31cdf9cc143cc9660eab40fddc3c802a8b0efdbcc3a53897bc803021edf2f",
-    "pixel/NES/poses/pak-pop.txt": "8bd4c873482f1571dca8b3771dc60f3b6b5165fe0d871beadbfbd0fa1a1dcf4a",
-    "pixel/NES/poses/pak-up.txt": "1925f938a44f99030eece2965ba2097164b65b541369e5011c117846fc36f7de"
+    "pixel/NES/palette.txt": "b19516c369debc211724c50c09a18104dfb88577806e614486388acf534a3ef3",
+    "pixel/NES/case.txt": "b6c2c20c4994b4f544ba0a3ae303c0eaef9bcdd6161ef57f37ebe283f721cefc",
+    "pixel/NES/scene.json": "fefe7d6e422ea2928e93a29f4f635d3099f464739de2a2d085749b0b961659b5",
+    "pixel/NES/poses/a.txt": "d99bf21a81acb7dc97dbc7c16eecc2d567b3c9d1ad39268723b8cbc4e94d6e3b",
+    "pixel/NES/poses/b.txt": "f0d1355bc2c9abcd9f79f9b580005913d7db9fa4ca8432b8fa0d5dfe55e4c641",
+    "pixel/NES/poses/c.txt": "1925da12041acfe179859dca202a8ea36bbc5385fefd41d56b7f9cf5a1d0c184",
+    "pixel/NES/poses/lid-open.txt": "5d011c8cecfdcf6275751b09b9ac70141c1908a6094a3b4bef94ce4bb284c94b",
+    "pixel/NES/poses/lid-over.txt": "a93d116dbd35043f2029149d6f1aebee77fc893981a8214cd1933e9bb3bdb1fc",
+    "pixel/NES/poses/lid1.txt": "cf3cbcbbd2a7763cb871fc6ee5810788453922f4d9ac85b9edc52e52c178d900",
+    "pixel/NES/poses/lid2.txt": "20fa8b76e3610ae4206d7915ee7ec1b2a1c858a53517ef4dad427a9e9b24bead",
+    "pixel/NES/poses/lid3.txt": "3a7306a7d79bbc2fea57730c5aab727a5ddaff06c334ac9ab7346a9ac7b6f72e",
+    "pixel/NES/poses/off.txt": "aaa7ac6d591f4b6066ba2cc5430fed3439f0960bf612dc22979968c3ed58faa1",
+    "pixel/NES/poses/on.txt": "10168f2c99a01cb4eeae5dd4b654891cff29537ac7fd3b4843839e8d6b4672dd",
+    "pixel/NES/poses/out1.txt": "067bc17f8c9ee6f10e3d91f82aa1acefd349168f3234b2698ba9f2b7c38fde0f",
+    "pixel/NES/poses/out2.txt": "db9d1d09d05ffbe3b4bbd58b50f1f66601c319ce8296345dd8b6f22c8d82cbc7",
+    "pixel/NES/poses/out3.txt": "7ed04d721dfa3edede5406669dc5974955794bc281e96182b83d0fd8f6a6fcf1",
+    "pixel/NES/poses/out4.txt": "33ae4ae6bd95ff21a11ccce347172397abd1d3b6b3be5ab5660534567feedf15",
+    "pixel/NES/poses/pak-half.txt": "4ca6af0245d2ddb3e4158e2022e492bd2791684cd3c2944f0f49977df50e88f9",
+    "pixel/NES/poses/pak-pop.txt": "82468f977ca7473c86af2a699a638b838dab18ad070aa6de540fb195e6c18d8e",
+    "pixel/NES/poses/pak-up.txt": "d89ceff65cd32a4eba68546644018f8d8fcb9cc1c9613939d072dc0dba2cc875",
+    "pixel/NES/poses/reset.txt": "f79042d36ad7b2e8696177f27023f479bd14f352eec27ca081dce5594f4fa9bc"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "NES.png",
   "still": "NES-still.png",
-  "atlas_sha256": "87aee4b6d5d5e94bdc521637275e8710441c144886455b3a2e7d41a9d621d84d",
-  "still_sha256": "c1df57247f9579103959845b1222e8a9bb6aef8717fa079021a0f6c2b9ffc905"
+  "atlas_sha256": "d6534b2533f7a5bd6ba1933b6b0a68621929f473a1fbe5ad4dead80350440dc4",
+  "still_sha256": "3ebfc6bb3dd7fb95469e582483fb7c85c561b742c54af28e41e6e50860144bad"
 }

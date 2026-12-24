@@ -1,0 +1,58 @@
+{
+ "key": "NGP",
+ "name": "Neo Geo Pocket",
+ "description": "NEO GEO comes letter by letter in the panel's one ink, then POCKET and the maker's name",
+ "region": [
+  50,
+  57,
+  27,
+  23
+ ],
+ "still": "full",
+ "frames": [
+  [
+   "blank",
+   500
+  ],
+  [
+   "n1",
+   240
+  ],
+  [
+   "n2",
+   240
+  ],
+  [
+   "n3",
+   240
+  ],
+  [
+   "n4",
+   240
+  ],
+  [
+   "n5",
+   240
+  ],
+  [
+   "n6",
+   240
+  ],
+  [
+   "pocket",
+   400
+  ],
+  [
+   "full",
+   2000
+  ],
+  [
+   "full",
+   2000
+  ],
+  [
+   "full",
+   660
+  ]
+ ]
+}

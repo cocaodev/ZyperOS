@@ -1,63 +1,123 @@
 {
   "key": "J2ME",
-  "name": "Java ME",
-  "description": "Nokia 6600 \u00b7 display backlight",
+  "name": "Java phone",
+  "description": "The light goes on, the maker's name shows; the menu, a choice, a loader, and a snake game that moves in clear steps",
   "cell": 256,
-  "cols": 2,
-  "rows": 1,
-  "unique": 2,
+  "cols": 8,
+  "rows": 2,
+  "unique": 13,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 13,
+  "pixel": true,
+  "grid": 128,
   "motion_bounds": [
-    93,
-    52,
-    70,
-    82
+    94,
+    54,
+    66,
+    76
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 563
+      "ms": 500
     },
     {
       "tile": 1,
-      "ms": 1969
+      "ms": 120
     },
     {
-      "tile": 1,
-      "ms": 1968
+      "tile": 2,
+      "ms": 1100
     },
     {
-      "tile": 1,
-      "ms": 282
+      "tile": 3,
+      "ms": 500
     },
     {
-      "tile": 0,
-      "ms": 1218
+      "tile": 4,
+      "ms": 400
+    },
+    {
+      "tile": 5,
+      "ms": 500
+    },
+    {
+      "tile": 6,
+      "ms": 350
+    },
+    {
+      "tile": 7,
+      "ms": 350
+    },
+    {
+      "tile": 8,
+      "ms": 450
+    },
+    {
+      "tile": 9,
+      "ms": 400
+    },
+    {
+      "tile": 10,
+      "ms": 400
+    },
+    {
+      "tile": 11,
+      "ms": 400
+    },
+    {
+      "tile": 12,
+      "ms": 530
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 524288,
+  "still_time_ms": 1720,
+  "decoded_atlas_bytes": 4194304,
   "inputs": [
-    "source/J2ME.png"
+    "pixel/J2ME/palette.txt",
+    "pixel/J2ME/case.txt",
+    "pixel/J2ME/scene.json",
+    "pixel/J2ME/poses/lit.txt",
+    "pixel/J2ME/poses/load1.txt",
+    "pixel/J2ME/poses/load2.txt",
+    "pixel/J2ME/poses/load3.txt",
+    "pixel/J2ME/poses/menu1.txt",
+    "pixel/J2ME/poses/menu2.txt",
+    "pixel/J2ME/poses/menu3.txt",
+    "pixel/J2ME/poses/name.txt",
+    "pixel/J2ME/poses/off.txt",
+    "pixel/J2ME/poses/snake1.txt",
+    "pixel/J2ME/poses/snake2.txt",
+    "pixel/J2ME/poses/snake3.txt",
+    "pixel/J2ME/poses/snake4.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/handhelds.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/J2ME.png": "ccced6ffa1befc6793c6f90d129afc65fc32d7355a6c93ac4db01b605bd7db22"
+    "pixel/J2ME/palette.txt": "462a5d13731b1d54e3e7faabe3ee379a31909382ad80f062ab08f1ed28c92de9",
+    "pixel/J2ME/case.txt": "17465c8e48111f39e6557f764e212f3608b00a225bbc5fa8dfe5f5a69e0c179d",
+    "pixel/J2ME/scene.json": "6c99b47b3aeb549efe7e6f88fb67628fb96fae715ed450fa5862dcaac9402e40",
+    "pixel/J2ME/poses/lit.txt": "8f75339e2444a81c12e11d585c824d2bd5c27563570112645a1191e4fcab4db5",
+    "pixel/J2ME/poses/load1.txt": "aaf9949358dee6cdde162db6ea6b870eef3196f5e47fba53486195e1dc846029",
+    "pixel/J2ME/poses/load2.txt": "abcf0d1cfcbb8ec171d9d2a8ed8bd8eab748ec9db830ba82200b8fda380dd83c",
+    "pixel/J2ME/poses/load3.txt": "f8c23b439dcee9835fcd7c8b6f62d020996d549d13991937a7490f412e6c79b0",
+    "pixel/J2ME/poses/menu1.txt": "8ac65e20174c85d0943f3c4516c18f8e3f6c47e86821afedbcde5731f2cf6c5c",
+    "pixel/J2ME/poses/menu2.txt": "450e04849e61f09959ea7236843a10fc8158aeec492265671975912139e1bf59",
+    "pixel/J2ME/poses/menu3.txt": "3320e19ad3bc5442f1c3a60f2ff24be58f041cdf8dd83d4805ea402eb4594436",
+    "pixel/J2ME/poses/name.txt": "ee0c0db780a901e01ee1631d5e3b315b8f001dabc85a163102c1d94cf9de907e",
+    "pixel/J2ME/poses/off.txt": "64531f2be532aa896e87c4f05b24f34ad943a51acacfc70cd0b097a6cdd90bb1",
+    "pixel/J2ME/poses/snake1.txt": "8929bb2fca7dcd39073d2b79d9d1d301a21d91cc70b6c8929b4f6dbf66ede70b",
+    "pixel/J2ME/poses/snake2.txt": "31e9df12085d184e68693adabd9967a1fbffaf65f8a1c8e203e2da44fbb1a485",
+    "pixel/J2ME/poses/snake3.txt": "27779e220bba9ed74f06a401e06ba2d30655c4c6bcf00fc9fb0282edbad3db6d",
+    "pixel/J2ME/poses/snake4.txt": "713f8223846c8ee8bb3582b70aa791082f1bb7f2ff7f61af55d9a4c478a754b2"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/handhelds.js": "722a144f4b739ce9a1b150640c84dea288f0bf44adc16ff4e852af45d04541ab"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "J2ME.png",
   "still": "J2ME-still.png",
-  "atlas_sha256": "d27df5f27623c7455930baea58d8307dbe40a4d05d03a084e39ca309de0a2aac",
-  "still_sha256": "4c7fc9a4131fbf2120194106b2065d6388808a2dae7cddee5c4ea3f520914999"
+  "atlas_sha256": "1aa33e5ae2d13956ad303038c967e61e7f50ad76b2f2822b4e94bb54eadae84e",
+  "still_sha256": "897dd5ac36fe69cf2a344430245fd623a4aeda76d2d743b38db3130247f9fa2a"
 }

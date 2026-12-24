@@ -1,0 +1,66 @@
+{
+ "key": "J2ME",
+ "name": "Java phone",
+ "description": "The light goes on, the maker's name shows; the menu, a choice, a loader, and a snake game that moves in clear steps",
+ "region": [
+  47,
+  27,
+  33,
+  38
+ ],
+ "still": "menu1",
+ "frames": [
+  [
+   "off",
+   500
+  ],
+  [
+   "lit",
+   120
+  ],
+  [
+   "name",
+   1100
+  ],
+  [
+   "menu1",
+   500
+  ],
+  [
+   "menu2",
+   400
+  ],
+  [
+   "menu3",
+   500
+  ],
+  [
+   "load1",
+   350
+  ],
+  [
+   "load2",
+   350
+  ],
+  [
+   "load3",
+   450
+  ],
+  [
+   "snake1",
+   400
+  ],
+  [
+   "snake2",
+   400
+  ],
+  [
+   "snake3",
+   400
+  ],
+  [
+   "snake4",
+   530
+  ]
+ ]
+}

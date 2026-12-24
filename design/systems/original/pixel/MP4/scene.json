@@ -1,0 +1,22 @@
+{
+ "key": "MP4",
+ "name": "MP4",
+ "description": "The note hops beside the film",
+ "region": [
+  170,
+  83,
+  69,
+  103
+ ],
+ "still": "rest",
+ "frames": [
+  [
+   "rest",
+   400
+  ],
+  [
+   "move",
+   400
+  ]
+ ]
+}

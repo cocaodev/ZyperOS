@@ -3,80 +3,132 @@
  "name": "PlayStation",
  "description": "The open key goes down, the lid springs up on its back hinge, the disc runs down; the lid is pushed shut",
  "region": [
-  47,
-  14,
-  52,
-  55
+  51,
+  11,
+  150,
+  167
  ],
  "still": "closed",
  "frames": [
   [
    "closed",
-   900
+   640
   ],
   [
-   "press",
+   "pk",
+   110
+  ],
+  [
+   "off",
+   150
+  ],
+  [
+   "press+",
    130
   ],
   [
-   "pop",
+   "pop+",
    60
   ],
   [
-   "up1",
+   "up1+",
    60
   ],
   [
-   "up2",
+   "up2+",
    60
   ],
   [
-   "up3",
+   "up3+",
    70
   ],
   [
-   "over",
+   "over+",
    90
   ],
   [
-   "back",
+   "back+",
    100
   ],
   [
-   "open-a",
+   "open-a+",
    120
   ],
   [
-   "open-b",
+   "open-b+",
    170
   ],
   [
-   "open",
+   "open+",
    1900
   ],
   [
-   "down1",
+   "down1+",
    120
   ],
   [
-   "down2",
+   "down2+",
    90
   ],
   [
-   "down3",
+   "down3+",
    80
   ],
   [
-   "down4",
+   "down4+",
    70
   ],
   [
-   "down5",
+   "down5+",
    60
   ],
   [
+   "off",
+   150
+  ],
+  [
+   "pk2",
+   110
+  ],
+  [
+   "on",
+   200
+  ],
+  [
+   "on-a",
+   240
+  ],
+  [
+   "on",
+   90
+  ],
+  [
+   "on-b",
+   110
+  ],
+  [
+   "on",
+   80
+  ],
+  [
+   "on-b",
+   110
+  ],
+  [
+   "on",
+   140
+  ],
+  [
+   "on-c",
+   220
+  ],
+  [
+   "on",
+   160
+  ],
+  [
    "closed",
-   1920
+   310
   ]
  ]
 }

@@ -1,7 +1,7 @@
 {
   "key": "VECTREX",
   "name": "Vectrex",
-  "description": "Original startup characters and border",
+  "description": "The beam draws the border and the name; then the built-in game: mines drift, the ship fires",
   "cell": 256,
   "cols": 8,
   "rows": 1,
@@ -9,295 +9,101 @@
   "duration_ms": 10240,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 8,
+  "pixel": true,
+  "grid": 128,
   "motion_bounds": [
-    85,
-    55,
-    86,
-    104
+    94,
+    66,
+    68,
+    84
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 160
+      "ms": 740
     },
     {
       "tile": 1,
-      "ms": 160
+      "ms": 300
     },
     {
       "tile": 2,
-      "ms": 160
+      "ms": 1800
     },
     {
       "tile": 3,
-      "ms": 160
+      "ms": 1800
     },
     {
       "tile": 4,
-      "ms": 160
+      "ms": 700
     },
     {
       "tile": 5,
-      "ms": 160
+      "ms": 700
     },
     {
       "tile": 6,
-      "ms": 160
+      "ms": 700
     },
     {
       "tile": 7,
-      "ms": 160
-    },
-    {
-      "tile": 0,
-      "ms": 160
-    },
-    {
-      "tile": 1,
-      "ms": 160
-    },
-    {
-      "tile": 2,
-      "ms": 160
-    },
-    {
-      "tile": 3,
-      "ms": 160
+      "ms": 700
     },
     {
       "tile": 4,
-      "ms": 160
+      "ms": 700
     },
     {
       "tile": 5,
-      "ms": 160
+      "ms": 700
     },
     {
       "tile": 6,
-      "ms": 160
+      "ms": 700
     },
     {
       "tile": 7,
-      "ms": 160
-    },
-    {
-      "tile": 0,
-      "ms": 160
-    },
-    {
-      "tile": 1,
-      "ms": 160
-    },
-    {
-      "tile": 2,
-      "ms": 160
-    },
-    {
-      "tile": 3,
-      "ms": 160
-    },
-    {
-      "tile": 4,
-      "ms": 160
-    },
-    {
-      "tile": 5,
-      "ms": 160
-    },
-    {
-      "tile": 6,
-      "ms": 160
-    },
-    {
-      "tile": 7,
-      "ms": 160
-    },
-    {
-      "tile": 0,
-      "ms": 160
-    },
-    {
-      "tile": 1,
-      "ms": 160
-    },
-    {
-      "tile": 2,
-      "ms": 160
-    },
-    {
-      "tile": 3,
-      "ms": 160
-    },
-    {
-      "tile": 4,
-      "ms": 160
-    },
-    {
-      "tile": 5,
-      "ms": 160
-    },
-    {
-      "tile": 6,
-      "ms": 160
-    },
-    {
-      "tile": 7,
-      "ms": 160
-    },
-    {
-      "tile": 0,
-      "ms": 160
-    },
-    {
-      "tile": 1,
-      "ms": 160
-    },
-    {
-      "tile": 2,
-      "ms": 160
-    },
-    {
-      "tile": 3,
-      "ms": 160
-    },
-    {
-      "tile": 4,
-      "ms": 160
-    },
-    {
-      "tile": 5,
-      "ms": 160
-    },
-    {
-      "tile": 6,
-      "ms": 160
-    },
-    {
-      "tile": 7,
-      "ms": 160
-    },
-    {
-      "tile": 0,
-      "ms": 160
-    },
-    {
-      "tile": 1,
-      "ms": 160
-    },
-    {
-      "tile": 2,
-      "ms": 160
-    },
-    {
-      "tile": 3,
-      "ms": 160
-    },
-    {
-      "tile": 4,
-      "ms": 160
-    },
-    {
-      "tile": 5,
-      "ms": 160
-    },
-    {
-      "tile": 6,
-      "ms": 160
-    },
-    {
-      "tile": 7,
-      "ms": 160
-    },
-    {
-      "tile": 0,
-      "ms": 160
-    },
-    {
-      "tile": 1,
-      "ms": 160
-    },
-    {
-      "tile": 2,
-      "ms": 160
-    },
-    {
-      "tile": 3,
-      "ms": 160
-    },
-    {
-      "tile": 4,
-      "ms": 160
-    },
-    {
-      "tile": 5,
-      "ms": 160
-    },
-    {
-      "tile": 6,
-      "ms": 160
-    },
-    {
-      "tile": 7,
-      "ms": 160
-    },
-    {
-      "tile": 0,
-      "ms": 160
-    },
-    {
-      "tile": 1,
-      "ms": 160
-    },
-    {
-      "tile": 2,
-      "ms": 160
-    },
-    {
-      "tile": 3,
-      "ms": 160
-    },
-    {
-      "tile": 4,
-      "ms": 160
-    },
-    {
-      "tile": 5,
-      "ms": 160
-    },
-    {
-      "tile": 6,
-      "ms": 160
-    },
-    {
-      "tile": 7,
-      "ms": 160
+      "ms": 700
     }
   ],
-  "still_time_ms": 4300,
+  "still_time_ms": 1040,
   "decoded_atlas_bytes": 2097152,
   "inputs": [
-    "source/VECTREX.png",
-    "source/AW-cartridge.png",
-    "source/NAOMI-rom-case.png"
+    "pixel/VECTREX/palette.txt",
+    "pixel/VECTREX/case.txt",
+    "pixel/VECTREX/scene.json",
+    "pixel/VECTREX/poses/blank.txt",
+    "pixel/VECTREX/poses/border.txt",
+    "pixel/VECTREX/poses/g1.txt",
+    "pixel/VECTREX/poses/g2.txt",
+    "pixel/VECTREX/poses/g3.txt",
+    "pixel/VECTREX/poses/g4.txt",
+    "pixel/VECTREX/poses/title.txt",
+    "pixel/VECTREX/poses/title2.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/arcade.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/VECTREX.png": "5da08c4d9f89e0cfe5600789cbfb2d1ad30bf4defe74668b281db6e6b6584498",
-    "source/AW-cartridge.png": "7b9771b3ecd44ee673c2e0e3927ea1b47a729d3d659684278d31adb142fa1cfb",
-    "source/NAOMI-rom-case.png": "fb0dfab1ada21cbec907062a51265fc0e84fc2db68935d309cd3be26602c5df5"
+    "pixel/VECTREX/palette.txt": "16c613572ab2701a61dd653246eaed5e028076ebe7a92d615178df75be5bfb1a",
+    "pixel/VECTREX/case.txt": "9546d05c7544226911d452fa62e91a34d51477d74e459e915d2dfb44a56a36fe",
+    "pixel/VECTREX/scene.json": "39fa88ae6877cef433b9e40b09769b24a213edec36fed4d07e1601663f30c26c",
+    "pixel/VECTREX/poses/blank.txt": "ecf1ce8f096da24355290245231f7ffaa98e0f3737b513e1145221959447216d",
+    "pixel/VECTREX/poses/border.txt": "d740125c08100907bfd3e2ef41052042e30686dae9a158406a9405c958f342c1",
+    "pixel/VECTREX/poses/g1.txt": "2cd467eb973674fcf8462197c03953ceb5a848f64898353d07c7999a08fa855c",
+    "pixel/VECTREX/poses/g2.txt": "464c94f9fa976b75af12cbce0bf04debfa41c2406fdc8bba15f5b2f66df8d08b",
+    "pixel/VECTREX/poses/g3.txt": "9b666a907d0991b498e7a7129377bce7340a8dfb8b52b57319a4c853757b95a0",
+    "pixel/VECTREX/poses/g4.txt": "a842b6d583af89a425a2404f9cf69e64d186dd92b10d86695e50acf9b1eaae84",
+    "pixel/VECTREX/poses/title.txt": "afe8c6627b7d7ff735e8c45eca99843cfd623e4ecc11aefde8405c6cba6fa51b",
+    "pixel/VECTREX/poses/title2.txt": "7211c21be18160e42560eb13fe564ec14088b7863b94421ecd2996157dae86a7"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/arcade.js": "076081db7bd6c034d2d2907fea73118e65505c71eed88fc1a501ec2396d2c184"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "VECTREX.png",
   "still": "VECTREX-still.png",
-  "atlas_sha256": "ebc587f3f5a21131f336ffbac86f59a0c119bef05b819e390177d040bb037a51",
-  "still_sha256": "a9d64eea88cc3e4595286ebe230ed1e006fa36fafd0e55ecad12e429832182ed"
+  "atlas_sha256": "e00a4102b6bdcc8c89340b6e4c060bbae1c53df996edadce45017a3445a7fd13",
+  "still_sha256": "eaf8aea65722dc4e8ce131a44b4e509ad233b25109b6597745713430e78c50f8"
 }

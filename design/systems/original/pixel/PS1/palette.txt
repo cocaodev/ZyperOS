@@ -1,32 +1,42 @@
-# PlayStation: the case's own colors, one letter a color
-k #131622  outline
-n #222533  deepest shadow
-d #2d3141  dark
-e #393c4d  dark line
-f #474a5f  inner line
-g #5d5f70  shade 5
-m #6e6f82  side face
-o #787889  shade 3
-p #868594  front face
-s #9e9ba6  shade 1
-t #a8a4ac  half light
-v #b7afb2  top, turned
-x #bfb6b7  top face
-z #d0c3c0  top, lit
-h #ead7cd  soft highlight
-c #fbe3c8  highlight
-R #c8323c  mark red
-Y #e8ae3c  mark yellow
-G #2f9c8a  mark green
-B #3a6fd0  mark blue
-P #dc6a9c  pad pink
-O #ee6648  pad red
-E #37a35f  pad green
-L #7ce8a6  power light
-l #4fae7c  power light, shade
-U #9fd4ee  open key light
-y #afc0ca  glint
+a #0b0c0f
+b #131722
+c #161b2c
+d #2a2b38
+e #333747
+f #572f35
+g #3f4151
+h #494c5e
+i #5a5c6c
+j #6b6d7e
+k #7a6f70
+l #757587
+m #878796
+n #9896a2
+o #a69692
+p #a7a3ac
+q #bfb7b8
+r #d8c7c2
+s #ead8cd
+t #f8e4d0
+A #fce3c8
+B #cd363e
+C #4378da
+D #98cef8
+E #df6994
+F #399a60
+G #fb6a57
+H #7cf0ae
+I #0a988e
+J #fab32b
+K #7e404b
+L #dab679
 1 #e4e7ee  disc, lit
 2 #bfc6d4  disc
 3 #949cb0  disc, shade
 4 #6f7890  disc, deep shade
+M #678ca9  a key that is down
+N #b4ffd0  power light, bright
+O #3f6a55  power light, off
+P #54a376  a key that is down
+Q #2e5294  a key that is down
+R #984765  a key that is down

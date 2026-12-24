@@ -1,91 +1,107 @@
 {
   "key": "GW",
   "name": "Game & Watch",
-  "description": "Ball clock \u00b7 segmented LCD",
+  "description": "Ball: two balls go over the juggler in clear steps, one on the outer way and one on the inner way; the hands go out to meet them",
   "cell": 256,
-  "cols": 2,
+  "cols": 7,
   "rows": 1,
-  "unique": 2,
+  "unique": 7,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 7,
+  "pixel": true,
+  "grid": 128,
   "motion_bounds": [
-    82,
-    106,
-    92,
-    59
+    96,
+    112,
+    70,
+    46
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 563
+      "ms": 500
     },
     {
       "tile": 1,
-      "ms": 469
+      "ms": 500
     },
     {
-      "tile": 0,
-      "ms": 468
+      "tile": 2,
+      "ms": 500
+    },
+    {
+      "tile": 3,
+      "ms": 500
+    },
+    {
+      "tile": 4,
+      "ms": 500
+    },
+    {
+      "tile": 5,
+      "ms": 500
+    },
+    {
+      "tile": 6,
+      "ms": 500
+    },
+    {
+      "tile": 5,
+      "ms": 500
+    },
+    {
+      "tile": 4,
+      "ms": 500
+    },
+    {
+      "tile": 3,
+      "ms": 500
+    },
+    {
+      "tile": 2,
+      "ms": 500
     },
     {
       "tile": 1,
-      "ms": 563
-    },
-    {
-      "tile": 0,
-      "ms": 469
-    },
-    {
-      "tile": 1,
-      "ms": 468
-    },
-    {
-      "tile": 0,
-      "ms": 563
-    },
-    {
-      "tile": 1,
-      "ms": 469
-    },
-    {
-      "tile": 0,
-      "ms": 468
-    },
-    {
-      "tile": 1,
-      "ms": 563
-    },
-    {
-      "tile": 0,
-      "ms": 469
-    },
-    {
-      "tile": 1,
-      "ms": 468
+      "ms": 500
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 524288,
+  "still_time_ms": 0,
+  "decoded_atlas_bytes": 1835008,
   "inputs": [
-    "source/GW.png"
+    "pixel/GW/palette.txt",
+    "pixel/GW/case.txt",
+    "pixel/GW/scene.json",
+    "pixel/GW/poses/b0.txt",
+    "pixel/GW/poses/b1.txt",
+    "pixel/GW/poses/b2.txt",
+    "pixel/GW/poses/b3.txt",
+    "pixel/GW/poses/b4.txt",
+    "pixel/GW/poses/b5.txt",
+    "pixel/GW/poses/b6.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/handhelds.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/GW.png": "afe7d4b02e5f185e8981041b905f7060fbf133a5db6356a4b78881b383c48e5c"
+    "pixel/GW/palette.txt": "500a8e584479ccbe8996e42f208e630b00a83524e079d1191aba0d3a86afd2de",
+    "pixel/GW/case.txt": "2b9199c7491f739b4913ad8abe4510fcdccfb58feeda3fc2ab61da5db99dda28",
+    "pixel/GW/scene.json": "61208f8634ecc58942d9c78fc62f660d803f72ae2b544d682deba7a81a4017fe",
+    "pixel/GW/poses/b0.txt": "c334aa92c6347ce472244fe397498d51ceb50651988db894468d015301f82622",
+    "pixel/GW/poses/b1.txt": "ae88c26932650502467fa62a695194aa2aa4340066612fcd555210b19037f82a",
+    "pixel/GW/poses/b2.txt": "541c2f313c32b17bd9df5cc0d47fcd4de05fb5f078843ee88e64d8f599aa2d64",
+    "pixel/GW/poses/b3.txt": "f7cf64d8ada28b23cb0d4826508fa9e56deea1c2cd8d3b806f09a67d95193092",
+    "pixel/GW/poses/b4.txt": "0c996d64e0776b3475c227a6e6898a844ba1c64112e6fb47adaf22959b2a1d71",
+    "pixel/GW/poses/b5.txt": "0ae49d61b41fcfab4d7a620e49d243580fc36aa029aa82672deccf553afd5dda",
+    "pixel/GW/poses/b6.txt": "575e6c3c00b4a0a94709d2e743fee6bf64a997daf6b19b2af0c22e5a6a6d79e0"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/handhelds.js": "722a144f4b739ce9a1b150640c84dea288f0bf44adc16ff4e852af45d04541ab"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "GW.png",
   "still": "GW-still.png",
-  "atlas_sha256": "74e9eec0f7f735d5346ae8e57162279ddc5847b2dc4e8f386dab54ff178c0afc",
-  "still_sha256": "83cc33fcca4e1b6313ea59e8d33029f0278cfc5446ce9e82a19e302c11cd12eb"
+  "atlas_sha256": "fd26df4d8683a6fb41e73ea677e5897e7328ffe0d45c8d16e28567b914ebbee2",
+  "still_sha256": "e2e4e65ca2c8e2e49ac0676456e88aee1dd3cf8ca974b738c31316e5ba926a15"
 }

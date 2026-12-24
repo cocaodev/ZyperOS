@@ -1,7 +1,7 @@
 {
   "key": "ARCADE",
   "name": "Arcade",
-  "description": "Red button presses and releases",
+  "description": "The red button goes down and comes back",
   "cell": 256,
   "cols": 2,
   "rows": 1,
@@ -10,11 +10,13 @@
   "kind": "system",
   "static": false,
   "expected_poses": 2,
+  "pixel": true,
+  "grid": 256,
   "motion_bounds": [
-    110,
-    95,
-    37,
-    34
+    116,
+    99,
+    26,
+    22
   ],
   "frames": [
     {
@@ -26,30 +28,30 @@
       "ms": 400
     }
   ],
-  "still_time_ms": 700,
+  "still_time_ms": 0,
   "decoded_atlas_bytes": 524288,
   "inputs": [
-    "source/ARCADE.png",
-    "source/AW-cartridge.png",
-    "source/NAOMI-rom-case.png"
+    "pixel/ARCADE/palette.txt",
+    "pixel/ARCADE/case.txt",
+    "pixel/ARCADE/scene.json",
+    "pixel/ARCADE/poses/move.txt",
+    "pixel/ARCADE/poses/rest.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/arcade.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/ARCADE.png": "1f70d06f2f8d56cc2748a3efc5d7c0c4c73a2bfa6b385d42b6052fa7e71a456d",
-    "source/AW-cartridge.png": "7b9771b3ecd44ee673c2e0e3927ea1b47a729d3d659684278d31adb142fa1cfb",
-    "source/NAOMI-rom-case.png": "fb0dfab1ada21cbec907062a51265fc0e84fc2db68935d309cd3be26602c5df5"
+    "pixel/ARCADE/palette.txt": "3e66f088aca2f971bba572f04d2b518c8b03c7887485d79c547233ebf37fa9b8",
+    "pixel/ARCADE/case.txt": "db6eafe472d45f079bc9fe6d1d2a6cb9ca153e554eab559255ad67bcd05b1d57",
+    "pixel/ARCADE/scene.json": "0313ac876244f4b8c66223830d9b0c2197caee6a3623b8b6c4aba34c6a3f816c",
+    "pixel/ARCADE/poses/move.txt": "d01afe00a375e058bc9ce5034f9c5f87aa49f648894faa9e701d3940fcb609ae",
+    "pixel/ARCADE/poses/rest.txt": "877d2e7dd93b029856f52e3d3002d7bd7c64a409b46654c0b7d0acb4b18ce9be"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/arcade.js": "076081db7bd6c034d2d2907fea73118e65505c71eed88fc1a501ec2396d2c184"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "ARCADE.png",
   "still": "ARCADE-still.png",
-  "atlas_sha256": "0c4e620d1c32caa5bd8301f7e0870862b2be28dbf5b3077676d05a31c347fdff",
-  "still_sha256": "daf0368b41a299391e1771015ebc86a8b63d2227999dff86ce017aaf93e959ad"
+  "atlas_sha256": "f8ec7b956023624e21f5b072d681bb1336eb721e284efe7781b7b110f5c66f9c",
+  "still_sha256": "b748d15de4fcc153c2b5ef6b96c7202621a3d570ae2e3187693450e4abc24652"
 }

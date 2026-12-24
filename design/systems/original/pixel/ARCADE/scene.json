@@ -1,0 +1,22 @@
+{
+ "key": "ARCADE",
+ "name": "Arcade",
+ "description": "The red button goes down and comes back",
+ "region": [
+  116,
+  99,
+  26,
+  22
+ ],
+ "still": "rest",
+ "frames": [
+  [
+   "rest",
+   400
+  ],
+  [
+   "move",
+   400
+  ]
+ ]
+}

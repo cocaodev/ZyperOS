@@ -1,0 +1,54 @@
+{
+ "key": "NDS",
+ "name": "Nintendo DS",
+ "description": "Both screens light; the name shows on the top screen, the warning on the touch screen, and the touch line blinks",
+ "region": [
+  42,
+  24,
+  44,
+  84
+ ],
+ "still": "warn",
+ "frames": [
+  [
+   "off",
+   500
+  ],
+  [
+   "lit",
+   150
+  ],
+  [
+   "logo",
+   950
+  ],
+  [
+   "warn",
+   900
+  ],
+  [
+   "wait",
+   400
+  ],
+  [
+   "warn",
+   700
+  ],
+  [
+   "wait",
+   400
+  ],
+  [
+   "warn",
+   700
+  ],
+  [
+   "wait",
+   400
+  ],
+  [
+   "warn",
+   900
+  ]
+ ]
+}

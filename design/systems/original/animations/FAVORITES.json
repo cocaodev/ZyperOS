@@ -1,7 +1,7 @@
 {
   "key": "FAVORITES",
   "name": "Favorites",
-  "description": "Heart beats",
+  "description": "The heart beats: a little smaller, then back",
   "cell": 256,
   "cols": 2,
   "rows": 1,
@@ -10,11 +10,13 @@
   "kind": "system",
   "static": false,
   "expected_poses": 2,
+  "pixel": true,
+  "grid": 256,
   "motion_bounds": [
-    32,
     44,
-    193,
-    185
+    57,
+    168,
+    161
   ],
   "frames": [
     {
@@ -26,30 +28,30 @@
       "ms": 400
     }
   ],
-  "still_time_ms": 700,
+  "still_time_ms": 0,
   "decoded_atlas_bytes": 524288,
   "inputs": [
-    "source/FAVORITES.png",
-    "source/AW-cartridge.png",
-    "source/NAOMI-rom-case.png"
+    "pixel/FAVORITES/palette.txt",
+    "pixel/FAVORITES/case.txt",
+    "pixel/FAVORITES/scene.json",
+    "pixel/FAVORITES/poses/move.txt",
+    "pixel/FAVORITES/poses/rest.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/arcade.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/FAVORITES.png": "96dc1ce6cfac52541c6b956674bcdfd6451e3d527b9a6d468188961fe1dd5b01",
-    "source/AW-cartridge.png": "7b9771b3ecd44ee673c2e0e3927ea1b47a729d3d659684278d31adb142fa1cfb",
-    "source/NAOMI-rom-case.png": "fb0dfab1ada21cbec907062a51265fc0e84fc2db68935d309cd3be26602c5df5"
+    "pixel/FAVORITES/palette.txt": "123385958a5ef7beb6ca2a8a817236adb34bdbc9f0a51c3cab33bdeb4f0fcdd7",
+    "pixel/FAVORITES/case.txt": "a6236f580003508344cfc2987f372fbecae7598db970d40fe357971f272291c8",
+    "pixel/FAVORITES/scene.json": "687edde1eedeea4ce9bb83d1f2a9524d62143d180ecf4aef5c8fa05054b89203",
+    "pixel/FAVORITES/poses/move.txt": "fd56589add430ec6d3d1742b5cd6b4ea949ef90a916ce7618e74d8f85d69063b",
+    "pixel/FAVORITES/poses/rest.txt": "c4f03c03ca12cf1c79b1f4fbe6ff657be19eed1d72d52e7911cfe5137e5466f6"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/arcade.js": "076081db7bd6c034d2d2907fea73118e65505c71eed88fc1a501ec2396d2c184"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "FAVORITES.png",
   "still": "FAVORITES-still.png",
-  "atlas_sha256": "755590179b60211e716b2d0d2507a05ae641f169cca0709fcb2dc07e36b57708",
-  "still_sha256": "8e2c47449349dc027a19c9307ce2a7e05fb7b0b1869a8a94763a46c4cf77372f"
+  "atlas_sha256": "efd9305b82810f19fed1819d0966bd8038a765b9e050fe3a99dc1d4b868f7539",
+  "still_sha256": "18cfbdf617e64e3e576cb6bfed7cfea310799b1bad8e64397002e7e554bcedae"
 }

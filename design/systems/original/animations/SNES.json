@@ -1,155 +1,243 @@
 {
   "key": "SNES",
-  "name": "SNES",
-  "description": "Cartridge \u00b7 insert and remove",
+  "name": "Super Nintendo",
+  "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
   "cell": 256,
   "cols": 8,
-  "rows": 4,
-  "unique": 26,
+  "rows": 3,
+  "unique": 19,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 19,
+  "pixel": true,
+  "grid": 256,
   "motion_bounds": [
-    110,
-    22,
-    85,
-    101
+    45,
+    59,
+    152,
+    161
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 657
+      "ms": 720
     },
     {
       "tile": 1,
-      "ms": 93
+      "ms": 150
     },
     {
       "tile": 2,
-      "ms": 94
+      "ms": 130
     },
     {
       "tile": 3,
-      "ms": 94
+      "ms": 100
     },
     {
       "tile": 4,
-      "ms": 94
+      "ms": 70
     },
     {
       "tile": 5,
-      "ms": 93
+      "ms": 60
     },
     {
       "tile": 6,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 7,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 8,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 9,
-      "ms": 93
+      "ms": 80
     },
     {
       "tile": 10,
-      "ms": 94
+      "ms": 70
     },
     {
       "tile": 11,
-      "ms": 94
+      "ms": 210
+    },
+    {
+      "tile": 8,
+      "ms": 280
+    },
+    {
+      "tile": 11,
+      "ms": 210
+    },
+    {
+      "tile": 10,
+      "ms": 80
+    },
+    {
+      "tile": 8,
+      "ms": 60
+    },
+    {
+      "tile": 7,
+      "ms": 60
+    },
+    {
+      "tile": 6,
+      "ms": 60
+    },
+    {
+      "tile": 5,
+      "ms": 60
     },
     {
       "tile": 12,
-      "ms": 94
+      "ms": 170
     },
     {
       "tile": 13,
-      "ms": 1968
-    },
-    {
-      "tile": 13,
-      "ms": 188
+      "ms": 70
     },
     {
       "tile": 14,
-      "ms": 94
+      "ms": 60
     },
     {
-      "tile": 15,
-      "ms": 93
-    },
-    {
-      "tile": 16,
-      "ms": 94
-    },
-    {
-      "tile": 17,
-      "ms": 94
-    },
-    {
-      "tile": 18,
-      "ms": 94
-    },
-    {
-      "tile": 19,
-      "ms": 93
-    },
-    {
-      "tile": 20,
-      "ms": 94
-    },
-    {
-      "tile": 21,
-      "ms": 94
-    },
-    {
-      "tile": 22,
-      "ms": 94
-    },
-    {
-      "tile": 23,
-      "ms": 93
-    },
-    {
-      "tile": 24,
-      "ms": 94
-    },
-    {
-      "tile": 25,
-      "ms": 94
+      "tile": 1,
+      "ms": 150
     },
     {
       "tile": 0,
-      "ms": 937
+      "ms": 200
+    },
+    {
+      "tile": 15,
+      "ms": 130
+    },
+    {
+      "tile": 0,
+      "ms": 140
+    },
+    {
+      "tile": 16,
+      "ms": 240
+    },
+    {
+      "tile": 0,
+      "ms": 90
+    },
+    {
+      "tile": 17,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 17,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 140
+    },
+    {
+      "tile": 18,
+      "ms": 220
+    },
+    {
+      "tile": 0,
+      "ms": 200
+    },
+    {
+      "tile": 16,
+      "ms": 200
+    },
+    {
+      "tile": 0,
+      "ms": 100
+    },
+    {
+      "tile": 18,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 18,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 710
     }
   ],
-  "still_time_ms": 2700,
-  "decoded_atlas_bytes": 8388608,
+  "still_time_ms": 0,
+  "decoded_atlas_bytes": 6291456,
   "inputs": [
-    "source/SNES.png",
-    "source/SNES-cartridge.png"
+    "pixel/SNES/palette.txt",
+    "pixel/SNES/case.txt",
+    "pixel/SNES/scene.json",
+    "pixel/SNES/poses/deep+.txt",
+    "pixel/SNES/poses/first-eject.txt",
+    "pixel/SNES/poses/l1+.txt",
+    "pixel/SNES/poses/l14+.txt",
+    "pixel/SNES/poses/l18+.txt",
+    "pixel/SNES/poses/l19+.txt",
+    "pixel/SNES/poses/l2+.txt",
+    "pixel/SNES/poses/l20+.txt",
+    "pixel/SNES/poses/l21+.txt",
+    "pixel/SNES/poses/l3+.txt",
+    "pixel/SNES/poses/l4+.txt",
+    "pixel/SNES/poses/l5+.txt",
+    "pixel/SNES/poses/l9+.txt",
+    "pixel/SNES/poses/off.txt",
+    "pixel/SNES/poses/on-a.txt",
+    "pixel/SNES/poses/on-b.txt",
+    "pixel/SNES/poses/on-c.txt",
+    "pixel/SNES/poses/on-reset.txt",
+    "pixel/SNES/poses/seated.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/SNES.png": "d52d322f4474a72c3e9d77903c4ea8070d2d2639194949806f5c4c525448eb64",
-    "source/SNES-cartridge.png": "168d1f1f2794ca44e840228e85bc86070681da7f3f0a6184948822d8fc5085d3"
+    "pixel/SNES/palette.txt": "27dfd700d10239bc6fac1f67aa3eb37d24fe1b16bae5c48a51c19b93aa1eb26a",
+    "pixel/SNES/case.txt": "a1d738632b3d3c27dea54892fd82a3737cd9012430d08dea1251f39640a0f7d3",
+    "pixel/SNES/scene.json": "5511b86612cd4ef8861c2ecd757b680105cb56d028d9f3c11dfa6eb46792acaf",
+    "pixel/SNES/poses/deep+.txt": "cc9986f358b6d87719363bd1fb9e95a7a9f514eef3bd54fb17c873863e4d7a6b",
+    "pixel/SNES/poses/first-eject.txt": "65143cf08d292fedfab70d96d0d49ac10f9c2dde7b1f6b2c12b397a9af3c9379",
+    "pixel/SNES/poses/l1+.txt": "4157ce6dfb1748cf4f3462dd3ae79dda76f9093ac716ad9dc49bd1246f037034",
+    "pixel/SNES/poses/l14+.txt": "6e2618f1b3442cb34f35aeb27f596306d5080b8d932e631670445c0321bf70ad",
+    "pixel/SNES/poses/l18+.txt": "43b8d06d842ec69817a6e11c23cb682e87a5f14eb130915b1eb64ad6640732f0",
+    "pixel/SNES/poses/l19+.txt": "96d0af5e1a9592c3bddf2c204c7e72baa9d7263ab0ca13e9fbad9f1549cbefa1",
+    "pixel/SNES/poses/l2+.txt": "6b66d57ba612047275d87a42006e47540a627fde3c0cf2ee3df37bec827c13aa",
+    "pixel/SNES/poses/l20+.txt": "9188be33aedd9b624e8ec781b41d4672f786a1220325c2938bb399ebf2ed1be6",
+    "pixel/SNES/poses/l21+.txt": "1a9ab640c8f98198fae2c1d68683c9bfca5c37841055dc12ceac772728c587cf",
+    "pixel/SNES/poses/l3+.txt": "43165cab489743a7158aebfb2091a549204c8876fe4bb37a53310bc7ce503466",
+    "pixel/SNES/poses/l4+.txt": "d17df60fa5ad6dc431f3f8ccaeb2d4b987da3628a4236fd77007fd2d772c426c",
+    "pixel/SNES/poses/l5+.txt": "74a0f398534ee1cd1408df3f03d3298b3538746ce4ca37a93987e4b3046ab3f1",
+    "pixel/SNES/poses/l9+.txt": "bcec255a711e7e3bc40d187afefa93474f327ab25741e66f618f5c473151310a",
+    "pixel/SNES/poses/off.txt": "dd651d4c4152a80d0998d036c027c6489d7a6b04a9b9676e624b681560374c4c",
+    "pixel/SNES/poses/on-a.txt": "cc2bb2fe5247f2df0ee0c6fcf34bc659d50ed6701ed1a00d7e365f991e2036f6",
+    "pixel/SNES/poses/on-b.txt": "1414fbf220599e8347dbcf5cd2d0911950549e64759f73044705abfe7ea0a8f6",
+    "pixel/SNES/poses/on-c.txt": "9d4276dc185da56dea0796302d7943f00a43c3d7936ef239bbb9faff22f3768f",
+    "pixel/SNES/poses/on-reset.txt": "0d931ebb0a2e764c00212589b6365ec75313ff32e865664b52e1818abae37235",
+    "pixel/SNES/poses/seated.txt": "a2e7e0cd638af47ecf802ffd4c29504f5983c35c9fec362fa3216e78037502e3"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "SNES.png",
   "still": "SNES-still.png",
-  "atlas_sha256": "dd66f82141ab9f7529b07577d95b4933285e206ee940a1853b1f4bc7a04ce3b2",
-  "still_sha256": "20314751b0bd8b81c1e78fba3e066dd6471e42b27d95a626c1fb8b7c464c34a1"
+  "atlas_sha256": "0864014bb1d489e77f139b094ea3e30d3b808c5b7d514740dba56d51be5755db",
+  "still_sha256": "d9d6256c184ba59eef3b4163daffb8d8f1ec37515626e5b31b4535a5202e126c"
 }

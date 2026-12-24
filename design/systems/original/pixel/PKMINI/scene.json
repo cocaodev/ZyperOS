@@ -1,0 +1,42 @@
+{
+ "key": "PKMINI",
+ "name": "Pokemon Mini",
+ "description": "The name shows row by row in the panel's one ink, then the mini mark under it",
+ "region": [
+  49,
+  46,
+  30,
+  17
+ ],
+ "still": "full",
+ "frames": [
+  [
+   "blank",
+   500
+  ],
+  [
+   "r1",
+   120
+  ],
+  [
+   "r2",
+   120
+  ],
+  [
+   "word",
+   300
+  ],
+  [
+   "full",
+   2000
+  ],
+  [
+   "full",
+   1760
+  ],
+  [
+   "blank",
+   1200
+  ]
+ ]
+}

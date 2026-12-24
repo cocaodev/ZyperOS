@@ -1,0 +1,22 @@
+{
+ "key": "FAVORITES",
+ "name": "Favorites",
+ "description": "The heart beats: a little smaller, then back",
+ "region": [
+  44,
+  57,
+  168,
+  161
+ ],
+ "still": "rest",
+ "frames": [
+  [
+   "rest",
+   400
+  ],
+  [
+   "move",
+   400
+  ]
+ ]
+}

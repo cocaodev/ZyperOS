@@ -1,0 +1,35 @@
+a #101524
+b #171d2d
+c #2c2d3a
+d #3e3f4c
+e #525361
+f #707180
+g #7f7f8d
+h #8f8e98
+i #7aa879
+j #9c9aa5
+k #a8a5ae
+l #b6b5be
+m #c4c2ca
+n #cdc7c7
+o #cbd4d0
+p #ddd8db
+q #f0e7e2
+r #f2eded
+A #043eac
+B #047c0b
+C #a81225
+D #b41220
+E #9f0f1f
+F #048008
+G #23892b
+H #a00d1b
+0 #3c4250  screen off
+1 #dfe6e2  screen lit
+2 #1f3a8a  mark blue
+3 #2a2f3a  ink
+4 #e0503c  red
+5 #3d9a55  green
+6 #e2b23a  yellow
+7 #4a7fd0  blue
+8 #9aa3ad  grey

@@ -1,99 +1,83 @@
 {
   "key": "PKMINI",
-  "name": "Pok\u00e9mon mini",
-  "description": "Original startup \u00b7 monochrome LCD",
+  "name": "Pokemon Mini",
+  "description": "The name shows row by row in the panel's one ink, then the mini mark under it",
   "cell": 256,
-  "cols": 8,
-  "rows": 2,
-  "unique": 11,
+  "cols": 5,
+  "rows": 1,
+  "unique": 5,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 5,
+  "pixel": true,
+  "grid": 128,
   "motion_bounds": [
-    85,
-    82,
-    85,
-    54
+    98,
+    92,
+    60,
+    34
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 563
+      "ms": 500
     },
     {
       "tile": 1,
-      "ms": 94
+      "ms": 120
     },
     {
       "tile": 2,
-      "ms": 93
+      "ms": 120
     },
     {
       "tile": 3,
-      "ms": 94
+      "ms": 300
     },
     {
       "tile": 4,
-      "ms": 94
+      "ms": 2000
     },
     {
-      "tile": 5,
-      "ms": 1969
-    },
-    {
-      "tile": 5,
-      "ms": 1968
-    },
-    {
-      "tile": 5,
-      "ms": 375
-    },
-    {
-      "tile": 6,
-      "ms": 94
-    },
-    {
-      "tile": 7,
-      "ms": 94
-    },
-    {
-      "tile": 8,
-      "ms": 94
-    },
-    {
-      "tile": 9,
-      "ms": 93
-    },
-    {
-      "tile": 10,
-      "ms": 94
+      "tile": 4,
+      "ms": 1760
     },
     {
       "tile": 0,
-      "ms": 281
+      "ms": 1200
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 4194304,
+  "still_time_ms": 1040,
+  "decoded_atlas_bytes": 1310720,
   "inputs": [
-    "source/PKMINI.png"
+    "pixel/PKMINI/palette.txt",
+    "pixel/PKMINI/case.txt",
+    "pixel/PKMINI/scene.json",
+    "pixel/PKMINI/poses/blank.txt",
+    "pixel/PKMINI/poses/full.txt",
+    "pixel/PKMINI/poses/r1.txt",
+    "pixel/PKMINI/poses/r2.txt",
+    "pixel/PKMINI/poses/word.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/handhelds.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/PKMINI.png": "422f5430cc6a416fc8ea712fefe7678bf41c60eeefc4c7189a2b6ba95e4d46c5"
+    "pixel/PKMINI/palette.txt": "05ad18a62ba73706234e7199c81492354ef92c1ab469fea85629705598d3b713",
+    "pixel/PKMINI/case.txt": "d7c46ada35154af469c1c9b91e35ea4c6df191101e151baa1b3d6b85db94ed45",
+    "pixel/PKMINI/scene.json": "0f40202803eb3afbb7d1d97ad292fde09a2518304b6456d0d2e4f55c93225c72",
+    "pixel/PKMINI/poses/blank.txt": "4aabc31fb52948f4e721d7f8a2bc1ee0b7ea6b057ce4838a03b478d64cbda4a3",
+    "pixel/PKMINI/poses/full.txt": "b2e5b0740965de652c9dc598806ff6df41ae41097569ba9649af0aa86e267aec",
+    "pixel/PKMINI/poses/r1.txt": "5b7dbaefd44bf557f73f9762b1c449cf3700e97fcc2cb2f69598d2987738f53b",
+    "pixel/PKMINI/poses/r2.txt": "220ad953dc21c8ced2217d8132ca3ec523064b45c12865b673cc8ce8162f70ad",
+    "pixel/PKMINI/poses/word.txt": "f766e6414d199890bee68a09b6c2889ddd6fcc3bf6412f8b5c6b7238c14ca13e"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/handhelds.js": "722a144f4b739ce9a1b150640c84dea288f0bf44adc16ff4e852af45d04541ab"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PKMINI.png",
   "still": "PKMINI-still.png",
-  "atlas_sha256": "c1e97ede56b302d8b42a717287383906ef4adb5591bff18659efad91a97e7dd5",
-  "still_sha256": "91d54fcece2d03ca7669109a1bc170569af5a91b3e094cdf62b8dca73c1d662e"
+  "atlas_sha256": "20c334bf422e9263997642f5975904e99ec7edb66ba39cc5dc8aa3c163ccf1a5",
+  "still_sha256": "7cf34a6df06bdbd1ed0e52698c1d13c1fbabeef78c29b47947adfc30b549319c"
 }

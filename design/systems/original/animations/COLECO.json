@@ -1,177 +1,231 @@
 {
   "key": "COLECO",
   "name": "ColecoVision",
-  "description": "Cartridge lowers into the top slot",
+  "description": "The cartridge is pulled up out of the top slot, put back on the connector, and seated with a push",
   "cell": 256,
   "cols": 8,
-  "rows": 4,
-  "unique": 26,
+  "rows": 3,
+  "unique": 19,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 19,
+  "pixel": true,
+  "grid": 256,
   "motion_bounds": [
-    156,
-    36,
-    49,
-    68
+    40,
+    48,
+    177,
+    159
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 844
+      "ms": 850
     },
     {
       "tile": 1,
-      "ms": 94
+      "ms": 150
     },
     {
       "tile": 2,
-      "ms": 94
+      "ms": 100
     },
     {
       "tile": 3,
-      "ms": 93
+      "ms": 70
     },
     {
       "tile": 4,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 5,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 6,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 7,
-      "ms": 93
+      "ms": 80
     },
     {
       "tile": 8,
-      "ms": 94
+      "ms": 70
     },
     {
       "tile": 9,
-      "ms": 94
+      "ms": 210
     },
     {
       "tile": 10,
-      "ms": 94
+      "ms": 280
+    },
+    {
+      "tile": 9,
+      "ms": 210
+    },
+    {
+      "tile": 8,
+      "ms": 80
+    },
+    {
+      "tile": 10,
+      "ms": 60
+    },
+    {
+      "tile": 5,
+      "ms": 60
     },
     {
       "tile": 11,
-      "ms": 93
+      "ms": 60
     },
     {
       "tile": 12,
-      "ms": 94
+      "ms": 170
     },
     {
       "tile": 13,
-      "ms": 1688
+      "ms": 70
     },
     {
       "tile": 14,
-      "ms": 93
+      "ms": 60
     },
     {
-      "tile": 15,
-      "ms": 94
-    },
-    {
-      "tile": 16,
-      "ms": 94
-    },
-    {
-      "tile": 17,
-      "ms": 94
-    },
-    {
-      "tile": 18,
-      "ms": 93
-    },
-    {
-      "tile": 19,
-      "ms": 94
-    },
-    {
-      "tile": 20,
-      "ms": 94
-    },
-    {
-      "tile": 21,
-      "ms": 94
-    },
-    {
-      "tile": 22,
-      "ms": 93
-    },
-    {
-      "tile": 23,
-      "ms": 94
-    },
-    {
-      "tile": 24,
-      "ms": 94
-    },
-    {
-      "tile": 25,
-      "ms": 94
+      "tile": 1,
+      "ms": 150
     },
     {
       "tile": 0,
-      "ms": 1218
+      "ms": 200
+    },
+    {
+      "tile": 15,
+      "ms": 130
+    },
+    {
+      "tile": 0,
+      "ms": 140
+    },
+    {
+      "tile": 16,
+      "ms": 240
+    },
+    {
+      "tile": 0,
+      "ms": 90
+    },
+    {
+      "tile": 17,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 17,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 140
+    },
+    {
+      "tile": 18,
+      "ms": 220
+    },
+    {
+      "tile": 0,
+      "ms": 200
+    },
+    {
+      "tile": 16,
+      "ms": 200
+    },
+    {
+      "tile": 0,
+      "ms": 100
+    },
+    {
+      "tile": 18,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 18,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 830
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 8388608,
+  "still_time_ms": 0,
+  "decoded_atlas_bytes": 6291456,
   "inputs": [
-    "source/COLECO.png",
-    "source/32X-cartridge-v2.png",
-    "source/A2600-cartridge.png",
-    "source/A5200-cartridge.png",
-    "source/A7800-cartridge.png",
-    "source/GENESIS-cartridge.png",
-    "source/N64-cartridge.png",
-    "source/NEOGEO-cartridge.png",
-    "source/PCE-cartridge.png",
-    "source/SMS-cartridge.png",
-    "source/VB-cartridge.png",
-    "source/COLECO-cartridge.png",
-    "source/MSX2-cartridge.png"
+    "pixel/COLECO/palette.txt",
+    "pixel/COLECO/case.txt",
+    "pixel/COLECO/scene.json",
+    "pixel/COLECO/poses/deep+.txt",
+    "pixel/COLECO/poses/l1+.txt",
+    "pixel/COLECO/poses/l12+.txt",
+    "pixel/COLECO/poses/l17+.txt",
+    "pixel/COLECO/poses/l18+.txt",
+    "pixel/COLECO/poses/l19+.txt",
+    "pixel/COLECO/poses/l2+.txt",
+    "pixel/COLECO/poses/l20+.txt",
+    "pixel/COLECO/poses/l21+.txt",
+    "pixel/COLECO/poses/l3+.txt",
+    "pixel/COLECO/poses/l4+.txt",
+    "pixel/COLECO/poses/l5+.txt",
+    "pixel/COLECO/poses/l6+.txt",
+    "pixel/COLECO/poses/off.txt",
+    "pixel/COLECO/poses/on-a.txt",
+    "pixel/COLECO/poses/on-b.txt",
+    "pixel/COLECO/poses/on-c.txt",
+    "pixel/COLECO/poses/on-reset.txt",
+    "pixel/COLECO/poses/seated.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/consoles.js",
-    "groups/console-cartridges.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/COLECO.png": "df7319dfa67753df2a7d8e27d3c9536f0acab30fef35c5b04dfb88f997e86f1b",
-    "source/32X-cartridge-v2.png": "026839d6b7cb7919324d7cf2395ab775fb432a487eaef5d5433f50fd85589cc7",
-    "source/A2600-cartridge.png": "ee583f605ea139d888cecd4018531d8e2e950ee68e68b8a7f784f9771628cd12",
-    "source/A5200-cartridge.png": "73358c522814d74da6ea41e6c33793fbe64a6ec5cfb7ef40bd652c9fab5f9f08",
-    "source/A7800-cartridge.png": "536203323500f6056e67657bc70a56197b6fe2b9c3095b4ae7439443a1f1e278",
-    "source/GENESIS-cartridge.png": "396f65dcf37b94e99c45feeca12b99bfb14be6e48de7d1f1a1c9627bbc9c6d8b",
-    "source/N64-cartridge.png": "015f9fd24ecc0060373e9aad49c561b7258411d959052a958c53f3c2122654e7",
-    "source/NEOGEO-cartridge.png": "05b029fdeca0b9734becf4510e0bcca1536cc99e3f3179130a1a3622e69ee22b",
-    "source/PCE-cartridge.png": "43c6a972fed4cdb7c973042dc10f3890b7a571380cfee8ec918b5d43d1814758",
-    "source/SMS-cartridge.png": "63f0c2de91c37a4c2c87cdbf79a62a151ce58181dbef23ee1884169f12a65c2d",
-    "source/VB-cartridge.png": "eef72ac9b6797bf8e49b326c1176b34f5cc4e0bce1e2a29935d0b0c0eaed0fe5",
-    "source/COLECO-cartridge.png": "b2531b7565029682ceeafc974b53aa8aa3dd0d37d8a1c8f858fde8007833963f",
-    "source/MSX2-cartridge.png": "21a03826de9347f1e2c9401dcb1f63662c3257355d72304abc08e1e5869d39cb"
+    "pixel/COLECO/palette.txt": "15fb94a7d87e71e2e02b485f20cfb727aab76641166778e3ffd5cfe3d7ebe823",
+    "pixel/COLECO/case.txt": "1c05e505ce1425358133a7c082db4cf35d8f8117ac850772a3fbc16dd963ce9f",
+    "pixel/COLECO/scene.json": "1413cf0c22ef3220596cc123f4d850a9bea1e3a189fb602f886117c8efef87a5",
+    "pixel/COLECO/poses/deep+.txt": "8cde56858709214cdbbca2d35507f525febfefc30e30c7cc6b5893920325a48d",
+    "pixel/COLECO/poses/l1+.txt": "481854d01dd298c792a288f874f288153d55c728e45ad04cafc620f72677a48c",
+    "pixel/COLECO/poses/l12+.txt": "bf4442b93f9135956faf4e886e6939be21dbfe244c88c602428cc1f236eb7b02",
+    "pixel/COLECO/poses/l17+.txt": "8b0798c24731b46f0b72fe5dab77dfad0c4bfc25b3d4bc1a84a0bde1239eddf3",
+    "pixel/COLECO/poses/l18+.txt": "f0aa945eaa2529eaf954073faf1facad42ba715759d6f4f4ba1e0da6ddf62e69",
+    "pixel/COLECO/poses/l19+.txt": "f3a05ca088e2b0dc9f440530b4b1ea6d73c07331f45eeeeb1e9cb4b5b073e01a",
+    "pixel/COLECO/poses/l2+.txt": "98daeb7612a937a44e11e71d191444d44061b16998eac460876eed288e6e3b75",
+    "pixel/COLECO/poses/l20+.txt": "6c94d59ea41b5647423de13824c5a3ac1d05d2557995e848149811f04ba422e0",
+    "pixel/COLECO/poses/l21+.txt": "db5fccfefc1854ac8ff72416888d8c20483ae6630fb19712e0959159e3b9f971",
+    "pixel/COLECO/poses/l3+.txt": "cf1c98ac7d05d1dd879b560c76be7d07c5e1af2a10900bedfb9fd335f97e8ddd",
+    "pixel/COLECO/poses/l4+.txt": "7a0a8f458ba0c5817954c7fd01e1002abe70de94a6b9b287f62cbdd31858ebcc",
+    "pixel/COLECO/poses/l5+.txt": "7c79fd6dda1f1ca4991b78b037f1c61cdf45076c958a371b6472c2cab7b65f6b",
+    "pixel/COLECO/poses/l6+.txt": "0430c3907009cce0ec636729ad10a5117fc2b78fbf4b9636a54caf017cdbe2eb",
+    "pixel/COLECO/poses/off.txt": "a0f8e34b6983161a6f8f5a216ec58ea62d0b3dcad7c1084e48427dbdda345266",
+    "pixel/COLECO/poses/on-a.txt": "4b0871b7d4c7882eab2b4ed63f9aed5dade92f9542c8cb75dd86761ae89bfe68",
+    "pixel/COLECO/poses/on-b.txt": "5bb7996410e2334b7f7f9f3f5520177692798aa349d13c763081f7dd00832811",
+    "pixel/COLECO/poses/on-c.txt": "2d8050673e2d4f6299940d5e3123131cb4a13cd8760750d7a5936444707aeb5a",
+    "pixel/COLECO/poses/on-reset.txt": "deae5c2f885f18073781a73cfe851e2f8ee83b1d594c3fef9a675408eac16421",
+    "pixel/COLECO/poses/seated.txt": "32e0ffcee137a5debae8d1d145ee0c675a37338572ec8c40515a6f7788afe269"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/consoles.js": "a103191b346682f962f9fb7031856ce9ba78f60ae750ad6e13d517fd813c4a4c",
-    "groups/console-cartridges.js": "54ac3803340cc8bd98ff46363d8c3334560c7570387725ad9fc998946a875976"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "COLECO.png",
   "still": "COLECO-still.png",
-  "atlas_sha256": "9f604f955e8bc3f73e9e4c26dc312cce4a657358f13cc6ea72b2716763edc74a",
-  "still_sha256": "48460f84a7e1af9eefcb656c9c946795a9cc6b0cf7e3513d4e0eba4209b529af"
+  "atlas_sha256": "435ecae63f6d03dec51c73fa41aaf6eb0fa1dc0e6319b2d8acee14d7739fd695",
+  "still_sha256": "9c7edae8e5a9ca146d717175023ea8517ab273196d3bd9ca0a1908bb2beac6d9"
 }

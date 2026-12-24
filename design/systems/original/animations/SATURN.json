@@ -1,163 +1,205 @@
 {
   "key": "SATURN",
   "name": "Sega Saturn",
-  "description": "Disc lid opens and closes",
+  "description": "The lid springs up on its back hinge, the disc runs down; the lid is pushed shut",
   "cell": 256,
   "cols": 8,
-  "rows": 4,
-  "unique": 26,
+  "rows": 3,
+  "unique": 22,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 22,
+  "pixel": true,
+  "grid": 256,
   "motion_bounds": [
-    86,
-    3,
-    132,
-    117
+    34,
+    24,
+    165,
+    183
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 844
+      "ms": 670
     },
     {
       "tile": 1,
-      "ms": 94
+      "ms": 80
     },
     {
       "tile": 2,
-      "ms": 94
+      "ms": 150
     },
     {
       "tile": 3,
-      "ms": 93
+      "ms": 130
     },
     {
       "tile": 4,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 5,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 6,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 7,
-      "ms": 93
+      "ms": 70
     },
     {
       "tile": 8,
-      "ms": 94
+      "ms": 90
     },
     {
       "tile": 9,
-      "ms": 94
+      "ms": 100
     },
     {
       "tile": 10,
-      "ms": 94
+      "ms": 120
     },
     {
       "tile": 11,
-      "ms": 93
+      "ms": 170
     },
     {
       "tile": 12,
-      "ms": 94
+      "ms": 1900
     },
     {
       "tile": 13,
-      "ms": 1688
+      "ms": 120
     },
     {
       "tile": 14,
-      "ms": 93
+      "ms": 90
     },
     {
       "tile": 15,
-      "ms": 94
+      "ms": 80
     },
     {
       "tile": 16,
-      "ms": 94
+      "ms": 70
     },
     {
       "tile": 17,
-      "ms": 94
+      "ms": 60
+    },
+    {
+      "tile": 2,
+      "ms": 150
     },
     {
       "tile": 18,
-      "ms": 93
-    },
-    {
-      "tile": 19,
-      "ms": 94
-    },
-    {
-      "tile": 20,
-      "ms": 94
-    },
-    {
-      "tile": 21,
-      "ms": 94
-    },
-    {
-      "tile": 22,
-      "ms": 93
-    },
-    {
-      "tile": 23,
-      "ms": 94
-    },
-    {
-      "tile": 24,
-      "ms": 94
-    },
-    {
-      "tile": 25,
-      "ms": 94
+      "ms": 90
     },
     {
       "tile": 0,
-      "ms": 1218
+      "ms": 200
+    },
+    {
+      "tile": 19,
+      "ms": 240
+    },
+    {
+      "tile": 0,
+      "ms": 90
+    },
+    {
+      "tile": 20,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 20,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 140
+    },
+    {
+      "tile": 21,
+      "ms": 220
+    },
+    {
+      "tile": 0,
+      "ms": 490
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 8388608,
+  "still_time_ms": 0,
+  "decoded_atlas_bytes": 6291456,
   "inputs": [
-    "source/SATURN.png",
-    "source/SATURN-bay.png",
-    "source/DC-bay.png",
-    "source/NEOCD-bay.png",
-    "source/SEGACD-tray.png",
-    "source/NES-cartridge.png"
+    "pixel/SATURN/palette.txt",
+    "pixel/SATURN/case.txt",
+    "pixel/SATURN/scene.json",
+    "pixel/SATURN/poses/back+.txt",
+    "pixel/SATURN/poses/closed.txt",
+    "pixel/SATURN/poses/down1+.txt",
+    "pixel/SATURN/poses/down2+.txt",
+    "pixel/SATURN/poses/down3+.txt",
+    "pixel/SATURN/poses/down4+.txt",
+    "pixel/SATURN/poses/down5+.txt",
+    "pixel/SATURN/poses/first-open.txt",
+    "pixel/SATURN/poses/off.txt",
+    "pixel/SATURN/poses/offsw.txt",
+    "pixel/SATURN/poses/on-a.txt",
+    "pixel/SATURN/poses/on-b.txt",
+    "pixel/SATURN/poses/on-c.txt",
+    "pixel/SATURN/poses/open+.txt",
+    "pixel/SATURN/poses/open-a+.txt",
+    "pixel/SATURN/poses/open-b+.txt",
+    "pixel/SATURN/poses/over+.txt",
+    "pixel/SATURN/poses/pop+.txt",
+    "pixel/SATURN/poses/sw.txt",
+    "pixel/SATURN/poses/up1+.txt",
+    "pixel/SATURN/poses/up2+.txt",
+    "pixel/SATURN/poses/up3+.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/consoles.js",
-    "groups/console-lids.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/SATURN.png": "bd9c64ff789d15833628f7f913c3cd6b20452252f77358aadc03b12b8903a2b3",
-    "source/SATURN-bay.png": "2a6465b81ae1730012707cca1dc3b4e3e308a9120908f5f050021396442de94a",
-    "source/DC-bay.png": "a9562b6ffff2652fd9fda44da80ce6fd69b8b6ef546ab6f9b457beb5483526e1",
-    "source/NEOCD-bay.png": "b2942cdb6b006a4dad87a167537c8cd9b2d06dc9eb979ed25acd75886ca84411",
-    "source/SEGACD-tray.png": "7fba4659a2c7388d8928e42564eaeeafe2ef7418b0760578f2b204b0472dee11",
-    "source/NES-cartridge.png": "e33bd3fccf2c111fc4ed121f7e689dbb3f5b476d82bbd92977bef3abeb7bf6a5"
+    "pixel/SATURN/palette.txt": "a035a2661a6a1ececb7c8a2347f33d5138ab3fc9ea1a8ab08943cf0f3ab3eafc",
+    "pixel/SATURN/case.txt": "f2b9826a8da10ca72c69abbdbca44e9b6d9d2b4ed550555393db00c55d0f9e97",
+    "pixel/SATURN/scene.json": "c2efa1fd0116499ebb591b9370f27d4ed8be663e9ad9e56bc5ee8b911ce2399a",
+    "pixel/SATURN/poses/back+.txt": "eae98c45eccc788e13bdf73ac7d1cf9c551a4022fa1615a0379b117503e83e78",
+    "pixel/SATURN/poses/closed.txt": "0cdbeee20c82c965ff4d05d5d35b96f2ed910c6fc47c33c01431a65b64b56d85",
+    "pixel/SATURN/poses/down1+.txt": "ce9247e2234a5e46aa490c6c696244a3101a3520c1222c30a287d7ef18c2d028",
+    "pixel/SATURN/poses/down2+.txt": "2afe5a5ba25ff6b3787148315d87a85d626bc33f5b4fba26b1d286ff7a1a64ff",
+    "pixel/SATURN/poses/down3+.txt": "1634adcf2265c5b42d277ffbe15a8e93420165f56d0c7d7d0ce6093f5bffb7cd",
+    "pixel/SATURN/poses/down4+.txt": "a5a9a72c5d5d3f3d9e499f958ac7d4879266633e7c31a950309ab418ea0b9b05",
+    "pixel/SATURN/poses/down5+.txt": "a1f5cd7df1cfa22df74c231a2960402291b60c2d4588bd8a94eaa0fef03cdfda",
+    "pixel/SATURN/poses/first-open.txt": "67716989fb1cbde72ca1e43220fa7c22e94e9e979c8429d981e1489d6a7abece",
+    "pixel/SATURN/poses/off.txt": "f2c11c39a622c89c4754c54d4aa97d934ad5497a5aac5bccf61a0bf5ccdc1812",
+    "pixel/SATURN/poses/offsw.txt": "aad8de3e7e1e5523f19a3d934a9db87fc22d342d16282c57e237cabce66f6e39",
+    "pixel/SATURN/poses/on-a.txt": "70e2d9daebd6173d79b949cb14e3c894ed3ba18e5d6fa77477da378ee9a97cd3",
+    "pixel/SATURN/poses/on-b.txt": "c004f3ba5802efaac6e4709d17757b3513718cfe4e00c06aa74a670fcb59803c",
+    "pixel/SATURN/poses/on-c.txt": "430f125761677b2ba3204c52dbd3190ea92e7d063e706680486d6933f93bd375",
+    "pixel/SATURN/poses/open+.txt": "f4969195442e6d4b44748987d3b20ebae831a4d6ead43b238f8696c65950bb2c",
+    "pixel/SATURN/poses/open-a+.txt": "0cd0964d0b608916c99a8504c43e052ddd468672e81f38b4e49679d2b39e8c73",
+    "pixel/SATURN/poses/open-b+.txt": "fa007084b36692203c81a7564e28df181319dbd2b0ce589733fb9c2cb22890e2",
+    "pixel/SATURN/poses/over+.txt": "271b59e68ebecf1af472d179e6888b2f2a6d3dfd8e48761a32c64ce2acaffbf6",
+    "pixel/SATURN/poses/pop+.txt": "4010e6518ce35b025ef50791fcb32438b2e59b2ee41075f73bfa62cd1971ad2b",
+    "pixel/SATURN/poses/sw.txt": "d26a8de8273170192ce9714232ea14a706232b7bf7a88e5b39a39b35ca758b49",
+    "pixel/SATURN/poses/up1+.txt": "02f650b0e58cd5d3018fdf7c9b5b56d4c555cea8ddc427eec1fa7d8c1f394cf9",
+    "pixel/SATURN/poses/up2+.txt": "58f0f1dded7896c9b58ed45b9f586aad4a21af368b0f302237bacc9e16b404e8",
+    "pixel/SATURN/poses/up3+.txt": "eb1ee76a8c70b03bcc4bc048ff910730aca7541bc6cbbd5a877a86ee4761a1b2"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/consoles.js": "a103191b346682f962f9fb7031856ce9ba78f60ae750ad6e13d517fd813c4a4c",
-    "groups/console-lids.js": "9e61b415cb76dd0086560189e4f777c6115165d1a62a34331277cf211e8727d9"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "SATURN.png",
   "still": "SATURN-still.png",
-  "atlas_sha256": "59c925774864a9d0249005666d66fb058e67d47297dc80bab3190bf1d065724f",
-  "still_sha256": "f01844f9fb69bf3a76d1a575168fa822a4bb6e0466e923f381f3ee385a0d4573"
+  "atlas_sha256": "183c6585c7a8c2da69b0088dcec102b25a12eb9ce1a14fc7beb1ac4d0db58cda",
+  "still_sha256": "215b6b2646b3f2e8dcd56f315b82880423a65f24e102f9a90b82d39c52f9e5df"
 }

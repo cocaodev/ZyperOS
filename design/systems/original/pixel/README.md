@@ -27,6 +27,12 @@ A design that does not move has one frame, no region and no poses: its picture
 is `case.txt`. A design that is not a shelf's names its `kind` in `scene.json`
 (`utility`, `card-folder`).
 | `model.py` | the drafting tool: the moving parts as a small 3D model, and the loop |
+| `make.py` | the design's own kit: it draws every pose again from the case and the model |
+| `draft-case.txt`, `bare.txt` | the case as it was taken from the drawing, before the clean-up and the hand-set cells |
+| `touch.txt` | the cells set by hand on the case: small print, ports, vents, outlines (`tools/polish.py` says how a line reads) |
+| `part-touch.txt` | the same for the part that moves |
+| `slot.txt` | the empty slot, as a place: its dark inside, its far wall, its lit lip |
+| `play.txt` | the keys of the pad and what the player does with them (`second.py` says how a line reads) |
 
 The cells are the source. `model.py` draws the poses again from its model and
 its hand touches; it does not ship, and nothing reads it at build time.
@@ -71,3 +77,27 @@ its hand touches; it does not ship, and nothing reads it at build time.
 | `NES` | Power off, the chamber lid lifts, the Game Pak comes up and out, goes back in level and is pressed down, the lid shuts, power on. 14 poses. | The manual: open the chamber lid, insert the Game Pak label up, press it down. POWER latches in while the power is on. The Game Pak is 120 x 133 x 17 mm. | The lid's angle (90 degrees); the Game Pak is drawn 7 percent wider, to the lid of this drawing. |
 
 The marks and names of the hardware stay their makers'.
+
+## The kits
+
+The folder is also where a design is drawn. Run a kit here; it writes the
+design's cells and then builds the design.
+
+    /usr/bin/python3 second.py GENESIS        one console: its kit, its controls, its build
+    /usr/bin/python3 second.py                every console
+
+| File | What |
+|---|---|
+| `second.py` | each console's own controls (power, reset, the pad's keys, a stick, a light) and the order of its loop; it runs the console's kit first |
+| `carts2.py` | the kit of the consoles with a cartridge or a board that is pulled and put back |
+| `<KEY>/make.py` | the kit of a console with a lid, a tray, a card or a door of its own |
+| `tools/motion.py` | how a part moves with weight: grip, slow start, fast middle, a stop that it passes and settles on |
+| `tools/polish.py` | the clean case: a cell takes the color most of the old drawing has under it, then the hand-set cells of `touch.txt` |
+| `tools/acts.py` | a key that goes down, a light, a switch, a stick; and how they are put round a kit's loop |
+| `tools/pm.py`, `lidkit.py`, `traykit.py` | the small 3D model and the lid and tray kits; a tool, nothing of it ships |
+| `tools/film.py`, `posesheet.py`, `beside.py`, `ruled.py`, `lint.py` | pictures to look at a design: the whole loop frame by frame, poses side by side, the cells beside the old drawing with a ruler |
+
+A finished design is named in `second.py` (`DONE`): its cells are the design and
+no kit draws it again. The designs with no kit here (the handhelds, the
+symbols, the folders) are their cells; change a cell in `case.txt` or a pose.
+The pictures the tools write go to `.work/`, which is not kept.

@@ -1,195 +1,207 @@
 {
   "key": "SEGACD",
   "name": "Sega CD",
-  "description": "Front flap opens and disc tray extends",
+  "description": "The door folds down, the tray comes out over it with its disc and goes back in, the door shuts; the access light reads the disc",
   "cell": 256,
   "cols": 8,
-  "rows": 5,
-  "unique": 34,
+  "rows": 2,
+  "unique": 15,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 15,
+  "pixel": true,
+  "grid": 256,
   "motion_bounds": [
-    23,
-    146,
-    118,
-    46
+    30,
+    102,
+    168,
+    117
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 657
+      "ms": 300
     },
     {
       "tile": 1,
-      "ms": 93
+      "ms": 260
     },
     {
       "tile": 2,
-      "ms": 94
+      "ms": 130
+    },
+    {
+      "tile": 1,
+      "ms": 110
     },
     {
       "tile": 3,
-      "ms": 94
+      "ms": 80
     },
     {
       "tile": 4,
-      "ms": 94
+      "ms": 70
     },
     {
       "tile": 5,
-      "ms": 93
+      "ms": 80
     },
     {
       "tile": 6,
-      "ms": 94
+      "ms": 80
     },
     {
       "tile": 7,
-      "ms": 94
+      "ms": 80
     },
     {
       "tile": 8,
-      "ms": 94
+      "ms": 80
     },
     {
       "tile": 9,
-      "ms": 93
+      "ms": 110
     },
     {
       "tile": 10,
-      "ms": 94
+      "ms": 1800
+    },
+    {
+      "tile": 9,
+      "ms": 110
+    },
+    {
+      "tile": 8,
+      "ms": 80
+    },
+    {
+      "tile": 7,
+      "ms": 80
+    },
+    {
+      "tile": 6,
+      "ms": 80
+    },
+    {
+      "tile": 5,
+      "ms": 80
+    },
+    {
+      "tile": 4,
+      "ms": 70
+    },
+    {
+      "tile": 3,
+      "ms": 80
+    },
+    {
+      "tile": 1,
+      "ms": 160
     },
     {
       "tile": 11,
-      "ms": 94
+      "ms": 130
+    },
+    {
+      "tile": 1,
+      "ms": 110
+    },
+    {
+      "tile": 11,
+      "ms": 240
+    },
+    {
+      "tile": 1,
+      "ms": 160
     },
     {
       "tile": 12,
-      "ms": 94
+      "ms": 200
+    },
+    {
+      "tile": 1,
+      "ms": 80
     },
     {
       "tile": 13,
-      "ms": 93
+      "ms": 110
+    },
+    {
+      "tile": 1,
+      "ms": 80
+    },
+    {
+      "tile": 13,
+      "ms": 110
+    },
+    {
+      "tile": 1,
+      "ms": 110
     },
     {
       "tile": 14,
-      "ms": 94
+      "ms": 200
     },
     {
-      "tile": 15,
-      "ms": 94
-    },
-    {
-      "tile": 16,
-      "ms": 1500
-    },
-    {
-      "tile": 17,
-      "ms": 94
-    },
-    {
-      "tile": 18,
-      "ms": 93
-    },
-    {
-      "tile": 19,
-      "ms": 94
-    },
-    {
-      "tile": 20,
-      "ms": 94
-    },
-    {
-      "tile": 21,
-      "ms": 94
-    },
-    {
-      "tile": 22,
-      "ms": 93
-    },
-    {
-      "tile": 23,
-      "ms": 94
-    },
-    {
-      "tile": 24,
-      "ms": 94
-    },
-    {
-      "tile": 25,
-      "ms": 94
-    },
-    {
-      "tile": 26,
-      "ms": 93
-    },
-    {
-      "tile": 27,
-      "ms": 94
-    },
-    {
-      "tile": 28,
-      "ms": 94
-    },
-    {
-      "tile": 29,
-      "ms": 94
-    },
-    {
-      "tile": 30,
-      "ms": 93
-    },
-    {
-      "tile": 31,
-      "ms": 94
-    },
-    {
-      "tile": 32,
-      "ms": 94
-    },
-    {
-      "tile": 33,
-      "ms": 94
+      "tile": 1,
+      "ms": 200
     },
     {
       "tile": 0,
-      "ms": 843
+      "ms": 350
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 10485760,
+  "still_time_ms": 0,
+  "decoded_atlas_bytes": 4194304,
   "inputs": [
-    "source/SEGACD.png",
-    "source/SATURN-bay.png",
-    "source/DC-bay.png",
-    "source/NEOCD-bay.png",
-    "source/SEGACD-tray.png",
-    "source/NES-cartridge.png"
+    "pixel/SEGACD/palette.txt",
+    "pixel/SEGACD/case.txt",
+    "pixel/SEGACD/scene.json",
+    "pixel/SEGACD/poses/closed.txt",
+    "pixel/SEGACD/poses/door1+.txt",
+    "pixel/SEGACD/poses/door2+.txt",
+    "pixel/SEGACD/poses/flat+.txt",
+    "pixel/SEGACD/poses/lit.txt",
+    "pixel/SEGACD/poses/lit-a.txt",
+    "pixel/SEGACD/poses/lit-b.txt",
+    "pixel/SEGACD/poses/lit-c.txt",
+    "pixel/SEGACD/poses/lit-reset.txt",
+    "pixel/SEGACD/poses/open+.txt",
+    "pixel/SEGACD/poses/out1+.txt",
+    "pixel/SEGACD/poses/out2+.txt",
+    "pixel/SEGACD/poses/out3+.txt",
+    "pixel/SEGACD/poses/out4+.txt",
+    "pixel/SEGACD/poses/read.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/consoles.js",
-    "groups/console-lids.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/SEGACD.png": "3cd52c4994dc250d60552a452cc720d3bdb39fcf8f1ab9b682f45f94279e90c5",
-    "source/SATURN-bay.png": "2a6465b81ae1730012707cca1dc3b4e3e308a9120908f5f050021396442de94a",
-    "source/DC-bay.png": "a9562b6ffff2652fd9fda44da80ce6fd69b8b6ef546ab6f9b457beb5483526e1",
-    "source/NEOCD-bay.png": "b2942cdb6b006a4dad87a167537c8cd9b2d06dc9eb979ed25acd75886ca84411",
-    "source/SEGACD-tray.png": "7fba4659a2c7388d8928e42564eaeeafe2ef7418b0760578f2b204b0472dee11",
-    "source/NES-cartridge.png": "e33bd3fccf2c111fc4ed121f7e689dbb3f5b476d82bbd92977bef3abeb7bf6a5"
+    "pixel/SEGACD/palette.txt": "2af29b158ccc8486db736e08752cf92e0d9799400bb58cb9d8a94e409be52069",
+    "pixel/SEGACD/case.txt": "b0abfe15782af1c8d3517d1df51a185ede42c4b2cd44936fbdb1b3461ab699d4",
+    "pixel/SEGACD/scene.json": "a325318bc2de469734482bd28df3f8c6f05c0f1aec439f4b27f74c695d3ec669",
+    "pixel/SEGACD/poses/closed.txt": "5aff42d68531d8d95ff8af2b233eebc2c1424a6c167d5717e9bb7d11a938df98",
+    "pixel/SEGACD/poses/door1+.txt": "07d4a86e9c6212f8492e478e36c88d0d471418be3c5f3b807e36a79918827e56",
+    "pixel/SEGACD/poses/door2+.txt": "75dc6c394802d094f4617525f52f1bc6cb0b65324d4bc2de6c95d2e379074f16",
+    "pixel/SEGACD/poses/flat+.txt": "ba0d62ea6e349ca2a7b01854eea5e229c55367aff4bd9aa9930d7fe3350e002b",
+    "pixel/SEGACD/poses/lit.txt": "b09c9c2fc01f6c4c851fb5dc716d2ae52c41315b7978682b3ad659357132efb4",
+    "pixel/SEGACD/poses/lit-a.txt": "5cbad5b7a7c9edf2aa1ad6e04a6fb0c2cc58ce51704ac32bf3c2b857eb7d35bb",
+    "pixel/SEGACD/poses/lit-b.txt": "0654723b44b4cbc652ac8eab9ab2667d86e77db9d31e9c2e4770afaf4699a819",
+    "pixel/SEGACD/poses/lit-c.txt": "238a6a44aaed23b2c262bbe275376467fb75e4d28f50678f463be01ca6dd33ba",
+    "pixel/SEGACD/poses/lit-reset.txt": "18ad1ba2ceb0967195af4dbf11ccedb64a145fb3f71b4c87fae9f9abf2f098ac",
+    "pixel/SEGACD/poses/open+.txt": "1604953e637fadd0afcc035a1b21c14cb7e885662154025a8903f1ec1556bcbf",
+    "pixel/SEGACD/poses/out1+.txt": "d5c9ed5067c0e08961169d7481e558a1ca4952d73d163181a65867d004a179ab",
+    "pixel/SEGACD/poses/out2+.txt": "bf58e49d750170c0047446b7d7acd6c4f6ae8c36a7ee91a3901f774eea9e67d8",
+    "pixel/SEGACD/poses/out3+.txt": "294b3a41a9f6d98686a3615c0d4fbaedebce498fd0819449ac05fff52f36d972",
+    "pixel/SEGACD/poses/out4+.txt": "bedfe9c74c6a8435cf4978bf39d3f740d05b406854cadecbff25d4695689c335",
+    "pixel/SEGACD/poses/read.txt": "ae69b92d667f3ba9d74abef8d35b2c7b4b530c57a45837223410cf2ca43aa98b"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/consoles.js": "a103191b346682f962f9fb7031856ce9ba78f60ae750ad6e13d517fd813c4a4c",
-    "groups/console-lids.js": "9e61b415cb76dd0086560189e4f777c6115165d1a62a34331277cf211e8727d9"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "SEGACD.png",
   "still": "SEGACD-still.png",
-  "atlas_sha256": "b9d6778d204a8eb04bdcf39c22b80220240f02f0fffdc68dfdea198f5edeb634",
-  "still_sha256": "7feb386ceee3233d8967698cfc99331c308739c97cf03c5dacf71a5bdfcefb97"
+  "atlas_sha256": "a6a9abed49557ec287b3e6df8d2c3ed006305ffad3f07ba24ed9340fb5c79ff2",
+  "still_sha256": "23c83ec87bb7702d3066956b5bbc7323d5b986a42ff9efb44628d452267a677b"
 }

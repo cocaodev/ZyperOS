@@ -1,233 +1,251 @@
 {
   "key": "MSX2",
   "name": "MSX2",
-  "description": "Slot cover opens and cartridge loads",
+  "description": "The cartridge is pulled out and the slot cover falls shut; the cover is lifted, the cartridge goes in and is seated",
   "cell": 256,
   "cols": 8,
-  "rows": 5,
-  "unique": 39,
+  "rows": 3,
+  "unique": 23,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 23,
+  "pixel": true,
+  "grid": 256,
   "motion_bounds": [
-    152,
-    37,
-    70,
-    71
+    48,
+    40,
+    169,
+    112
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 188
+      "ms": 850
     },
     {
       "tile": 1,
-      "ms": 94
+      "ms": 150
     },
     {
       "tile": 2,
-      "ms": 93
+      "ms": 70
     },
     {
       "tile": 3,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 4,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 5,
-      "ms": 94
+      "ms": 80
     },
     {
       "tile": 6,
-      "ms": 93
+      "ms": 300
     },
     {
       "tile": 7,
-      "ms": 94
+      "ms": 70
     },
     {
       "tile": 8,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 9,
-      "ms": 94
+      "ms": 900
     },
     {
       "tile": 10,
-      "ms": 93
+      "ms": 70
     },
     {
       "tile": 11,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 12,
-      "ms": 94
+      "ms": 80
+    },
+    {
+      "tile": 6,
+      "ms": 260
     },
     {
       "tile": 13,
-      "ms": 94
+      "ms": 90
     },
     {
       "tile": 14,
-      "ms": 93
+      "ms": 80
     },
     {
       "tile": 15,
-      "ms": 94
-    },
-    {
-      "tile": 16,
-      "ms": 94
-    },
-    {
-      "tile": 17,
-      "ms": 94
-    },
-    {
-      "tile": 18,
-      "ms": 93
-    },
-    {
-      "tile": 19,
-      "ms": 94
-    },
-    {
-      "tile": 20,
-      "ms": 1688
-    },
-    {
-      "tile": 21,
-      "ms": 93
-    },
-    {
-      "tile": 22,
-      "ms": 94
-    },
-    {
-      "tile": 23,
-      "ms": 94
-    },
-    {
-      "tile": 24,
-      "ms": 94
-    },
-    {
-      "tile": 25,
-      "ms": 93
-    },
-    {
-      "tile": 26,
-      "ms": 94
-    },
-    {
-      "tile": 27,
-      "ms": 94
-    },
-    {
-      "tile": 28,
-      "ms": 94
-    },
-    {
-      "tile": 29,
-      "ms": 93
-    },
-    {
-      "tile": 30,
-      "ms": 94
-    },
-    {
-      "tile": 31,
-      "ms": 94
-    },
-    {
-      "tile": 32,
-      "ms": 94
-    },
-    {
-      "tile": 33,
-      "ms": 93
-    },
-    {
-      "tile": 34,
-      "ms": 94
-    },
-    {
-      "tile": 35,
-      "ms": 94
-    },
-    {
-      "tile": 36,
-      "ms": 94
-    },
-    {
-      "tile": 37,
-      "ms": 93
-    },
-    {
-      "tile": 38,
-      "ms": 94
+      "ms": 220
     },
     {
       "tile": 1,
-      "ms": 94
+      "ms": 150
+    },
+    {
+      "tile": 16,
+      "ms": 200
+    },
+    {
+      "tile": 17,
+      "ms": 100
+    },
+    {
+      "tile": 16,
+      "ms": 70
+    },
+    {
+      "tile": 18,
+      "ms": 100
+    },
+    {
+      "tile": 16,
+      "ms": 70
+    },
+    {
+      "tile": 19,
+      "ms": 100
+    },
+    {
+      "tile": 16,
+      "ms": 70
+    },
+    {
+      "tile": 20,
+      "ms": 100
+    },
+    {
+      "tile": 16,
+      "ms": 70
+    },
+    {
+      "tile": 21,
+      "ms": 100
+    },
+    {
+      "tile": 16,
+      "ms": 70
+    },
+    {
+      "tile": 22,
+      "ms": 100
+    },
+    {
+      "tile": 16,
+      "ms": 70
+    },
+    {
+      "tile": 17,
+      "ms": 100
+    },
+    {
+      "tile": 16,
+      "ms": 70
+    },
+    {
+      "tile": 21,
+      "ms": 100
+    },
+    {
+      "tile": 16,
+      "ms": 70
+    },
+    {
+      "tile": 18,
+      "ms": 100
+    },
+    {
+      "tile": 16,
+      "ms": 70
+    },
+    {
+      "tile": 20,
+      "ms": 100
+    },
+    {
+      "tile": 16,
+      "ms": 230
     },
     {
       "tile": 0,
-      "ms": 562
+      "ms": 330
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 10485760,
+  "still_time_ms": 0,
+  "decoded_atlas_bytes": 6291456,
   "inputs": [
-    "source/MSX2.png",
-    "source/32X-cartridge-v2.png",
-    "source/A2600-cartridge.png",
-    "source/A5200-cartridge.png",
-    "source/A7800-cartridge.png",
-    "source/GENESIS-cartridge.png",
-    "source/N64-cartridge.png",
-    "source/NEOGEO-cartridge.png",
-    "source/PCE-cartridge.png",
-    "source/SMS-cartridge.png",
-    "source/VB-cartridge.png",
-    "source/COLECO-cartridge.png",
-    "source/MSX2-cartridge.png"
+    "pixel/MSX2/palette.txt",
+    "pixel/MSX2/case.txt",
+    "pixel/MSX2/scene.json",
+    "pixel/MSX2/poses/down1+.txt",
+    "pixel/MSX2/poses/down2+.txt",
+    "pixel/MSX2/poses/off.txt",
+    "pixel/MSX2/poses/on.txt",
+    "pixel/MSX2/poses/on-k1.txt",
+    "pixel/MSX2/poses/on-k2.txt",
+    "pixel/MSX2/poses/on-k3.txt",
+    "pixel/MSX2/poses/on-k4.txt",
+    "pixel/MSX2/poses/on-k5.txt",
+    "pixel/MSX2/poses/on-k6.txt",
+    "pixel/MSX2/poses/open-over+.txt",
+    "pixel/MSX2/poses/open1+.txt",
+    "pixel/MSX2/poses/open2+.txt",
+    "pixel/MSX2/poses/over+.txt",
+    "pixel/MSX2/poses/rest+.txt",
+    "pixel/MSX2/poses/seated.txt",
+    "pixel/MSX2/poses/shut+.txt",
+    "pixel/MSX2/poses/shut1+.txt",
+    "pixel/MSX2/poses/shut2+.txt",
+    "pixel/MSX2/poses/up+.txt",
+    "pixel/MSX2/poses/up1+.txt",
+    "pixel/MSX2/poses/up2+.txt",
+    "pixel/MSX2/poses/up3+.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/arcade.js",
-    "groups/console-cartridges.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/MSX2.png": "c7f3c13675bb00c531cbe02195ca516d1ad7a32d30f648be59da0c9c8085b4ea",
-    "source/32X-cartridge-v2.png": "026839d6b7cb7919324d7cf2395ab775fb432a487eaef5d5433f50fd85589cc7",
-    "source/A2600-cartridge.png": "ee583f605ea139d888cecd4018531d8e2e950ee68e68b8a7f784f9771628cd12",
-    "source/A5200-cartridge.png": "73358c522814d74da6ea41e6c33793fbe64a6ec5cfb7ef40bd652c9fab5f9f08",
-    "source/A7800-cartridge.png": "536203323500f6056e67657bc70a56197b6fe2b9c3095b4ae7439443a1f1e278",
-    "source/GENESIS-cartridge.png": "396f65dcf37b94e99c45feeca12b99bfb14be6e48de7d1f1a1c9627bbc9c6d8b",
-    "source/N64-cartridge.png": "015f9fd24ecc0060373e9aad49c561b7258411d959052a958c53f3c2122654e7",
-    "source/NEOGEO-cartridge.png": "05b029fdeca0b9734becf4510e0bcca1536cc99e3f3179130a1a3622e69ee22b",
-    "source/PCE-cartridge.png": "43c6a972fed4cdb7c973042dc10f3890b7a571380cfee8ec918b5d43d1814758",
-    "source/SMS-cartridge.png": "63f0c2de91c37a4c2c87cdbf79a62a151ce58181dbef23ee1884169f12a65c2d",
-    "source/VB-cartridge.png": "eef72ac9b6797bf8e49b326c1176b34f5cc4e0bce1e2a29935d0b0c0eaed0fe5",
-    "source/COLECO-cartridge.png": "b2531b7565029682ceeafc974b53aa8aa3dd0d37d8a1c8f858fde8007833963f",
-    "source/MSX2-cartridge.png": "21a03826de9347f1e2c9401dcb1f63662c3257355d72304abc08e1e5869d39cb"
+    "pixel/MSX2/palette.txt": "ad7ae6ee733e71f9878fcb0e5eedd70c532c123b45e5b335265946010c92c355",
+    "pixel/MSX2/case.txt": "af3e0409b839f1f60ba5d2cf61b6f342e190329c72a87dd57e63efb32b6f9991",
+    "pixel/MSX2/scene.json": "f1019b3b262847b57040c34204f35bb63e7c2d56ca1d63f14c22b2eafd98dcf1",
+    "pixel/MSX2/poses/down1+.txt": "12a379fe73d632b94991e9225ea1c0c54cf908fcbca3511c823e5924a079ea77",
+    "pixel/MSX2/poses/down2+.txt": "31a5d94c85578461a3198e2de6d77987de49ed34c7f34ac26c8f160c85a78ae0",
+    "pixel/MSX2/poses/off.txt": "18173cee944eada37ccc39f95339589e2db64402572fc0c8d4ec1821029d8c18",
+    "pixel/MSX2/poses/on.txt": "9ebc518c4a04225681a04cd9bde1fb960c6c5b3d475a459abb78f3c3ae27c233",
+    "pixel/MSX2/poses/on-k1.txt": "37af32432bfaf86dd84f64c3fbef64ef290253d01f6e5a1e1e474b3de0f9d1ce",
+    "pixel/MSX2/poses/on-k2.txt": "364c9a445668a1b5783ca139f176c6b8fc9a24b745c81f20b2f5062a3caad7a9",
+    "pixel/MSX2/poses/on-k3.txt": "dc46446309be03e8e9184aa159cf670d27c7bb2763ccaa13916adcd63dc7fa46",
+    "pixel/MSX2/poses/on-k4.txt": "3b95be113c422473969ad5c15e0f3c0a412794645ed22b93fe5edae4b596568e",
+    "pixel/MSX2/poses/on-k5.txt": "b57add119135b718a918579df7f47fc4260aab020af3c4724b39dc497be04694",
+    "pixel/MSX2/poses/on-k6.txt": "8097dec368ec725fe3e221040e36582f0df8df021cd29856a3c6368c6170005b",
+    "pixel/MSX2/poses/open-over+.txt": "350cc720bbca9e567cb7796a66d69e25a44b191b7154e2e40894dd79c6177160",
+    "pixel/MSX2/poses/open1+.txt": "f35dd3f87959815ab69461dcea7af126f4bce1d2ed332a5dc25ac858743d846b",
+    "pixel/MSX2/poses/open2+.txt": "ac620521cb2de03422836d9d590fb7d9c4dffccdda401572abdd3575992d40a6",
+    "pixel/MSX2/poses/over+.txt": "ead727dbff7b37887d444e22d20df883d9553307391c05706db416ee1524991f",
+    "pixel/MSX2/poses/rest+.txt": "a8873bf1949a5e2192124490f343633754628e584581dad99cc6edcec1540574",
+    "pixel/MSX2/poses/seated.txt": "1cdd9573657943ef755d99f11db94d56a3a0e427f9db2aaee3f290670be5d848",
+    "pixel/MSX2/poses/shut+.txt": "96c7e218afc16d21ef418b5e718cca6787f427367dadf22d4ecb4c7615288921",
+    "pixel/MSX2/poses/shut1+.txt": "0bad7029205e6b7d904cd346f4c4734fe926d0023914db3f47b64107eeb6b996",
+    "pixel/MSX2/poses/shut2+.txt": "410948258e5daad93790e9615be852e117c856c4841d6cb28f75c50928298621",
+    "pixel/MSX2/poses/up+.txt": "cb7c727907aac5788db6fa9a0b2e4b62c95150a3d8e292714256120f276f294f",
+    "pixel/MSX2/poses/up1+.txt": "9f93d326159c850b6fc1bfcf33d687bc2ca69c0ea3f0e64bfbd876dd0e5bd25f",
+    "pixel/MSX2/poses/up2+.txt": "4fc93c836e60237a34c2ee0557dcf0c92f0c908640ebb9d92062f50124bb71be",
+    "pixel/MSX2/poses/up3+.txt": "34deabb3527a4f746d7d36732b9b40a1f8e6ed626b8a3af766189a74566fa18e"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/arcade.js": "076081db7bd6c034d2d2907fea73118e65505c71eed88fc1a501ec2396d2c184",
-    "groups/console-cartridges.js": "54ac3803340cc8bd98ff46363d8c3334560c7570387725ad9fc998946a875976"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "MSX2.png",
   "still": "MSX2-still.png",
-  "atlas_sha256": "4995c40d5aa50c75530721df669bfea5b921ab17a56816e5dcc532e54799c40c",
-  "still_sha256": "7707c4d6d9ae950bd883468441bf313523a56cc037bd2efdb1b18ca04eaf34f3"
+  "atlas_sha256": "fb9a75580a08959ecbac17efdb8cd5b4ed70b6207e0ab88892df2591c3f9dd18",
+  "still_sha256": "df4587a761186eee30f850237a20eb2d7f17c983ee257a1e45cf092feafe604c"
 }

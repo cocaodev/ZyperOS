@@ -1,177 +1,175 @@
 {
   "key": "VB",
   "name": "Virtual Boy",
-  "description": "Game Pak slides into the underside slot",
+  "description": "The Game Pak is pulled out of the slot under the visor, put back and pushed home; the power switch on the controller",
   "cell": 256,
   "cols": 8,
-  "rows": 4,
-  "unique": 26,
+  "rows": 2,
+  "unique": 13,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 13,
+  "pixel": true,
+  "grid": 256,
   "motion_bounds": [
-    75,
-    97,
-    78,
-    57
+    43,
+    113,
+    94,
+    85
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 844
+      "ms": 850
     },
     {
       "tile": 1,
-      "ms": 94
+      "ms": 150
     },
     {
       "tile": 2,
-      "ms": 94
+      "ms": 90
     },
     {
       "tile": 3,
-      "ms": 93
+      "ms": 60
     },
     {
       "tile": 4,
-      "ms": 94
+      "ms": 60
     },
     {
       "tile": 5,
-      "ms": 94
+      "ms": 80
     },
     {
       "tile": 6,
-      "ms": 94
+      "ms": 1460
     },
     {
       "tile": 7,
-      "ms": 93
+      "ms": 80
     },
     {
       "tile": 8,
-      "ms": 94
+      "ms": 70
     },
     {
       "tile": 9,
-      "ms": 94
+      "ms": 260
     },
     {
-      "tile": 10,
-      "ms": 94
-    },
-    {
-      "tile": 11,
-      "ms": 93
-    },
-    {
-      "tile": 12,
-      "ms": 94
-    },
-    {
-      "tile": 13,
-      "ms": 1688
-    },
-    {
-      "tile": 14,
-      "ms": 93
-    },
-    {
-      "tile": 15,
-      "ms": 94
-    },
-    {
-      "tile": 16,
-      "ms": 94
-    },
-    {
-      "tile": 17,
-      "ms": 94
-    },
-    {
-      "tile": 18,
-      "ms": 93
-    },
-    {
-      "tile": 19,
-      "ms": 94
-    },
-    {
-      "tile": 20,
-      "ms": 94
-    },
-    {
-      "tile": 21,
-      "ms": 94
-    },
-    {
-      "tile": 22,
-      "ms": 93
-    },
-    {
-      "tile": 23,
-      "ms": 94
-    },
-    {
-      "tile": 24,
-      "ms": 94
-    },
-    {
-      "tile": 25,
-      "ms": 94
+      "tile": 1,
+      "ms": 150
     },
     {
       "tile": 0,
-      "ms": 1218
+      "ms": 200
+    },
+    {
+      "tile": 10,
+      "ms": 240
+    },
+    {
+      "tile": 0,
+      "ms": 90
+    },
+    {
+      "tile": 11,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 11,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 140
+    },
+    {
+      "tile": 12,
+      "ms": 220
+    },
+    {
+      "tile": 0,
+      "ms": 200
+    },
+    {
+      "tile": 10,
+      "ms": 200
+    },
+    {
+      "tile": 0,
+      "ms": 100
+    },
+    {
+      "tile": 12,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 80
+    },
+    {
+      "tile": 12,
+      "ms": 110
+    },
+    {
+      "tile": 0,
+      "ms": 700
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 8388608,
+  "still_time_ms": 0,
+  "decoded_atlas_bytes": 4194304,
   "inputs": [
-    "source/VB.png",
-    "source/32X-cartridge-v2.png",
-    "source/A2600-cartridge.png",
-    "source/A5200-cartridge.png",
-    "source/A7800-cartridge.png",
-    "source/GENESIS-cartridge.png",
-    "source/N64-cartridge.png",
-    "source/NEOGEO-cartridge.png",
-    "source/PCE-cartridge.png",
-    "source/SMS-cartridge.png",
-    "source/VB-cartridge.png",
-    "source/COLECO-cartridge.png",
-    "source/MSX2-cartridge.png"
+    "pixel/VB/palette.txt",
+    "pixel/VB/case.txt",
+    "pixel/VB/scene.json",
+    "pixel/VB/poses/down1+.txt",
+    "pixel/VB/poses/down2+.txt",
+    "pixel/VB/poses/off.txt",
+    "pixel/VB/poses/on-a.txt",
+    "pixel/VB/poses/on-b.txt",
+    "pixel/VB/poses/on-c.txt",
+    "pixel/VB/poses/over+.txt",
+    "pixel/VB/poses/rest+.txt",
+    "pixel/VB/poses/seated.txt",
+    "pixel/VB/poses/up+.txt",
+    "pixel/VB/poses/up1+.txt",
+    "pixel/VB/poses/up2+.txt",
+    "pixel/VB/poses/up3+.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/consoles.js",
-    "groups/console-cartridges.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/VB.png": "48cb18f396bdc55f1bde2d62abe9d24f08c6106f7006f53e654d5cf850689f8e",
-    "source/32X-cartridge-v2.png": "026839d6b7cb7919324d7cf2395ab775fb432a487eaef5d5433f50fd85589cc7",
-    "source/A2600-cartridge.png": "ee583f605ea139d888cecd4018531d8e2e950ee68e68b8a7f784f9771628cd12",
-    "source/A5200-cartridge.png": "73358c522814d74da6ea41e6c33793fbe64a6ec5cfb7ef40bd652c9fab5f9f08",
-    "source/A7800-cartridge.png": "536203323500f6056e67657bc70a56197b6fe2b9c3095b4ae7439443a1f1e278",
-    "source/GENESIS-cartridge.png": "396f65dcf37b94e99c45feeca12b99bfb14be6e48de7d1f1a1c9627bbc9c6d8b",
-    "source/N64-cartridge.png": "015f9fd24ecc0060373e9aad49c561b7258411d959052a958c53f3c2122654e7",
-    "source/NEOGEO-cartridge.png": "05b029fdeca0b9734becf4510e0bcca1536cc99e3f3179130a1a3622e69ee22b",
-    "source/PCE-cartridge.png": "43c6a972fed4cdb7c973042dc10f3890b7a571380cfee8ec918b5d43d1814758",
-    "source/SMS-cartridge.png": "63f0c2de91c37a4c2c87cdbf79a62a151ce58181dbef23ee1884169f12a65c2d",
-    "source/VB-cartridge.png": "eef72ac9b6797bf8e49b326c1176b34f5cc4e0bce1e2a29935d0b0c0eaed0fe5",
-    "source/COLECO-cartridge.png": "b2531b7565029682ceeafc974b53aa8aa3dd0d37d8a1c8f858fde8007833963f",
-    "source/MSX2-cartridge.png": "21a03826de9347f1e2c9401dcb1f63662c3257355d72304abc08e1e5869d39cb"
+    "pixel/VB/palette.txt": "94648bb84e9debcbe1293d2bbc8595923b3a92c5defdf5d8ec64bfe401ab9685",
+    "pixel/VB/case.txt": "6a0ea93b1f4038703198887131a34c87caec130f64b268f5e15edf3d7aca4262",
+    "pixel/VB/scene.json": "24fae6cc8db97fce90a86613e395d07583adb7be27d71f9d9ef2872668bcc772",
+    "pixel/VB/poses/down1+.txt": "8a866b37f2b02e4aa39ed02b941897bc641edf2ec7d9188805ec1567004c238e",
+    "pixel/VB/poses/down2+.txt": "a97786c2b77ad7a574e8adb1b47c580b9e2d262db54fefc062f5c17f25046b77",
+    "pixel/VB/poses/off.txt": "202661d2229b9459ebe009a45254a4cd981ebe3bab556f0c244659334f7c5354",
+    "pixel/VB/poses/on-a.txt": "f6f0dc8c7b528b8a0250d3db3453723c2ae3c6530ed2c6a023d14875a44d4e7f",
+    "pixel/VB/poses/on-b.txt": "6d3b4042aac1df77127756eaefa5c8bf1274af3ce6e8594835eff0869977140f",
+    "pixel/VB/poses/on-c.txt": "215e6cc8406663d576458967ac8019120d18221a1be7602e78d9e88d3232884a",
+    "pixel/VB/poses/over+.txt": "95092451f003dadac52b567bf973c832d0ca4306802875ab5a527e076c79e658",
+    "pixel/VB/poses/rest+.txt": "7f5eaf6ddba50b61f149587cf7264deb743e49de45667cb5f3f325318767ef5b",
+    "pixel/VB/poses/seated.txt": "04fb118949db03052e4ef76a178f68aff4eeebdc16bd3ab005882d8fb47afe33",
+    "pixel/VB/poses/up+.txt": "6187702518bcae6db48085308fe5bb9e540e257e948ad6bc010a54e0f8c9a475",
+    "pixel/VB/poses/up1+.txt": "20b6ef427e40541dd7944c3a25a312fc55bf386a3718f0ea65fb1afe6946c62b",
+    "pixel/VB/poses/up2+.txt": "419f48a3f58637352f539a6151306c8125f967c798d1cdd2367d985f128288be",
+    "pixel/VB/poses/up3+.txt": "2255ffa06301d13cce4e280f661852795848645cfbb1ddb690c0f47daedfbe28"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/consoles.js": "a103191b346682f962f9fb7031856ce9ba78f60ae750ad6e13d517fd813c4a4c",
-    "groups/console-cartridges.js": "54ac3803340cc8bd98ff46363d8c3334560c7570387725ad9fc998946a875976"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "VB.png",
   "still": "VB-still.png",
-  "atlas_sha256": "1599ff5e59bf4914372295266328bf2cdb6d049f3b575e5041cb26af84209c14",
-  "still_sha256": "667d2aeef64b8e59725e0e0b3e57899cd44aff99729a2481f8501678e327e666"
+  "atlas_sha256": "37a2edb09c044cf67d0da5f1fd816b0ee3fcdd49118fe8e8e6414782590f586a",
+  "still_sha256": "96919a50f0630e8b8f081e349bf456013aa1b979fb542ba3f3c668e0e66a831c"
 }

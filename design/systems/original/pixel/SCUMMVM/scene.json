@@ -1,0 +1,22 @@
+{
+ "key": "SCUMMVM",
+ "name": "ScummVM",
+ "description": "The compass needle swings to the north and comes back",
+ "region": [
+  50,
+  168,
+  25,
+  33
+ ],
+ "still": "rest",
+ "frames": [
+  [
+   "rest",
+   400
+  ],
+  [
+   "move",
+   400
+  ]
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "key": "OPENBOR",
+ "name": "OpenBOR",
+ "description": "The glove hits; the star shows on the hit",
+ "region": [
+  59,
+  51,
+  140,
+  168
+ ],
+ "still": "rest",
+ "frames": [
+  [
+   "rest",
+   400
+  ],
+  [
+   "move",
+   400
+  ]
+ ]
+}

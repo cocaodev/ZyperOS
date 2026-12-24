@@ -1,0 +1,23 @@
+a #040309
+b #090819
+c #0d0b14
+d #13111a
+e #1b1924
+f #252230
+g #2a2736
+h #3d3948
+i #51495f
+j #5f5869
+k #6d647a
+l #807789
+m #918696
+n #a99491
+o #a7bccb
+p #d0b5b1
+q #f7e3d0
+r #faf7f4
+A #f6d9bf
+B #f2d9c2
+0 #0d0b14  tube
+1 #d6ecff  beam
+2 #7fa6d8  beam, far

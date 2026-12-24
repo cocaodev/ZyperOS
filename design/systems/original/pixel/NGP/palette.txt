@@ -1,0 +1,29 @@
+a #12142a
+b #1b1c28
+c #232331
+d #2a2b37
+e #363643
+f #3e3e4d
+g #4c4c5a
+h #5a5a68
+i #656675
+j #7a798b
+k #848494
+l #8c8b9b
+m #9391a2
+n #9a99a8
+o #9ba593
+p #aeacb9
+q #c2c0cb
+r #eae6ea
+A #ca3136
+B #df3d3f
+C #e93135
+D #da3033
+E #bf3838
+F #753b45
+G #6a3344
+H #8e2c34
+0 #a9ad8a  panel
+1 #29382f  ink
+2 #6d7a63  ink, half

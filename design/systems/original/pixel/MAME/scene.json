@@ -1,0 +1,22 @@
+{
+ "key": "MAME",
+ "name": "MAME",
+ "description": "The two Ms hop; the A and the E stand",
+ "region": [
+  13,
+  93,
+  183,
+  78
+ ],
+ "still": "rest",
+ "frames": [
+  [
+   "rest",
+   400
+  ],
+  [
+   "move",
+   400
+  ]
+ ]
+}

@@ -1,19 +1,18 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """NES: the chamber lid, the chamber and the Game Pak, as a small model drawn
 on the case's cells. One unit is one cell across and up (3 mm of the real
 case, 256 mm wide on 84 cells). The case is drawn front-on with its depth
 going up and a little right, so the camera is: across (1, 0), up (0, -1) and
 depth (0.10, -0.30) a unit, measured from the lid's strip on the top (four
-rows for its 13 units).
+rows for its 13 units)."""
+import math, sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+import pm, px
 
-Run it to draw every pose again (poses/*.txt and scene.json), then
-design/tools/systemart-pixel.py to build the atlas. The model does not ship."""
-import json, math, os, sys
-here = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(here, '..', '..', '..', '..', 'tools'))
-import pixelmodel as pm
-
-CAM = pm.Cam(O=(29.0, 53.0), ex=(1.0, 0.0), ey=(0.10, -0.30), ez=(0.0, -1.0))
+N = 256
+CAM = pm.Cam(O=(58.0, 106.0), ex=(2.0, 0.0), ey=(0.20, -0.60), ez=(0.0, -2.0))       # two fine cells a unit
+T = {}              # the model's letters -> the fine palette's (set by make.py)
+WORD = []           # the word's cells on the lid's front: (across, up, letter of the fine palette), set by make.py
 LIGHT = pm.norm((-0.30, -0.50, 0.81))
 W = 51.0            # the lid and the mouth, across
 H = 9.0             # the lid's front, down
@@ -54,10 +53,9 @@ def lid(angle):
         f += [pm.Face([a[0], a[1], a[2], a[5]][::n], 'lid', OUT, n=(n, 0, 0)), pm.Face([a[2], a[3], a[4], a[5]][::n], 'lid', OUT, n=(n, 0, 0))]
     f += pm.box(21.0, -1.0, -H - 1.0, 30.0, 0.0, -H + 1.0, 'lid', OUT)                            # the finger tab
     # the word, where the lid shows its face: seen flat it would be a row of specks, so it is left out
-    if angle <= math.radians(60):
-        for i, j in word_cells():
-            x, z = 3 + i, -1.5 - j
-            f += [pm.Face([P(x, 0, z - 1), P(x + 1, 0, z - 1), P(x + 1, 0, z), P(x, 0, z)], 'lid', 'R', bias=0.004)]
+    # the word on the lid's front: the drawing's own red cells, each a small face, so the lid carries its word as it turns
+    for x, z, L in (WORD if angle <= math.radians(50) else []):
+        f += [pm.Face([P(x, 0, z - 0.5), P(x + 0.5, 0, z - 0.5), P(x + 0.5, 0, z), P(x, 0, z)], 'lid', '=' + L, bias=0.004)]
     return pm.xform(f, lambda p: pm.rot_x(p, angle, PIVOT)) if angle else f
 
 def chamber():
@@ -95,19 +93,34 @@ def window():
     P = lambda x, y, z: (x, y, z)
     faces = [pm.Face([P(0, 0, -H), P(W, 0, -H), P(W, 0, 0), P(0, 0, 0)], 'win', 'k'),
              pm.Face([P(0, 0, 0), P(W, 0, 0), P(W, SD, 0), P(0, SD, 0)], 'win', 'k')]
-    g = pm.render(faces, CAM, LIGHT)
+    g = pm.render(faces, CAM, LIGHT, N, N)
     return [[c is not None for c in row] for row in g]
 WIN = window()
 
 def pose(case, angle, out=0.0, down=3.0):
-    grid = pm.render(chamber() + pak(out, down) + lid(angle), CAM, LIGHT)
+    if angle == 0 and out == 0 and down == 3.0: return [list(r) for r in case]      # at rest it is the drawing itself
+    grid = pm.render(chamber() + pak(out, down) + lid(angle), CAM, LIGHT, N, N)
     for y, row in enumerate(grid):
         for x, g in enumerate(row):
             if g and g[0] in ('in', 'pak-in') and not WIN[y][x]: row[x] = None
     res = [list(r) for r in case]
+    for y in range(120, 130):                                 # the finger tab under the door goes up with the lid: the front it hid shows
+        for x in range(99, 120):
+            if not WIN[y][x]: res[y][x] = case[y][97]
     for y, row in enumerate(grid):
         for x, g in enumerate(row):
-            if g: res[y][x] = g[1]
+            if g: res[y][x] = g[1][1] if g[1][0] == '=' else T[g[1]]
+    # the word on a lid seen flat: each cell of the picture is red when enough of the word's cells land on it.
+    # Taking one sample a cell would leave specks; this keeps each letter's strokes as bold marks
+    if angle > math.radians(50) and WORD:
+        hits, ys = {}, []
+        for x, z, L in WORD:
+            sx, sy, _ = CAM.proj(pm.rot_x((x + 0.25, 0.0, z - 0.25), angle, PIVOT)); k = (int(math.floor(sx)), int(math.floor(sy)))
+            hits[k] = hits.get(k, 0) + 1; ys.append(sy)
+        zs = [z for _, z, _ in WORD]; scale = (max(ys) - min(ys)) / max(1.0, (max(zs) - min(zs)) * 2)
+        red = max(set(L for _, _, L in WORD), key=[L for _, _, L in WORD].count)
+        for (x, y), n in hits.items():
+            if n >= (2 if scale < 0.33 else 1) and grid[y][x] and grid[y][x][0] == 'lid': res[y][x] = red
     # the cell round each part: dark under it, a softer line elsewhere
     for part, same in (('pak', ('pak', 'pak-in')), ('pak-in', ('pak', 'pak-in')), ('lid', ('lid',))):
         for y, row in enumerate(grid):
@@ -118,64 +131,7 @@ def pose(case, angle, out=0.0, down=3.0):
                     o = grid[ny][nx]
                     if o is not None and (o[0] in same or o[2] > g[2]): continue
                     if part == 'pak-in' and not WIN[ny][nx]: continue
-                    if o is None and case[ny][nx] == '.': res[ny][nx] = 'k'
-                    elif part == 'lid': res[ny][nx] = 'k' if dy == 1 else 'f'
-                    else: res[ny][nx] = 'k' if (o is None or dy == 1) else 'n'
+                    if o is None and case[ny][nx] == '.': res[ny][nx] = T['k']
+                    elif part == 'lid': res[ny][nx] = T['k'] if dy == 1 else T['f']
+                    else: res[ny][nx] = T['k'] if (o is None or dy == 1) else T['n']
     return res
-
-# The loop: its poses and its timing
-
-case = pm.load_cells(os.path.join(here, 'case.txt'))
-R = 10.0 / 3        # one row of depth
-# name: lid angle (degrees), Game Pak out of the mouth (units), pressed down (units), power on
-POSES = {
-    'on':        (0, 0, 3, True),
-    'off':       (0, 0, 3, False),
-    'lid1':      (12, 0, 3, False),
-    'lid2':      (38, 0, 3, False),
-    'lid3':      (68, 0, 3, False),
-    'lid-over':  (96, 0, 3, False),
-    'lid-open':  (90, 0, 3, False),
-    'pak-pop':   (90, 0, -1, False),
-    'pak-up':    (90, 0, 0, False),
-    'out1':      (90, 1 * R, 0, False),
-    'out2':      (90, 3 * R, 0, False),
-    'out3':      (90, 5 * R, 0, False),
-    'out4':      (90, 7 * R, 0, False),
-    'pak-half':  (90, 0, 2, False),
-}
-FRAMES = [('on', 700), ('off', 350), ('lid1', 70), ('lid2', 60), ('lid3', 60), ('lid-over', 80), ('lid-open', 260),
-          ('pak-pop', 70), ('pak-up', 160), ('out1', 90), ('out2', 70), ('out3', 70), ('out4', 900),
-          ('out3', 80), ('out2', 70), ('out1', 70), ('pak-up', 200), ('pak-half', 50), ('lid-open', 300),
-          ('lid3', 80), ('lid2', 70), ('lid1', 60), ('off', 400), ('on', 1680)]
-
-def power(g):
-    """Power on: the light is red, POWER stays in (it is a latching key)."""
-    def put(x, y, s):
-        for i, c in enumerate(s): g[y][x + i] = c
-    put(28, 73, 'L'); put(28, 74, 'L')
-    put(32, 71, 'n' + 'm' * 11 + 'k'); put(32, 72, 'n' + 'w' * 11 + 'k'); put(32, 73, 'n' + 's' * 11 + 'k')
-    put(32, 74, 'n' + 'sRRsRsRRsRs' + 'k'); put(32, 75, 'n' + 's' * 11 + 'k'); put(32, 76, 'n' + 's' * 11 + 'k')
-    return g
-
-def main():
-    out = {}
-    for name, (deg, o, d, on) in POSES.items():
-        g = pose(case, math.radians(deg), o, d)
-        out[name] = power(g) if on else g
-    xs, ys = [], []
-    for g in out.values():
-        for y in range(128):
-            for x in range(128):
-                if g[y][x] != case[y][x]: xs.append(x); ys.append(y)
-    region = [min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1]
-    os.makedirs(os.path.join(here, 'poses'), exist_ok=True)
-    for name, g in out.items():
-        pm.save_cells(os.path.join(here, 'poses', name + '.txt'), [row[region[0]:region[0] + region[2]] for row in g[region[1]:region[1] + region[3]]])
-    json.dump({'key': 'NES', 'name': 'Nintendo Entertainment System',
-               'description': 'Power goes off, the chamber lid lifts, the Game Pak comes up and out, goes back in and is pressed down, the lid shuts, power on',
-               'region': region, 'still': 'on', 'frames': FRAMES}, open(os.path.join(here, 'scene.json'), 'w'), indent=1)
-    print('region', region, 'poses', len(out), 'ms', sum(ms for _, ms in FRAMES))
-
-if __name__ == '__main__':
-    main()

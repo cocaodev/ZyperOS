@@ -1,7 +1,7 @@
 {
   "key": "PORTS",
   "name": "Ports",
-  "description": "Transfer arrows move",
+  "description": "The two arrows move along, one to each side",
   "cell": 256,
   "cols": 2,
   "rows": 1,
@@ -10,11 +10,13 @@
   "kind": "system",
   "static": false,
   "expected_poses": 2,
+  "pixel": true,
+  "grid": 256,
   "motion_bounds": [
-    52,
-    32,
-    143,
-    205
+    65,
+    37,
+    121,
+    191
   ],
   "frames": [
     {
@@ -26,30 +28,30 @@
       "ms": 400
     }
   ],
-  "still_time_ms": 700,
+  "still_time_ms": 0,
   "decoded_atlas_bytes": 524288,
   "inputs": [
-    "source/PORTS.png",
-    "source/AW-cartridge.png",
-    "source/NAOMI-rom-case.png"
+    "pixel/PORTS/palette.txt",
+    "pixel/PORTS/case.txt",
+    "pixel/PORTS/scene.json",
+    "pixel/PORTS/poses/move.txt",
+    "pixel/PORTS/poses/rest.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/arcade.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/PORTS.png": "f02227aa0ec46958d92e992530a2b4fb9fbf83c07f05d66b75a1176ca7e30318",
-    "source/AW-cartridge.png": "7b9771b3ecd44ee673c2e0e3927ea1b47a729d3d659684278d31adb142fa1cfb",
-    "source/NAOMI-rom-case.png": "fb0dfab1ada21cbec907062a51265fc0e84fc2db68935d309cd3be26602c5df5"
+    "pixel/PORTS/palette.txt": "71169a15a435e740c4d9e85c6dc3b44e743196fde4df0710bd484028262019ae",
+    "pixel/PORTS/case.txt": "13004eb9188e825c399bb90f3ef66aabae87c95456cea86b4af5d7b757a0864d",
+    "pixel/PORTS/scene.json": "08c69231e30e77b0623e4f93bb3adca8c55201b987972c959aa9decba0879ef8",
+    "pixel/PORTS/poses/move.txt": "cf97d602b16222abf67acce37273ab7271a46fc210914ad46af9a84df426e13f",
+    "pixel/PORTS/poses/rest.txt": "5e94a0dd7bc3deb3c5b3b748bebaac8d9de5c8010745bbb4ab9cadb3ea15de60"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/arcade.js": "076081db7bd6c034d2d2907fea73118e65505c71eed88fc1a501ec2396d2c184"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "PORTS.png",
   "still": "PORTS-still.png",
-  "atlas_sha256": "8bffc4f2e7797eed926313d5a70979e9799ca86034fdb6d1222a29b5882a7360",
-  "still_sha256": "5143931c2a213717000f607776c04622e469a92af0256c09a0940123599a35e9"
+  "atlas_sha256": "3ec3ff0a70c64ce2d092b2d5c77a0ded54f77fa60ba5eb2cb9217ca83d9b0e7e",
+  "still_sha256": "96ab17bc4fdb75020c280a96653e582f8da60fd6ef662a375fc614abb2d98b2a"
 }

@@ -1,115 +1,95 @@
 {
   "key": "NDS",
   "name": "Nintendo DS",
-  "description": "Original startup \u00b7 both LCD screens",
+  "description": "Both screens light; the name shows on the top screen, the warning on the touch screen, and the touch line blinks",
   "cell": 256,
-  "cols": 8,
-  "rows": 2,
-  "unique": 11,
+  "cols": 5,
+  "rows": 1,
+  "unique": 5,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 5,
+  "pixel": true,
+  "grid": 128,
   "motion_bounds": [
-    83,
-    44,
-    90,
-    173
+    84,
+    48,
+    88,
+    168
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 375
+      "ms": 500
     },
     {
       "tile": 1,
-      "ms": 94
+      "ms": 150
     },
     {
       "tile": 2,
-      "ms": 94
+      "ms": 950
     },
     {
       "tile": 3,
-      "ms": 94
+      "ms": 900
     },
     {
       "tile": 4,
-      "ms": 93
+      "ms": 400
     },
     {
-      "tile": 5,
-      "ms": 94
+      "tile": 3,
+      "ms": 700
     },
     {
-      "tile": 6,
-      "ms": 469
+      "tile": 4,
+      "ms": 400
     },
     {
-      "tile": 7,
-      "ms": 656
+      "tile": 3,
+      "ms": 700
     },
     {
-      "tile": 6,
-      "ms": 656
+      "tile": 4,
+      "ms": 400
     },
     {
-      "tile": 7,
-      "ms": 657
-    },
-    {
-      "tile": 6,
-      "ms": 656
-    },
-    {
-      "tile": 7,
-      "ms": 656
-    },
-    {
-      "tile": 6,
-      "ms": 656
-    },
-    {
-      "tile": 7,
-      "ms": 282
-    },
-    {
-      "tile": 8,
-      "ms": 93
-    },
-    {
-      "tile": 9,
-      "ms": 94
-    },
-    {
-      "tile": 10,
-      "ms": 94
-    },
-    {
-      "tile": 0,
-      "ms": 187
+      "tile": 3,
+      "ms": 900
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 4194304,
+  "still_time_ms": 1600,
+  "decoded_atlas_bytes": 1310720,
   "inputs": [
-    "source/NDS.png"
+    "pixel/NDS/palette.txt",
+    "pixel/NDS/case.txt",
+    "pixel/NDS/scene.json",
+    "pixel/NDS/poses/lit.txt",
+    "pixel/NDS/poses/logo.txt",
+    "pixel/NDS/poses/off.txt",
+    "pixel/NDS/poses/wait.txt",
+    "pixel/NDS/poses/warn.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/handhelds.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/NDS.png": "6dc879aa78783267c664da73a9b051467e7c887bc3391a3af4cab69ab6d13de4"
+    "pixel/NDS/palette.txt": "4191f535be3f8fee5dc95465213eaf2b57dbab069525f000923f3eee1a5e0566",
+    "pixel/NDS/case.txt": "f9a57971a52e326ffccebc3264a55cc375b4b38c7779b7ee21745a03d926c702",
+    "pixel/NDS/scene.json": "fdae059c3ad2b15524789ed06eff998cec64cc156bebc9aba6b2618d784ab4f6",
+    "pixel/NDS/poses/lit.txt": "311521ce9799bd2f8fac42d0ee6ea05be0ae2464cecaabc72b6e1a8d5becb292",
+    "pixel/NDS/poses/logo.txt": "e8a469d8713f75b345faddee9c0a81dac879fabce82f38de38e27f213e180788",
+    "pixel/NDS/poses/off.txt": "8261e41ee87a5f163ffc61bd435db68652bdcdc21386d9f08b8d5e96db0b51d6",
+    "pixel/NDS/poses/wait.txt": "acd3878c679b6175f4f6d47aceeb069bd8862f18039aa4486050d49ac8f8697c",
+    "pixel/NDS/poses/warn.txt": "fdaaa057d62fe7ffe9155a3fc4d50198aee1ebe87c87e4ba5b55deeca3ad8d0d"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/handhelds.js": "722a144f4b739ce9a1b150640c84dea288f0bf44adc16ff4e852af45d04541ab"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "NDS.png",
   "still": "NDS-still.png",
-  "atlas_sha256": "58183d3f626d29baf0c21d24aa7119a166311dd346008b01d13d84ab756b9bb2",
-  "still_sha256": "8fd8e8cf46992a3e619a04894f7517e9c3c216c3df0b136344590a7c77cd7ae3"
+  "atlas_sha256": "6bd36841f73e97dd048762616a0f6c8e69cd02076c145036901db860c825afa5",
+  "still_sha256": "55ab62e571c0a4dec56dfc1577711beedc5a6d916eb06854a8146d058bd739b4"
 }

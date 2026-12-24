@@ -1,63 +1,89 @@
 {
   "key": "GG",
-  "name": "Game Gear",
-  "description": "Launch-model display \u00b7 backlight power",
+  "name": "Sega Game Gear",
+  "description": "The tube flickers and lights, brighter than the lens; a game's first word shows; the light goes off",
   "cell": 256,
-  "cols": 2,
+  "cols": 4,
   "rows": 1,
-  "unique": 2,
+  "unique": 4,
   "duration_ms": 6000,
   "kind": "system",
   "static": false,
-  "expected_poses": null,
+  "expected_poses": 4,
+  "pixel": true,
+  "grid": 128,
   "motion_bounds": [
-    93,
-    100,
-    70,
-    54
+    96,
+    102,
+    64,
+    50
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 563
+      "ms": 900
     },
     {
       "tile": 1,
-      "ms": 1969
-    },
-    {
-      "tile": 1,
-      "ms": 1968
-    },
-    {
-      "tile": 1,
-      "ms": 657
+      "ms": 80
     },
     {
       "tile": 0,
-      "ms": 843
+      "ms": 70
+    },
+    {
+      "tile": 1,
+      "ms": 90
+    },
+    {
+      "tile": 2,
+      "ms": 460
+    },
+    {
+      "tile": 3,
+      "ms": 2000
+    },
+    {
+      "tile": 3,
+      "ms": 400
+    },
+    {
+      "tile": 2,
+      "ms": 300
+    },
+    {
+      "tile": 0,
+      "ms": 1700
     }
   ],
-  "still_time_ms": 4300,
-  "decoded_atlas_bytes": 524288,
+  "still_time_ms": 1600,
+  "decoded_atlas_bytes": 1048576,
   "inputs": [
-    "source/GG.png"
+    "pixel/GG/palette.txt",
+    "pixel/GG/case.txt",
+    "pixel/GG/scene.json",
+    "pixel/GG/poses/flick.txt",
+    "pixel/GG/poses/glow.txt",
+    "pixel/GG/poses/off.txt",
+    "pixel/GG/poses/sega.txt"
   ],
   "renderers": [
-    "animation.js",
-    "export.js",
-    "groups/handhelds.js"
+    "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "source/GG.png": "66e52c5f0ec6a782ea3fbc20115ebc0654967e035549394815488657689ccf2c"
+    "pixel/GG/palette.txt": "f91cfc70d3481713693cbb54e5f4c8cdd15364071ef566dcc8a0ffdd4ae63061",
+    "pixel/GG/case.txt": "4c98ebf03b4a14d10807b5e8c92c3c8c8a2e39a169b9952fa2996b25a60a9081",
+    "pixel/GG/scene.json": "c8de0eb87dc62963825a906bb30e536822a37ee82bdee71d54bead2fcda5cead",
+    "pixel/GG/poses/flick.txt": "98496a8c8bf810a5ced6e31d08e3efc1d1b638a9b13598d11fde36a133eae240",
+    "pixel/GG/poses/glow.txt": "1b8200be4ff746c489f812b7392b22040d2d4095c4f1304fe0608f312c5f9d22",
+    "pixel/GG/poses/off.txt": "2752eea880317970b4b2890f1e1344fa8802b26fa964c0128d2f417e35dedfff",
+    "pixel/GG/poses/sega.txt": "154052bb5aceeef88a8f9d472a722edceb8c163e3ab198eef5bdf07465151d12"
   },
   "renderer_sha256": {
-    "animation.js": "3e06f551570dc462d43df7b78e488f306594cd061e6511928a570c9ff21d9fab",
-    "export.js": "1c5236b99ca505905848187617130a5afbf75a0d3c6894fdda890954b6f38108",
-    "groups/handhelds.js": "722a144f4b739ce9a1b150640c84dea288f0bf44adc16ff4e852af45d04541ab"
+    "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "GG.png",
   "still": "GG-still.png",
-  "atlas_sha256": "6b045fc359c0e0adad36d34336b4fd40eda9c656fa0660ddae874f01885fda2e",
-  "still_sha256": "467a43bab3b87e5607df6e2fc43a449c2d8f646db1b9c88d8a8db07556d40b6a"
+  "atlas_sha256": "cfe455695977ecfefdac780d63ce77971276eb93e1bbf3f9fc4b0be239b2f1ca",
+  "still_sha256": "49ef380c7ba5cd6e384da0455eae9a6055c2f7a284a34ee03f052933229a36e5"
 }
