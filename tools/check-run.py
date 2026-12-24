@@ -76,7 +76,14 @@ loaded Mac those checks failed one night in four ways that each passed alone
 causes are fixed in each check, and the lane keeps the rest of the suite's
 load from being one more. The run says when its lane begins and ends, for the
 small jobs of others that may run beside the rest of it (tools/calm.py): they
-stop then, and the lane's first check starts once they have.
+stop then, and the lane's first check starts once they have. One that keeps
+its place all the same is named on that check's line: the check runs, and has
+failed, as it was measured beside another job.
+
+A run is green only when every check it was given has its own verdict, passed:
+one that could not be started, or that no thread of the run got to, is a failed
+one with the reason on its line, and the end says how many ran of how many
+("ran: 473 of 473 checks").
 
 Every check has a time limit. It runs in a process group of its own (its
 make leads it), and one that hangs is stopped with everything it started:
@@ -147,6 +154,7 @@ listen on ports the kernel picks. A check that needs the network or a device
 is not in the list.
 """
 import argparse
+import contextlib
 import fcntl
 import os
 from pathlib import Path
@@ -759,7 +767,7 @@ def main(argv=None):
     limits = {c: known.limit(c, decl[c]) for c in checks}
     lock = threading.Condition()
     took, failed, waited, said, timed_out = {}, [], {}, [-60.0], {}
-    running, stopping, active = {}, [False], [0]
+    running, stopping, active, why_not, crowded = {}, [False], [0], {}, {}
     width = max(len(c) for c in checks)
     start = time.monotonic()
 
@@ -810,19 +818,13 @@ def main(argv=None):
             return None, None
 
     def run(check, held):
-        if check in quiet:
-            why = say.on(lambda: stopping[0])
-            if why:
-                print(f'check-run: the quiet lane begins all the same: {why}', flush=True)
-            if stopping[0]:
-                slots.give(held)
-                with lock:
-                    active[0] -= 1
-                    lock.notify_all()
-                return
-        t0 = time.monotonic()
-        late = False
+        late, beside = False, ''
         try:
+            if check in quiet:
+                beside = say.on(lambda: stopping[0])
+                if stopping[0]:
+                    return
+            t0 = time.monotonic()
             with open(LOGS / f'{check}.log', 'wb') as log:
                 p = subprocess.Popen(MAKE + [check], cwd=ROOT, env=check_env(env, decl[check]),
                                      stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
@@ -840,28 +842,52 @@ def main(argv=None):
                 with open(LOGS / f'{check}.log', 'a') as log:
                     log.write(f'\ncheck-run: {check} {timed_out[check]}: its limit is {limits[check]:.0f} s; '
                               f'stopped with every process it started (its process group and those under it)\n')
+            if beside:
+                with open(LOGS / f'{check}.log', 'a') as log:
+                    log.write(f'\ncheck-run: {check} measured time, and {beside}\n')
         finally:
             slots.give(held)
         with lock:
-            active[0] -= 1
             if not late:
                 took[check] = dt
-            if rc or late:
+            if rc or late or beside:
                 failed.append(check)
+            if beside:
+                crowded[check] = beside
             wait = t0 - waited.get(check, t0)
             wait = f'  (waited {wait:.0f} s for a slot)' if wait >= 1 else ''
-            why = f'  ({timed_out[check]})' if late else ''
+            why = f'  ({timed_out[check]})' if late else f'  ({beside})' if beside else ''
             if not stopping[0]:
-                print(f'{"ok  " if rc == 0 and not late else "FAIL"} {check:<{width}} {dt:6.1f} s{wait}{why}',
+                print(f'{"FAIL" if rc or late or beside else "ok  "} {check:<{width}} {dt:6.1f} s{wait}{why}',
                       flush=True)
-            lock.notify_all()
+
+    def not_run(check, why):
+        """A check that could not be run is a failed one, whatever stopped it:
+        said on its line and in its log"""
+        with lock:
+            p = running.pop(check, None)
+            failed.append(check)
+            why_not[check] = why
+            print(f'FAIL {check:<{width}}    0.0 s  ({why})', flush=True)
+        if p is not None:
+            stop_tree(p)
+        with contextlib.suppress(OSError), open(LOGS / f'{check}.log', 'a') as log:
+            log.write(f'\ncheck-run: {check}: {why}\n')
 
     def worker():
         while True:
             check, held = next_check()
             if check is None:
                 return
-            run(check, held)
+            try:
+                run(check, held)
+            except BaseException as e:
+                if check not in failed and check not in took:
+                    not_run(check, f'not run to its end: {type(e).__name__}: {e}')
+            finally:
+                with lock:
+                    active[0] -= 1
+                    lock.notify_all()
 
     def interrupted(signum, frame):
         raise KeyboardInterrupt
@@ -873,8 +899,15 @@ def main(argv=None):
     say = calm.Calm(f'{"a preflight" if a.preflight is not None else "make check"} in {ROOT}', silent=on_ci)
     say.off()
     try:
-        for t in threads:
-            t.start()
+        for n, t in enumerate(threads):
+            try:
+                t.start()
+            except RuntimeError as e:
+                # No room for another thread: those that started run it all
+                # (with none, each check is said never to have run, below)
+                print(f'check-run: {n} at a time, not {len(threads)}: {e}', flush=True)
+                del threads[n:]
+                break
         for t in threads:
             while t.is_alive():
                 t.join(0.5)
@@ -895,19 +928,31 @@ def main(argv=None):
         for s, h in old.items():
             signal.signal(s, h)
     wall = time.monotonic() - start
+    # What ran, held to what had to: a check with no verdict is a failed one
+    for c in checks:
+        if c not in took and c not in failed:
+            not_run(c, 'never ran, and nothing said why')
 
     # This run's times over the last ones: a run of a few checks keeps the
     # rest's. A timed-out check's last time stays: its limit is no time of
     # its own. The record keeps only passing runs
     before.update(took)
-    TIMES.write_text(''.join(f'{c}\t{before[c]:.2f}\n' for c in sorted(before)))
-    add_to_record(RECORD_FILE, {c: t for c, t in took.items() if c not in failed})
+    try:
+        TIMES.write_text(''.join(f'{c}\t{before[c]:.2f}\n' for c in sorted(before)))
+        add_to_record(RECORD_FILE, {c: t for c, t in took.items() if c not in failed})
+    except OSError as e:
+        print(f'check-run: the times of this run not kept: {e}', flush=True)
     for check in sorted(failed, key=checks.index):
         print(f'\n=== {check} ({LOGS / (check + ".log")}) ===')
-        sys.stdout.write((LOGS / f'{check}.log').read_text(errors='replace'))
+        try:
+            sys.stdout.write((LOGS / f'{check}.log').read_text(errors='replace'))
+        except OSError as e:
+            print(f'its log cannot be read: {e}')
     slow = sorted(took, key=took.get, reverse=True)[:5]
     print(f'\n{len(checks)} checks in {wall:.1f} s with {a.j} at a time; '
           f'slowest: ' + ', '.join(f'{c} {took[c]:.1f} s' for c in slow))
+    # Read by the merge train, which holds both numbers to its own list
+    print(f'ran: {sum(1 for c in checks if c not in why_not)} of {len(checks)} checks')
     skips = skipped(checks, failed)
     if skips:
         print(f'{len(skips)} passed but said they skipped (all or a part), so checked less here:')
@@ -916,8 +961,9 @@ def main(argv=None):
     if failed:
         what = 'preflight' if a.preflight is not None else 'check'
         print(f'{len(failed)} {what} failures, each with its log:')
+        reasons = {**crowded, **why_not, **timed_out}
         for c in sorted(failed, key=checks.index):
-            print(f'  {c:<{width}}  {LOGS / (c + ".log")}' + (f'  ({timed_out[c]})' if c in timed_out else ''))
+            print(f'  {c:<{width}}  {LOGS / (c + ".log")}' + (f'  ({reasons[c]})' if c in reasons else ''))
         print(f'some checks FAILED: {" ".join(sorted(failed, key=checks.index))}', file=sys.stderr)
         return 1
     print('ok: every check passed')

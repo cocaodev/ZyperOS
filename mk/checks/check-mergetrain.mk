@@ -17,9 +17,13 @@ CHECKS += check-mergetrain
 #| repository and each check in the gate, with the Linux half's look at which other checks read them;
 #| a merge with the shared origin/main held by another worktree's fetch, and one that stopped halfway
 #| going on with its gate kept, a kept gate without its Linux half or failed since not counted; two
-#| runs started together with a name each;
+#| runs started together with a name each, one held by a train that was killed free again;
 #| and the language pictures shared between a gate's two halves, played with stand-ins for make and
 #| Docker: each half given its own part, one that skipped or shot another list failing the train;
 #| and when time is measured, said for both halves (`tools/calm.py`), played with a stand-in for
 #| Docker: "off" while each half builds, "on" for its timing checks, nothing that counts left by a
-#| train killed in them
+#| train killed in them;
+#| and each half of a gate held to the tree's own list of checks, played with a stand-in for Docker:
+#| a half that ends early with 0 fails it with the missing checks' names, a `CHECKS_SKIP` or
+#| `CHECK_SHARD` left in the shell is taken out, a record that did not count what ran is no gate that
+#| passed

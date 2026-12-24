@@ -54,9 +54,15 @@
 - the quiet lane said to others' small jobs (tools/calm.py): "off" while the
   rest runs, "on" from before the lane's first check to its end, the first
   check started once the small job that held a place has gone; no pause
-  without one, no wait for ever for one that stays; nothing left after the
+  without one; one that stays is waited for no longer than LEAD, then the check
+  runs and fails, the job named; a folder that cannot be written, no process for
+  ps and no folder to share are said, and every check runs; nothing left after the
   run, after one stopped, or that counts after one killed; and the same asked
   through the shared folder of a container
+- every check it was given has a verdict, or the run is red: one that cannot
+  be started (no process free), or whose log cannot be written, is a failed one
+  with the reason, the rest go on, the quiet lane too; one whose thread died is
+  named; and the end says how many ran of how many
 - headless: every check's environment has SDL_VIDEODRIVER=dummy, whatever
   the run's own said, and ZYPEROS_HEADLESS and SDL_RENDER_DRIVER as the run
   had them (set or not: each check's own); one that says "#@ headless: no"
@@ -722,6 +728,8 @@ SMALL = r'''
 import glob, os, shutil, sys, time
 place, timing, trace, stays = sys.argv[1], sys.argv[2], sys.argv[3], len(sys.argv) > 4
 os.makedirs(place)
+with open(place + '/what', 'w') as f:
+    f.write('python3 look.py\n')
 with open(place + '/pid', 'w') as f:
     f.write('%d\n' % os.getpid())
 print('placed', flush=True)
@@ -834,10 +842,70 @@ def calm_said(cr):
         calm.LEAD = 0.5
         trace.write_text('')
         job = small('stays')
-        with contextlib.redirect_stdout(io.StringIO()) as out:
-            rc = cr.main(['-j', '2', 'quiet-1', 'light-1'])
-        check(rc == 0 and f'the quiet lane begins all the same: a small job still holds {light}' in out.getvalue(),
-              'a small job that stays: the lane begins, and says so')
+        def lane():
+            trace.write_text('')
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = cr.main(['-j', '2', 'quiet-1', 'light-1', 'quiet-2'])
+            return rc, out.getvalue(), err.getvalue(), set(spans(trace)) == {'quiet-1', 'light-1', 'quiet-2'}
+        rc, out, err, all_ran = lane()
+        named = f'a small job kept its place beside it: python3 look.py (pid {job.pid})'
+        check(rc == 1 and all_ran and re.findall(r'^FAIL (\S+) .*\((a small job .*)\)$', out, re.M) == [('quiet-1', named)]
+              and '\nran: 3 of 3 checks\n' in out and named in (tmp / 'logs/quiet-1.log').read_text(),
+              f'a small job that stays: the check runs beside it and fails, the job named ({rc}, {out[-400:]})')
+        job.kill()
+        job.wait()
+        subprocess.call(['rm', '-rf', light])
+
+        # What the system refuses is said, and no check goes without its run
+        def refused(what, *words):
+            rc, out, err, all_ran = lane()
+            check(rc == 0 and all_ran and '\nran: 3 of 3 checks\n' in out and all(w in err for w in words),
+                  f'{what}: said, and every check runs ({rc}, {err[:200]!r})')
+        timing.mkdir(exist_ok=True)
+        timing.chmod(0o555)
+        try:
+            refused('a folder that cannot be written', 'Permission denied')
+        finally:
+            timing.chmod(0o755)
+        calm.DIR = tmp / 'a-file'
+        calm.DIR.write_text('')
+        try:
+            refused('a file where the folder should be', 'calm: passed over')
+        finally:
+            calm.DIR = timing
+
+        def no_ps(*a, **kw):
+            raise BlockingIOError(35, 'Resource temporarily unavailable')
+        run, calm.subprocess = calm.subprocess, type('no_ps', (), {'run': no_ps, 'PIPE': -1, 'DEVNULL': -3})
+        try:
+            refused('no process for ps', 'temporarily unavailable')
+        finally:
+            calm.subprocess = run
+        said = calm.Calm('a train')
+        for what, of in (('mkdtemp', calm.tempfile), ('chmod', calm.Path)):
+            was = getattr(of, what)
+            setattr(of, what, no_ps)
+            try:
+                with contextlib.redirect_stderr(io.StringIO()), said.in_box(ROOT) as args:
+                    during = said_now()
+            finally:
+                setattr(of, what, was)
+            check(args == [] and during == {str(os.getpid()): 'on'} and said_now() == {str(os.getpid()): 'off'},
+                  f'no folder to share with a container ({what}): "on" for all of it ({args}, {during})')
+        said.end()
+
+        # In a container, the job that stays is named through the folder
+        job = small('stays')
+        with said.in_box(ROOT) as args:
+            os.environ['CHECK_TIMING_BOX'] = args[args.index('-v') + 1].rpartition(':')[0]
+            try:
+                why = calm.Calm('in the container').on()
+            finally:
+                del os.environ['CHECK_TIMING_BOX']
+        said.end()
+        check(why == f'a small job kept its place beside it: python3 look.py (pid {job.pid})',
+              f'in a container: the job that stays named there too ({why})')
         job.kill()
         job.wait()
         subprocess.call(['rm', '-rf', light])
@@ -892,6 +960,116 @@ def calm_said(cr):
                 p.kill()
                 p.wait()
         (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR, calm.DIR, calm.LIGHT, calm.LEAD) = old
+        subprocess.call(['rm', '-rf', str(tmp)])
+
+
+def verdicts(cr):
+    """No check without a verdict: each way to lose one, planted"""
+    import contextlib
+    import io
+    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-verdict-'))
+    (tmp / 'stand-in.py').write_text(STAND_IN)
+    trace = tmp / 'trace'
+    old = (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR)
+    cr.DECL_DIR, cr.LOGS, cr.TIMES = tmp / 'mk', tmp / 'logs', tmp / 'logs' / 'times.tsv'
+    cr.RECORD_FILE, cr.SLOTS_DIR = tmp / 'record.tsv', tmp / 'slots'
+    cr.MAKE = [sys.executable, str(tmp / 'stand-in.py')]
+    os.environ['CHECKRUN_TRACE'] = str(trace)
+    for c in ('quiet-1', 'quiet-2'):
+        declare(cr, c, 'quiet')
+    popen, watch, take = cr.subprocess.Popen, cr.watch, cr.Slots.take
+
+    def run(*checks):
+        """Its exit status, what it said, and the checks that began"""
+        trace.write_text('')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            rc = cr.main(['-j', '2', *checks])
+        return rc, out.getvalue(), {n for k, n in events(trace) if k == 'start'}
+
+    lost = {'light-2'}
+
+    def no_process(cmd, *a, **kw):
+        if cmd[-1] in lost:
+            raise BlockingIOError(35, 'Resource temporarily unavailable')
+        return popen(cmd, *a, **kw)
+
+    def no_thread(p, *a):
+        if p.args[-1] == 'light-2':
+            raise SystemExit
+        return watch(p, *a)
+
+    def no_slot(self, check, n):
+        if check == 'heavy-1':
+            raise RuntimeError('planted')
+        return take(self, check, n)
+
+    try:
+        rc, said, ran = run('light-1', 'quiet-1')
+        check(rc == 0 and '\nran: 2 of 2 checks\n' in said, 'verdicts: a run says how many ran of how many')
+
+        # Alone it was green; with a timing check still to come, the run hung
+        cr.subprocess.Popen = no_process
+        for rest in ((), ('quiet-1',)):
+            rc, said, ran = run('light-1', 'light-2', *rest)
+            check(rc == 1 and ran == {'light-1', *rest} and
+                  re.search(r'^FAIL light-2 .*Resource temporarily unavailable', said, re.M) and
+                  f'\nran: {1 + len(rest)} of {2 + len(rest)} checks\n' in said,
+                  f'verdicts: no process free for one check, {len(rest)} timing checks to come: red ({rc}, {sorted(ran)})')
+        lost.add('quiet-1')
+        rc, said, ran = run('light-1', 'light-2', 'quiet-1', 'quiet-2')
+        cr.subprocess.Popen = popen
+        lines = [l for l in said.splitlines() if l.startswith('FAIL ')]
+        check(rc == 1 and ran == {'light-1', 'quiet-2'} and len(lines) == 2 and
+              all('Resource temporarily unavailable' in l for l in lines) and '\nran: 2 of 4 checks\n' in said and
+              'every check passed' not in said,
+              f'verdicts: no process free for two of four, one a timing check: both failed, said why, and the rest ran, '
+              f'the lane too ({rc}, {sorted(ran)}, {lines})')
+
+        cr.watch = no_thread
+        rc, said, ran = run('light-1', 'light-2', 'quiet-1')
+        cr.watch = watch
+        check(rc == 1 and 'FAIL light-2' in said and 'ok   quiet-1' in said and '\nran: 2 of 3 checks\n' in said,
+              f'verdicts: a thread of the run killed in a check: that check failed, the rest ran ({rc})')
+
+        start, begun = cr.threading.Thread.start, []
+
+        def no_room(t):
+            begun.append(t)
+            if len(begun) > room:
+                raise RuntimeError("can't start new thread")
+            start(t)
+        for room, want in ((1, 'ok: every check passed'), (0, 'never ran')):
+            del begun[:]
+            cr.threading.Thread.start = no_room
+            try:
+                rc, said, ran = run('light-1', 'light-2', 'quiet-1')
+            finally:
+                cr.threading.Thread.start = start
+            check(rc == (0 if room else 1) and len(ran) == 3 * room and f'check-run: {room} at a time, not 2' in said and
+                  want in said and f'\nran: {3 * room} of 3 checks\n' in said,
+                  f'verdicts: room for {room} of the run\'s two threads: {"it does all of it" if room else "red, each named"} '
+                  f'({rc}, {sorted(ran)})')
+
+        cr.Slots.take = no_slot
+        declare(cr, 'heavy-1', 'slots: 1')
+        rc, said, ran = run('heavy-1', 'light-1')
+        cr.Slots.take = take
+        check(rc == 1 and len(re.findall(r'FAIL (?:heavy|light)-1 .*never ran', said)) == 2 and
+              '\nran: 0 of 2 checks\n' in said,
+              f'verdicts: every thread of the run dead before its checks: each is named, and the run red ({rc})')
+
+        if os.geteuid():
+            subprocess.call(['rm', '-rf', str(tmp / 'logs')])
+            (tmp / 'logs').mkdir()
+            (tmp / 'logs').chmod(0o555)
+            rc, said, ran = run('light-1', 'quiet-1')
+            (tmp / 'logs').chmod(0o755)
+            check(rc == 1 and not ran and said.count('Permission denied') >= 2 and '\nran: 0 of 2 checks\n' in said,
+                  f'verdicts: a log folder that cannot be written: every check failed, said why ({rc}, {sorted(ran)})')
+    finally:
+        cr.subprocess.Popen, cr.watch, cr.Slots.take = popen, watch, take
+        (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR) = old
         subprocess.call(['rm', '-rf', str(tmp)])
 
 
@@ -980,6 +1158,7 @@ def main():
     slots(cr)
     limits_and_preflight(cr)
     calm_said(cr)
+    verdicts(cr)
     made_headless()
     subprocess.call(['rm', '-rf', str(CALM)])
     print(f'check-checkrun: {"all passed" if not fails else f"{len(fails)} FAILED"}')

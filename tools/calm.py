@@ -15,13 +15,18 @@ write one takes it away.
 tools/check-run.py says "on" as its quiet lane begins. Then it waits until the
 small jobs that hold a place have let go of it (light.lock and light.lock.2,
 folders with a file "pid", CHECK_LIGHT_LOCK; they stop at an "on"), LEAD s at
-most. No fixed pause: with no such job it waits for nothing.
+most. No fixed pause: with no such job it waits for nothing. A job still there
+after that is named, and the runner fails the check it measures beside it.
 
 In Ubuntu (Docker) the runner's pid is no pid of this computer, and the places
 are not to be seen from there. So who starts the container says it (in_box):
 a folder is shared, the runner puts "ask" there as its lane begins and waits
 for "calm", the program outside says "on", waits for the places, and answers;
-"ask" gone, or the container ended, is "off" again.
+"ask" gone, or the container ended, is "off" again. The runner waits twice LEAD
+there: the program outside takes up to LEAD for the places before it answers.
+
+Nothing here stops a check from running: a folder that cannot be written, a ps
+that cannot be started are said (stderr) and passed over.
 """
 import contextlib
 import fcntl
@@ -80,10 +85,10 @@ def guard_free():
     try:
         with open(LIGHT + '.guard') as f:
             fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except FileNotFoundError:
-        return True
-    except OSError:
+    except BlockingIOError:
         return False
+    except OSError:
+        return True         # no such lock, or none this user can read
     return True
 
 
@@ -95,6 +100,15 @@ def until(ok, stopped=lambda: False):
             return False
         time.sleep(LOOK)
     return True
+
+
+@contextlib.contextmanager
+def passed_over():
+    """What the system refuses here is said, and is nobody's failure"""
+    try:
+        yield
+    except OSError as e:
+        print(f'calm: passed over ({type(e).__name__}: {e})', file=sys.stderr, flush=True)
 
 
 class Calm:
@@ -115,7 +129,7 @@ class Calm:
         for the whole run, and no check fails for it"""
         if self.silent or self.box:
             return
-        try:
+        with passed_over():
             DIR.mkdir(parents=True, exist_ok=True)
             for f in DIR.iterdir():
                 if f.name.isdigit() and f != self.file and not lives(f.name, lines(f)[3]):
@@ -124,19 +138,17 @@ class Calm:
             new = DIR / f'.{os.getpid()}.new'
             new.write_text(f'{os.getpid()}\n{word}\n{self.what}\n{self.born}\n')
             new.replace(self.file)
-        except OSError as e:
-            print(f'calm: not said ({e})', file=sys.stderr, flush=True)
 
     def off(self):
-        with self.lock:
+        with self.lock, passed_over():
             self.is_on = False
             if self.box and not self.silent:
                 (self.box / 'ask').unlink(missing_ok=True)
             self.write('off')
 
     def on(self, stopped=lambda: False):
-        """Said, and the small jobs gone: '' or why they may not be"""
-        with self.lock:
+        """Said, and the small jobs gone: '', or the one that is still there"""
+        with self.lock, passed_over():
             if self.is_on or self.silent:
                 return ''
             self.is_on = True
@@ -145,15 +157,19 @@ class Calm:
                 (self.box / 'ask').touch()
                 # The program outside waits LEAD itself, and answers then
                 if until((self.box / 'calm').exists, stopped) or until((self.box / 'calm').exists, stopped):
-                    return ''
-                return 'no answer from outside the container'
-            self.write('on')
-            if until(lambda: guard_free() and not places(), stopped):
+                    return lines(self.box / 'calm')[0]
+                if not stopped():
+                    print('calm: no answer from outside the container', file=sys.stderr, flush=True)
                 return ''
-            return f'a small job still holds {", ".join(str(p) for p in places()) or LIGHT}'
+            self.write('on')
+            if until(lambda: guard_free() and not places(), stopped) or stopped():
+                return ''
+            return 'a small job kept its place beside it: ' + (', '.join(
+                f'{lines(p / "what")[0] or p} (pid {lines(p / "pid")[0]})' for p in places()) or f'{LIGHT}.guard')
+        return ''
 
     def end(self):
-        with self.lock:
+        with self.lock, passed_over():
             self.is_on = False
             if self.silent:
                 return
@@ -166,24 +182,30 @@ class Calm:
     def in_box(self, tree):
         """docker run's arguments for a container whose runner may measure
         time, said by this process for it. A tree whose runner does not know
-        how to ask (no tools/calm.py) may at any moment: "on" for all of it"""
-        if not (Path(tree) / 'tools/calm.py').exists():
+        how to ask (no tools/calm.py) may at any moment, and so may one with no
+        folder to ask through: "on" for all of it"""
+        box, done = None, threading.Event()
+        if (Path(tree) / 'tools/calm.py').exists():
+            with passed_over():
+                made = Path(tempfile.mkdtemp(prefix='zyperos-calm-'))
+                made.chmod(0o777)       # the container's user is another
+                box = made
+        if box is None:
             self.on()
             try:
                 yield []
             finally:
                 self.off()
             return
-        box = Path(tempfile.mkdtemp(prefix='zyperos-calm-'))
-        box.chmod(0o777)        # the container's user is another
-        done = threading.Event()
 
         def answer():
             while not done.wait(LOOK):
                 asked = (box / 'ask').exists()
                 if asked and not (box / 'calm').exists():
-                    self.on(done.is_set)
-                    (box / 'calm').touch()
+                    why = self.on(done.is_set)
+                    with passed_over():
+                        (box / 'answer').write_text(why + '\n')
+                        (box / 'answer').replace(box / 'calm')
                 elif not asked and self.is_on:
                     self.off()
         t = threading.Thread(target=answer, daemon=True)

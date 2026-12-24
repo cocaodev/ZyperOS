@@ -20,8 +20,11 @@ CHECKS += check-checkrun
 #| new ones, a planted fast failure found and named with its log, the slow one never started);
 #| `--declared handhelds`; the quiet lane said to others' small jobs (`tools/calm.py`): "off" while
 #| the rest runs, "on" before the lane's first check, which starts once the small job has gone,
-#| nothing left by a run stopped and nothing that counts by one killed, and the same asked from a
-#| container; and every check headless (SDL's dummy driver) whatever the run's own
+#| one that stays named on that check, run and failed; what the system refuses there said, every check
+#| run; nothing left by a run stopped and nothing that counts by one killed, and the same asked from a
+#| container; no check without a verdict: one that cannot be started, whose log cannot
+#| be written, or whose thread died fails the run by name, the rest of it going on, and the end says
+#| how many ran of how many; and every check headless (SDL's dummy driver) whatever the run's own
 #| environment, `ZYPEROS_HEADLESS` and `SDL_RENDER_DRIVER` left as the run had them, one that says
 #| `#@ headless: no` without it, and `make check-checkrun`'s own environment headless from the
 #| Makefile

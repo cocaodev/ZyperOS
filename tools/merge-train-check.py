@@ -68,6 +68,12 @@ GitHub, no network):
   checks, Ubuntu's too; "on" throughout for a tree whose runner cannot ask;
   and a train killed in Ubuntu's timing checks leaves a file whose process is
   gone, which counts for nothing
+- each half held to the tree's own list of checks, a gate played with the real
+  runner on stand-in checks and a stand-in for Docker: both whole, it passes
+  and says how many; a half that ends early with 0, or whose runner says
+  another count, fails it with the missing checks' names; CHECKS_SKIP and
+  CHECK_SHARD in the train's environment taken out, and said; a check whose
+  name begins another's is not taken for it
 
 make check-mergetrain.
 """
@@ -571,6 +577,13 @@ def moved_bad(tmp):
           f'a listed check that fails there: refused, nothing merged ({err})')
 
 
+def half(where, ok=True):
+    """The parts of a gate's half that counted what it ran (ran_all)"""
+    what = mt.Counted('every check on the list ran (%s)' % where)
+    what.more = {'half': where, 'listed': 2, 'ran': 2, 'left_out': [], 'skipped': [], 'missing': []}
+    return [('make check', ok, 1.0, None), (what, True, 0.0, None)]
+
+
 def moved_unproved(tmp):
     m = Moved(tmp, 'unproved')
     m.move(PAGE)
@@ -585,7 +598,7 @@ def moved_kept(tmp):
     kept, root = mt.KEPT, mt.ROOT
     mt.KEPT, mt.ROOT = m.tmp / 'kept', m.d
     try:
-        parts = [('make check', True, 1.0, None), (mt.PROOF, True, 0.0, None)]
+        parts = half('macOS') + half('Ubuntu') + [mt.proof(True)]
         with contextlib.redirect_stdout(None):
             mt.keep(m.base, m.prs, 't', m.gated, [], parts, 'pass')
         m.move(PAGE)
@@ -602,9 +615,14 @@ def moved_kept(tmp):
               'and not once main moved outside them')
         p = mt.record_path(m.base, m.prs).with_suffix('.json')
         rec = json.loads(p.read_text())
-        rec['parts'] = rec['parts'][:1]
+        for what, parts in (('did not prove the list', [q for q in rec['parts'] if q['what'] != mt.PROOF]),
+                            ('proved a shorter list than today\'s',
+                             [dict(q, rechecked={}) if 'rechecked' in q else q for q in rec['parts']]),
+                            ('did not count what ran in Ubuntu', [q for q in rec['parts'] if q.get('half') != 'Ubuntu'])):
+            p.write_text(json.dumps(dict(rec, parts=parts)))
+            check(mt.passed_on_older(now, m.prs) is None, 'nor one that ' + what)
         p.write_text(json.dumps(rec))
-        check(mt.passed_on_older(now, m.prs) is None, 'nor one that did not prove the list')
+        check(mt.passed_on_older(now, m.prs) is not None, 'the record itself again: found')
     finally:
         mt.KEPT, mt.ROOT = kept, root
 
@@ -638,7 +656,7 @@ def moved_go_on(tmp):
 
     def gate(tree, tmp_, name, docker):
         ran.append(sh(tree, 'git', 'rev-parse', 'HEAD^{tree}'))
-        return [('make check', passes[0], 1.0, None), (mt.PROOF, True, 0.0, None)]
+        return half('macOS', passes[0]) + half('Ubuntu') + [mt.proof(True)]
     rc, out = m.run('1', '2', gate=gate)
     check(rc == 0 and ran == [m.gated], f'the gate run for both ({rc}, {ran})')
     m.prs, m.after = m.prs[:1], m.after[:1]
@@ -668,7 +686,7 @@ def moved_kept_counts(tmp):
     def gate(tree, tmp_, name, docker):
         ran.append(docker)
         # Failed, it stopped at the preflight, before its Linux half
-        return [('make check', passes[0], 1.0, None)] + ([(mt.PROOF, True, 0.0, None)] if docker and passes[0] else [])
+        return half('macOS', passes[0]) + (half('Ubuntu') + [mt.proof(True)] if docker and passes[0] else [])
 
     def runs(*args):
         ran.clear()
@@ -677,10 +695,13 @@ def moved_kept_counts(tmp):
     got = [runs('--no-docker'), runs('--no-docker'), runs(), runs(), runs('--no-docker')]
     check(got == [(0, [False]), (0, []), (0, [True]), (0, []), (0, [])],
           f'a gate without its Linux half is kept for a run without one, not for a whole one ({got})')
-    half, whole = [json.loads((m.tmp / 'kept' / (mt.record_path(m.base, m.prs, w).name + '.json')).read_text())
+    alone, whole = [json.loads((m.tmp / 'kept' / (mt.record_path(m.base, m.prs, w).name + '.json')).read_text())
                    for w in (False, True)]
-    check(not mt.proved(half['parts']) and mt.proved(whole['parts']),
+    check(not mt.proved(alone['parts']) and mt.proved(whole['parts']),
           'each in a file of its own, a whole one kept by a run without the half too')
+    check((alone['kind'], whole['kind']) == ('no-docker', 'full') and
+          [p['half'] for p in whole['parts'] if 'listed' in p] == ['macOS', 'Ubuntu'],
+          'a run that rests on them leaves the kind and the count as the gate wrote them')
     got = [runs('--recheck', '--no-docker'), runs()]
     check(got == [(0, [False]), (0, [])], f'nor does it take the place of the whole one before it ({got})')
 
@@ -693,6 +714,13 @@ def moved_kept_counts(tmp):
         m.move(PAGE)
         got = [runs()]
         check(got == [(0, [])] and len(looked) == 1, f'an older main\'s gate kept, the listed checks run ({got})')
+        rec = [json.loads(p.read_text()) for p in (m.tmp / 'kept').glob('*.json')]
+        rec = [r for r in rec if r['kind'] == 'kept']
+        check(len(rec) == 1 and rec[0]['kept_from'] == mt.record_path(m.base, m.prs).name and
+              not any('listed' in p for p in rec[0]['parts']) and mt.whole_gate(rec[0]),
+              f'its record says which gate it rests on, and no count of its own ({[r["kept_from"] for r in rec]})')
+        got = [runs()]
+        check(got == [(0, [])] and len(looked) == 1, f'and stands for that tree itself ({got})')
         passes[0] = False
         got = [runs('--recheck'), runs()]
         check(got == [(1, [True]), (1, [True])] and len(looked) == 1,
@@ -718,7 +746,7 @@ def moved_kept_lost(tmp):
     try:
         lost = subprocess.run(['git', 'mktree', '--missing'], input='040000 tree %s\tsrc\n' % ('1' * 40), cwd=m.d,
                               text=True, capture_output=True, check=True).stdout.strip()
-        parts = [('make check', True, 1.0, None), (mt.PROOF, True, 0.0, None)]
+        parts = half('macOS') + half('Ubuntu') + [mt.proof(True)]
         mt.keep(lost, m.prs, 't', m.gated, [], parts, 'pass')
         try:
             rec = mt.passed_on_older(m.base, m.prs)
@@ -740,6 +768,17 @@ def moved_same_name(tmp):
         names += [mt.free_name('three')]
         check(names == ['two', 'two-2', 'three-2'] and m.refs_of('three') == [],
               f'two runs started together have a name each, a branch\'s is not taken ({names})')
+        p = subprocess.Popen(['sleep', '60'])
+        for name, text in (('killed', '%d %s\n' % (p.pid, mt.calm.born(p.pid))), ('early', 'no pid\n')):
+            blob = subprocess.run(['git', 'hash-object', '-w', '--stdin'], input=text, cwd=m.d, text=True,
+                                  capture_output=True, check=True).stdout.strip()
+            sh(m.d, 'git', 'update-ref', mt.claim(name), blob)
+        names = [mt.free_name('killed')]
+        p.kill()
+        p.wait()
+        names += [mt.free_name('killed'), mt.free_name('killed'), mt.free_name('early')]
+        check(names == ['killed-2', 'killed', 'killed-3', 'early-2'],
+              f'a name is held while its train runs, and free once that was killed ({names})')
     finally:
         mt.ROOT = root
 
@@ -825,8 +864,9 @@ def listed(tmp):
 # by a runner that starts make again and empties the logs first; the check
 # says the part it was given, or what its file "says" holds
 SHARED = {
-    'Makefile': 'SHOTS_PART ?=\npreflight:\n\t@true\ncheck:\n\t@echo "given:$(SHOTS_PART):"; '
-                'python3 tools/check-run.py check-i18n-shots\n'
+    'Makefile': 'SHOTS_PART ?=\nCHECKS_SKIP ?=\nCHECKS = check-i18n-shots check-one check-two\n'
+                'preflight:\n\t@true\ncheck:\n\t@echo "given:$(SHOTS_PART):"; '
+                'python3 tools/check-run.py $(filter-out $(CHECKS_SKIP),$(CHECKS))\n'
                 'check-i18n-shots:\n\t@python3 tools/i18n-shots.py $(addprefix --part ,$(SHOTS_PART))\n'
                 'check-one check-two:\n\t@cat portal/a.js > /dev/null\n',
     'tools/check-run.py': 'import pathlib, shutil, subprocess, sys\nlogs = pathlib.Path("build-native/check-logs")\n'
@@ -834,7 +874,8 @@ SHARED = {
                           'rc = 0\nfor c in sys.argv[1:]:\n'
                           '    with open(logs / (c + ".log"), "w") as f:\n'
                           '        rc |= subprocess.call(["make", "--no-print-directory", c], stdout=f)\n'
-                          'sys.exit(rc)\n',
+                          '    print("ok   %s  0.1 s" % c)\n'
+                          'print("ran: %d of %d checks" % ((len(sys.argv) - 1,) * 2))\nsys.exit(rc)\n',
     'tools/i18n-shots.py': 'import pathlib, sys\na = sys.argv[1:]\nline = "shots: part %s: the shots of %s, sum ab%s"\n'
                            'says = pathlib.Path("says")\n'
                            'if a[:1] == ["--parts"]:\n'
@@ -883,12 +924,13 @@ def shared(tmp):
         given = [l for l in (d / 'tmp/make-check.log').read_text().splitlines() if l.startswith('given:')]
         return parts, [p for p in parts if p[0].startswith(mt.SHOTS_PROOF)], given
 
-    old = {k: getattr(mt, k) for k in ('take_slot', 'gblink_core', 'linux_half', 'RECHECKED')}
+    old = {k: getattr(mt, k) for k in ('take_slot', 'gblink_core', 'linux_half', 'ci_commands', 'RECHECKED')}
     path, make = os.environ['PATH'], {k: os.environ.pop(k) for k in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'SHOTS_PART')
                                       if k in os.environ}
     os.environ['PATH'] = '%s:%s' % (bins, path)
     mt.take_slot, mt.linux_half = lambda *a: None, linux_half
     mt.gblink_core = lambda tree, tmp: ('Gambatte', True, 0.0, None)
+    mt.ci_commands = lambda tree: [('check-linux', 'make check')]
     mt.RECHECKED = {'portal/': ('check-one', 'check-two')}
     try:
         parts, shots, given = gate('both')
@@ -943,6 +985,7 @@ for k, v in zip(a, a[1:]):
 env['CHECK_TIMING_DIR'] = env['HERE'] + '/inside'
 if 'CHECK_TIMING_BOX' in env:
     env['CHECK_TIMING_BOX'] = at[env['CHECK_TIMING_BOX']]
+env['CHECK_TIMES_FILE'] = env['CHECK_TIMES_FILE'].replace('/times', at['/times'], 1)
 work = tempfile.mkdtemp(dir=env['HERE'])
 line = a[-1].replace('/home/ci/work', work).replace('/in/', at['/in'] + '/')
 sys.exit(subprocess.run(['bash', '-c', line], env=dict(env, WHERE='Linux')).returncode)
@@ -968,7 +1011,8 @@ mt.take_slot = lambda *a: None
 mt.gblink_core = lambda tree, tmp: ('Gambatte', True, 0.0, None)
 mt.ubuntu_image, mt.seccomp_profile = lambda tree: 'ubuntu', lambda tree, tmp: 'none'
 mt.shots_plan = lambda tree: {'Linux': 'x', 'macOS': 'x'}
-mt.ci_commands = lambda tree: [('check-devices', 'make check')]
+mt.ci_commands = lambda tree: [('check-linux', 'make check')]
+mt.reads_script = lambda tree, line, after='': line
 mt.LINUX_TIMES = here / 'times'
 mt.SAY.off()
 try:
@@ -990,7 +1034,7 @@ def said(tmp):
         shutil.copy(ROOT / 'tools' / f, tree / 'tools' / f)
     (tree / 'tools/says.py').write_text(SAYS)
     (tree / 'Makefile').write_text(
-        'check preflight:\n\tpython3 tools/check-run.py check-plain check-timed\n'
+        'CHECKS = check-plain check-timed\ncheck preflight:\n\tpython3 tools/check-run.py check-plain check-timed\n'
         'check-plain check-timed:\n\t@python3 tools/says.py $@\n')
     (tree / 'mk/checks/check-plain.mk').write_text('#| plain\n')
     (tree / 'mk/checks/check-timed.mk').write_text('#@ quiet\n#| timed\n')
@@ -1051,10 +1095,134 @@ def said(tmp):
         mt.calm.DIR, mt.SAY.what = old
 
 
+# CUT: the half that ends early, with 0, without the lines CUTS matches
+GATED = {
+    'Makefile': 'CHECKS_SKIP ?=\nCHECK_SHARD ?=\nCHECKS = check-a check-ab check-c check-mac\npreflight:\n\t@true\n'
+                'check:\n\t@python3 tools/check-run.py $(if $(CHECK_SHARD),--shard $(CHECK_SHARD)) '
+                '$(filter-out $(CHECKS_SKIP),$(CHECKS)) > said; rc=$$?; '
+                'if [ "$$CUT" = "$${WHERE:-macOS}" ]; then grep -v "$$CUTS" said; exit 0; fi; cat said; exit $$rc\n'
+                'check-a check-ab:\n\t@cat portal/a.js > /dev/null\ncheck-c check-mac:\n\t@true\n',
+    'mk/checks/check-a.mk': '#| a\n', 'mk/checks/check-ab.mk': '#| ab\n', 'mk/checks/check-c.mk': '#| c\n',
+    'mk/checks/check-mac.mk': '#| mac\n', 'portal/a.js': 'a\n',
+}
+
+
+def counted(tmp):
+    """Each half of a gate held to the tree's own list of checks"""
+    here = tmp / 'counted'
+    tree, bins = here / 'tree', here / 'bin'
+    for path, text in GATED.items():
+        (tree / path).parent.mkdir(parents=True, exist_ok=True)
+        (tree / path).write_text(text)
+    bins.mkdir()
+    (bins / 'docker').write_text(DOCKER)
+    (bins / 'docker').chmod(0o755)
+    (tree / 'tools').mkdir()
+    for f in ('check-run.py', 'calm.py'):
+        shutil.copy(ROOT / 'tools' / f, tree / 'tools' / f)
+    sh(tree, 'git', 'init', '-q')
+    sh(tree, 'git', 'add', '-A')
+    sh(tree, 'git', 'commit', '-qm', 'one')
+    (here / 'tmp').mkdir()
+    stand_ins = {'take_slot': lambda *a: None, 'gblink_core': lambda *a: ('Gambatte', True, 0.0, None),
+                 'ubuntu_image': lambda *a: 'ubuntu', 'seccomp_profile': lambda *a: 'none',
+                 'ci_commands': lambda tree: [('check-linux', 'make check CHECKS_SKIP="check-mac"'),
+                                              ('devices', 'make preflight')],
+                 'LINUX_TIMES': here / 'times', 'RECHECKED': {'portal/': ('check-a', 'check-ab')},
+                 'shots_plan': lambda tree: {'Linux': 'x', 'macOS': 'x'}, 'shots_said': lambda log: 'x',
+                 'SAY': mt.calm.Calm('a test', silent=True)}
+    old, env = {k: getattr(mt, k) for k in stand_ins}, dict(os.environ)
+    for k, v in stand_ins.items():
+        setattr(mt, k, v)
+    for k in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'CI'):
+        os.environ.pop(k, None)
+    os.environ.update(HERE=str(here), PATH='%s:%s' % (bins, env['PATH']), CHECK_HEAVY_DIR=str(here / 'slots'),
+                      CHECK_TIMES_FILE=str(here / 'times.tsv'))
+
+    def gate(**more):
+        os.environ.update(more)
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                parts = mt.gate(tree, here / 'tmp', 'train-counted', True)
+        finally:
+            for k in more:
+                os.environ.pop(k, None)
+        return [p[:2] for p in parts if 'on the list ran' in p[0]], all(p[1] for p in parts), out.getvalue()
+
+    try:
+        got, ok, _ = gate()
+        check(ok and got == [('every check on the list ran (macOS): 4 of 4', True),
+                             ('every check on the list ran (Ubuntu): 3 of 3', True)], f'counted: both halves whole ({got})')
+        prs = [pr(7, 'a' * 40)]
+        kept, mt.KEPT = mt.KEPT, here / 'kept'
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                parts = mt.gate(tree, here / 'tmp', 'train-counted', True)
+            mt.keep('b' * 40, prs, 'train-counted', 't', [], parts, 'pass')
+            rec = mt.passed_before('t')
+            sums = [p['ran'] + p['left_out_n'] + p['missing_n'] for p in (rec or {'parts': []})['parts'] if 'half' in p]
+            check(sums == [4, 4], f'counted: ran, left out and missing are the list ({sums})')
+            halves = [{k: p[k] for k in ('half', 'listed', 'ran', 'left_out', 'skipped', 'missing')}
+                      for p in (rec or {'parts': []})['parts'] if 'half' in p]
+            none = {'skipped': [], 'missing': []}
+            check(rec and rec['kind'] == 'full' and halves == [
+                {'half': 'macOS', 'listed': 4, 'ran': 4, 'left_out': [], **none},
+                {'half': 'Ubuntu', 'listed': 4, 'ran': 3, 'left_out': ['check-mac'], **none}],
+                f'counted: the record has both halves\' numbers ({halves})')
+            mt.keep('b' * 40, prs, 'train-counted', 't', [], mt.kept_parts(rec), 'pass', ['#7 merged'], kept_from=rec['file'])
+            check(mt.passed_before('t') == dict(rec, merged=['#7 merged']),
+                  'counted: a merge that rests on it leaves the record as it is, but for what merged')
+            mt.keep('b' * 40, prs, 'train-counted', 't', [], [('make check (macOS)', True, 1.0, None), mt.proof(True)], 'pass')
+            check(mt.passed_before('t') is None and mt.passed_before('t', docker=False) is None,
+                  'counted: a kept gate that did not count what ran is not believed')
+        finally:
+            mt.KEPT = kept
+        for where, at, n in (('macOS', 'macOS', 4), ('Ubuntu', 'Linux', 3)):
+            got, ok, _ = gate(CUT=at, CUTS='check-c \\|^ran:')
+            bad = [w for w, fine in got if not fine]
+            check(not ok and len(bad) == 1 and bad[0].endswith('; no line for check-c') and
+                  bad[0].startswith('NOT every check on the list ran (%s): the list has %d, the run said ' % (where, n)),
+                  f'counted: {where} ends early with 0: the gate fails, the check named ({bad})')
+            got, ok, _ = gate(CUT=at, CUTS='.')
+            check(not ok and [fine for _, fine in got].count(False) == 1, f'counted: {where} says nothing, with 0: it fails')
+        got, ok, _ = gate(CUT='macOS', CUTS='check-a ')
+        check(not ok and 'no line for check-a' in got[0][0], f'counted: check-ab\'s line is not check-a\'s ({got[0][0]})')
+        got, ok, said = gate(CHECKS_SKIP="check-a", CHECK_SHARD="1/2", SHOTS_PART="1/2")
+        check(ok and '4 of 4' in got[0][0] and '3 of 3' in got[1][0] and
+              'CHECKS_SKIP=check-a in the environment is not the gate\'s: taken out' in said and
+              'CHECK_SHARD=1/2 in the environment is not the gate\'s: taken out' in said and
+              'SHOTS_PART=1/2 in the environment is not the gate\'s: taken out' in said,
+              f'counted: what makes a gate smaller, left in the shell, taken out, and said ({got})')
+        log = here / 'short.log'
+        log.write_text('ok   check-a  0.1 s\nok   check-ab  0.1 s\nran: 2 of 2 checks\n')
+        with contextlib.redirect_stdout(io.StringIO()):
+            short = [mt.ran_all('macOS', want, log)[1] for want in (['check-a', 'check-ab', 'check-c'], ['check-a', 'check-ab'])]
+        check(short == [False, True], f'counted: a run content with a shorter list than the tree\'s fails ({short})')
+        cmd = mt.run_group
+        mt.run_group = lambda c, cwd, to: (to.write_text('ok   check-ab  0.1 s\n'), 1)[1]
+        got = mt.run_checks(tree, here / 'tmp', ['check-a', 'check-ab'], 'macOS')[0]
+        mt.run_group = cmd
+        check(got == {'check-a': True, 'check-ab': True}, f'counted: checks run alone, a run that died among them ({got})')
+        (tree / 'Makefile').write_text('check:\n\t@true\n')
+        try:
+            mt.to_run(tree)
+            err = None
+        except mt.Stop as e:
+            err = str(e)
+        check(err and 'it is empty' in err, f'counted: a tree with no list stops the train ({err})')
+    finally:
+        os.environ.clear()
+        os.environ.update(env)
+        for k, v in old.items():
+            setattr(mt, k, v)
+
+
 def main():
     tmp = Path(tempfile.mkdtemp(prefix='zyperos-mergetrain-'))
     try:
         said(tmp)
+        counted(tmp)
         flakes(tmp)
         listed(tmp)
         shared(tmp)
