@@ -397,6 +397,7 @@ something once broke in a way nothing noticed:
 | `check-installer` | ZyperOS Installer's version is ZyperOS's, and its page wears this repository's colors, fonts and Zyper (its Rust tests run in CI) |
 | `check-installer-data` | ZyperOS Installer for Android's data (`android/app/src/main/assets/installer-data.json`): the handhelds, the R36S's boards, the update's span and the closed files' lists, as `tools/installer-data.py` writes them from `config/handhelds`, the profiles and the desktop installer's tables (whose cargo tests hold the same file) |
 | `check-kbnav` | the on-screen keyboard's d-pad: onto and off the action row, the wraps at every edge, and the action keys' labels on each layer; a name's keyboard Shift for its first letter only (kb_layer_typed); and the number pad's keys (1 2 3, 4 5 6, 7 8 9, delete 0 done, across the keyboard's width), opening on 1, its moves round every edge, and its field: digits alone, no more than its places, done only with every place filled |
+| `check-kept-kernel` | a kernel Buildroot builds (the RK3326 handhelds', the RG35XX SP's, QEMU's) is built again in a kept output when what it is built from changed: plastron's own `scripts/build.sh`, run on a copy with Buildroot's `make` stood in and `plastron/buildroot/external.mk` read by the real one, builds the kernel and each driver built against it (`rk915`, `aic8800`, `rtl8188eu`) once more after a change to a patch, the config, a fragment, a device tree, the symbol list or a hook's line, or when the output has no record, and leaves it when nothing or only a file's time changed; and each file of this tree that a hook of the kernel's build or its config names is in that sum (`LINUX_PLASTRON_INPUTS`). No kernel is built |
 | `check-kernel-config` | the Pixel 2's kernel config (`plastron/buildroot/board/px2/linux.config`, the R36S's too, with its fragment) is what plastron's `scripts/kernel-config.sh` makes from `linux.config.rocknix` and `linux-px2.config`, never a hand edit that the script's next run drops: its first lines name the sha256 of both sources and of the config below them, and both must match, so a source changed without `make kernel-config` in `plastron/`, or an option put in `linux.config` alone (`CONFIG_RTW88_8821CU`, once), fails; and every option `linux-px2.config` sets, its last word on each, holds in it. And every USB Wi-Fi driver Linux 7.1.2 has is in one of two lists there: built, with each firmware file it loads put in the root by a linux-firmware option of both defconfigs or by `plastron/buildroot/external.mk` (`RT73USB` and `rt73.bin` for a Ralink RT2573, once missing), or left out with its reason; a config of another kernel fails until the lists are read again against it. The chip's own id, from which each handheld's place on its USB cable is made (src/cableid.h): `CONFIG_NVMEM`, `CONFIG_NVMEM_SYSFS` and `CONFIG_NVMEM_ROCKCHIP_OTP` built in, no R36S or G350 fragment turning one off, the RK3326S's own OTP read protocol patch kept, and no RK3326 board's device tree or overlay turning the OTP off. No kernel and no Docker: `make kernel-config-check` in `plastron/` makes the file again in Docker and compares it whole |
 | `check-keyhints` | button hints (src/keyhints.c), the one component for what each button does: rows in order and in their room, lists packed and read back in every language |
 | `check-keymap` | one key map for a keyboard standing in for the buttons: src/device/keymap.h, the Simulator's (App.swift) and Diatom's own window's give each key the same button, and both docs point at it |
@@ -1180,10 +1181,11 @@ BRICK_TARGET=zyperos-rebuild` for the Brick. A full `make brick` also writes a
 card image. For work that builds the system again and again, `DEV=1` (`make
 -C plastron DEV=1`, `make -C plastron brick DEV=1`) makes the output a
 development output: it compiles through ccache, builds again every input that
-changed (a package's patches, the kernel's, the `.config`), and goes by
+changed (a package's patches, the `.config`), and goes by
 contents, so the same source from another worktree is not built twice
-(`plastron/README.md`). Without `DEV=1` a build is as it always was, and a
-release never is one.
+(`plastron/README.md`). A kernel's patches, config and device trees are
+looked at in every build. Without `DEV=1` a build is as it always was
+otherwise, and a release never is one.
 
 On a plastron development build (every build but a release, `DEV=1` or
 not), SSH runs from the first boot with the key from
