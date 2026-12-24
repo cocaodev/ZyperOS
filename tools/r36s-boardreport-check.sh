@@ -21,7 +21,7 @@ root() {
 		"$T/root/sys/bus/iio/devices/iio:device0" "$T/root/sys/bus/mmc/devices/mmc0:aaaa" \
 		"$T/root/sys/bus/mmc/devices/mmc1:0001" "$T/root/sys/bus/mmc/devices/mmc2:0001/mmc2:0001:1"
 	printf 'Game Console R36S Clone\0' > "$T/root/proc/device-tree/model"
-	echo 'root=/dev/mmcblk0p2 zyperos.slot=a   zyperos.board=k36p1 quiet' > "$T/root/proc/cmdline"
+	echo 'root=/dev/mmcblk0p2 zyperos.slot=a   zyperos.board=k36p1 androidboot.serialno=secret6 quiet' > "$T/root/proc/cmdline"
 	echo 9.9.9 > "$T/root/usr/share/zyperos/card/ZyperOS/VERSION"
 	echo 165 > "$T/root/sys/bus/iio/devices/iio:device0/in_voltage0_raw"
 	echo 1023 > "$T/root/sys/bus/iio/devices/iio:device0/in_voltage2_raw"
@@ -32,7 +32,15 @@ root() {
 	echo SDIO > "$T/root/sys/bus/mmc/devices/mmc2:0001/type"
 	echo 0x0296 > "$T/root/sys/bus/mmc/devices/mmc2:0001/mmc2:0001:1/vendor"
 	echo 0x5347 > "$T/root/sys/bus/mmc/devices/mmc2:0001/mmc2:0001:1/device"
-	echo 0x1234beef > "$T/root/sys/bus/mmc/devices/mmc1:0001/serial"
+	# What must never be in it: each of these has "secret" in it
+	for d in mmc0:aaaa mmc1:0001 mmc2:0001; do
+		echo 0xsecret1 > "$T/root/sys/bus/mmc/devices/$d/serial"
+		echo secret2 > "$T/root/sys/bus/mmc/devices/$d/cid"
+	done
+	mkdir -p "$T/root/sys/class/net/wlan0" "$T/root/proc/device-tree" "$T/root/Roms/NES"
+	echo secret3 > "$T/root/sys/class/net/wlan0/address"
+	echo secret4 > "$T/root/proc/device-tree/serial-number"
+	echo x > "$T/root/Roms/NES/secret5.nes"
 }
 run() { BOARDREPORT_ROOT=$T/root sh "$R" "$@"; }
 want() { grep -qxF "$2" "$1" && ok "$3" || bad "$3: no \"$2\" in: $(tr '\n' '|' < "$1")"; }
@@ -42,6 +50,8 @@ cat > "$T/log" <<'E2'
 memory: 100 MB
 DDR: DDR4 (old), PX30S: no
 === ZyperOS update log, start 2 ===
+wlan0: associated with secret7 (secret8)
+copying Roms/NES/secret9.nes
 memory: 988 MB
 DDR: DDR3 (OS_REG2 0x6281, OS_REG3 0x2), PX30S: no
 E2
@@ -60,7 +70,24 @@ if [ -f "$F" ]; then
 	want "$F" "mmc0: SD SC32G" "the card"
 	want "$F" "mmc1: MMC AJTD4R" "an eMMC"
 	want "$F" "mmc2: SDIO 0x0296:0x5347" "an SDIO chip by its vendor and device"
-	grep -q beef "$F" && bad "a part's serial number is in the report" || ok "no serial number"
+	grep -q secret "$F" && bad "it holds what it must not: $(grep secret "$F" | tr '\n' '|')" ||
+		ok "no serial number, Wi-Fi name, address or file name"
+	# The whole text: a new line is looked at here before it is in a file
+	# people put on a public page
+	cat > "$T/whole" <<'E3'
+ZyperOS board report
+ZyperOS: 9.9.9
+board picked: k36p1
+tree: Game Console R36S Clone
+adc 0: 165 165 165 165 165
+adc 2: 1023 1023 1023 1023 1023
+memory: 988 MB
+DDR: DDR3 (OS_REG2 0x6281, OS_REG3 0x2), PX30S: no
+mmc0: SD SC32G
+mmc1: MMC AJTD4R
+mmc2: SDIO 0x0296:0x5347
+E3
+	cmp -s "$F" "$T/whole" && ok "and no other line" || bad "another line: $(diff "$F" "$T/whole" | tr '\n' '|')"
 else
 	bad "boardreport save wrote no zyperos-board.txt"
 fi
@@ -73,6 +100,11 @@ run save "$T/boot" "$T/log"
 echo 'zyperos.board=k36p4' > "$T/root/proc/cmdline"
 run save "$T/boot" "$T/log"
 want "$F" "board picked: k36p4" "another board picked writes it again"
+
+# A poor card's name: any bytes, kept to plain ones
+printf 'S\033[2J\377D1\n' > "$T/root/sys/bus/mmc/devices/mmc0:aaaa/name"
+run > "$T/bytes"
+want "$T/bytes" "mmc0: SD S2JD1" "a card's odd name in plain letters"
 
 # Nothing to read: each value says so, and it still ends well
 rm -rf "$T/root/sys" "$T/root/proc/cmdline"

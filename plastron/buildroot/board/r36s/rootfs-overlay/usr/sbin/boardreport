@@ -16,6 +16,11 @@
 #                               has the memory's lines
 #
 # A value that cannot be read says so ("-"), and never stops the start.
+#
+# People put this file on a public page, so it says nothing of its owner:
+# no serial number, no Wi-Fi name or address, no name of a file on the card.
+# Each line is one of report()'s own, never a log's or a folder's as it is;
+# make check-r36s-boardreport holds the whole text.
 
 SYS=${BOARDREPORT_ROOT:-}
 FILE=zyperos-board.txt
@@ -64,6 +69,8 @@ parts() {
 			name=$(cat "$f"):$(cat "${f%/vendor}/device" 2> /dev/null)
 		done
 		d=${d##*/}
+		# A card says its own name, and a poor one can say any bytes
+		name=$(echo "$name" | LC_ALL=C tr -cd 'A-Za-z0-9:._ -')
 		echo "${d%%:*}: $type ${name:--}"
 	done
 }
