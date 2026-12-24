@@ -22,7 +22,7 @@
  "its image pets the chip's watchdog with <code class=\"nb\">hwdog</code>, and the kernel and device tree have the watchdog on": "a imagem dele alimenta o watchdog do chip com o <code class=\"nb\">hwdog</code>, e o kernel e o device tree têm o watchdog ativado",
  "the Pixel 2's kernel config, the RK3326 boards' too, is what its sources make": "a configuração de kernel do Pixel 2, e também a dos boards RK3326, é a que os fontes dela geram",
  "the splash's pictures for each panel the image runs, and its first backlight": "as imagens do splash para cada painel em que a imagem roda, e o primeiro backlight dele",
- "an RGB handheld's frame, levels and zones on its board": "o quadro, os níveis e as zonas de um portátil RGB no board dele",
+ "an RGB handheld's frame, levels and zones on its board": "o frame, os níveis e as zonas de um portátil RGB no board dele",
  "its package list has a row for each package its defconfig turns on that another board's list names": "a lista de pacotes dele tem uma linha para cada pacote que o defconfig dele ativa e que a lista de outro board cita",
  "the overlay over a port on a display engine's own layer (the A133 handhelds)": "o overlay sobre um port em uma camada própria de um display engine (os portáteis A133)",
  "the tutorial on it, its handheld inside its kept box (<code class=\"nb\">--handheld-box tour</code>)": "o tutorial nele, com o portátil dentro da caixa reservada (<code class=\"nb\">--handheld-box tour</code>)",

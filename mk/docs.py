@@ -378,7 +378,9 @@ class Page:
         cut = next((k for k, x in enumerate(lines) if k and (not x or re.match(r'\s+([-*]|\d+\.) ', x))), len(lines))
         words = self.inline(' '.join(x.strip() for x in lines[:cut]))
         rest = textwrap.dedent('\n'.join(lines[cut:])).strip('\n')
-        return words + ('\n' + self.blocks(rest) if rest else '')
+        # in a paragraph beside other blocks: one text to a translator, not
+        # the loose runs between its codes
+        return f'<p>{words}</p>\n{self.blocks(rest)}' if rest else words
 
     def blocks(self, src):
         lines = src.split('\n')

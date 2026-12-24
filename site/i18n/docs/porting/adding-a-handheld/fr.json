@@ -1,5 +1,5 @@
 {
- "The long guide to a port: where each piece lives, the rule for device code, which handheld to copy, what is still missing, and what makes a port mergeable.": "Le guide détaillé d'un portage : où se trouve chaque élément, la règle du code propre à un appareil, quelle console copier, ce qui manque encore et ce qui rend un portage fusionnable.",
+ "The long guide to a port: where each piece lives, the rule for device code, which handheld to copy, what is still missing, and what makes a port mergeable.": "Le guide détaillé d'un portage : où est chaque élément, la règle du code d'appareil, quelle console copier, ce qui manque et ce qui permet la fusion.",
  "The long guide to a port: where each piece lives, the rule for device code, which handheld to copy, what is still missing, and what makes a port mergeable. The pages after this one are its steps.": "Le guide détaillé d'un portage : où se trouve chaque élément, la règle du code propre à un appareil, quelle console copier, ce qui manque encore et ce qui rend un portage fusionnable. Les pages qui suivent celle-ci en sont les étapes.",
  "The pieces, and where each one lives": "Les éléments, et où se trouve chacun",
  "The rule for device code": "La règle du code propre à un appareil",
