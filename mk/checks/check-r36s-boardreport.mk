@@ -5,7 +5,8 @@ CHECKS += check-r36s-boardreport
 #| start, the parts on the MMC buses), the whole text line by line, so no serial number, Wi-Fi
 #| name, address or file name; a start that mounts the boot partition read-only and writes it for
 #| a new pick alone; nothing to read, a read-only card and a busy boot partition no
-#| failure; setuplog saving it before the copy and each start running it; and no
+#| failure; a write that is stopped leaving no half file; setuplog saving it before the copy and
+#| each start running it after the home, never beside the launcher's load; and no
 #| R36S tree or kernel patch reading the panel's ID, which leaves a silent panel dark. Host
 #| shell, no device
 

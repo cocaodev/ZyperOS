@@ -18,7 +18,8 @@
 #                               setuplog's, on R36SBOOT at the first start
 #                               and at an update. DIR has r36s-boot.txt too.
 #                               LOG is setuplog's, which has the memory's lines
-#   boardreport start           each start's (sd/r36s/device.sh): the report on
+#   boardreport start           each start's, once the home has stood for ten
+#                               seconds (device_late, sd/r36s/device.sh): on
 #                               stdout for the card's log, and on R36SBOOT when
 #                               the pick or the version is not the file's
 #

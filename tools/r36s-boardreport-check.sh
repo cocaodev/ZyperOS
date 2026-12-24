@@ -274,8 +274,12 @@ S=$B/px2/rootfs-overlay/usr/sbin/setuplog
 awk '/^\t\[ -x "\$BOARDREPORT" \] && "\$BOARDREPORT" save "\$MNT" \$LOG$/ { r = NR } /^\tput_all$/ && r { p = NR } /^\tloop </ { l = NR }
 	END { exit !(r && p > r && l > p) }' "$S" &&
 	ok "setuplog saves it before the copy, where the system has one" || bad "setuplog no longer saves the report before its loop"
-grep -q '/usr/sbin/boardreport start | sed' sd/r36s/device.sh &&
-	ok "each start saves it, and the card's log has it" || bad "sd/r36s/device.sh no longer logs boardreport"
+# After the start only: device_late, which launch.sh runs once the home has
+# stood for ten seconds with no game running, never device_log
+awk '/^device_[a-z]*\(\)/ { f = $1 } /^[^#]*\/usr\/sbin\/boardreport start \| sed/ { n++; if (f == "device_late()") late++ }
+	END { exit !(n == 1 && late == 1) }' sd/r36s/device.sh &&
+	ok "each start saves it, and the card's log has it, after the home" ||
+	bad "sd/r36s/device.sh does not run boardreport from device_late alone"
 
 # The panel's ID is not read: with no answer the display controller sends
 # nothing more, and the screen stays dark (the R36S-V21, its panel held in

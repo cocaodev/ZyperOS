@@ -79,10 +79,6 @@ device_log() {
 		echo "r36s: model $(tr -d '\0' < /proc/device-tree/model 2> /dev/null)"
 		echo "r36s: cmdline $(cat /proc/cmdline 2> /dev/null)"
 		ls /dev/mmcblk* 2> /dev/null | sed 's/^/r36s: card /'
-		# The board's own values and the picks tried (plastron's board/r36s
-		# boardreport), here and in R36SBOOT's zyperos-board.txt, which is
-		# written only when the pick is a new one
-		[ -x /usr/sbin/boardreport ] && /usr/sbin/boardreport start | sed '1d;s/^/r36s: /'
 		dmesg 2> /dev/null | grep -iE 'panel|dsi|st7703|generic-dsi|mmc[0-9]|battery at start|joypad|rk817|frame buffer device' |
 			sed 's/^/kernel: /'
 		grep -E '^(N|H):' /proc/bus/input/devices 2> /dev/null | sed 's/^/r36s: input /'
@@ -99,6 +95,15 @@ device_log() {
 		device_bootstage
 	} >> "$LOG" 2>&1 &
 	device_jack_follow >> "$LOG" 2>&1 &
+}
+
+# Once the home has stood for ten seconds with no game running (launch.sh):
+# the board's own values and the picks tried (plastron's board/r36s
+# boardreport), in the log and in R36SBOOT's zyperos-board.txt, which is
+# written only when the pick is a new one. It reads the card, so not beside the
+# launcher's start. A start that is cut before that leaves its pick out.
+device_late() {
+	[ -x /usr/sbin/boardreport ] && /usr/sbin/boardreport start | sed '1d;s/^/r36s: /'
 }
 
 # The time before the kernel: U-Boot's record of its own stages, which it
