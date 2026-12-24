@@ -22,6 +22,10 @@ cat > "$T/bin/ip" <<'EOF'
 echo "$*" >> "$T/calls"
 what=$1 do=$2
 shift 2
+# A kernel with no tables: no rules, and every table is the main one
+if [ -e "$T/no-tables" ]; then
+	[ "$what" != rule ] || { echo "ip: RTNETLINK answers: Operation not supported" >&2; exit 2; }
+fi
 case "$what $do" in
 "route add" | "route del" | "route show" | "route flush")
 	dest= via= dev= metric= table=main
@@ -33,6 +37,7 @@ case "$what $do" in
 		esac
 		shift 2
 	done
+	[ ! -e "$T/no-tables" ] || [ "$do" != add ] || table=main
 	line="$table $dest${via:+ via $via} dev $dev${metric:+ metric $metric}"
 	case $do in
 	add)
@@ -136,6 +141,19 @@ same "the server's own routes, its default among them, by the rank" \
 env interface=eth0 ip=10.0.2.15 subnet=255.255.255.0 mask=24 router=10.0.2.2 dns=10.0.2.3 "$SCRIPT" bound
 same "a link with no rank: a plain route" "$(cat "$T/routes" "$T/rules")" "main default via 10.0.2.2 dev eth0"
 same "a line that is no link's stays, first" "$(tr '\n' '|' < "$T/resolv.conf")" "# mine|nameserver 9.9.9.9|nameserver 10.0.2.3 # eth0|"
+
+# a kernel with no tables (the QEMU image's): the order holds, and no route
+# without a metric goes before it
+: > "$T/routes"; : > "$T/resolv.conf"; : > "$T/no-tables"; there phone0
+wifi bound
+phone bound
+wifi renew
+same "a kernel with no tables: the phone first" "$(first) $(defaults)" "phone0 2"
+same "each route by its rank" "$(grep '^main default' "$T/routes" | sort | tr '\n' '|')" \
+	"main default via 192.168.1.1 dev wlan0 metric 120|main default via 192.168.42.129 dev phone0 metric 110|"
+: > "$T/calls"
+phone renew
+same "a renewal touches no route there either" "$(grep -c 'route add\|route del' "$T/calls")" 0
 
 [ -x "$SCRIPT" ] || fail "udhcpc can't run it"
 grep -q 'udhcpc/default.script"' plastron/buildroot/board/brick/post-build.sh ||

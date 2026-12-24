@@ -33,6 +33,8 @@ link_rank() {
 	esac
 }
 RANK=$(link_rank "$interface")
+# The link's own table, once its rule is there (own_table)
+TABLE=
 
 # The network of an address: 192.168.1.7 24 is 192.168.1.0/24
 network() {
@@ -54,6 +56,16 @@ own_table_drop() {
 	return 0
 }
 
+# Its rule and its network, for the address now. The rule first: a kernel
+# with no tables (the QEMU image's; every handheld's has them) refuses it, and
+# would put a route meant for a table in the main one, with no metric and so
+# before every link
+own_table() {
+	[ -n "$RANK" ] && ip rule add from "$ip" table "$RANK" pref "$RANK" 2> /dev/null || return 0
+	TABLE=$RANK
+	[ -z "$mask" ] || ip route add "$(network "$ip" "$mask")" dev "$interface" table "$TABLE"
+}
+
 # A route of this link's: in the main table by its rank, and in its own.
 # $1 the destination, $2 the router, 0.0.0.0 for none (RFC 3442)
 route_add() {
@@ -62,7 +74,7 @@ route_add() {
 	# shellcheck disable=SC2086
 	ip route add "$1" $via dev "$interface" ${RANK:+metric "$RANK"}
 	# shellcheck disable=SC2086
-	[ -z "$RANK" ] || ip route add "$1" $via dev "$interface" table "$RANK"
+	[ -z "$TABLE" ] || ip route add "$1" $via dev "$interface" table "$TABLE"
 }
 
 # Every route through a router on this link, out of the main table
@@ -85,7 +97,9 @@ routes_right() {
 	*) return 1 ;;
 	esac
 	[ "$(printf '%s\n' "$have" | wc -l)" -eq 1 ] || return 1
-	ip rule show | grep -q "from $ip lookup $RANK"
+	# Its rule too, on a kernel that has any
+	rules=$(ip rule show 2> /dev/null) || return 0
+	printf '%s\n' "$rules" | grep -q "from $ip lookup $RANK"
 }
 
 # /etc/resolv.conf with this link's lines new ($1, none at a deconfig), and
@@ -123,10 +137,7 @@ renew | bound)
 	if ! routes_right; then
 		routes_drop
 		own_table_drop
-		if [ -n "$RANK" ]; then
-			[ -z "$mask" ] || ip route add "$(network "$ip" "$mask")" dev "$interface" table "$RANK"
-			ip rule add from "$ip" table "$RANK" pref "$RANK"
-		fi
+		own_table
 		# RFC 3442: a server that gives both classless static routes and
 		# a router is asked for the first alone
 		if [ -n "$staticroutes" ]; then
