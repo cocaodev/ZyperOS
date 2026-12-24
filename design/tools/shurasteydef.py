@@ -167,8 +167,13 @@ def pose(fore=(0.05, 0.05), fore_low=None, hind=(-0.08, -0.08), hind_low=None, l
     add("gold", ellipse(sh[0] + 0.5, sh[1] + 3.2, 7.6, 8.6))
     add("gold", ellipse(hip[0] + 0.5, hip[1] + 4.5, 7.4, 7.6))
     # Feathering: under his belly and on his chest
-    belly = min(hip[1], sh[1]) - 1.6
-    add("cream", [(hip[0] + 3, belly + 1.8), (sh[0] - 2, belly + 1.8 + (sh[1] - hip[1]) * 0.6), (sh[0] - 3, belly - 0.4 + (sh[1] - hip[1]) * 0.6), (hip[0] + 5, belly - 0.4)])
+    if bow:
+        # In the bow his belly slopes from his hips down to his chest: the
+        # feathers lie along it, inside him
+        add("cream", [(hip[0] + 3, hip[1] - 0.6), (sh[0] - 3, sh[1] - 0.2), (sh[0] - 4, sh[1] - 2.6), (hip[0] + 4, hip[1] - 2.8)])
+    else:
+        belly = min(hip[1], sh[1]) - 1.6
+        add("cream", [(hip[0] + 3, belly + 1.8), (sh[0] - 2, belly + 1.8 + (sh[1] - hip[1]) * 0.6), (sh[0] - 3, belly - 0.4 + (sh[1] - hip[1]) * 0.6), (hip[0] + 5, belly - 0.4)])
     add("cream", ellipse(sh[0] + 5.6, sh[1] + 1.5, 2.6, 5.4))
     if sit or lie:
         # His hind leg folded under him, its paw to his front
