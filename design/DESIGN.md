@@ -361,6 +361,12 @@ marks. Measured on an M3 against Lexend (2026-11-07): 1 ms to open the eight
 sizes, 0.5 MB more memory, and a new line of Chinese about six times
 Lexend's time the first time it is drawn, then cached like any line.
 
+Lexend has no Korean either. **한국어** is drawn in **Noto Sans KR**:
+`ko-menu.ttf` (Regular) and `ko-title.ttf` (Bold) beside `menu.ttf`,
+`design/tools/korean-font.py`'s cuts with every modern Hangul syllable and
+the Korean characters ZyperOS writes, about 3 MB a weight
+(`design/fonts/KOREAN.md`, `design/fonts/OFL-NotoSansKR.txt`).
+
 Four characters no face here has are drawn as shapes, wherever they come
 from: the arrows **←**, **↑**, **→** and **↓** (U+2190 to U+2193), in the
 text's color at a capital's height, as the PlayStation's faces are
@@ -7775,7 +7781,7 @@ ahead are asked for again when the grid is back. The row keeps eight.
       which is part of the mark and is sized from the glyph; nothing
       truncated.
 - [ ] A host shot of it in each theme (`--shot ... --theme light|dark`).
-- [ ] Every word from `res/strings`, in all five languages, and its shot in
+- [ ] Every word from `res/strings`, in all ten languages, and its shot in
       `check-i18n-shots` (`--lang CODE`), the pseudo-locale's (`--lang xx`)
       looked at.
 - [ ] If it adds a pattern, the pattern is added here.
@@ -7988,7 +7994,7 @@ The art, where it comes from and what holds it:
 |---|---|---|---|---|
 | `design/systems/system-icons` | `design/systems/original/animations` | `make system-art` (`design/tools/systemart.py`, which writes `src/systemart_data.h` too) | `src/home.c`, Storage, File Transfer's page | `check-systemart` |
 | Zyper's pictures | `design/tools/zyperdef.py` | `design/tools/genzyper.py`: `src/zypermark.h`, `design/brand/`, `res/web/*.svg`; `installer/tools/icons.sh`, `design/tools/site-art.sh` | `src/zyperhead.c`, `src/zyperdraw.c`, `src/noticeart.c` | `checkmark`, `check-zyperhead`, `check-zyper` |
-| `design/fonts` | Lexend; Noto Sans SC and JP | as they come; `make cjk-font` | `ui_init`, `ui_fonts_for` (`DS_FONT_*`) | |
+| `design/fonts` | Lexend; Noto Sans SC, JP and KR | as they come; `make cjk-font`; `design/tools/korean-font.py` | `ui_init`, `ui_fonts_for` (`DS_FONT_*`) | |
 | `design/sounds` | `design/tools/designdef.py`'s voices | `make sounds` | `src/uisound_out.c` | `check-sounds` |
 | `design/illustrations/loading` | `design/tools/zyperdef.py` | `design/tools/genloading.py` | plastron's splash, once Zyper's loop lands (14) | `check-genloading`, by hand |
 | `design/illustrations/boot/first-start` | `design/tools/zyperdef.py`, `res/strings` | `design/tools/genfirststart.py` | plastron's splash | `check-genfirststart`, by hand (its text needs Pillow with Raqm) |
