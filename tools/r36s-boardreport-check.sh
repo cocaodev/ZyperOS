@@ -56,13 +56,19 @@ memory: 988 MB
 DDR: DDR3 (OS_REG2 0x6281, OS_REG3 0x2), PX30S: no
 E2
 
+# The card's own r36s-boot.txt: the lines a player edits
+pick() { { echo '# zy_panel=9 is a comment'; echo '  #zy_clone=v2p1'; [ $# = 0 ] || printf '%s\n' "$@"; } > "$T/boot/r36s-boot.txt"; }
+
 root
+pick 'zy_clone=k36p1' 'zy_args=root=secretA' 'zy_audio=SPK'
 run save "$T/boot" "$T/log"
 F=$T/boot/zyperos-board.txt
 if [ -f "$F" ]; then
 	want "$F" "ZyperOS: 9.9.9" "the version"
-	want "$F" "board picked: k36p1" "the board picked, from the command line"
-	want "$F" "tree: Game Console R36S Clone" "the tree that booted"
+	want "$F" "in use now: zy_clone=k36p1" "the pick in use, from r36s-boot.txt"
+	want "$F" "  1. zy_clone=k36p1" "the first pick tried"
+	want "$F" "started as: k36p1" "the name it started with, from the command line"
+	want "$F" "tree started, from the pick: Game Console R36S Clone" "the tree that booted, said to follow the pick"
 	want "$F" "adc 0: 165 165 165 165 165" "ADC input 0, five times"
 	want "$F" "adc 2: 1023 1023 1023 1023 1023" "ADC input 2, five times"
 	want "$F" "memory: 988 MB" "the memory's size, of the log's last start"
@@ -76,9 +82,13 @@ if [ -f "$F" ]; then
 	# people put on a public page
 	cat > "$T/whole" <<'E3'
 ZyperOS board report
+This file does not identify the board. It has the picks made on the card, and values read from the unit.
 ZyperOS: 9.9.9
-board picked: k36p1
-tree: Game Console R36S Clone
+in use now: zy_clone=k36p1
+picks ZyperOS started with, the oldest first:
+  1. zy_clone=k36p1
+started as: k36p1
+tree started, from the pick: Game Console R36S Clone
 adc 0: 165 165 165 165 165
 adc 2: 1023 1023 1023 1023 1023
 memory: 988 MB
@@ -97,9 +107,105 @@ touch -t 202001010000 "$F"
 run save "$T/boot" "$T/log"
 [ -z "$(find "$F" -newermt 2021-01-01 2> /dev/null)" ] && ok "the same report is not written again" ||
 	bad "the same report was written again"
+# An input with nothing on it drifts: no reason to write
+echo 170 > "$T/root/sys/bus/iio/devices/iio:device0/in_voltage0_raw"
+run save "$T/boot"
+[ -z "$(find "$F" -newermt 2021-01-01 2> /dev/null)" ] && ok "nor for an ADC value alone, nor with no log" ||
+	bad "written again for an ADC value or for want of a log"
+
+# The owner of a black screen tries one pick after another: each is kept, in
+# its order, a pick tried again too, and the memory's lines with them
+pick 'zy_panel=0' 'zy_board_id=v21'
+run save "$T/boot"
+pick 'zy_panel=2' 'zy_board_id=v21'
+echo 'zyperos.board=v21' > "$T/root/proc/cmdline"
+run save "$T/boot"
+run save "$T/boot"
+pick 'zy_panel=0' 'zy_board_id=v21'
+run save "$T/boot"
+grep '^  [0-9]' "$F" > "$T/tried"
+cat > "$T/tried.want" <<'E4'
+  1. zy_clone=k36p1
+  2. zy_panel=0 zy_board_id=v21
+  3. zy_panel=2 zy_board_id=v21
+  4. zy_panel=0 zy_board_id=v21
+E4
+cmp -s "$T/tried" "$T/tried.want" && ok "each pick tried, in its order, a line set by hand under the Installer's board too" ||
+	bad "the picks tried: $(tr '\n' '|' < "$T/tried")"
+want "$F" "in use now: zy_panel=0 zy_board_id=v21" "and the one in use now"
+want "$F" "memory: 988 MB" "the memory's line kept with no setup log"
+[ "$(grep -c '^memory: ' "$F")" = 1 ] && ok "once" || bad "the memory's line is there twice"
+
+# What U-Boot makes of the lines (env import -t): spaces before a name are
+# passed over, the last of two wins, an empty one is none, a Windows line end
+# stays in the value, which then names no file
+printf 'zy_panel=1\n \tzy_panel=3\nzy_clone=\nzy_board=motor\r\nzy_handheld=r36h\nzy_dtb=rk3326-x.dtb\nzy_overlay=overlays/secretB.dtbo\n' > "$T/boot/r36s-boot.txt"
+run save "$T/boot"
+want "$F" "in use now: zy_panel=3 zy_board=motor+CR zy_handheld=r36h zy_dtb=rk3326-x.dtb zy_overlay=(a file)" \
+	"the lines as U-Boot takes them, a file of the owner's not named"
+printf 'zy_panel=a;b$(id)\033[2J\n' > "$T/boot/r36s-boot.txt"
+run save "$T/boot"
+want "$F" "in use now: zy_panel=abid2J" "odd bytes in a value kept to plain ones"
+pick
+run save "$T/boot"
+want "$F" "in use now: none" "no line set"
+mkdir -p "$T/boot/overlays"
+echo x > "$T/boot/overlays/mipi-panel.dtbo"
+run save "$T/boot"
+want "$F" "in use now: overlays/mipi-panel.dtbo" "no line set, and the card's own panel file"
+{ echo 'ZyperOS board report'; i=7; while [ $i -lt 47 ]; do i=$((i + 1)); printf '%3d. zy_panel=p%d\n' $i $i; done; } > "$F"
+pick zy_panel=last
+run save "$T/boot"
+grep '^ *[0-9]*\. ' "$F" > "$T/tried"
+[ "$(wc -l < "$T/tried" | tr -d ' ')" = 30 ] && [ "$(sed -n 1p "$T/tried")" = ' 19. zy_panel=p19' ] &&
+	[ "$(tail -n 1 "$T/tried")" = ' 48. zy_panel=last' ] && ok "the last 30 picks, with their own numbers" ||
+	bad "a long list: $(sed -n '1p;$p' "$T/tried" | tr '\n' '|')"
+grep -q secret "$F" && bad "it holds what it must not: $(grep secret "$F" | tr '\n' '|')" || ok "still nothing of the owner's"
+rm -rf "$T/boot/overlays"
+
+# Each start: the boot partition read-only, made writable only for a pick
+# that is not in the file yet, and let go. Stand-ins for the programs
+mkdir -p "$T/bin" "$T/mnt"
+for c in mount umount flock blkid; do
+	cat > "$T/bin/$c" <<'E5'
+#!/bin/sh
+echo "${0##*/} $*" >> "$CALLS"
+case ${0##*/} in
+blkid) echo "/dev/x: LABEL=\"${LABEL-R36SBOOT}\"" ;;
+flock) [ -z "${BUSY-}" ] ;;
+mount) [ -z "${NOMOUNT-}" ] ;;
+esac
+E5
+	chmod +x "$T/bin/$c"
+done
+start() {
+	: > "$T/calls"
+	env PATH="$T/bin:$PATH" CALLS="$T/calls" BOARDREPORT_ROOT="$T/root" BOARDREPORT_MNT="$T/mnt" \
+		BOARDREPORT_LOCK="$T/lock" "$@" sh "$R" start > "$T/start.out" 2> "$T/start.err"
+}
+rm -f "$T/boot/zyperos-board.txt"
+pick 'zy_panel=0'
+cp "$T/boot/r36s-boot.txt" "$T/mnt/"
+start
+[ -f "$T/mnt/zyperos-board.txt" ] && grep -q '^in use now: zy_panel=0$' "$T/start.out" &&
+	ok "a start saves the report and says it in the log" || bad "a start: $(cat "$T/start.out" "$T/start.err" | tr '\n' '|')"
+grep -m1 '^mount' "$T/calls" | grep -q 'ro' && grep -q '^mount -o remount,rw' "$T/calls" &&
+	[ "$(tail -n 1 "$T/calls" | cut -d' ' -f1)" = umount ] && ok "read-only first, writable for the write, let go" ||
+	bad "the boot partition: $(tr '\n' '|' < "$T/calls")"
+start
+grep -q 'remount,rw' "$T/calls" && bad "a start with the same pick writes on the boot partition" ||
+	ok "a start with the same pick writes nothing"
+echo 'zy_panel=2' > "$T/mnt/r36s-boot.txt"
+start
+want "$T/mnt/zyperos-board.txt" "  2. zy_panel=2" "a pick changed on a computer is in the file at the next start"
+echo 'zy_panel=3' > "$T/mnt/r36s-boot.txt"
+for no in LABEL=OTHER BUSY=1 NOMOUNT=1; do
+	start "$no" BOARDREPORT_TRIES=1
+	grep -q 'zy_panel=3' "$T/mnt/zyperos-board.txt" && bad "$no: it wrote" ||
+		{ grep -q '^adc 0: ' "$T/start.out" && [ ! -s "$T/start.err" ] && ok "$no: nothing written, the log still has the values" ||
+			bad "$no: $(cat "$T/start.out" "$T/start.err" | tr '\n' '|')"; }
+done
 echo 'zyperos.board=k36p4' > "$T/root/proc/cmdline"
-run save "$T/boot" "$T/log"
-want "$F" "board picked: k36p4" "another board picked writes it again"
 
 # A poor card's name: any bytes, kept to plain ones
 printf 'S\033[2J\377D1\n' > "$T/root/sys/bus/mmc/devices/mmc0:aaaa/name"
@@ -109,7 +215,7 @@ want "$T/bytes" "mmc0: SD S2JD1" "a card's odd name in plain letters"
 # Nothing to read: each value says so, and it still ends well
 rm -rf "$T/root/sys" "$T/root/proc/cmdline"
 run > "$T/none" && ok "nothing to read is no failure" || bad "boardreport failed with nothing to read"
-want "$T/none" "board picked: none" "no board picked"
+want "$T/none" "started as: none" "no board named"
 want "$T/none" "adc 0: -" "no ADC"
 
 # A boot partition that takes no write
@@ -125,8 +231,8 @@ S=$B/px2/rootfs-overlay/usr/sbin/setuplog
 awk '/^\t\[ -x "\$BOARDREPORT" \] && "\$BOARDREPORT" save "\$MNT" \$LOG$/ { r = NR } /^\tput_all$/ && r { p = NR } /^\tloop </ { l = NR }
 	END { exit !(r && p > r && l > p) }' "$S" &&
 	ok "setuplog saves it before the copy, where the system has one" || bad "setuplog no longer saves the report before its loop"
-grep -q '/usr/sbin/boardreport | sed' sd/r36s/device.sh &&
-	ok "the card's log has it at each start" || bad "sd/r36s/device.sh no longer logs boardreport"
+grep -q '/usr/sbin/boardreport start | sed' sd/r36s/device.sh &&
+	ok "each start saves it, and the card's log has it" || bad "sd/r36s/device.sh no longer logs boardreport"
 
 # The panel's ID is not read: with no answer the display controller sends
 # nothing more, and the screen stays dark (the R36S-V21, its panel held in
