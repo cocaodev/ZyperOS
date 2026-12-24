@@ -14,6 +14,9 @@ takes one built already (--site), serves it from this process and plays it:
   the handheld's, pixel for pixel
 - the pad plays: the keyboard on a laptop, touches on a phone, each through
   the play page's own code; a touch on the picture scrolls the site's page
+- a mouse and a keyboard, the focus wherever a real click left it: after a
+  click on the pad, on Start or on the picture the arrows steer Zyper and
+  do not scroll the site's page; before the game runs they scroll it
 - the whole game: a walk, a jump and two flights fetch four toys, Player 1
   fetches his four at the visitor's pace, and the end comes at eight
 - START pauses, SELECT begins again, a section out of view pauses
@@ -157,6 +160,12 @@ class Tab:
         k, code, vk = KEYS[name]
         self.dt.call('Input.dispatchKeyEvent', type='keyDown' if down else 'keyUp', key=k, code=code,
                      windowsVirtualKeyCode=vk, nativeVirtualKeyCode=vk)
+
+    def click(self, x, y):
+        """A real click of the mouse, so the focus goes where a visitor's would"""
+        self.dt.call('Input.dispatchMouseEvent', type='mouseMoved', x=x, y=y)
+        for kind in ('mousePressed', 'mouseReleased'):
+            self.dt.call('Input.dispatchMouseEvent', type=kind, x=x, y=y, button='left', buttons=1, clickCount=1)
 
     def touch(self, kind, points):
         self.dt.call('Input.dispatchTouchEvent', type=kind,
@@ -339,6 +348,55 @@ def keyboard(tab, base):
     check(tab.until('window.p2fetch.state.running && window.p2fetch.state.score === 0', 5), 'a button plays again, from nothing')
 
 
+def clicks(tab, base):
+    """The focus is never given by script here: it is wherever a real click
+    left it. A click on the pad does not move it (the pad keeps a press from
+    doing that), so the keys must reach the game from the site's own page."""
+    print('clicks: a mouse and a keyboard, the focus where the click left it', flush=True)
+    tab.open(base + '/index.html')
+    to_section(tab)
+    tab.held = set()
+    scrolled = lambda: tab.js('Math.round(scrollY)')
+    walks = lambda key, sign, why: (tab.key(key, True),
+                                    check(tab.until(f"window.p2fetch.state.players[1].x * {sign} > {game(tab)['players'][1]['x'] * sign + 6}", 5), why),
+                                    tab.key(key, False))
+    # Before the game runs, the keys are the page's own
+    top = scrolled()
+    tab.key('ArrowDown', True)
+    tab.key('ArrowDown', False)
+    check(tab.until(f'Math.round(scrollY) > {top}', 3), 'before the game runs, Down scrolls the page')
+    to_section(tab)
+    # A click on A, in the phone's page
+    x, y, _, _ = in_phone(tab, '#a')
+    tab.click(x, y)
+    check(tab.until('window.p2fetch.state.running', 5), 'a click on A in the phone starts the game')
+    top = scrolled()
+    walks('ArrowLeft', -1, 'then Left walks Player 2, with no click on the frame first')
+    for key in ('ArrowDown', 'ArrowUp', 'ArrowDown'):
+        tab.key(key, True)
+        time.sleep(0.15)
+        tab.key(key, False)
+    time.sleep(0.3)
+    check(scrolled() == top, f'and the arrows do not scroll the page: {top}, now {scrolled()}')
+    check(tab.until('window.p2fetch.state.pad === 0', 5), 'with every key let go, nothing is held')
+    # A click on the Start button, and on the picture in the phone
+    for part, find in (('the Start button', lambda: tab.js(f"""(() => {{ const r = {SECTION}.querySelector('[data-p2-play]').getBoundingClientRect();
+            return [r.left + r.width / 2, r.top + r.height / 2]; }})()""")), ('the picture in the phone', lambda: in_phone(tab, '#view')[:2])):
+        tab.open(base + '/index.html')
+        to_section(tab)
+        x, y = find()
+        tab.click(x, y)
+        if part == 'the picture in the phone':
+            check(game(tab)['running'] is False, 'a click on the picture gives the phone the keys, and the game waits')
+        top = scrolled()
+        walks('ArrowRight', 1, f'after a click on {part}, Right walks Player 2')
+        tab.key('ArrowDown', True)
+        time.sleep(0.15)
+        tab.key('ArrowDown', False)
+        time.sleep(0.3)
+        check(scrolled() == top, f'and Down does not scroll the page: {top}, now {scrolled()}')
+
+
 def pause(tab, base):
     print('pause: START, SELECT, out of view', flush=True)
     tab.open(base + '/index.html')
@@ -464,7 +522,7 @@ def sizes(tab, base):
         tab.shot('size-' + name.replace(' ', '-'), clip_of(tab, '.p2-stage', 8))
 
 
-CASES = [('lazy', lazy, 'laptop'), ('page', page_is_real, 'laptop'), ('keyboard', keyboard, 'laptop'), ('pause', pause, 'laptop'),
+CASES = [('lazy', lazy, 'laptop'), ('page', page_is_real, 'laptop'), ('keyboard', keyboard, 'laptop'), ('clicks', clicks, 'laptop'), ('pause', pause, 'laptop'),
          ('touch', touches, 'phone'), ('still', still, 'laptop'), ('dark', dark, 'laptop'), ('languages', languages, 'laptop'), ('sizes', sizes, 'phone')]
 
 

@@ -585,6 +585,12 @@
     }
     // The keyboard in the phone's page; leaving it lets go
     inside.addEventListener('blur', left);
+    // A press on the pad plays, and the pad keeps a press from moving the
+    // focus: where the browser left it outside the phone's page, the
+    // phone's frame takes it once the press is done, so the keys follow
+    inside.document.addEventListener('pointerdown', () => setTimeout(() => {
+      if (!inside.document.hasFocus() && document.activeElement !== phone) phone.focus({ preventScroll: true });
+    }, 0));
     inside.document.addEventListener('keydown', event => { if (event.code === 'Escape' && running) stop(t('Paused. Resume when you are ready.')); });
     section.dataset.p2Demo = 'ready';
     if (demo.open) demo.onopen();
@@ -595,10 +601,22 @@
       if (running) stop(t('Paused when you left the page.')); else releaseAll();
     }, 0);
   }
-  // The keyboard on the phone's frame: its keys go to the page in it, which
-  // knows them (the arrows, X and Z, Enter, Shift)
-  for (const kind of ['keydown', 'keyup']) phone.addEventListener(kind, event => {
-    if (event.target !== phone || event.altKey || event.ctrlKey || event.metaKey) return;
+  // The keyboard: its keys go to the page in the phone, which knows them
+  // (the arrows, X and Z, Enter, Shift). With the focus on the phone's frame
+  // they always do, so a key there starts the game. Once the game runs they
+  // do from anywhere on this page: a click on the pad plays but leaves the
+  // focus where it was (the pad keeps a press from moving it), and the
+  // arrows must steer Zyper then, not scroll this page under him. A field
+  // keeps its typing, and a link or a button its own Enter and Space. A key
+  // let go always goes on, so none stays held in the phone's page.
+  const field = el => Boolean(el && el.closest && el.closest('input, textarea, select, [contenteditable]'));
+  const control = el => Boolean(el && el.closest && el.closest('a[href], button, summary'));
+  for (const kind of ['keydown', 'keyup']) document.addEventListener(kind, event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target !== phone && kind === 'keydown') {
+      if (!running || field(event.target)) return;
+      if (control(event.target) && (event.code === 'Enter' || event.code === 'Space')) return;
+    }
     if (kind === 'keydown' && event.code === 'Escape') { event.preventDefault(); if (running) stop(t('Paused. Resume when you are ready.')); return; }
     const inside = page.contentWindow;
     if (!demo || !inside) return;
@@ -606,10 +624,14 @@
     inside.document.dispatchEvent(copy);
     if (copy.defaultPrevented) event.preventDefault();
   });
+  // The focus gone from the phone lets go of its keys; not when it went into
+  // the phone's own page, which holds them itself from there
   phone.addEventListener('focusout', event => {
     if (phone.contains(event.relatedTarget)) return;
-    const inside = page.contentWindow;
-    if (demo && inside) inside.dispatchEvent(new inside.Event('blur'));
+    setTimeout(() => {
+      const inside = page.contentWindow;
+      if (document.activeElement !== page && document.activeElement !== phone && demo && inside) inside.dispatchEvent(new inside.Event('blur'));
+    }, 0);
   });
   play.addEventListener('click', () => { toggle(); if (running) phone.focus({ preventScroll: true }); });
   reset.addEventListener('click', fresh);

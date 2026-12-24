@@ -47,8 +47,8 @@
 .p2-island::after { position: absolute; content: ''; width: 8px; height: 8px; right: 10px; top: 9px; border: 2px solid #141c24; border-radius: 50%; background: #182838; }
 .p2-ios-icons { display: flex; align-items: center; gap: 5px; }
 .p2-signal { display: block; width: 14px; height: 10px; background: currentColor; clip-path: polygon(0 65%, 18% 65%, 18% 100%, 0 100%, 0 65%, 27% 45%, 46% 45%, 46% 100%, 27% 100%, 27% 45%, 55% 22%, 74% 22%, 74% 100%, 55% 100%, 55% 22%, 82% 0, 100% 0, 100% 100%, 82% 100%, 82% 0); }
-.p2-wifi { width: 12px; height: 10px; border-top: 3px solid; border-radius: 50%; position: relative; }
-.p2-wifi::after { position: absolute; content: ''; width: 3px; height: 3px; bottom: 0; left: 4px; border-radius: 50%; background: currentColor; }
+/* iOS's Wi-Fi mark: a fan of three bands from one point at the bottom */
+.p2-wifi { display: block; width: 16px; height: 11px; background: radial-gradient(circle at 50% 100%, currentColor 0 3px, transparent 3.5px 4.6px, currentColor 5.1px 7px, transparent 7.5px 8.6px, currentColor 9.1px 10.7px, transparent 11px); clip-path: polygon(50% 100%, 0 32%, 0 0, 100% 0, 100% 32%); }
 .p2-battery { position: relative; width: 19px; height: 9px; border: 1px solid currentColor; border-radius: 2px; padding: 1px; background: currentColor; background-clip: content-box; }
 .p2-battery::after { position: absolute; content: ''; width: 2px; height: 4px; top: 1.5px; right: -4px; border-radius: 0 1px 1px 0; background: currentColor; opacity: .5; }
 .p2-safari-address { display: flex; justify-content: space-between; align-items: center; flex: none; height: 32px; margin: 4px 12px 8px; padding: 0 12px; border-radius: 9px; background: var(--raised); color: var(--text-soft); font: 11px/1 system-ui, sans-serif; }
