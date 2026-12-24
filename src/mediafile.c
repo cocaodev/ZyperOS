@@ -286,6 +286,13 @@ bool mf_file_shrunk(const char *path, const char *tmp, const struct stat *was)
 	art_source as, before;
 	struct stat st;
 	bool ok;
+	FILE *f;
+
+	/* Its bytes, before the lock a run's own landing waits for */
+	if ((f = card2io_fopen(tmp, "rb"))) {
+		(void)!fsync(fileno(f));
+		fclose(f);
+	}
 
 	pthread_mutex_lock(&g_files);
 	ok = same_file(path, was) && card2io_stat(tmp, &st) == 0;
