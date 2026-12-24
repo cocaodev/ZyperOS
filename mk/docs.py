@@ -864,8 +864,8 @@ def check():
     targets = set()
     for mk in [ROOT / 'Makefile', *sorted((ROOT / 'mk').glob('*.mk')), *sorted((ROOT / 'mk/checks').glob('*.mk'))]:
         targets.update(re.findall(r'^([A-Za-z0-9_.-]+):', mk.read_text(encoding='utf-8'), re.M))
-    # plastron has a Makefile of its own, and the guides name its targets
-    targets.update(re.findall(r'^([A-Za-z0-9_.-]+):', (ROOT / 'plastron/Makefile').read_text(encoding='utf-8'), re.M))
+    # plastron's own Makefile: a target of it is right only where the text says plastron
+    plastron = set(re.findall(r'^([A-Za-z0-9_.-]+):', (ROOT / 'plastron/Makefile').read_text(encoding='utf-8'), re.M))
     anchors = {}    # each file's anchors, over all its pages
     for page in built.values():
         anchors.setdefault(page.file, set()).update({page.top} | set(re.findall(r'\bid="([^"]+)"', page.body)))
@@ -888,11 +888,13 @@ def check():
             m = re.fullmatch(r'make ((?:[A-Za-z0-9_.-]+ ?)+)', name)
             if m and ' -' not in name:
                 for t in m.group(1).split():
+                    if t in plastron and all('plastron' in part for part in text.split('\n\n') if f'`{name}`' in part):
+                        continue
                     if t not in targets and '=' not in t:
                         problems.append(f'{file}: it names `make {t}`, and the Makefile has no such target')
             elif re.fullmatch(r'(?:[\w.-]+/)+[\w.-]+', name) and not re.search(r'[<>*$]', name):
                 top = name.split('/')[0]
-                made = any(part.startswith('build') or part == 'out' for part in name.split('/'))    # what a build writes
+                made = name.startswith('plastron/out/') or any(part.startswith('build') for part in name.split('/'))    # what a build writes
                 if (ROOT / top).is_dir() and not (ROOT / name).exists() and not made and name not in OUTSIDE:
                     problems.append(f'{file}: it names `{name}`, and the repository has no such file')
     # the look's colors are the site's and the design's, value for value
