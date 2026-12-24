@@ -6,7 +6,7 @@ import { onPrMerged, onShipped } from "./bones.js";
 import { json, outside } from "./http.js";
 import { now, addEvent, viaTool, putSetting, getSetting } from "./db.js";
 import { touch } from "./claims.js";
-import { tellMoved, moveNotice, releaseSays } from "./notify.js";
+import { notify, heldNotice, releaseSays } from "./notify.js";
 import { COUNTS, cmp, label, writeDown, isMoving } from "./release.js";
 import { en } from "./i18n.js";
 import { RELEASE_IMAGES } from "./gen/devices.js";
@@ -107,23 +107,23 @@ async function contains(env, sha, tag, cache) {
 }
 
 // The merged "Fixes" PRs of a request and when the last one merged, or null
-// while any is not merged. One that was closed is no link any more (onPull)
+// while any is not merged
 async function fixes(db, id) {
-  const rows = (await db.prepare("SELECT state, merge_sha, merged_at FROM prs WHERE request_id = ? AND rel = 'fixes' AND state != 'closed'").bind(id).all()).results;
+  const rows = (await db.prepare("SELECT state, merge_sha, merged_at FROM prs WHERE request_id = ? AND rel = 'fixes'").bind(id).all()).results;
   if (!rows.length || rows.some(x => x.state !== "merged" || !x.merge_sha)) return null;
   return { shas: rows.map(x => x.merge_sha), mergedAt: Math.max(...rows.map(x => x.merged_at || 0)) };
 }
 
 // Move a request only from where it is expected to be, so two deliveries at
 // once cannot both move it (and tell people twice). The move, its line in the
-// history and what its followers read of it (notice: { text, v }) are one
-// transaction: all of them, or none. The move is the last statement, since the
-// others ask if it is still to come
-async function moveIf(db, id, status, from, eventText, extra, notice) {
+// history and, with held ({ v, text }), what its followers will read of the
+// release are one transaction: all of them, or none. The move is the last
+// statement, since the others ask if it is still to come
+async function moveIf(db, id, status, from, eventText, extra = {}, held = null) {
   const keys = Object.keys(extra), t = now(), marks = from.map(() => "?").join(",");
   const out = await db.batch([
     db.prepare(`INSERT INTO events (request_id, text, person_id, created_at, step, via) SELECT id, ?, NULL, ?, ?, ? FROM requests WHERE id = ? AND status IN (${marks})`).bind(eventText, t, status, viaTool(), id, ...from),
-    moveNotice(db, id, notice, from, t),
+    ...(held ? [heldNotice(db, id, held.v, held.text, from, t)] : []),
     db.prepare(`UPDATE requests SET status = ?, updated_at = ?${keys.map(k => `, ${k} = ?`).join("")} WHERE id = ? AND status IN (${marks}) RETURNING id`).bind(status, t, ...keys.map(k => extra[k]), id, ...from),
   ]);
   return out.at(-1).results.length > 0;
@@ -134,18 +134,11 @@ async function moveIf(db, id, status, from, eventText, extra, notice) {
 // cannot have it, so GitHub is not asked about them. While that release's items
 // still move (src/release.js), its people hear of all of them in one message.
 // work: the version whose work this is, which may have been cut short in this
-// item: then it is moved, and what comes after the move is done again. since:
-// the same for GitHub's request (webhook), and when it first came
-export async function advance(env, ctx, id, rels, cache, work = null, since = 0) {
+// item: then it is moved, and what comes after the move is done again
+export async function advance(env, ctx, id, rels, cache, work = null) {
   const db = env.DB;
-  const r = await db.prepare("SELECT id, status, area, ready_in, released_in, step_at FROM requests WHERE id = ?").bind(id).first();
+  const r = await db.prepare("SELECT id, status, area, ready_in, released_in FROM requests WHERE id = ?").bind(id).first();
   if (work && r && r.status === "released" && r.released_in === work) return onShipped(env, ctx, id, work, { again: true });
-  if (r && r.area === "firmware" && cutShort(r, since)) {
-    const v = r.status === "released" ? r.released_in : r.ready_in;
-    if (!(await isMoving(env, v))) await tellMoved(env, ctx, id, null, false);
-    if (r.status === "released") await onShipped(env, ctx, id, v, { again: true });
-    return;
-  }
   if (!r || r.area !== "firmware" || !["accepted", "progress", "ready"].includes(r.status)) return;
   const f = await fixes(db, id);
   if (!f) return;
@@ -157,16 +150,13 @@ export async function advance(env, ctx, id, rels, cache, work = null, since = 0)
     if (all) { if (x.pre) rc = x.tag; else fin = x.tag; }
   }
   if (!fin && !rc) return;
-  const v = label(fin || rc), text = releaseSays(v, !fin), held = work || await isMoving(env, v), notice = { text, v: held ? v : null };
-  const moved = fin ? await moveIf(db, id, "released", ["accepted", "progress", "ready"], en("Released in {v}", { v }), { released_in: v, ready_in: r.ready_in || (rc && cmp(rc, fin) < 0 ? label(rc) : null) }, notice)
-    : await moveIf(db, id, "ready", ["accepted", "progress"], en("Ready to test in {v}", { v }), { ready_in: v }, notice);
+  const v = label(fin || rc), text = releaseSays(v, !fin), held = work || await isMoving(env, v) ? { v, text } : null;
+  const moved = fin ? await moveIf(db, id, "released", ["accepted", "progress", "ready"], en("Released in {v}", { v }), { released_in: v, ready_in: r.ready_in || (rc && cmp(rc, fin) < 0 ? label(rc) : null) }, held)
+    : await moveIf(db, id, "ready", ["accepted", "progress"], en("Ready to test in {v}", { v }), { ready_in: v }, held);
   if (!moved) return;
-  if (!held) await tellMoved(env, ctx, id, text, true);
+  if (!held) await notify(env, ctx, id, text, { to: "followers", origin: true });
   if (fin) await onShipped(env, ctx, id, v);
 }
-
-// A request that came first at since and was cut short moved it
-const cutShort = (r, since) => since > 0 && ["ready", "released"].includes(r.status) && r.step_at >= since;
 
 // After a Fixes PR merges or closes, or a request's area changes: a site or
 // Discord request is live at once; a firmware one waits for the release that
@@ -174,75 +164,62 @@ const cutShort = (r, since) => since > 0 && ["ready", "released"].includes(r.sta
 export async function settle(env, ctx, id, state = { rels: null, cache: {} }) {
   const db = env.DB;
   if (!(await fixes(db, id))) return;
-  const r = await db.prepare("SELECT area, status, step_at FROM requests WHERE id = ?").bind(id).first();
+  const r = await db.prepare("SELECT area FROM requests WHERE id = ?").bind(id).first();
   if (r.area !== "firmware") {
-    const text = en("Released: it is live now."), moved = await moveIf(db, id, "released", ["accepted", "progress"], en("Released"), {}, { text });
-    if (!moved && !cutShort(r, state.since)) return;
-    await tellMoved(env, ctx, id, text, moved);
-    await onShipped(env, ctx, id, null, { again: !moved });
+    if (await moveIf(db, id, "released", ["accepted", "progress"], en("Released"))) {
+      await notify(env, ctx, id, en("Released: it is live now."), { to: "followers", origin: true });
+      await onShipped(env, ctx, id, null);
+    }
     return;
   }
   state.rels = state.rels || await countedReleases(env);
-  await advance(env, ctx, id, state.rels, state.cache, null, state.since);
+  await advance(env, ctx, id, state.rels, state.cache);
 }
 
-// A line in an item's history, for a transaction, while there is no such pull
-// request on it yet: so the request done again writes it once
-const lineOnce = (db, id, text, n, state = "") => db.prepare(`INSERT INTO events (request_id, text, person_id, created_at, step, via) SELECT id, ?, NULL, ?, status, ? FROM requests
-  WHERE id = ? AND NOT EXISTS (SELECT 1 FROM prs WHERE number = ? AND request_id = requests.id${state && ` AND state = '${state}'`})`).bind(text, now(), viaTool(), id, n);
-
-// Each step can be done again, by the same request that was cut short (since:
-// when it first came, else 0; webhook): the links and their lines in the
-// history are one transaction, a move and its followers' lines are another,
-// and bones and toys have a key of their own
-async function onPull(env, ctx, p, action, since = 0) {
-  const db = env.DB, n = p.number, state = { rels: null, cache: {}, since };
+async function onPull(env, ctx, p, action) {
+  const db = env.DB, n = p.number, state = { rels: null, cache: {} };
   // A merged PR's links are what they were at the merge: a later edit moves nothing
   if (p.merged && action !== "closed") return;
   // Closed without a merge: it no longer links anything, and stops holding its requests back
   if (p.state === "closed" && !p.merged) {
-    // Its links are marked first and go last, so one cut short still knows its items
-    await db.batch([
-      db.prepare("INSERT INTO events (request_id, text, person_id, created_at, step, via) SELECT r.id, ?, NULL, ?, r.status, ? FROM prs p JOIN requests r ON r.id = p.request_id WHERE p.number = ? AND p.state != 'closed'").bind(en("Pull request #{n} was closed", { n }), now(), viaTool(), n),
-      db.prepare("UPDATE prs SET state = 'closed' WHERE number = ? AND state != 'closed'").bind(n),
-      db.prepare("DELETE FROM unlinked_prs WHERE number = ?").bind(n),
-    ]);
-    const had = (await db.prepare("SELECT request_id FROM prs WHERE number = ? AND state = 'closed'").bind(n).all()).results;
+    const had = (await db.prepare("SELECT request_id FROM prs WHERE number = ?").bind(n).all()).results;
+    await db.batch([db.prepare("DELETE FROM prs WHERE number = ?").bind(n), db.prepare("DELETE FROM unlinked_prs WHERE number = ?").bind(n)]);
+    for (const h of had) await addEvent(db, h.request_id, en("Pull request #{n} was closed", { n }));
     for (const h of had) await settle(env, ctx, h.request_id, state);
-    if (had.length) await db.prepare("DELETE FROM prs WHERE number = ? AND state = 'closed'").bind(n).run();
     return;
   }
   const links = parseLinks(p.body);
   const pstate = p.merged ? "merged" : p.draft ? "draft" : "open";
   const known = (await db.prepare(`SELECT id FROM requests WHERE id IN (${links.map(() => "?").join(",") || "NULL"}) AND status NOT IN ('hidden', 'draft')`).bind(...links.map(l => l.n)).all()).results.map(x => x.id);
-  const said = links.filter((l, i) => known.includes(l.n) && !links.some((x, j) => j > i && x.n === l.n));
+  const said = links.filter(l => known.includes(l.n));
   // The links a maintainer made in the review queue hold whatever the description says
-  const before = (await db.prepare("SELECT request_id AS n, rel, state, manual FROM prs WHERE number = ?").bind(n).all()).results, kept = before.filter(x => x.manual);
-  // One that comes after its merge, since it was sent again, is old news
-  if (!p.merged && before.some(x => x.state === "merged")) return;
+  const kept = (await db.prepare("SELECT request_id AS n, rel FROM prs WHERE number = ? AND manual = 1").bind(n).all()).results;
   const mine = [...said, ...kept.filter(k => !said.some(l => l.n === k.n))];
+  const before = (await db.prepare("SELECT request_id FROM prs WHERE number = ?").bind(n).all()).results.map(x => x.request_id);
   const mergedAt = p.merged ? (Date.parse(p.merged_at || "") || now()) : null;
   const sha = p.merged ? p.merge_commit_sha : null;
   // GitHub tells of each push, label and word: a row that says the same already
   // is not written, since a write makes every kept page and the line old
   await db.batch([
     db.prepare(`DELETE FROM prs WHERE number = ? AND manual = 0${said.length ? ` AND request_id NOT IN (${said.map(() => "?").join(",")})` : ""}`).bind(n, ...said.map(l => l.n)),
-    // A new link is a line in the item's history, and so is the merge
-    ...said.map(l => lineOnce(db, l.n, l.rel === "fixes" ? en("Pull request #{n} fixes it", { n }) : en("Pull request #{n} is part of it", { n }), n)),
-    ...(p.merged ? mine.map(l => lineOnce(db, l.n, en("#{n} merged", { n }), n, "merged")) : []),
     ...said.map(l => db.prepare(`INSERT INTO prs (number, request_id, rel, state, merge_sha, merged_at) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(number, request_id) DO UPDATE SET rel = excluded.rel, state = excluded.state, merge_sha = excluded.merge_sha, merged_at = excluded.merged_at
       WHERE rel IS NOT excluded.rel OR state IS NOT excluded.state OR merge_sha IS NOT excluded.merge_sha OR merged_at IS NOT excluded.merged_at`)
       .bind(n, l.n, l.rel, pstate, sha, mergedAt)),
     db.prepare("UPDATE prs SET state = ?, merge_sha = ?, merged_at = ? WHERE number = ? AND manual = 1 AND (state IS NOT ? OR merge_sha IS NOT ? OR merged_at IS NOT ?)").bind(pstate, sha, mergedAt, n, pstate, sha, mergedAt),
   ]);
+  // A new link is a line in the item's history
+  for (const l of said) if (!before.includes(l.n)) await addEvent(db, l.n, l.rel === "fixes" ? en("Pull request #{n} fixes it", { n }) : en("Pull request #{n} is part of it", { n }));
   await keepUnlinked(env, p, mine.length > 0, pstate, sha, mergedAt);
   // A PR is activity on a claim only when its author is on that claim
   const author = p.user && await db.prepare("SELECT person_id FROM identities WHERE provider = 'github' AND provider_id = ?").bind(String(p.user.id)).first();
   if (author) for (const l of mine) await touch(db, l.n, author.person_id);
   if (!p.merged) return;
   if (author && mine.some(l => l.rel === "fixes")) await onPrMerged(env, ctx, author.person_id, n);
-  for (const l of mine) if (l.rel === "fixes") await settle(env, ctx, l.n, state);
+  for (const l of mine) {
+    await addEvent(db, l.n, en("#{n} merged", { n }));
+    if (l.rel === "fixes") await settle(env, ctx, l.n, state);
+  }
 }
 
 // A PR from outside (not the repo's owner, members or collaborators, not a
@@ -301,26 +278,18 @@ export async function webhook(req, env, ctx) {
   // A release's number is kept with its work, in one transaction (src/release.js),
   // and one told again is read again, since that changes nothing: Redeliver sends
   // the same number, and is how a person has the items tried again that did not move
-  // A pull request's number is kept as begun (its time, below 0) before the work,
-  // and as seen only after all of it. One that was cut short is still begun, so the
-  // same one again does what is missing (onPull). The others only mark a change
-  let since = 0;
-  if (ev === "pull_request") {
-    const t = now(), begun = await env.DB.prepare("INSERT INTO webhook_deliveries (id, received_at) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET received_at = received_at RETURNING received_at").bind(id, -t).first();
-    if (begun.received_at > 0) return json({ ok: true, seen: true });
-    since = begun.received_at === -t ? 0 : -begun.received_at;
-  }
+  if (ev !== "release" && !(await seen.run()).meta.changes) return json({ ok: true, seen: true });
   try {
     const p = JSON.parse(body || "{}");
-    if (ev === "pull_request" && p.pull_request) await onPull(env, ctx, p.pull_request, p.action, since);
-    if (ev === "release" && p.action === "published") await writeDown(env, p.release, seen);
+    if (ev === "pull_request" && p.pull_request) await onPull(env, ctx, p.pull_request, p.action);
+    if (ev === "release" && !(p.action === "published" && await writeDown(env, p.release, seen))) await seen.run();
     const says = changes(ev, p);
     if (says) await markChanged(env, says === "alarms");
-    await env.DB.prepare("INSERT INTO webhook_deliveries (id, received_at) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET received_at = excluded.received_at WHERE received_at < 0").bind(id, now()).run();
   } catch (e) {
-    // Not done, and not kept as seen: GitHub's Redeliver brings it back.
+    // Not done: free the delivery so GitHub's Redeliver can bring it back.
     // The reason goes to the Worker's log, not into the answer.
     console.error("github webhook", ev, e && e.message || e);
+    await env.DB.prepare("DELETE FROM webhook_deliveries WHERE id = ?").bind(id).run();
     return json({ error: "Not done. Redeliver it from GitHub." }, 500);
   }
   return json({ ok: true });
