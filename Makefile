@@ -380,10 +380,12 @@ release:
 
 # ZyperOS Installer (installer/): its version is ZyperOS's, and its page
 # wears this repository's colors, fonts and Zyper. Its Rust tests run in CI
-# (.github/workflows/installer.yml) and with cargo test in installer/src-tauri.
+# (.github/workflows/installer.yml) and with cargo test in installer/src-tauri;
+# check-ci-paths.py holds the paths CI starts for to the files they read.
 check-installer:
 	@sh tools/check-version.sh
 	@sh installer/tools/check-design.sh
+	@python3 installer/tools/check-ci-paths.py
 
 # The ScreenScraper developer pair, from .screenscraper.env in this directory
 # (gitignored, never committed). A value already in the environment wins, and
