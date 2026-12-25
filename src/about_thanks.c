@@ -81,7 +81,7 @@ const about_person ABOUT_TESTING[] = {
 	{ "R36S Plus", "moroboshi69, Last Night", 0 },
 	{ "R36XX", "Backslash, Jason3x", 0 },
 	{ "R36H", "moroboshi69, nicky, kaiobrenos, RaZa", 0 },
-	{ "R46H", "Tuấn Anh", 0 },
+	{ "R46H", "Tuấn Anh, pretz", 0 },
 	{ "R36 Ultra", "moroboshi69, RayMk", 0 },
 	{ "R36 Ultra X", "OldDirtyBastard", 0 },
 	{ "BatleXP G350", "vibeveloper, nbsimmons, fededonna, whaletrain, GuihCarvalho", 0 },
