@@ -468,7 +468,12 @@ def touches(tab, base):
     # A thumb on the picture scrolls the site's page
     px, py, _, _ = in_phone(tab, '#view')
     top = tab.js('scrollY')
-    tab.dt.call('Input.synthesizeScrollGesture', x=px, y=py, yDistance=-160, speed=800, gestureSourceType='touch')
+    # By the touches themselves: Chromium's own scroll gesture moves nothing in its Linux build
+    tab.touch('touchStart', {1: (px, py)})
+    for i in range(1, 17):
+        tab.touch('touchMove', {1: (px, py - i * 10)})
+        time.sleep(0.016)
+    tab.touch('touchEnd', {})
     check(tab.until(f'Math.abs(scrollY - {top}) > 100', 5), 'a drag on the picture scrolls the page')
     check(game(tab)['pad'] == 0, 'and presses nothing')
 
@@ -577,6 +582,9 @@ def main():
                 if a.only and name not in a.only:
                     continue
                 tab = laptop if where == 'laptop' else phone
+                # A tab behind another one is drawn once or twice a second in
+                # Chromium on Linux, and at 60 in front, as a visitor's is
+                tab.dt.call('Page.bringToFront')
                 case(tab, base)
                 errors = tab.js('window.__errors || []')
                 check(not errors, f'{name}: no script error' + (f' ({errors[:3]})' if errors else ''))
