@@ -377,6 +377,8 @@ set -e
 cd "$FAKE_GH/clone"
 git fetch -q origin
 git checkout -q -B main origin/main
+git merge-tree --write-tree --merge-base="$(git merge-base main "$6")" main "$6" > /dev/null || {
+  echo "GraphQL: Pull Request has merge conflicts (mergePullRequest)" >&2; exit 1; }
 git merge -q --no-ff -m "Merge pull request #$3" "$6"
 if [ -f "$FAKE_GH/race$3" ]; then git merge -q --no-ff -m "Merge a Board PR" "$(cat "$FAKE_GH/race$3")"; fi
 git push -q origin main
@@ -397,7 +399,7 @@ class Moved:
         self.refs, self.base, self.after = Moved.made
         self.prs = [pr(1, self.refs[0]), pr(2, self.refs[1])]
         self.gated = sh(self.d, 'git', 'rev-parse', self.after[-1] + '^{tree}')
-        self.ran, self.bad = [], ()
+        self.ran, self.bad, self.theirs, self.unknown = [], (), (), []
 
     @staticmethod
     def make(top):
@@ -441,6 +443,15 @@ class Moved:
         else:
             sh(c, 'git', 'push', '-q', 'origin', 'main')
 
+    def github_says(self, n):
+        """Its `mergeable`, as GitHub was seen to answer: the merge on one
+        common ancestor, where git takes them all"""
+        main, head = sh(self.d, 'git', 'ls-remote', 'origin', 'refs/heads/main').split()[0], self.refs[n - 1]
+        sh(self.d, 'git', 'fetch', '-q', 'origin', main)
+        one = sh(self.d, 'git', 'merge-base', main, head)
+        return 'CONFLICTING' if subprocess.run(['git', 'merge-tree', '--write-tree', '--merge-base=' + one, main, head],
+                                               cwd=self.d, capture_output=True).returncode else 'MERGEABLE'
+
     def merge(self, proved=True, between=None):
         """merge_on_github, played: its lines or what stopped it"""
         def gh_json(*args):
@@ -475,7 +486,7 @@ class Moved:
             n = int(a[2])
             return {'number': n, 'title': 'PR %d' % n, 'state': 'OPEN', 'isDraft': False, 'baseRefName': 'main',
                     'headRefName': 'b%d' % n, 'headRefOid': self.refs[n - 1], 'headRepository': {'name': 'repo'},
-                    'headRepositoryOwner': {'login': 'me'}}
+                    'headRepositoryOwner': {'login': 'someone' if n in self.theirs else 'me'}, 'mergeable': self.unknown.pop() if self.unknown else self.github_says(n)}
         for n, ref in enumerate(self.refs, 1):
             sh(self.d, 'git', 'push', '-q', 'origin', '%s:refs/pull/%d/head' % (ref, n))
         names = 'ROOT', 'KEPT', 'gh_json', 'gate'
@@ -796,7 +807,91 @@ def moved_same_name(tmp):
         mt.ROOT = root
 
 
-MOVED = [moved_kept_counts, moved_kept_lost, moved_same_name, moved_shared_ref, moved_go_on, moved_as_it_was, moved_inside, moved_one_check, moved_stray,
+def crossed(tmp, what):
+    """Three PRs, the second with two common ancestors with main: main took its
+    first commit, it took main's, and each went on in its own line. git joins
+    it, on both ancestors; on either one alone it is a conflict (#1302,
+    #1282, #1260 and #1265, 2026-12-25)"""
+    m = Moved(tmp, what)
+    d = m.d
+
+    def edit(path, old, new):
+        p = d / path
+        p.write_text(p.read_text().replace(old, new, 1))
+        sh(d, 'git', 'commit', '-qam', '%s: %s' % (path, new))
+    sh(d, 'git', 'checkout', '-q', '-b', 'cross', 'main')
+    edit('src/b.c', 'int b = 1;', 'int b = 2;')
+    first = sh(d, 'git', 'rev-parse', 'HEAD')
+    sh(d, 'git', 'checkout', '-q', 'main')
+    edit('portal/other.js', 'two', '2')
+    second = sh(d, 'git', 'rev-parse', 'HEAD')
+    sh(d, 'git', 'merge', '-q', '--no-ff', '-m', 'Merge its first commit', first)
+    edit('portal/other.js', '2', '3')
+    m.base = sh(d, 'git', 'rev-parse', 'HEAD')
+    sh(d, 'git', 'push', '-q', 'origin', 'main')
+    sh(d, 'git', 'checkout', '-q', 'cross')
+    sh(d, 'git', 'merge', '-q', '--no-ff', '-m', 'Merge main', second)
+    edit('src/b.c', 'int b = 2;', 'int b = 3;')
+    # The last PR of a train may get the generated files, and main with them:
+    # this one is in the middle
+    m.refs = [m.refs[0], sh(d, 'git', 'rev-parse', 'HEAD'), m.refs[1]]
+    sh(d, 'git', 'checkout', '-q', 'main')
+    m.prs = [pr(n, ref) for n, ref in enumerate(m.refs, 1)]
+    sh(d, 'git', 'push', '-q', 'origin', 'cross')
+    for n, ref in enumerate(m.refs, 1):
+        sh(m.tmp / 'origin.git', 'git', 'update-ref', 'refs/heads/b%d' % n, ref)
+    tree, m.after, err = train(d, m.tmp, m.refs, 'x')
+    assert err is None, err
+    sh(d, 'git', 'worktree', 'remove', '--force', str(tree))
+    m.gated = sh(d, 'git', 'rev-parse', m.after[-1] + '^{tree}')
+    assert len(sh(d, 'git', 'merge-base', '--all', m.base, m.refs[1]).split()) == 2
+    assert [m.github_says(n) for n in (1, 2, 3)] == ['MERGEABLE', 'CONFLICTING', 'MERGEABLE']
+    return m
+
+
+def moved_crossed(tmp):
+    m = crossed(tmp, 'crossed')
+    said, err = m.merge()
+    o = m.tmp / 'origin.git'
+    check(err is None and m.merged() == ['1', '2', '3'] and sh(o, 'git', 'rev-parse', 'main^{tree}') == m.gated,
+          f'GitHub finds a conflict where git finds none: main merged into the branch, all three merged ({err})')
+    if err is None:
+        b2 = sh(o, 'git', 'rev-parse', 'b2')
+        check(sh(o, 'git', 'rev-parse', b2 + '^1') == m.refs[1] and
+              sh(o, 'git', 'log', '-1', '--format=%s', b2 + '^2') == 'Merge pull request #1',
+              'its branch went on from its own head, main as it was then merged in')
+        check(any('#2' in l and 'GitHub' in l for l in said), f'and the report says so ({said})')
+
+
+def moved_crossed_theirs(tmp):
+    """Theirs has no push from here: said before the gate, nothing merged"""
+    gates = []
+
+    def gate(*a):
+        gates.append(a)
+        return half('macOS')
+    for what, mode in (('theirs', ['--merge']), ('theirs-look', [])):
+        m = crossed(tmp, 'crossed-' + what)
+        m.theirs, m.unknown = (2,), ['UNKNOWN'] if mode else []
+        del gates[:]
+        rc, out = m.run('1', '2', '3', *mode, '--no-docker', gate=gate)
+        if mode:
+            check(rc == 1 and '#2' in out and 'another repository' in out and not gates and m.merged() == [],
+                  f'such a one of a contributor\'s, GitHub first with no answer yet: the train stops before its gate and merges nothing ({rc}, '
+                  f'{len(gates)} gates, {m.merged()})')
+        else:
+            check(rc == 0 and len(gates) == 1, f'without --merge the gate runs all the same ({rc}, {out[-200:]!r})')
+
+
+def moved_crossed_said(tmp):
+    m = crossed(tmp, 'crossed-said')
+    rc, out = m.run('1', '2', '3', '--merge', '--no-docker', gate=lambda *a: half('macOS'))
+    first = out.find('GitHub finds a conflict')
+    check(rc == 0 and m.merged() == ['1', '2', '3'] and 0 <= first < out.find('merged on GitHub'),
+          f'one of our own is said before the first merge, and the train merges it ({rc}, {out[-300:]!r})')
+
+
+MOVED = [moved_crossed, moved_crossed_theirs, moved_crossed_said, moved_kept_counts, moved_kept_lost, moved_same_name, moved_shared_ref, moved_go_on, moved_as_it_was, moved_inside, moved_one_check, moved_stray,
          moved_twice, moved_then_out, moved_race, moved_bad,
          moved_unproved, moved_kept]
 
