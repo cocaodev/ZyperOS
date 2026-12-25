@@ -945,7 +945,7 @@ def calm_said(cr):
                 why = calm.Calm('in the container').on()
             finally:
                 del os.environ['CHECK_TIMING_BOX']
-        with tempfile.TemporaryDirectory() as bare, contextlib.redirect_stderr(io.StringIO()) as err, said.in_box(bare):
+        with contextlib.redirect_stderr(io.StringIO()) as err, said.in_box(scratch.folder('zyperos-checkrun-bare-')):
             pass
         check(f'the container measures time, and {why}' in err.getvalue(),
               f'in a container whose runner cannot ask: that job is said ({err.getvalue()!r})')
