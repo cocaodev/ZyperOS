@@ -423,9 +423,13 @@ def pause(tab, base):
         tab.key('ArrowLeft', True)
         tab.key('ArrowLeft', False)
         tab.until('window.p2fetch.state.running', 5)
+    # Down as long as a thumb is: the play page says it again meanwhile
     tab.key('Enter', True)
+    time.sleep(0.35)
     tab.key('Enter', False)
     check(tab.until('!window.p2fetch.state.running && window.p2fetch.state.started', 5), 'START pauses')
+    time.sleep(0.25)
+    check(game(tab)['running'] is False, 'and it stays paused')
     check(tab.js(f"{SECTION}.dataset.p2State") == 'paused', 'the section says paused')
     tab.key('Enter', True)
     tab.key('Enter', False)

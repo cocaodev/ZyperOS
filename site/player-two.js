@@ -52,8 +52,11 @@
   /* ---- the pad: RetroPad bits, as the play page sends them ---- */
   const B = 1, SELECT = 4, START = 8, UP = 16, DOWN = 32, LEFT = 64, RIGHT = 128, A = 256;
   // `hit`: the ones pressed since the last step, held still or let go already.
-  // A slow phone draws a frame in more time than a tap takes, and a tap counts
-  let pad = 0, hit = 0;
+  // A slow phone draws a frame in more time than a tap takes, and a tap counts.
+  // `down`: what the play page said last. It says so again every tenth of a
+  // second while a button is held, so a press is new against `down`, never
+  // against `pad`, which a pause empties under a thumb that is still there
+  let pad = 0, hit = 0, down = 0;
 
   /* ---- the game's state ---- */
   const W = 288, H = 216, GROUND = 188, STEP = 1 / 60;
@@ -78,7 +81,7 @@
   let players, bubbles, fx, score, elapsed, ai, partyAt, hint;
   let running = false, started = false, complete = false, visible = true, loaded = false;
   let motionBlocked = document.documentElement.classList.contains('motion-paused') && !reduce.matches;
-  let raf = 0, previous = 0, accumulator = 0, idleTimer = 0, demo = null;
+  let raf = 0, previous = 0, accumulator = 0, slow = false, idleTimer = 0, demo = null;
 
   /* ---- words ---- */
   const HINTS = [
@@ -555,7 +558,8 @@
     if (motionBlocked || document.hidden || !loaded) return;
     if (complete) fresh();
     clearInterval(idleTimer); idleTimer = 0;
-    running = true; started = true; previous = 0; accumulator = 0;
+    running = true; started = true; previous = 0; accumulator = 0; slow = false;
+    pad = down & ~START; lastPad = pad;
     showControls();
     if (partyAt) status.textContent = t('All eight toys. You did it together.'); else { hint = -1; showHint(); }
     raf = requestAnimationFrame(tick);
@@ -564,10 +568,13 @@
   function tick(time) {
     raf = 0;
     if (!running) return;
-    // The game keeps the clock's time down to four frames a second, in steps of
-    // the same length, so a slow phone plays the same game with fewer pictures.
-    // A page that stood still for longer goes on from where it was.
-    const delta = previous ? Math.min((time - previous) / 1000, .25) : 0;
+    // One stalled frame never jumps the players across the valley. Frames that
+    // are slow one after another are a slow phone's: the game keeps the clock's
+    // time there, down to four frames a second, in steps of the same length, so
+    // it is the same game with fewer pictures.
+    const past = previous ? (time - previous) / 1000 : 0;
+    const delta = Math.min(past, slow ? .25 : .05);
+    slow = past > .05;
     previous = time; accumulator += delta;
     while (accumulator >= STEP && running) { update(STEP); accumulator -= STEP; }
     if (running) { draw(); raf = requestAnimationFrame(tick); }
@@ -627,12 +634,12 @@
    * begins again, and while the game waits any button starts it: a thumb
    * that lands on the pad plays. */
   function onPad(mask) {
-    const pressed = mask & ~pad;
-    pad = mask;
+    const pressed = mask & ~down;
+    down = mask;
     if (!loaded) return;
     if (pressed & SELECT) { fresh(); return; }
-    if (!running) { if (pressed) { start(); lastPad = running ? pad & ~(A | B) : 0; if (running) hit = pressed & ~START; } return; }
-    hit |= pressed & ~START;
+    if (!running) { if (pressed) { start(); if (running) hit = pressed & (A | B); } return; }
+    pad = mask; hit |= pressed & ~START;
     if (pressed & START) toggle();
   }
   function pageReady() {
@@ -668,6 +675,10 @@
     setTimeout(() => {
       if (document.hasFocus()) return;
       if (running) stop(t('Paused when you left the page.')); else releaseAll();
+      // The keys went on to the phone's page from here, so that page had no
+      // focus to lose and holds them still: it is told to let go
+      const inside = page.contentWindow;
+      if (down && demo && inside) inside.dispatchEvent(new inside.Event('blur'));
     }, 0);
   }
   // The keyboard: its keys go to the page in the phone, which knows them
