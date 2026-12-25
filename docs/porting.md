@@ -301,7 +301,7 @@ R3 and HOME), so Diatom and Home read one table for the image
 and code from the handheld's own device tree (`make check-brick-pad`).
 
 **The platform layer.** `src/device/<backend>.c` (and its `_hw.c`) is what
-the launcher asks the handheld. Every hook in `src/platform.h`,
+the launcher asks the handheld. Every hook in `src/platform.h`, `src/bootfiles.h`,
 `src/device.h`, `src/usbpeer.h`, `src/usbport.h`, `src/hwreport.h` and
 `src/stickcal.h` ends in one mark:
 

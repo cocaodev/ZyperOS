@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <time.h>
 
+#include "bootfiles.h"   /* plat_boot_read_open and _close: a file of the boot partition, with no SDL */
 #include "sidelights.h"
 #include "startfail.h"   /* plat_start_error: why a game never started, with no SDL */
 #include "device/profile.h"   /* what the handheld is, and the answers it gives */
@@ -1010,18 +1011,5 @@ void plat_clock_zone(const char *id);   /* shared: platform.c */
  * reads it. 1 when written, 0 on a device whose boot has no such screen,
  * -1 when it could not be written. */
 int plat_boot_theme(const char *text);   /* optional: 0, no theme screen */
-
-/* The card's boot partition, to read a file of it (the log pack's setup
- * record, src/logpack.h): 1 with the folder it is at in `dir` until the
- * close, -1 when it could not be had (said on stderr), 0 on a handheld whose
- * system keeps no record there. The partition's writers wait between the
- * two: read, and close. Any thread. */
-typedef struct {
-	char dir[256];
-	int  lock;       /* the hook's own: src/bootlock.h's */
-	bool mounted;    /* the same: a mount to let go of */
-} boot_read;
-int plat_boot_read_open(boot_read *b);     /* optional: 0, no record */
-void plat_boot_read_close(boot_read *b);   /* optional: nothing to let go of */
 
 #endif

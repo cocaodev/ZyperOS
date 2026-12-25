@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* plat_boot_read_open and plat_boot_read_close (src/platform.h) for the
+/* plat_boot_read_open and plat_boot_read_close (src/bootfiles.h) for the
  * handhelds whose system keeps its setup record on the card's boot partition
  * (plastron's setuplog): included once by each one's src/device/<id>_hw.c.
  *
@@ -11,9 +11,9 @@
 #ifndef ZYPEROS_BOOTREAD_H
 #define ZYPEROS_BOOTREAD_H
 
+#include "../bootfiles.h"
 #include "../bootlock.h"
 #include "../bootmount.h"
-#include "../platform.h"
 
 #include <stdio.h>
 #include <string.h>
