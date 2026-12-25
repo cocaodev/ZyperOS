@@ -1,57 +1,87 @@
 {
   "key": "FAVORITES",
   "name": "Favorites",
-  "description": "The heart beats: a little smaller, then back",
+  "description": "The heart draws in, beats twice, the second beat smaller, and settles; a lime spark flashes on each beat",
   "cell": 256,
-  "cols": 2,
+  "cols": 7,
   "rows": 1,
-  "unique": 2,
-  "duration_ms": 800,
+  "unique": 7,
+  "duration_ms": 1830,
   "kind": "system",
   "static": false,
-  "expected_poses": 2,
+  "expected_poses": 7,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
+    48,
     44,
-    57,
-    168,
-    161
+    196,
+    174
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 400
+      "ms": 1300
     },
     {
       "tile": 1,
-      "ms": 400
+      "ms": 90
+    },
+    {
+      "tile": 2,
+      "ms": 90
+    },
+    {
+      "tile": 3,
+      "ms": 80
+    },
+    {
+      "tile": 4,
+      "ms": 80
+    },
+    {
+      "tile": 5,
+      "ms": 90
+    },
+    {
+      "tile": 6,
+      "ms": 100
     }
   ],
   "still_time_ms": 0,
-  "decoded_atlas_bytes": 524288,
+  "decoded_atlas_bytes": 1835008,
   "inputs": [
     "pixel/FAVORITES/palette.txt",
     "pixel/FAVORITES/case.txt",
     "pixel/FAVORITES/scene.json",
-    "pixel/FAVORITES/poses/move.txt",
-    "pixel/FAVORITES/poses/rest.txt"
+    "pixel/FAVORITES/poses/beat.txt",
+    "pixel/FAVORITES/poses/beat2.txt",
+    "pixel/FAVORITES/poses/ease.txt",
+    "pixel/FAVORITES/poses/in.txt",
+    "pixel/FAVORITES/poses/in2.txt",
+    "pixel/FAVORITES/poses/rest.txt",
+    "pixel/FAVORITES/poses/under.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/FAVORITES/palette.txt": "123385958a5ef7beb6ca2a8a817236adb34bdbc9f0a51c3cab33bdeb4f0fcdd7",
-    "pixel/FAVORITES/case.txt": "a6236f580003508344cfc2987f372fbecae7598db970d40fe357971f272291c8",
-    "pixel/FAVORITES/scene.json": "687edde1eedeea4ce9bb83d1f2a9524d62143d180ecf4aef5c8fa05054b89203",
-    "pixel/FAVORITES/poses/move.txt": "fd56589add430ec6d3d1742b5cd6b4ea949ef90a916ce7618e74d8f85d69063b",
-    "pixel/FAVORITES/poses/rest.txt": "c4f03c03ca12cf1c79b1f4fbe6ff657be19eed1d72d52e7911cfe5137e5466f6"
+    "pixel/FAVORITES/palette.txt": "4ef6785840c832090531e6c8e95a3a51d1427e49454cdcefe1455395282c37bc",
+    "pixel/FAVORITES/case.txt": "7c27d865ea958c2bf8c532d20ba2e74ef41400a6c8a7077f6cb27765e990fafd",
+    "pixel/FAVORITES/scene.json": "d616aad5c3be9b9a0a51fd647946bf2cc005f64233d40704882b237cc715b6ad",
+    "pixel/FAVORITES/poses/beat.txt": "48346c098b34743b774650eaa17a25660a477059d9bdb36e6a2fe67acd3bcab3",
+    "pixel/FAVORITES/poses/beat2.txt": "969896a39a93a869d217c560922c1249730424d09a3641765080112e162f935f",
+    "pixel/FAVORITES/poses/ease.txt": "dd4ff947d5943269083458906b0f1077c25983e480bdee26c775c2d8ebf3e357",
+    "pixel/FAVORITES/poses/in.txt": "54cc22d218c020d601d559dff6275b5afd42b644b964a9bb9788351004cf48f5",
+    "pixel/FAVORITES/poses/in2.txt": "1fb0621dbd22d3df943bdf24cdb1bff6044be1f835f6d642d6b194bbe205e4be",
+    "pixel/FAVORITES/poses/rest.txt": "eddfde4ac9fe07fe29dcab27c4883cbc202b530face5b5a2bd13c8ac3b3591e3",
+    "pixel/FAVORITES/poses/under.txt": "7370696bb87edd9894ec7523572ee027049395673365fe6023b1a60c7d56be86"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "FAVORITES.png",
   "still": "FAVORITES-still.png",
-  "atlas_sha256": "efd9305b82810f19fed1819d0966bd8038a765b9e050fe3a99dc1d4b868f7539",
-  "still_sha256": "18cfbdf617e64e3e576cb6bfed7cfea310799b1bad8e64397002e7e554bcedae"
+  "atlas_sha256": "6b643a9d1dd57d586b8bac19d6b1e0998791dcbf7807411c554029bcaeae348e",
+  "still_sha256": "9cc4a268506deac1a1a5a3be7889ec4f5d1042d0f79997125e2d68eb46022a0c"
 }

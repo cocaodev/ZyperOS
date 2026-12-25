@@ -1,22 +1,70 @@
 {
  "key": "ARCADE",
  "name": "Arcade",
- "description": "The red button goes down and comes back",
+ "description": "The stick goes left and right with a button each time and settles; then the coin hops and turns once",
  "region": [
-  116,
-  99,
-  26,
-  22
+  20,
+  56,
+  226,
+  162
  ],
  "still": "rest",
  "frames": [
   [
    "rest",
-   400
+   1200
   ],
   [
-   "move",
-   400
+   "l1",
+   60
+  ],
+  [
+   "left",
+   220
+  ],
+  [
+   "l1",
+   50
+  ],
+  [
+   "over",
+   60
+  ],
+  [
+   "right",
+   220
+  ],
+  [
+   "r1",
+   80
+  ],
+  [
+   "back",
+   70
+  ],
+  [
+   "rest",
+   300
+  ],
+  [
+   "c1",
+   70
+  ],
+  [
+   "c2",
+   70
+  ],
+  [
+   "c3",
+   80
+  ],
+  [
+   "c4",
+   70
+  ],
+  [
+   "land",
+   80
   ]
  ]
 }

@@ -37,6 +37,21 @@ class Sheet:
         for y in range(N):
             for x in range(N):
                 if other.g[y][x] is not None: self.g[y][x] = other.g[y][x]
+    def trap(self, y0, y1, l0, r0, l1, r1, c, only=None):  # four sides: from l0..r0 on row y0 to l1..r1 on row y1 (last cells)
+        def test(x, y):
+            if not y0 <= y <= y1 + 1: return False
+            t = (y - y0) / max(1, y1 + 1 - y0)
+            return l0 + (l1 - l0) * t <= x <= r0 + 1 + (r1 - r0) * t
+        self.where(test, c, only)
+    def text(self, x, y, words, c, size=3, gap=1):      # capital letters and digits of tools/font.py; x, y is the upper left cell
+        import font
+        for ch in words:
+            rows = font.FONTS[size][ch].split('|')
+            for j, row in enumerate(rows):
+                for i, m in enumerate(row):
+                    if m == 'X': self.put(x + i, y + j, c)
+            x += len(rows[0]) + gap
+        return x
     def outline(self, c, times=1):
         for _ in range(times):
             add = [(x, y) for y in range(N) for x in range(N) if self.g[y][x] is None and any(

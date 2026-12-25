@@ -1,57 +1,93 @@
 {
   "key": "MAME",
   "name": "MAME",
-  "description": "The two Ms hop; the A and the E stand",
+  "description": "On an upright cabinet the ship moves and shoots, the lime invader is hit and comes back; the stick, the fire button and the coin light follow",
   "cell": 256,
-  "cols": 2,
+  "cols": 8,
   "rows": 1,
-  "unique": 2,
-  "duration_ms": 800,
+  "unique": 8,
+  "duration_ms": 1910,
   "kind": "system",
   "static": false,
-  "expected_poses": 2,
+  "expected_poses": 8,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    13,
-    93,
-    183,
-    78
+    60,
+    16,
+    136,
+    224
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 400
+      "ms": 1000
     },
     {
       "tile": 1,
-      "ms": 400
+      "ms": 140
+    },
+    {
+      "tile": 2,
+      "ms": 140
+    },
+    {
+      "tile": 3,
+      "ms": 90
+    },
+    {
+      "tile": 4,
+      "ms": 90
+    },
+    {
+      "tile": 5,
+      "ms": 110
+    },
+    {
+      "tile": 6,
+      "ms": 160
+    },
+    {
+      "tile": 7,
+      "ms": 180
     }
   ],
   "still_time_ms": 0,
-  "decoded_atlas_bytes": 524288,
+  "decoded_atlas_bytes": 2097152,
   "inputs": [
     "pixel/MAME/palette.txt",
     "pixel/MAME/case.txt",
     "pixel/MAME/scene.json",
-    "pixel/MAME/poses/move.txt",
+    "pixel/MAME/poses/fire.txt",
+    "pixel/MAME/poses/fly.txt",
+    "pixel/MAME/poses/gone.txt",
+    "pixel/MAME/poses/hit.txt",
+    "pixel/MAME/poses/m1.txt",
+    "pixel/MAME/poses/m2.txt",
+    "pixel/MAME/poses/new.txt",
     "pixel/MAME/poses/rest.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/MAME/palette.txt": "8ca087e4bd283a1e5f5ebd8a707f84098472c774323f61764c431880da90270d",
-    "pixel/MAME/case.txt": "13bf4f630a11100263d7604c325eb8ca5583e9cc36f82160593cfa7e8673d35c",
-    "pixel/MAME/scene.json": "3cbad713f6ca438b18d467d6b9216172b205ab76848d3e9ed64c24685b3cd55b",
-    "pixel/MAME/poses/move.txt": "0de0212669ba40455d2c2ea2783e09273d4dc9ee4cddb0791e19ef80f0dd5a45",
-    "pixel/MAME/poses/rest.txt": "12a3629ee0347a913914ec16232500388d7921d7fa60e5da390737b0966010ea"
+    "pixel/MAME/palette.txt": "6d96170b4e0c0c847c419170e9940bed360e031f6d0863b31175567cbd4be922",
+    "pixel/MAME/case.txt": "39ba8f463d4d0fd44763a4af9eb9697652f6ab8ee4324c71ab09f2a5d76815ee",
+    "pixel/MAME/scene.json": "d53842d18e0b2cbf905760d0269960e3d3659265cc2c57c5ab336f979f802a57",
+    "pixel/MAME/poses/fire.txt": "d4382967972903b6507cb93dd147d172c416099f0d066469f43124ee3875addd",
+    "pixel/MAME/poses/fly.txt": "e50e5742fbe20fac5882a174b92ba0b6567a7a302d2aea371031d03e937ff5f0",
+    "pixel/MAME/poses/gone.txt": "651b5107be2a8996047cb48970f43ae4defea9767490669a832c6991e0631639",
+    "pixel/MAME/poses/hit.txt": "d84b14d6f013dbe7ae645e9aedd7023a2d9378dab065c9118c28fedbddccb3a6",
+    "pixel/MAME/poses/m1.txt": "486effd88ac274050876bd5bcbc95192f60e742d0270b3fcf0f3fe8041e24a3b",
+    "pixel/MAME/poses/m2.txt": "62ac3814931bf893f1fc6373e9b373675ab8ebc1882277f0dc4f834de470d60f",
+    "pixel/MAME/poses/new.txt": "6bca3bc8251d78dfd24444750d9214aaf0d63415d62a23decb7b60fdefc5bfc9",
+    "pixel/MAME/poses/rest.txt": "9de91e12449048d4d89f9d49b0c90f7ab2d064e062742a6f11ebfa85ec0d03a9"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "MAME.png",
   "still": "MAME-still.png",
-  "atlas_sha256": "7a7dbc05440ace4eff01aa0709ca7be51c3b26c5431117f2f05405053c0467c3",
-  "still_sha256": "6147d2f490add743662bd7eefa58da8028419e413d1ef3f9f32b8df7e054c9ec"
+  "atlas_sha256": "74509d0026945231b97565fe1f94565cd47c87a07bad67e3f35f16f9d1d22e6d",
+  "still_sha256": "ccb7262da55f0c3561b6ae193ba912d05beea104d89824e377855364cce8658a"
 }

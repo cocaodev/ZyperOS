@@ -75,7 +75,8 @@ static const sa_frame SA_FRAMES_ALLGAMES[] = {
 };
 
 static const sa_frame SA_FRAMES_ARCADE[] = {
-    { 0, 400 }, { 1, 400 },
+    { 0, 1200 }, { 1, 60 }, { 2, 220 }, { 1, 50 }, { 3, 60 }, { 4, 220 }, { 5, 80 }, { 6, 70 },
+    { 0, 300 }, { 7, 70 }, { 8, 70 }, { 9, 80 }, { 10, 70 }, { 11, 80 },
 };
 
 static const sa_frame SA_FRAMES_AW[] = {
@@ -122,7 +123,7 @@ static const sa_frame SA_FRAMES_DOOM[] = {
 };
 
 static const sa_frame SA_FRAMES_FAVORITES[] = {
-    { 0, 400 }, { 1, 400 },
+    { 0, 1300 }, { 1, 90 }, { 2, 90 }, { 3, 80 }, { 4, 80 }, { 5, 90 }, { 6, 100 },
 };
 
 static const sa_frame SA_FRAMES_FOLDER[] = {
@@ -183,11 +184,12 @@ static const sa_frame SA_FRAMES_LYNX[] = {
 };
 
 static const sa_frame SA_FRAMES_MAME[] = {
-    { 0, 400 }, { 1, 400 },
+    { 0, 1000 }, { 1, 140 }, { 2, 140 }, { 3, 90 }, { 4, 90 }, { 5, 110 }, { 6, 160 }, { 7, 180 },
 };
 
 static const sa_frame SA_FRAMES_MP4[] = {
-    { 0, 400 }, { 1, 400 },
+    { 0, 1300 }, { 1, 90 }, { 2, 50 }, { 3, 50 }, { 4, 50 }, { 0, 50 }, { 2, 60 }, { 3, 70 },
+    { 4, 90 }, { 0, 110 }, { 2, 140 }, { 5, 120 },
 };
 
 static const sa_frame SA_FRAMES_MSX2[] = {
@@ -340,7 +342,9 @@ static const sa_frame SA_FRAMES_SEGACD[] = {
 };
 
 static const sa_frame SA_FRAMES_SG1000[] = {
-    { 0, 1400 }, { 1, 300 }, { 0, 200 }, { 2, 300 },
+    { 0, 1300 }, { 1, 160 }, { 0, 260 }, { 2, 60 }, { 3, 240 }, { 2, 50 }, { 4, 60 }, { 5, 240 },
+    { 4, 60 }, { 2, 70 }, { 0, 320 }, { 6, 80 }, { 7, 110 }, { 8, 260 }, { 7, 70 }, { 6, 60 },
+    { 9, 110 },
 };
 
 static const sa_frame SA_FRAMES_SMS[] = {
@@ -404,7 +408,7 @@ static const sa_asset SA_ASSETS[] = {
     { "A7800", "system-icons/A7800.png", "system-icons/A7800-still.png", 256, 2, 14, 41, 35, 4, 163, 208, 6000, SA_FRAMES_A7800 },
     { "ADD", "system-icons/ADD.png", "system-icons/ADD-still.png", 256, 2, 3, 6, 52, 30, 172, 186, 1820, SA_FRAMES_ADD },
     { "ALLGAMES", "system-icons/ALLGAMES.png", "system-icons/ALLGAMES-still.png", 256, 2, 3, 6, 50, 58, 166, 80, 1700, SA_FRAMES_ALLGAMES },
-    { "ARCADE", "system-icons/ARCADE.png", "system-icons/ARCADE-still.png", 256, 2, 1, 2, 116, 99, 26, 22, 800, SA_FRAMES_ARCADE },
+    { "ARCADE", "system-icons/ARCADE.png", "system-icons/ARCADE-still.png", 256, 2, 6, 14, 40, 60, 168, 156, 2630, SA_FRAMES_ARCADE },
     { "AW", "system-icons/AW.png", "system-icons/AW-still.png", 256, 3, 7, 35, 62, 40, 98, 154, 6000, SA_FRAMES_AW },
     { "BGM", "system-icons/BGM.png", "system-icons/BGM-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_BGM },
     { "BIOS", "system-icons/BIOS.png", "system-icons/BIOS-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_BIOS },
@@ -413,7 +417,7 @@ static const sa_asset SA_ASSETS[] = {
     { "COLLECTIONS", "system-icons/COLLECTIONS.png", "system-icons/COLLECTIONS-still.png", 256, 2, 4, 8, 40, 34, 172, 176, 2040, SA_FRAMES_COLLECTIONS },
     { "DC", "system-icons/DC.png", "system-icons/DC-still.png", 256, 2, 12, 30, 50, 14, 146, 195, 6000, SA_FRAMES_DC },
     { "DOOM", "system-icons/DOOM.png", "system-icons/DOOM-still.png", 256, 1, 2, 2, 16, 75, 222, 124, 800, SA_FRAMES_DOOM },
-    { "FAVORITES", "system-icons/FAVORITES.png", "system-icons/FAVORITES-still.png", 256, 2, 1, 2, 44, 57, 168, 161, 800, SA_FRAMES_FAVORITES },
+    { "FAVORITES", "system-icons/FAVORITES.png", "system-icons/FAVORITES-still.png", 256, 2, 4, 7, 48, 46, 190, 166, 1830, SA_FRAMES_FAVORITES },
     { "FOLDER", "system-icons/FOLDER.png", "system-icons/FOLDER-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_FOLDER },
     { "GB", "system-icons/GB.png", "system-icons/GB-still.png", 256, 8, 4, 30, 109, 79, 33, 26, 6000, SA_FRAMES_GB },
     { "GBA", "system-icons/GBA.png", "system-icons/GBA-still.png", 256, 4, 12, 47, 91, 101, 75, 50, 3900, SA_FRAMES_GBA },
@@ -423,8 +427,8 @@ static const sa_asset SA_ASSETS[] = {
     { "GW", "system-icons/GW.png", "system-icons/GW-still.png", 256, 2, 5, 16, 39, 114, 176, 55, 6000, SA_FRAMES_GW },
     { "J2ME", "system-icons/J2ME.png", "system-icons/J2ME-still.png", 256, 4, 4, 19, 95, 55, 72, 153, 6000, SA_FRAMES_J2ME },
     { "LYNX", "system-icons/LYNX.png", "system-icons/LYNX-still.png", 256, 2, 3, 9, 63, 107, 103, 54, 6000, SA_FRAMES_LYNX },
-    { "MAME", "system-icons/MAME.png", "system-icons/MAME-still.png", 256, 1, 2, 2, 13, 93, 183, 78, 800, SA_FRAMES_MAME },
-    { "MP4", "system-icons/MP4.png", "system-icons/MP4-still.png", 256, 2, 1, 2, 170, 83, 69, 103, 800, SA_FRAMES_MP4 },
+    { "MAME", "system-icons/MAME.png", "system-icons/MAME-still.png", 256, 2, 4, 8, 72, 24, 112, 174, 1910, SA_FRAMES_MAME },
+    { "MP4", "system-icons/MP4.png", "system-icons/MP4-still.png", 256, 1, 6, 12, 24, 60, 208, 138, 2180, SA_FRAMES_MP4 },
     { "MSX2", "system-icons/MSX2.png", "system-icons/MSX2-still.png", 256, 2, 12, 43, 47, 54, 170, 98, 6000, SA_FRAMES_MSX2 },
     { "MUSIC", "system-icons/MUSIC.png", "system-icons/MUSIC-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_MUSIC },
     { "N64", "system-icons/N64.png", "system-icons/N64-still.png", 256, 2, 12, 41, 65, 22, 135, 179, 6000, SA_FRAMES_N64 },
@@ -449,7 +453,7 @@ static const sa_asset SA_ASSETS[] = {
     { "SCREENSHOTS", "system-icons/SCREENSHOTS.png", "system-icons/SCREENSHOTS-still.png", 256, 2, 6, 12, 22, 40, 186, 182, 3140, SA_FRAMES_SCREENSHOTS },
     { "SCUMMVM", "system-icons/SCUMMVM.png", "system-icons/SCUMMVM-still.png", 256, 2, 1, 2, 50, 168, 25, 33, 800, SA_FRAMES_SCUMMVM },
     { "SEGACD", "system-icons/SEGACD.png", "system-icons/SEGACD-still.png", 256, 2, 16, 50, 30, 106, 160, 115, 6000, SA_FRAMES_SEGACD },
-    { "SG1000", "system-icons/SG1000.png", "system-icons/SG1000-still.png", 256, 3, 1, 4, 30, 158, 82, 48, 2200, SA_FRAMES_SG1000 },
+    { "SG1000", "system-icons/SG1000.png", "system-icons/SG1000-still.png", 256, 2, 5, 17, 24, 14, 184, 212, 3510, SA_FRAMES_SG1000 },
     { "SMS", "system-icons/SMS.png", "system-icons/SMS-still.png", 256, 2, 11, 39, 31, 31, 176, 192, 6000, SA_FRAMES_SMS },
     { "SNES", "system-icons/SNES.png", "system-icons/SNES-still.png", 256, 2, 11, 37, 32, 59, 165, 169, 6000, SA_FRAMES_SNES },
     { "STATES", "system-icons/STATES.png", "system-icons/STATES-still.png", 256, 0, 0, 1, 0, 0, 0, 0, 0, SA_FRAMES_STATES },

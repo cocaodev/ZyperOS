@@ -1,22 +1,46 @@
 {
  "key": "MAME",
  "name": "MAME",
- "description": "The two Ms hop; the A and the E stand",
+ "description": "On an upright cabinet the ship moves and shoots, the lime invader is hit and comes back; the stick, the fire button and the coin light follow",
  "region": [
-  13,
-  93,
-  183,
-  78
+  60,
+  16,
+  136,
+  224
  ],
  "still": "rest",
  "frames": [
   [
    "rest",
-   400
+   1000
   ],
   [
-   "move",
-   400
+   "m1",
+   140
+  ],
+  [
+   "m2",
+   140
+  ],
+  [
+   "fire",
+   90
+  ],
+  [
+   "fly",
+   90
+  ],
+  [
+   "hit",
+   110
+  ],
+  [
+   "gone",
+   160
+  ],
+  [
+   "new",
+   180
   ]
  ]
 }

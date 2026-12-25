@@ -1569,59 +1569,127 @@
     {
       "key": "ARCADE",
       "name": "Arcade",
-      "description": "The red button goes down and comes back",
+      "description": "The stick goes left and right with a button each time and settles; then the coin hops and turns once",
       "cell": 256,
-      "cols": 2,
-      "rows": 1,
-      "unique": 2,
-      "duration_ms": 800,
+      "cols": 8,
+      "rows": 2,
+      "unique": 12,
+      "duration_ms": 2630,
       "kind": "system",
       "static": false,
-      "expected_poses": 2,
+      "expected_poses": 12,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        116,
-        99,
-        26,
-        22
+        20,
+        56,
+        226,
+        162
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 400
+          "ms": 1200
         },
         {
           "tile": 1,
-          "ms": 400
+          "ms": 60
+        },
+        {
+          "tile": 2,
+          "ms": 220
+        },
+        {
+          "tile": 1,
+          "ms": 50
+        },
+        {
+          "tile": 3,
+          "ms": 60
+        },
+        {
+          "tile": 4,
+          "ms": 220
+        },
+        {
+          "tile": 5,
+          "ms": 80
+        },
+        {
+          "tile": 6,
+          "ms": 70
+        },
+        {
+          "tile": 0,
+          "ms": 300
+        },
+        {
+          "tile": 7,
+          "ms": 70
+        },
+        {
+          "tile": 8,
+          "ms": 70
+        },
+        {
+          "tile": 9,
+          "ms": 80
+        },
+        {
+          "tile": 10,
+          "ms": 70
+        },
+        {
+          "tile": 11,
+          "ms": 80
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 524288,
+      "decoded_atlas_bytes": 4194304,
       "inputs": [
         "pixel/ARCADE/palette.txt",
         "pixel/ARCADE/case.txt",
         "pixel/ARCADE/scene.json",
-        "pixel/ARCADE/poses/move.txt",
-        "pixel/ARCADE/poses/rest.txt"
+        "pixel/ARCADE/poses/back.txt",
+        "pixel/ARCADE/poses/c1.txt",
+        "pixel/ARCADE/poses/c2.txt",
+        "pixel/ARCADE/poses/c3.txt",
+        "pixel/ARCADE/poses/c4.txt",
+        "pixel/ARCADE/poses/l1.txt",
+        "pixel/ARCADE/poses/land.txt",
+        "pixel/ARCADE/poses/left.txt",
+        "pixel/ARCADE/poses/over.txt",
+        "pixel/ARCADE/poses/r1.txt",
+        "pixel/ARCADE/poses/rest.txt",
+        "pixel/ARCADE/poses/right.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/ARCADE/palette.txt": "3e66f088aca2f971bba572f04d2b518c8b03c7887485d79c547233ebf37fa9b8",
-        "pixel/ARCADE/case.txt": "a7144c1d76529327e8b2171b53314792befb741f1047a26836742ffebd3c7c12",
-        "pixel/ARCADE/scene.json": "4dc07fa268e6915c94181030031d6425de282985e9fa5822395c379c82145328",
-        "pixel/ARCADE/poses/move.txt": "d01afe00a375e058bc9ce5034f9c5f87aa49f648894faa9e701d3940fcb609ae",
-        "pixel/ARCADE/poses/rest.txt": "877d2e7dd93b029856f52e3d3002d7bd7c64a409b46654c0b7d0acb4b18ce9be"
+        "pixel/ARCADE/palette.txt": "c612133b41f7fa1fb9bd9146484c19cb3c9530784bf2b9261fc207e8eba592c9",
+        "pixel/ARCADE/case.txt": "7801dc42090cd969827da89df6c2d450c5eb076f1b54bf852d0c6b348ad614d3",
+        "pixel/ARCADE/scene.json": "e036f73327d001da35e57fc6aa6b1d0b1b245a963b75f8c13a9f10228a8c36e3",
+        "pixel/ARCADE/poses/back.txt": "a4d8ef0ad0bbb6f457c9cda36bee679622c7b4805cc9ad95cf88111406acf28e",
+        "pixel/ARCADE/poses/c1.txt": "044462c92997db37485663766f6af0a45ccd72c8a39eda006558da8a144ddb02",
+        "pixel/ARCADE/poses/c2.txt": "f7b1ea89cf9dc94e953349befdde50d6a414c3c6bb3edd400860909c2705271f",
+        "pixel/ARCADE/poses/c3.txt": "3d8996a055d5f1ce34a61da785661da544e5d9ce0276d3110bcde0662fbfe0c8",
+        "pixel/ARCADE/poses/c4.txt": "cce8753d449441b464d5aca5d0e3ca8d53fbb22d985c2cbafc1e9e0054d2ddd2",
+        "pixel/ARCADE/poses/l1.txt": "0533548feec4c5a4e2e63b88677d73624f96f9b6080f80fbcf1cfe01069c74c9",
+        "pixel/ARCADE/poses/land.txt": "f8e2afbaf152a82afae3c3275402ed395b0c956620538c3fcf63b68e81961c1e",
+        "pixel/ARCADE/poses/left.txt": "ae37614ea91284b5ac84a0b815c06e93e4cb8961cd75fb123110968eda62d09e",
+        "pixel/ARCADE/poses/over.txt": "e0ba14e8ac686778f44514ee3acf9c968234f00244f01be8d1a8802779fc1034",
+        "pixel/ARCADE/poses/r1.txt": "dde8d93e5a4fd7b84a3bf9c12159224800e0a2660d65c7c1258b1999271894f2",
+        "pixel/ARCADE/poses/rest.txt": "04f1526e189365a8de22ac6b5ae850630e68717b89d961fe4499fbe659689987",
+        "pixel/ARCADE/poses/right.txt": "28c9187ca07af98f82f302c5fca823bb491b5cb4dde15e5497efd8f547072baa"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "ARCADE.png",
       "still": "ARCADE-still.png",
-      "atlas_sha256": "1f1555a9066c049857db4bfebdd896bfadc456bf95aad54d4bcd9fdbb198a003",
-      "still_sha256": "b8e099f6934244f613d8e35f454ee58fd2bcd783f0c5c3854aaf92efef373f28"
+      "atlas_sha256": "6b3d28351ce10ecdcf918a7cc7d6b55b9bad8d3ae3ffd54f2dcc407e46a18455",
+      "still_sha256": "94113580ee7b97a4b33dda6e643cf42622741444157960a85a48b0a80ec9b9ab"
     },
     {
       "key": "AW",
@@ -2592,59 +2660,89 @@
     {
       "key": "FAVORITES",
       "name": "Favorites",
-      "description": "The heart beats: a little smaller, then back",
+      "description": "The heart draws in, beats twice, the second beat smaller, and settles; a lime spark flashes on each beat",
       "cell": 256,
-      "cols": 2,
+      "cols": 7,
       "rows": 1,
-      "unique": 2,
-      "duration_ms": 800,
+      "unique": 7,
+      "duration_ms": 1830,
       "kind": "system",
       "static": false,
-      "expected_poses": 2,
+      "expected_poses": 7,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
+        48,
         44,
-        57,
-        168,
-        161
+        196,
+        174
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 400
+          "ms": 1300
         },
         {
           "tile": 1,
-          "ms": 400
+          "ms": 90
+        },
+        {
+          "tile": 2,
+          "ms": 90
+        },
+        {
+          "tile": 3,
+          "ms": 80
+        },
+        {
+          "tile": 4,
+          "ms": 80
+        },
+        {
+          "tile": 5,
+          "ms": 90
+        },
+        {
+          "tile": 6,
+          "ms": 100
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 524288,
+      "decoded_atlas_bytes": 1835008,
       "inputs": [
         "pixel/FAVORITES/palette.txt",
         "pixel/FAVORITES/case.txt",
         "pixel/FAVORITES/scene.json",
-        "pixel/FAVORITES/poses/move.txt",
-        "pixel/FAVORITES/poses/rest.txt"
+        "pixel/FAVORITES/poses/beat.txt",
+        "pixel/FAVORITES/poses/beat2.txt",
+        "pixel/FAVORITES/poses/ease.txt",
+        "pixel/FAVORITES/poses/in.txt",
+        "pixel/FAVORITES/poses/in2.txt",
+        "pixel/FAVORITES/poses/rest.txt",
+        "pixel/FAVORITES/poses/under.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/FAVORITES/palette.txt": "123385958a5ef7beb6ca2a8a817236adb34bdbc9f0a51c3cab33bdeb4f0fcdd7",
-        "pixel/FAVORITES/case.txt": "a6236f580003508344cfc2987f372fbecae7598db970d40fe357971f272291c8",
-        "pixel/FAVORITES/scene.json": "687edde1eedeea4ce9bb83d1f2a9524d62143d180ecf4aef5c8fa05054b89203",
-        "pixel/FAVORITES/poses/move.txt": "fd56589add430ec6d3d1742b5cd6b4ea949ef90a916ce7618e74d8f85d69063b",
-        "pixel/FAVORITES/poses/rest.txt": "c4f03c03ca12cf1c79b1f4fbe6ff657be19eed1d72d52e7911cfe5137e5466f6"
+        "pixel/FAVORITES/palette.txt": "4ef6785840c832090531e6c8e95a3a51d1427e49454cdcefe1455395282c37bc",
+        "pixel/FAVORITES/case.txt": "7c27d865ea958c2bf8c532d20ba2e74ef41400a6c8a7077f6cb27765e990fafd",
+        "pixel/FAVORITES/scene.json": "d616aad5c3be9b9a0a51fd647946bf2cc005f64233d40704882b237cc715b6ad",
+        "pixel/FAVORITES/poses/beat.txt": "48346c098b34743b774650eaa17a25660a477059d9bdb36e6a2fe67acd3bcab3",
+        "pixel/FAVORITES/poses/beat2.txt": "969896a39a93a869d217c560922c1249730424d09a3641765080112e162f935f",
+        "pixel/FAVORITES/poses/ease.txt": "dd4ff947d5943269083458906b0f1077c25983e480bdee26c775c2d8ebf3e357",
+        "pixel/FAVORITES/poses/in.txt": "54cc22d218c020d601d559dff6275b5afd42b644b964a9bb9788351004cf48f5",
+        "pixel/FAVORITES/poses/in2.txt": "1fb0621dbd22d3df943bdf24cdb1bff6044be1f835f6d642d6b194bbe205e4be",
+        "pixel/FAVORITES/poses/rest.txt": "eddfde4ac9fe07fe29dcab27c4883cbc202b530face5b5a2bd13c8ac3b3591e3",
+        "pixel/FAVORITES/poses/under.txt": "7370696bb87edd9894ec7523572ee027049395673365fe6023b1a60c7d56be86"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "FAVORITES.png",
       "still": "FAVORITES-still.png",
-      "atlas_sha256": "efd9305b82810f19fed1819d0966bd8038a765b9e050fe3a99dc1d4b868f7539",
-      "still_sha256": "18cfbdf617e64e3e576cb6bfed7cfea310799b1bad8e64397002e7e554bcedae"
+      "atlas_sha256": "6b643a9d1dd57d586b8bac19d6b1e0998791dcbf7807411c554029bcaeae348e",
+      "still_sha256": "9cc4a268506deac1a1a5a3be7889ec4f5d1042d0f79997125e2d68eb46022a0c"
     },
     {
       "key": "FOLDER",
@@ -4045,116 +4143,200 @@
     {
       "key": "MAME",
       "name": "MAME",
-      "description": "The two Ms hop; the A and the E stand",
+      "description": "On an upright cabinet the ship moves and shoots, the lime invader is hit and comes back; the stick, the fire button and the coin light follow",
       "cell": 256,
-      "cols": 2,
+      "cols": 8,
       "rows": 1,
-      "unique": 2,
-      "duration_ms": 800,
+      "unique": 8,
+      "duration_ms": 1910,
       "kind": "system",
       "static": false,
-      "expected_poses": 2,
+      "expected_poses": 8,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        13,
-        93,
-        183,
-        78
+        60,
+        16,
+        136,
+        224
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 400
+          "ms": 1000
         },
         {
           "tile": 1,
-          "ms": 400
+          "ms": 140
+        },
+        {
+          "tile": 2,
+          "ms": 140
+        },
+        {
+          "tile": 3,
+          "ms": 90
+        },
+        {
+          "tile": 4,
+          "ms": 90
+        },
+        {
+          "tile": 5,
+          "ms": 110
+        },
+        {
+          "tile": 6,
+          "ms": 160
+        },
+        {
+          "tile": 7,
+          "ms": 180
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 524288,
+      "decoded_atlas_bytes": 2097152,
       "inputs": [
         "pixel/MAME/palette.txt",
         "pixel/MAME/case.txt",
         "pixel/MAME/scene.json",
-        "pixel/MAME/poses/move.txt",
+        "pixel/MAME/poses/fire.txt",
+        "pixel/MAME/poses/fly.txt",
+        "pixel/MAME/poses/gone.txt",
+        "pixel/MAME/poses/hit.txt",
+        "pixel/MAME/poses/m1.txt",
+        "pixel/MAME/poses/m2.txt",
+        "pixel/MAME/poses/new.txt",
         "pixel/MAME/poses/rest.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/MAME/palette.txt": "8ca087e4bd283a1e5f5ebd8a707f84098472c774323f61764c431880da90270d",
-        "pixel/MAME/case.txt": "13bf4f630a11100263d7604c325eb8ca5583e9cc36f82160593cfa7e8673d35c",
-        "pixel/MAME/scene.json": "3cbad713f6ca438b18d467d6b9216172b205ab76848d3e9ed64c24685b3cd55b",
-        "pixel/MAME/poses/move.txt": "0de0212669ba40455d2c2ea2783e09273d4dc9ee4cddb0791e19ef80f0dd5a45",
-        "pixel/MAME/poses/rest.txt": "12a3629ee0347a913914ec16232500388d7921d7fa60e5da390737b0966010ea"
+        "pixel/MAME/palette.txt": "6d96170b4e0c0c847c419170e9940bed360e031f6d0863b31175567cbd4be922",
+        "pixel/MAME/case.txt": "39ba8f463d4d0fd44763a4af9eb9697652f6ab8ee4324c71ab09f2a5d76815ee",
+        "pixel/MAME/scene.json": "d53842d18e0b2cbf905760d0269960e3d3659265cc2c57c5ab336f979f802a57",
+        "pixel/MAME/poses/fire.txt": "d4382967972903b6507cb93dd147d172c416099f0d066469f43124ee3875addd",
+        "pixel/MAME/poses/fly.txt": "e50e5742fbe20fac5882a174b92ba0b6567a7a302d2aea371031d03e937ff5f0",
+        "pixel/MAME/poses/gone.txt": "651b5107be2a8996047cb48970f43ae4defea9767490669a832c6991e0631639",
+        "pixel/MAME/poses/hit.txt": "d84b14d6f013dbe7ae645e9aedd7023a2d9378dab065c9118c28fedbddccb3a6",
+        "pixel/MAME/poses/m1.txt": "486effd88ac274050876bd5bcbc95192f60e742d0270b3fcf0f3fe8041e24a3b",
+        "pixel/MAME/poses/m2.txt": "62ac3814931bf893f1fc6373e9b373675ab8ebc1882277f0dc4f834de470d60f",
+        "pixel/MAME/poses/new.txt": "6bca3bc8251d78dfd24444750d9214aaf0d63415d62a23decb7b60fdefc5bfc9",
+        "pixel/MAME/poses/rest.txt": "9de91e12449048d4d89f9d49b0c90f7ab2d064e062742a6f11ebfa85ec0d03a9"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "MAME.png",
       "still": "MAME-still.png",
-      "atlas_sha256": "7a7dbc05440ace4eff01aa0709ca7be51c3b26c5431117f2f05405053c0467c3",
-      "still_sha256": "6147d2f490add743662bd7eefa58da8028419e413d1ef3f9f32b8df7e054c9ec"
+      "atlas_sha256": "74509d0026945231b97565fe1f94565cd47c87a07bad67e3f35f16f9d1d22e6d",
+      "still_sha256": "ccb7262da55f0c3561b6ae193ba912d05beea104d89824e377855364cce8658a"
     },
     {
       "key": "MP4",
       "name": "MP4",
-      "description": "The note hops beside the film",
+      "description": "A cassette with a film strip, a play mark and a note on its label: it is pressed, its hubs go round, slower and slower, and stop",
       "cell": 256,
-      "cols": 2,
+      "cols": 6,
       "rows": 1,
-      "unique": 2,
-      "duration_ms": 800,
+      "unique": 6,
+      "duration_ms": 2180,
       "kind": "system",
       "static": false,
-      "expected_poses": 2,
+      "expected_poses": 6,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        170,
-        83,
-        69,
-        103
+        24,
+        60,
+        208,
+        138
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 400
+          "ms": 1300
         },
         {
           "tile": 1,
-          "ms": 400
+          "ms": 90
+        },
+        {
+          "tile": 2,
+          "ms": 50
+        },
+        {
+          "tile": 3,
+          "ms": 50
+        },
+        {
+          "tile": 4,
+          "ms": 50
+        },
+        {
+          "tile": 0,
+          "ms": 50
+        },
+        {
+          "tile": 2,
+          "ms": 60
+        },
+        {
+          "tile": 3,
+          "ms": 70
+        },
+        {
+          "tile": 4,
+          "ms": 90
+        },
+        {
+          "tile": 0,
+          "ms": 110
+        },
+        {
+          "tile": 2,
+          "ms": 140
+        },
+        {
+          "tile": 5,
+          "ms": 120
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 524288,
+      "decoded_atlas_bytes": 1572864,
       "inputs": [
         "pixel/MP4/palette.txt",
         "pixel/MP4/case.txt",
         "pixel/MP4/scene.json",
-        "pixel/MP4/poses/move.txt",
+        "pixel/MP4/poses/a.txt",
+        "pixel/MP4/poses/b.txt",
+        "pixel/MP4/poses/back.txt",
+        "pixel/MP4/poses/c.txt",
+        "pixel/MP4/poses/press.txt",
         "pixel/MP4/poses/rest.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/MP4/palette.txt": "88ff6b98529a415c72e10dac198886d6b262cc44dd774190b666829633212a7f",
-        "pixel/MP4/case.txt": "939ddde2594ce22966c11ab7eb9e83fd349afbbf7d65a4fe57b0159b1a611307",
-        "pixel/MP4/scene.json": "48aaf7a6904002ac7d737a4350536b25051ef5dc52085aa21e4102203aac4d41",
-        "pixel/MP4/poses/move.txt": "74937662045db78aa40cdbe7c3803262532296621a7443d89ff58b05383435b5",
-        "pixel/MP4/poses/rest.txt": "37e7ff31ba602185e366519955ab73f433d684e886bc3729ac63c07720b286ac"
+        "pixel/MP4/palette.txt": "7f2dfa0058cb0230bf529bb19d2a6bbff289fd7d8b641efe646257a6a926bdf5",
+        "pixel/MP4/case.txt": "5374198593629d8731aa06a4392838c3f449a8a338c8f7e076ef1808b7d3a0f1",
+        "pixel/MP4/scene.json": "f79c1f81b60c92e93ae323b6cde737eae9f13f050304ccb0c1e57076c34d047b",
+        "pixel/MP4/poses/a.txt": "d9fa85eab460d7e37d4f73cf9239dbb162ca03de2aaa43fa21182e2b0823b816",
+        "pixel/MP4/poses/b.txt": "136b59fe3305c70630090edce31b9de13a3553f0b9df850a9955b4b8fc7e870a",
+        "pixel/MP4/poses/back.txt": "5db555fb26c62fc6264570d27faaa972683e151a14c93b9a9bab46be3ff92d8d",
+        "pixel/MP4/poses/c.txt": "1d78f61ae8e15756cb5d3504a5e5a7c11b12a34db91283c68528ff15e4fb3289",
+        "pixel/MP4/poses/press.txt": "6b01ced563a2c1369e5d73522c63f406e37c11837942838a8354fd5df2e4eb1c",
+        "pixel/MP4/poses/rest.txt": "f3387a085272e06670f5ffefd2ff32990a8259fefa81de98be583a38b5e31e54"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "MP4.png",
       "still": "MP4-still.png",
-      "atlas_sha256": "9afeba3b2a89beb2c55e8aa041a26bd82feee060dd2f970b2b3aac50b9a1203f",
-      "still_sha256": "04a52061cb69d9ea7933c7cf8fb0a321686cf9af407db8bf740391f04c2e5210"
+      "atlas_sha256": "28d5c85096e388e210124ca1884d0c1b6f6d9b2ecce7e9fcc822cad080d8ff5e",
+      "still_sha256": "1c604946ee189389c587a1c8ef6d319fb265bb7a99979fee60aa7474e551a59f"
     },
     {
       "key": "MSX2",
@@ -7988,58 +8170,135 @@
     {
       "key": "SG1000",
       "name": "SG-1000",
-      "description": "Placeholder drawn by script: dark angular console with a red stripe and a cartridge in the top slot; its joystick rocks and its buttons press",
+      "description": "The hold key goes down, the lever goes left and right with a side key each time, and the cartridge is pulled and pushed home; the power light follows it",
       "cell": 256,
-      "cols": 3,
-      "rows": 1,
-      "unique": 3,
-      "duration_ms": 2200,
+      "cols": 8,
+      "rows": 2,
+      "unique": 10,
+      "duration_ms": 3510,
       "kind": "system",
       "static": false,
-      "placeholder": true,
-      "expected_poses": 3,
+      "expected_poses": 10,
+      "pixel": true,
+      "grid": 256,
       "motion_bounds": [
-        26,
-        154,
-        90,
-        56
+        4,
+        12,
+        244,
+        242
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 1400
+          "ms": 1300
         },
         {
           "tile": 1,
-          "ms": 300
+          "ms": 160
         },
         {
           "tile": 0,
-          "ms": 200
+          "ms": 260
         },
         {
           "tile": 2,
-          "ms": 300
+          "ms": 60
+        },
+        {
+          "tile": 3,
+          "ms": 240
+        },
+        {
+          "tile": 2,
+          "ms": 50
+        },
+        {
+          "tile": 4,
+          "ms": 60
+        },
+        {
+          "tile": 5,
+          "ms": 240
+        },
+        {
+          "tile": 4,
+          "ms": 60
+        },
+        {
+          "tile": 2,
+          "ms": 70
+        },
+        {
+          "tile": 0,
+          "ms": 320
+        },
+        {
+          "tile": 6,
+          "ms": 80
+        },
+        {
+          "tile": 7,
+          "ms": 110
+        },
+        {
+          "tile": 8,
+          "ms": 260
+        },
+        {
+          "tile": 7,
+          "ms": 70
+        },
+        {
+          "tile": 6,
+          "ms": 60
+        },
+        {
+          "tile": 9,
+          "ms": 110
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 786432,
+      "decoded_atlas_bytes": 4194304,
       "inputs": [
-        "source/SG1000.png"
+        "pixel/SG1000/palette.txt",
+        "pixel/SG1000/case.txt",
+        "pixel/SG1000/scene.json",
+        "pixel/SG1000/poses/hold.txt",
+        "pixel/SG1000/poses/home.txt",
+        "pixel/SG1000/poses/l1.txt",
+        "pixel/SG1000/poses/left.txt",
+        "pixel/SG1000/poses/over.txt",
+        "pixel/SG1000/poses/rest.txt",
+        "pixel/SG1000/poses/right.txt",
+        "pixel/SG1000/poses/u1.txt",
+        "pixel/SG1000/poses/u2.txt",
+        "pixel/SG1000/poses/u3.txt"
       ],
       "renderers": [
-        "placeholders/sg1000.py"
+        "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "source/SG1000.png": "3353b0c784bdc2c5f7b0d15d00cf7f248dad01d2c28ada9a92b8194336469782"
+        "pixel/SG1000/palette.txt": "4dc2bdef2349aa078b7da06505108f6318bc3b25b006a03cc25c9f33dcda542e",
+        "pixel/SG1000/case.txt": "5bdaffa89f1636bbaad81d7cc9556ad2112daf8e6efe87c46cee1948472e8649",
+        "pixel/SG1000/scene.json": "cc669b2b4bc360c767ae7862c5ce97d6206d8dd030cb3273b3d13ee575623af4",
+        "pixel/SG1000/poses/hold.txt": "30d74465da27a0ca39752a1bd4acd87e162576be09cc2e4f1aa4be4fee82bc8f",
+        "pixel/SG1000/poses/home.txt": "bde05775d871bedad92e88d3c7b61286172f999894fb8f40fadf9cf160383e8f",
+        "pixel/SG1000/poses/l1.txt": "459204e6cb6b496ffb7c404088b4e175e6b3abfff0ea446459939bf97685d956",
+        "pixel/SG1000/poses/left.txt": "63ddf16adbdb018c52155ac5c757dc3b70edfd56c8a601be5765ec25fcad24c8",
+        "pixel/SG1000/poses/over.txt": "cc27451a7028c12f6fd22856e1fa2ee087ffbf7d30bda6f1623fb8dda42ec5a5",
+        "pixel/SG1000/poses/rest.txt": "360acad87046277ffd8bab70d6463365818f1000944790883e28fe7e6dbdf6f6",
+        "pixel/SG1000/poses/right.txt": "07c9916e6431a54bd07e4effe30813d00b74ec9d396abe54b8fe076897bd3600",
+        "pixel/SG1000/poses/u1.txt": "b28bff992d8945b23061712b21371bff08a218c689f2d470477f26bb388abf5a",
+        "pixel/SG1000/poses/u2.txt": "511186a310566f8a6386748aaea83eb512f0d6700c5fc3b0084e0fceb1eea10e",
+        "pixel/SG1000/poses/u3.txt": "23f6809db250b81279fcbf9b21e4da4f8aead9faa72cb38d1e6cc9e774d20fd5"
       },
       "renderer_sha256": {
-        "placeholders/sg1000.py": "916f6049748f77fcb257c14d7ba5ca5181714645eb4873f310fa0e5dce8883a9"
+        "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "SG1000.png",
       "still": "SG1000-still.png",
-      "atlas_sha256": "f738af7cd55e0d051fb5e8c471f6372ae1ac313319a082a0cee68cc4f577498f",
-      "still_sha256": "a10646458526b1ec419a89e640278efffff48771552f5cab3d104c2a722fe5e6"
+      "atlas_sha256": "4f610bff699fde540490c192db4482b772ebac2d9b0f83d41e15fcb6610e13bb",
+      "still_sha256": "5f7f31a0e18f8a6b438dc850b548a84d65261bf29501fa29feb8f47e0db8f966"
     },
     {
       "key": "SMS",
@@ -9291,6 +9550,6 @@
       "still_sha256": "30c5b082a7f4d28fddd11d98a720b9dd5dba391061db79c9910b3146be4675c3"
     }
   ],
-  "total_png_bytes": 3273879,
+  "total_png_bytes": 3280784,
   "largest_decoded_atlas_bytes": 12582912
 }

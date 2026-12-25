@@ -1,22 +1,42 @@
 {
  "key": "FAVORITES",
  "name": "Favorites",
- "description": "The heart beats: a little smaller, then back",
+ "description": "The heart draws in, beats twice, the second beat smaller, and settles; a lime spark flashes on each beat",
  "region": [
+  48,
   44,
-  57,
-  168,
-  161
+  196,
+  174
  ],
  "still": "rest",
  "frames": [
   [
    "rest",
-   400
+   1300
   ],
   [
-   "move",
-   400
+   "in",
+   90
+  ],
+  [
+   "beat",
+   90
+  ],
+  [
+   "ease",
+   80
+  ],
+  [
+   "in2",
+   80
+  ],
+  [
+   "beat2",
+   90
+  ],
+  [
+   "under",
+   100
   ]
  ]
 }
