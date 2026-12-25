@@ -176,8 +176,7 @@ the folder goes back with it only when it is that system's own (layer 2,
 Logs that Report a Bug saved in `ZyperOS/logs` do not go with the folder:
 as the step back is written down, `zyperos-update` moves the pack to the
 card's top, where every version before 1.1.3 looks for it; a later version
-moves it back into the folder at its next start. Logs saved after that and
-before the restart go with the folder, into `ZyperOS.prev/`.
+moves it back into the folder at its next start.
 
 What it costs: the download is the changed files only (a launcher-only
 release is a few MB; a release that changes cores, more). The card holds up
