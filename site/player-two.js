@@ -81,7 +81,7 @@
   let players, bubbles, fx, score, elapsed, ai, partyAt, hint;
   let running = false, started = false, complete = false, visible = true, loaded = false;
   let motionBlocked = document.documentElement.classList.contains('motion-paused') && !reduce.matches;
-  let raf = 0, previous = 0, accumulator = 0, slow = false, idleTimer = 0, demo = null;
+  let raf = 0, previous = 0, accumulator = 0, slow = false, leaving = 0, awayAtEnd = false, idleTimer = 0, demo = null;
 
   /* ---- words ---- */
   const HINTS = [
@@ -137,8 +137,10 @@
     cape1[ix.cape] = ix.cape1; cape1[ix.capein] = ix.cape1in;
     setColors();
   }
+  let isNight = false;       // what the colors are now
   function setColors() {
-    const hex = night.matches ? art.night : art.day, n = hex.length / 6;
+    isNight = night.matches;
+    const hex = isNight ? art.night : art.day, n = hex.length / 6;
     colors = new Uint8Array(n * 3); pal32 = new Uint32Array(256);
     for (let i = 0; i < n; i++) {
       const v = parseInt(hex.substr(i * 6, 6), 16);
@@ -467,7 +469,10 @@
   }
   function draw() {
     if (!loaded) return;
-    const now = elapsed, dark = night.matches;
+    // Asked at each picture, not only when the browser says that it changed:
+    // to ask can take the change in before it is told, and it is never told then
+    if (night.matches !== isNight) setColors();
+    const now = elapsed, dark = isNight;
     fb.set(S.valley.d);
     if (dark) for (const [x, y, i] of STARS) { if (sky[fb[y * W + x]] && (now * 1.7 + i * 0.37) % 3 > 0.2) fb[y * W + x] = ix.star; }
     for (const [name, x0, y, speed] of CLOUDS) blit(S[name], (x0 + now * speed) % (W + 60) - 50, y, false, null, sky);
@@ -542,7 +547,7 @@
     idle();
   }
   function fresh() {
-    running = false; started = false; complete = false;
+    running = false; started = false; complete = false; awayAtEnd = false;
     cancelAnimationFrame(raf); raf = 0; previous = 0; accumulator = 0;
     releaseAll(); score = 0; elapsed = 0; partyAt = 0; hint = -1;
     players = [newPlayer(0, 98, 1), newPlayer(1, 170, -1)];
@@ -780,8 +785,18 @@
       // Out of view and back between two reports comes as two entries, the oldest
       // first: the last one is how it is now
       visible = entries[entries.length - 1].isIntersecting;
-      if (!visible && running) stop(t('Paused while the demo is out of view.'));
-      else if (visible) idle();
+      clearTimeout(leaving); leaving = 0;
+      if (visible) {
+        // At the end there is nothing to press: it goes on where it was
+        if (awayAtEnd) { awayAtEnd = false; start(); } else if (!running) idle();
+      } else if (running) {
+        // Not for a moment's: a phone turned round, or its address bar
+        leaving = setTimeout(() => {
+          if (visible || !running) return;
+          awayAtEnd = Boolean(partyAt);
+          stop(t('Paused while the demo is out of view.'));
+        }, 300);
+      }
     }, { threshold: 0 }).observe(section.querySelector('.p2-stage'));
     const near = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;

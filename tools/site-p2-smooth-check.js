@@ -38,7 +38,9 @@
  * again once; a side still held as the game ends leaves the end on the
  * screen; and a window left with a side held stays paused and has the
  * phone's page let go. The section out of view and back in one report of the
- * browser's plays on. One long frame moves nobody by more than 3 steps.
+ * browser's plays on, and so does one out of view for a moment; the end goes
+ * on by itself when it is back in view. A page that turns dark or light takes
+ * the valley with it, told by the browser or not. One long frame moves nobody by more than 3 steps.
  *
  * --why prints each fault with its time. SITE: another copy of the site's
  * folder (a check of this check). */
@@ -58,15 +60,15 @@ function page(observed = null) {
 	const el = (more = {}) => Object.assign({ dataset: {}, style: {}, hidden: false, addEventListener() {}, setAttribute() {}, removeAttribute() {},
 		replaceChildren() {}, append() {}, focus() {}, querySelector: () => el(), querySelectorAll: () => [], contains: () => false, closest: () => null, textContent: '' }, more);
 	const canvas = el({ width: 0, height: 0, getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }) });
-	const demo = { open: true, sent: 0, frame() { this.sent++; return true; } };
-	const blurs = [];
+	const demo = { open: true, sent: 0, sky: null, frame(idx, w, h, rgb) { this.sent++; if (rgb) this.sky = rgb.slice(0, 96).join(); return true; } };
+	const blurs = [], dark = { matches: false, addEventListener() {} };
 	const inner = { gone: 0, mute: false, blurs: [], Event: class { constructor(kind) { this.type = kind; } }, dispatchEvent(e) { if (e.type !== 'blur') return; inner.gone++; if (!inner.mute) demo.onpad(0); for (const fn of inner.blurs) fn(e); } };
 	const phonePage = el({ dataset: { p2Langs: 'en' }, contentWindow: Object.assign(inner, { P2DEMO: demo, document: el({ getElementById: () => null, hasFocus: () => true }), addEventListener(kind, fn) { if (kind === 'blur') inner.blurs.push(fn); } }) });
 	phonePage.addEventListener = (kind, fn) => { if (kind === 'load') setTimeout(fn, 0); };
 	const parts = { '[data-p2-page]': phonePage, '[data-p2-screen="handheld"]': canvas };
 	const section = el({ querySelector: (q) => parts[q] || el(), querySelectorAll: () => [] });
-	const win = { matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener(kind, fn) { if (kind === 'blur') blurs.push(fn); }, setInterval: () => 0, clearInterval() {},
-		requestAnimationFrame: (fn) => { win.next = fn; return 1; }, cancelAnimationFrame() { win.next = null; }, setTimeout, atob: (s) => Buffer.from(s, 'base64').toString('binary'), URL, console };
+	const win = { matchMedia: (q) => (/dark/.test(q) ? dark : { matches: false, addEventListener() {} }), addEventListener(kind, fn) { if (kind === 'blur') blurs.push(fn); }, setInterval: () => 0, clearInterval() {},
+		requestAnimationFrame: (fn) => { win.next = fn; return 1; }, cancelAnimationFrame() { win.next = null; }, setTimeout, clearTimeout, atob: (s) => Buffer.from(s, 'base64').toString('binary'), URL, console };
 	win.window = win;
 	win.MutationObserver = class { observe() {} };
 	/* The browser's reports of what is in view: the stage's go into `observed`, and the section is near at once */
@@ -84,6 +86,7 @@ function page(observed = null) {
 	vm.runInContext(SOURCE, ctx);
 	return new Promise((done, fail) => {
 		const wait = (n) => (win.p2fetch ? done({ game: win.p2fetch, pad: (m) => demo.onpad && demo.onpad(m),
+			night: (on) => { dark.matches = on; }, sky: () => demo.sky,
 			mute: () => { inner.mute = true; },
 			leave: () => { win.document.hasFocus = () => false; for (const fn of blurs) fn({ type: 'blur' }); return new Promise((then) => setTimeout(() => then(inner.gone), 20)); },
 			frame: (ms) => { const fn = win.next; win.next = null; if (fn) fn(ms); } })
@@ -286,10 +289,28 @@ async function held() {
 	views[0]([{ isIntersecting: false }, { isIntersecting: true }]);
 	g.run(0.1);
 	if (!g.game.state.running || !g.game.state.visible) out.push(`out of view and back in one report: the game took the first for how it is (running ${g.game.state.running}, visible ${g.game.state.visible})`);
-	views[0]([{ isIntersecting: true }, { isIntersecting: false }]);
+	views[0]([{ isIntersecting: true }, { isIntersecting: false }]); await new Promise((then) => setTimeout(then, 600));
 	if (g.game.state.running) out.push('and back and out again in one report did not pause it');
-	/* The end: played by the check's own steps, the last seconds with Right held */
+	/* Dark, then light, with no word from the browser: Chrome sends none when the page has asked in between, and it asks at each picture */
 	g = await begin();
+	const day = g.sky();
+	g.night(true); g.run(0.1);
+	const night = g.sky();
+	g.night(false); g.run(0.1);
+	if (night === day) out.push('the page went dark and the valley stayed in the day');
+	if (g.sky() !== day) out.push('the page went light again and the valley did not');
+	/* Out of view for a moment, and for longer; and the end goes on by itself when it is back */
+	const at = [];
+	g = await begin(at);
+	const wait = (ms) => new Promise((then) => setTimeout(then, ms));
+	at[0]([{ isIntersecting: false }]); await wait(60); at[0]([{ isIntersecting: true }]); await wait(500); g.run(0.1);
+	if (!g.game.state.running) out.push('out of view for 60 ms paused the game');
+	at[0]([{ isIntersecting: false }]); await wait(600);
+	if (g.game.state.running) out.push('out of view for 600 ms did not pause it');
+	at[0]([{ isIntersecting: true }]); await wait(20);
+	if (g.game.state.running) out.push('back in view, a game in play went on with no press');
+	/* The end: played by the check's own steps, the last seconds with Right held */
+	g = await begin(at);
 	const { game, pad } = g;
 	for (let t = 0; t < 300 && !game.state.party; t += STEP) {
 		const s = game.state, you = s.players[1], b = s.bubbles[1];
@@ -305,6 +326,11 @@ async function held() {
 		game.step(STEP, true);
 	}
 	if (!game.state.party) out.push('the game did not come to its end');
+	const stage = at[at.length - 1];
+	g.run(1); stage([{ isIntersecting: false }]); await wait(600);
+	if (g.game.state.running) out.push('the end out of view did not pause');
+	stage([{ isIntersecting: true }]); await wait(20);
+	if (!g.game.state.running) out.push('the end, back in view, did not go on by itself');
 	g.hold(RIGHT); g.run(8);
 	if (!game.state.complete) out.push('a side held as the game ended took the end away for a new game');
 	g.hold(0); g.run(0.1); g.hold(A); g.run(0.1); g.hold(0);

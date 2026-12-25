@@ -8,7 +8,8 @@ CHECKS += check-site-p2-smooth
 #| page that draws 30, 12 or 5 frames a second the game keeps the clock's time and a press that
 #| comes and goes between two frames counts; START held a quarter of a second pauses once, a side
 #| held as the game ends leaves the end there, a window left with a side held stays paused, the section out
-#| of view and back in one report plays on, and one
+#| of view and back in one report or for a moment plays on, the end goes on by itself when it
+#| is back in view, a page that turns dark or light takes the valley with it, and one
 #| long frame moves nobody by more than three steps (needs node; says so and skips without it)
 
 check-site-p2-smooth:

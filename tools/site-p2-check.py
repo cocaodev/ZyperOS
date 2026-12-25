@@ -123,7 +123,7 @@ class Browser:
 
 class Tab:
     def __init__(self, browser, target, width, height, scale, phone):
-        self.browser, self.id = browser, target['id']
+        self.browser, self.id, self.size = browser, target['id'], (width, height, scale)
         self.dt = rs.DevTools(target['webSocketDebuggerUrl'])
         self.dt.call('Page.enable')
         self.dt.call('Runtime.enable')
@@ -363,8 +363,21 @@ def keyboard(tab, base):
     check(tab.until('window.p2fetch.state.score === 8', 40), 'Player 1 fetches his four: eight toys')
     check(tab.js(f"{SECTION}.querySelector('[data-p2-progress]').textContent").startswith('8 / 8'), 'the page says 8 / 8')
     check(game(tab)['party'], 'the end begins')
-    time.sleep(2.2)
+    time.sleep(1.2)
     tab.shot('party', clip_of(tab, '.p2-stage', 10))
+    # A phone turned round, or its address bar: the page has another size for a
+    # moment, with the demo out of it, and the end goes on; out of view for
+    # longer it waits, and goes on by itself when it is back
+    w, h, scale = tab.size
+    tab.dt.call('Emulation.setDeviceMetricsOverride', width=w, height=120, deviceScaleFactor=scale, mobile=False)
+    tab.js('scrollBy({ top: -1500, behavior: "instant" })')
+    time.sleep(0.1)
+    tab.dt.call('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=scale, mobile=False)
+    to_section(tab)
+    check(tab.until('window.p2fetch.state.running', 5), 'the end goes on after another size for a moment')
+    tab.js('scrollTo({ top: 0, behavior: "instant" })')
+    check(tab.until('!window.p2fetch.state.running && !window.p2fetch.state.complete', 5), 'out of view, the end waits')
+    to_section(tab)
     done = tab.until('window.p2fetch.state.complete', 15)
     check(done, 'and the game is complete' + ('' if done else f' ({said(tab)})'))
     check(tab.js(f"{SECTION}.dataset.p2State") == 'complete', 'the section says so')
