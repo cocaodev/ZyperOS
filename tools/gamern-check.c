@@ -400,6 +400,16 @@ int main(void)
 	put("Roms/PlayStation/Crash (USA).bin", "bin");
 	put("Roms/PlayStation/Crash (USA).sbi", "sbi");
 	put("Saves/Crash (USA).srm", "card");
+	/* files Diatom moved aside */
+	put("Saves/Crash (USA).srm.unread", "old");
+	put("Saves/Crash (USA).srm.unread2", "older");
+	put("Saves/Crash (USA).srm.tmp", "no name yet");
+	put("Saves/.Crash (USA).srm.unread-newer", "newer");
+	/* and kept as maybe its own data: named by it, so they go along, past one
+	 * that a game of the new name left */
+	put("Saves/.Crash (USA).srm.zyperos-kept", "half");
+	put("Saves/.Crash (USA).srm.zyperos-kept2", "half 2");
+	put("Saves/.Crash Bandicoot.srm.zyperos-kept", "another game's");
 	put("Roms/PlayStation/Final Fantasy VII/Final Fantasy VII.m3u", "FF7 (Disc 1).chd");
 	put("Roms/PlayStation/Final Fantasy VII/FF7 (Disc 1).chd", "chd");
 	put("shared/.zyperos/PlayStation/Final Fantasy VII.m3u.auto.state", "st");
@@ -408,6 +418,13 @@ int main(void)
 	CHECK(there("Roms/PlayStation/Crash Bandicoot.cue") && there("Roms/PlayStation/Crash Bandicoot.sbi"));
 	CHECK(there("Roms/PlayStation/Crash (USA).bin") && !there("Roms/PlayStation/Crash Bandicoot.bin"));
 	CHECK(there("Saves/Crash Bandicoot.srm") && !there("Saves/Crash (USA).srm"));
+	CHECK(there("Saves/Crash Bandicoot.srm.unread") && there("Saves/Crash Bandicoot.srm.unread2") &&
+	      there("Saves/.Crash Bandicoot.srm.unread-newer") && !there("Saves/.Crash (USA).srm.unread-newer") &&
+	      there("Saves/Crash Bandicoot.srm.tmp") && !there("Saves/Crash (USA).srm.tmp") &&
+	      !there("Saves/Crash (USA).srm.unread") && !there("Saves/Crash (USA).srm.unread2"));
+	CHECK(there("Saves/.Crash Bandicoot.srm.zyperos-kept") && there("Saves/.Crash Bandicoot.srm.zyperos-kept2") &&
+	      there("Saves/.Crash Bandicoot.srm.zyperos-kept3") && !there("Saves/.Crash (USA).srm.zyperos-kept") &&
+	      !there("Saves/.Crash (USA).srm.zyperos-kept2"));
 	CHECK(rename_game(&PS1, "Final Fantasy VII/Final Fantasy VII.m3u", "FF VII", &why, &done) && !done.failed);
 	CHECK(!strcmp(P.new_file, "FF VII/Final Fantasy VII.m3u"));
 	CHECK(there("Roms/PlayStation/FF VII/FF7 (Disc 1).chd") && !there("Roms/PlayStation/Final Fantasy VII"));

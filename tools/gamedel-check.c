@@ -32,6 +32,7 @@
 #include "../src/library.h"
 #include "../src/stats.h"
 
+#include <fcntl.h>
 #include <ftw.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -482,6 +483,13 @@ static void make_card(void)
 	put("Roms/Game Boy/.media/.before/Tetris (World) (Rev 1).png", "png");
 	put("Roms/Game Boy/.cheevos/Tetris (World).set", "set");
 	put("Saves/Tetris (World).srm", "srm");
+	/* what Diatom has beside it: files it moved aside,
+	 * and a save that has no name yet */
+	put("Saves/Tetris (World).srm.unread", "an old one");
+	put("Saves/Tetris (World).srm.unread2", "one older still");
+	put("Saves/Tetris (World).srm.tmp", "no name yet");
+	put("Saves/.Tetris (World).srm.unread-newer", "newer");
+	put("Saves/Tetris (World) (Rev 1).srm.unread", "rev 1's");
 	put("Saves/Tetris (World).sav", "sav");
 	put("shared/.zyperos/Game Boy/Tetris (World).gb.auto.state", "state");
 	put("shared/.zyperos/Game Boy/Tetris (World).gb.auto.bmp", "bmp");
@@ -712,6 +720,10 @@ int main(void)
 			"Roms/Game Boy/.media/.before/Tetris (World).png",
 			"Roms/Game Boy/.cheevos/Tetris (World).set",
 			"Saves/Tetris (World).srm",
+			"Saves/Tetris (World).srm.unread",
+			"Saves/Tetris (World).srm.unread2",
+			"Saves/Tetris (World).srm.tmp",
+			"Saves/.Tetris (World).srm.unread-newer",
 			"Saves/Tetris (World).sav",
 			"shared/.zyperos/Game Boy/Tetris (World).gb.auto.state",
 			"shared/.zyperos/Game Boy/Tetris (World).gb.auto.bmp",
@@ -726,7 +738,7 @@ int main(void)
 			NULL
 		};
 		deleted("a cartridge: Tetris (World).gb, and not its Rev 1 beside it:",
-		        GB, "Tetris (World).gb", "Tetris (World)", gone, 15);
+		        GB, "Tetris (World).gb", "Tetris (World)", gone, 19);
 		rows_there("the cartridge's neighbour", GB, "Tetris (World) (Rev 1).gb", true);
 	}
 	{
@@ -817,6 +829,7 @@ int main(void)
 			"Roms/Game Boy/.cheevos/Tetris (World) (Rev 1).set",
 			"Roms/Game Boy/.cheevos/",
 			"Saves/Tetris (World) (Rev 1).srm",
+			"Saves/Tetris (World) (Rev 1).srm.unread",
 			"shared/.zyperos/Game Boy/Tetris (World) (Rev 1).gb.auto.state",
 			"shared/.zyperos/Game Boy/",
 			/* its cheat file, the last in its console's Cheats folder */
@@ -825,7 +838,7 @@ int main(void)
 			NULL
 		};
 		deleted("the shelf's last game, with the folders it leaves empty:",
-		        GB, "Tetris (World) (Rev 1).gb", "Tetris (World) (Rev 1)", gone, 7);
+		        GB, "Tetris (World) (Rev 1).gb", "Tetris (World) (Rev 1)", gone, 8);
 		CHECK(there("Roms/Game Boy/"));          /* the console's folder stays */
 	}
 
@@ -836,16 +849,87 @@ int main(void)
 		static const char *const gone[] = {
 			"Roms/Game Boy/Wario Land (USA).gb",
 			"Saves/Game Boy/Wario Land (USA).srm",
+			"Saves/Game Boy/Wario Land (USA).srm.unread",
 			"Saves/Game Boy/Wario Land (USA).rtc",
 			NULL
 		};
 
 		put("Roms/Game Boy/Wario Land (USA).gb", "gb");
 		put("Saves/Game Boy/Wario Land (USA).srm", "srm");
+		put("Saves/Game Boy/Wario Land (USA).srm.unread", "an old one");
 		put("Saves/Game Boy/Wario Land (USA).rtc", "rtc");
 		deleted("a save in its system's folder (Sync's): it goes too:",
-		        GB, "Wario Land (USA).gb", "Wario Land (USA)", gone, 3);
+		        GB, "Wario Land (USA).gb", "Wario Land (USA)", gone, 4);
+	}	{
+		/* Two names can be on one data (leftover.h): the one beside the
+		 * save goes under a hidden name, and neither is removed */
+		struct timespec t[2] = { { .tv_sec = 1700000000 }, { .tv_sec = 1700000000 } };
+		char at[GD_PATH];
+		gd_why why;
+		gd_done done;
+
+		put("Roms/Game Boy/Wario Land (USA).gb", "gb");
+		put("Saves/Wario Land (USA).srm", "one data");
+		put("Saves/Wario Land (USA).srm.tmp", "one data");
+		put("Saves/Wario Land (USA).srm.unread", "another");
+		put("Saves/.Wario Land (USA).srm.unread-newer", "another");
+		snprintf(at, sizeof at, "%s/Saves/Wario Land (USA).srm.unread", root);
+		utimensat(AT_FDCWD, at, t, 0);
+		snprintf(at, sizeof at, "%s/Saves/.Wario Land (USA).srm.unread-newer", root);
+		utimensat(AT_FDCWD, at, t, 0);
+		snprintf(at, sizeof at, "%s/Saves/Wario Land (USA).srm", root);
+		utimensat(AT_FDCWD, at, t, 0);
+		snprintf(at, sizeof at, "%s/Saves/Wario Land (USA).srm.tmp", root);
+		utimensat(AT_FDCWD, at, t, 0);
+		printf("a save with two names:\n");
+		CHECK(delete_game(GB, "Wario Land (USA).gb", "Wario Land (USA)", &why, &done) && done.failed == 0);
+		CHECK(!there("Saves/Wario Land (USA).srm") && !there("Saves/Wario Land (USA).srm.tmp"));
+		CHECK(there("Saves/.Wario Land (USA).srm.zyperos-kept"));
+		/* and the save's own half with it */
+		CHECK(there("Saves/.Wario Land (USA).srm.zyperos-kept2"));
+		snprintf(at, sizeof at, "%s/Saves/.Wario Land (USA).srm.zyperos-kept2", root);
+		unlink(at);
+		/* and so for two of those beside it: one hidden, the other gone */
+		CHECK(!there("Saves/Wario Land (USA).srm.unread") && !there("Saves/.Wario Land (USA).srm.unread-newer"));
+		CHECK(there("Saves/..Wario Land (USA).srm.unread-newer.zyperos-kept"));
+		snprintf(at, sizeof at, "%s/Saves/..Wario Land (USA).srm.unread-newer.zyperos-kept", root);
+		unlink(at);
+		snprintf(at, sizeof at, "%s/Saves/.Wario Land (USA).srm.zyperos-kept", root);
+		unlink(at);
+
+		/* two of those moved aside, the ones before them gone */
+		put("Roms/Game Boy/Wario Land (USA).gb", "gb");
+		put("Saves/Wario Land (USA).srm", "the save");
+		put("Saves/Wario Land (USA).srm.unread3", "one");
+		put("Saves/Wario Land (USA).srm.unread4", "one");
+		snprintf(at, sizeof at, "%s/Saves/Wario Land (USA).srm.unread3", root);
+		utimensat(AT_FDCWD, at, t, 0);
+		snprintf(at, sizeof at, "%s/Saves/Wario Land (USA).srm.unread4", root);
+		utimensat(AT_FDCWD, at, t, 0);
+		CHECK(delete_game(GB, "Wario Land (USA).gb", "Wario Land (USA)", &why, &done) && done.failed == 0);
+		CHECK(!there("Saves/Wario Land (USA).srm.unread3") && !there("Saves/Wario Land (USA).srm.unread4"));
+		CHECK(there("Saves/.Wario Land (USA).srm.unread4.zyperos-kept"));
+		snprintf(at, sizeof at, "%s/Saves/.Wario Land (USA).srm.unread4.zyperos-kept", root);
+		unlink(at);
+
+		/* and one that can't be renamed: it stays, and the save with it */
+		if (geteuid()) {
+			put("Roms/Game Boy/Wario Land (USA).gb", "gb");
+			put("Saves/Wario Land (USA).srm", "one data");
+			put("Saves/Wario Land (USA).srm.tmp", "one data");
+			snprintf(at, sizeof at, "%s/Saves/Wario Land (USA).srm", root);
+			utimensat(AT_FDCWD, at, t, 0);
+			snprintf(at, sizeof at, "%s/Saves/Wario Land (USA).srm.tmp", root);
+			utimensat(AT_FDCWD, at, t, 0);
+			chmod(at, 0);
+			CHECK(delete_game(GB, "Wario Land (USA).gb", "Wario Land (USA)", &why, &done) && done.failed == 2);
+			CHECK(there("Saves/Wario Land (USA).srm") && there("Saves/Wario Land (USA).srm.tmp"));
+			unlink(at);
+			snprintf(at, sizeof at, "%s/Saves/Wario Land (USA).srm", root);
+			unlink(at);
+		}
 	}
+
 	{
 		/* Sync on (my pick: Only the Game): the game goes,
 		 * its saves and its state stay, here and on the other devices */

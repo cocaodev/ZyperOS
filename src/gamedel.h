@@ -77,6 +77,7 @@ typedef struct {
 
 typedef enum {
 	GD_FILE,        /* one file */
+	GD_BESIDE,      /* one beside a battery save, which may be the save's own data */
 	GD_TREE,        /* a folder and everything in it: the game's own */
 	GD_EMPTY_DIR    /* a folder, only when nothing is left in it */
 } gd_kind;

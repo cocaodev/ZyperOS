@@ -5,8 +5,10 @@
 #include "db.h"
 #include "dscache.h"
 #include "favorites.h"
+#include "leftover.h"
 #include "library.h"
 #include "titletext.h"
+#include "../diatom/include/diatom_save.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -187,6 +189,42 @@ static bool fmt(char *out, size_t n, const char *f, ...)
 	return w >= 0 && (size_t)w < n;
 }
 
+/* A cache file's move: no refusal, the caller has looked */
+static void cache_pair(gr_plan *p, const char *from, const char *to)
+{
+	snprintf(p->from[p->n], GD_PATH, "%s", from);
+	snprintf(p->to[p->n], GD_PATH, "%s", to);
+	p->copy[p->n] = false;
+	p->n++;
+}
+
+static void too_long(gr_plan *p)
+{
+	if (p->why == GR_OK) p->why = GR_TOO_MANY;
+}
+
+/* What is kept beside `from` as maybe its own data (src/leftover.h) is named by
+ * it, and goes along: under the old name nothing would know the two belong
+ * together when either is removed */
+static void kept_along(gr_plan *p, const char *from, const char *to)
+{
+	const char *lf = strrchr(from, '/'), *lt = strrchr(to, '/');
+	char name[NAME_MAX + 1], a[GD_PATH], b[GD_PATH];
+	int i, j = 1;
+
+	if (!lf || !lt) return;
+	for (i = 1; leftover_kept_name(name, sizeof name, lf + 1, i); i++, j++) {
+		if (!fmt(a, sizeof a, "%.*s/%s", (int)(lf - from), from, name)) { too_long(p); return; }
+		if (!exists(a)) return;
+		do {
+			if (!leftover_kept_name(name, sizeof name, lt + 1, j) ||
+			    !fmt(b, sizeof b, "%.*s/%s", (int)(lt - to), to, name)) { too_long(p); return; }
+		} while (exists(b) && !same_file(a, b) && ++j);
+		if (p->n >= GR_MAX) { p->why = GR_TOO_MANY; return; }
+		cache_pair(p, a, b);
+	}
+}
+
 static void pair(gr_plan *p, const char *from, const char *to, bool copy, bool must)
 {
 	if (p->why != GR_OK) return;
@@ -206,20 +244,7 @@ static void pair(gr_plan *p, const char *from, const char *to, bool copy, bool m
 	snprintf(p->to[p->n], GD_PATH, "%s", to);
 	p->copy[p->n] = copy;
 	p->n++;
-}
-
-/* A cache file's move: no refusal, the caller has looked */
-static void cache_pair(gr_plan *p, const char *from, const char *to)
-{
-	snprintf(p->from[p->n], GD_PATH, "%s", from);
-	snprintf(p->to[p->n], GD_PATH, "%s", to);
-	p->copy[p->n] = false;
-	p->n++;
-}
-
-static void too_long(gr_plan *p)
-{
-	if (p->why == GR_OK) p->why = GR_TOO_MANY;
+	if (!copy) kept_along(p, from, to);
 }
 
 /* What the other games share with this one, as Delete Game holds them */
@@ -358,6 +383,31 @@ bool gr_plan_make(const gd_card *card, const gd_game *g, const gd_other *others,
 			    !fmt(b, sizeof b, "%s/%s.%s", card->saves, to, FLAT[i])) { too_long(p); return false; }
 			pair(p, a, b, shared, false);
 		}
+		/* and the files Diatom moved aside from its battery save
+		 * (diatom_save_aside) */
+		for (i = 1; i < DIATOM_SAVE_ASIDE_MAX; i++) {
+			char srm[GD_PATH];
+
+			if (!fmt(srm, sizeof srm, "%s/%s.srm", card->saves, stem) ||
+			    !diatom_save_aside(a, sizeof a, srm, (int)i) ||
+			    !fmt(srm, sizeof srm, "%s/%s.srm", card->saves, to) ||
+			    !diatom_save_aside(b, sizeof b, srm, (int)i)) { too_long(p); return false; }
+			if (exists(a)) pair(p, a, b, shared, false);
+		}
+		/* and its save that has no name yet, or that Diatom put under
+		 * a hidden one for that */
+		{
+			char srm[GD_PATH];
+
+			if (!fmt(srm, sizeof srm, "%s/%s.srm", card->saves, stem) ||
+			    !diatom_save_newer(a, sizeof a, srm) ||
+			    !fmt(srm, sizeof srm, "%s/%s.srm", card->saves, to) ||
+			    !diatom_save_newer(b, sizeof b, srm)) { too_long(p); return false; }
+			pair(p, a, b, shared, false);
+		}
+		if (!fmt(a, sizeof a, "%s/%s.srm.tmp", card->saves, stem) ||
+		    !fmt(b, sizeof b, "%s/%s.srm.tmp", card->saves, to)) { too_long(p); return false; }
+		pair(p, a, b, shared, false);
 		if (ext_is(g->file, "pak") && strstr(core, "OpenBOR")) {
 			static const char *const OB[] = { "sav", "hi", "scr", "cfg", "inp", "controls" };
 
