@@ -293,8 +293,11 @@ def fetch_next(tab, seconds=25):
                 keys.add('ArrowRight' if dx > 0 else 'ArrowLeft')
             if you['mode'] != 'ground' and abs(dy) > 5:
                 keys.add('ArrowDown' if dy > 0 else 'ArrowUp')
-        if you['mode'] == 'ground' and 'x' in tab.held and 'x' in keys and height < 58:
-            keys.discard('x')              # a tap: let go, then press again
+        if you['mode'] == 'ground' and 'x' in tab.held:
+            # Only a new press leaves the ground: let go, then press again. At
+            # any height: A pressed as he comes down from the last toy is
+            # still held when he lands, and he stood there until the time was up
+            keys.discard('x')
         hold(tab, keys)
         time.sleep(0.02)
     hold(tab, ())
@@ -342,7 +345,7 @@ def keyboard(tab, base):
     pace(tab)
     tab.key('ArrowRight', True)
     check(tab.until('window.p2fetch.state.running', 5), 'the first key starts it')
-    check(tab.until(f"{INSIDE}.document.querySelector('#dpad').dataset.held !== undefined || true", 1), 'the key is the play page\'s')
+    check(tab.until('(window.p2fetch.state.pad & 128) !== 0', 5), 'the key came through the play page, as Right on its pad')
     x0 = game(tab)['players'][1]['x']
     check(tab.until(f'window.p2fetch.state.players[1].x > {x0 + 6}', 5), 'Right walks Player 2 to the right')
     tab.held = {'ArrowRight'}
