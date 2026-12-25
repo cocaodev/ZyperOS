@@ -17,13 +17,16 @@ small jobs that hold a place have let go of it (light.lock and light.lock.2,
 folders with a file "pid", CHECK_LIGHT_LOCK; they stop at an "on"), LEAD s at
 most. No fixed pause: with no such job it waits for nothing. A job still there
 after that is named, and the runner fails the check it measures beside it.
+Before that it stands in line once, TURN s at most, for the lock they take
+their places under: every job that waits for a place looks under it, so with
+many of them it is never free, only handed on.
 
 In Ubuntu (Docker) the runner's pid is no pid of this computer, and the places
 are not to be seen from there. So who starts the container says it (in_box):
 a folder is shared, the runner puts "ask" there as its lane begins and waits
 for "calm", the program outside says "on", waits for the places, and answers;
-"ask" gone, or the container ended, is "off" again. The runner waits twice LEAD
-there: the program outside takes up to LEAD for the places before it answers.
+"ask" gone, or the container ended, is "off" again. The runner waits longer
+there: the program outside takes up to TURN and LEAD before it answers.
 
 Nothing here stops a check from running: a folder that cannot be written, a ps
 that cannot be started are said (stderr) and passed over.
@@ -45,6 +48,9 @@ DIR = Path(os.environ.get('CHECK_TIMING_DIR') or CACHE / 'timing')
 LIGHT = os.environ.get('CHECK_LIGHT_LOCK') or str(CACHE / 'light/light.lock')
 BOX = 'CHECK_TIMING_BOX'        # the shared folder, in a container
 LEAD = 20.0
+# Each of the jobs before it in the line lists the computer's processes once:
+# 25 of them took 2.5 s at a load of 40; a ps took 4.5 s at one of 97
+TURN = 120.0
 BESIDE = 'a small job kept its place beside it: '       # what on() says of one
 ALSO = '; and it failed of itself'       # said after it, of a check that did
 LOOK = 0.2
@@ -83,22 +89,39 @@ def places():
     return held
 
 
-def guard_free():
-    """Nobody takes a place at this moment. A job that looked before the "on"
-    was written has its place by now; one that looks later sees it."""
+def turn():
+    """Set once this process has had the lock that the small jobs take their
+    places under. A job that looked before the "on" was written has its place
+    by then; one that looks later sees it. It takes its turn: looked at now and
+    then, the lock was not free once in 20 s, 25 jobs waiting for a place and
+    none in one, and a check was failed for it (2026-12-25)"""
+    had = threading.Event()
     try:
-        with open(LIGHT + '.guard') as f:
-            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        return False
+        f = open(LIGHT + '.guard')
     except OSError:
-        return True         # no such lock, or none this user can read
-    return True
+        had.set()           # no such lock, or none this user can read
+        return had
+
+    def take():
+        with f, passed_over():
+            fcntl.flock(f, fcntl.LOCK_EX)
+        had.set()
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        try:
+            threading.Thread(target=take, daemon=True).start()
+        except RuntimeError:        # no room for another thread
+            take()
+        return had
+    f.close()
+    had.set()
+    return had
 
 
-def until(ok, stopped=lambda: False):
-    """ok() within LEAD s"""
-    end = time.monotonic() + LEAD
+def until(ok, stopped=lambda: False, limit=None):
+    """ok() within `limit` s, LEAD if none is given"""
+    end = time.monotonic() + (LEAD if limit is None else limit)
     while not ok():
         if stopped() or time.monotonic() > end:
             return False
@@ -159,17 +182,19 @@ class Calm:
             if self.box:
                 (self.box / 'calm').unlink(missing_ok=True)
                 (self.box / 'ask').touch()
-                # The program outside waits LEAD itself, and answers then
-                if until((self.box / 'calm').exists, stopped) or until((self.box / 'calm').exists, stopped):
+                # The program outside waits TURN and LEAD itself, and answers then
+                if until((self.box / 'calm').exists, stopped, TURN + 2 * LEAD):
                     return lines(self.box / 'calm')[0]
                 if not stopped():
                     print('calm: no answer from outside the container', file=sys.stderr, flush=True)
                 return ''
             self.write('on')
-            if until(lambda: guard_free() and not places(), stopped) or stopped():
+            first = until(turn().is_set, stopped, TURN)
+            if first and until(lambda: not places(), stopped) or stopped():
                 return ''
             return BESIDE + (', '.join(
-                f'{lines(p / "what")[0] or p} (pid {lines(p / "pid")[0]})' for p in places()) or f'{LIGHT}.guard')
+                f'{lines(p / "what")[0] or p} (pid {lines(p / "pid")[0]})' for p in places()) or
+                             f'whoever holds {LIGHT}.guard')
         return ''
 
     def end(self):

@@ -72,6 +72,7 @@
 make check-checkrun. No launcher: the stand-in check is this file.
 """
 import contextlib
+import fcntl
 import importlib.util
 import io
 import os
@@ -770,6 +771,19 @@ sys.exit(cr.main(['-j', '3'] + sys.argv[3:]))
 '''
 
 
+# One of many that wait for a place: under the lock for as long as a look
+# takes, and in its line again at once
+LOOKS = '''
+import fcntl, sys, time
+while True:
+    with open(sys.argv[1], 'a') as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.write('a look' + chr(10))
+        f.flush()
+        time.sleep(0.05)
+'''
+
+
 def calm_said(cr):
     """When the lane runs, said to others' small jobs (tools/calm.py)"""
     calm = cr.calm
@@ -868,6 +882,37 @@ def calm_said(cr):
             said.end()
         check(why == '' and not naps, f'no small job, a dead one, or its number given again: no pause ({naps}, {why!r})')
         subprocess.call(['rm', '-rf', light])
+
+        # Many that wait for a place: the lock they look under goes from hand
+        # to hand and is never free, and nobody has a place
+        looks = [popen([sys.executable, '-c', LOOKS, light + '.guard']) for _ in range(4)]
+        kids.extend(looks)
+        there = ran(lambda: Path(light + '.guard').is_file() and Path(light + '.guard').stat().st_size > 40)
+        free = 0
+        for _ in range(20):
+            with open(light + '.guard') as f, contextlib.suppress(BlockingIOError):
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                free += 1
+            time.sleep(0.02)
+        calm.LEAD = 3.0
+        said = calm.Calm('a test')
+        why = said.on()
+        said.end()
+        check(there and free < 10 and why == '',
+              f'four that look for a place, none in one: its turn comes, nobody is named ({free} of 20 free, {why!r})')
+        # One of them stops while it has the lock: no turn, and that is said
+        turn, calm.TURN = calm.TURN, 0.5
+        for p in looks:
+            p.kill()
+            p.wait()
+        with open(light + '.guard') as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            why = said.on()
+            said.end()
+        calm.TURN = turn
+        check(why == f'a small job kept its place beside it: whoever holds {light}.guard',
+              f'one that never lets go of that lock: said ({why!r})')
+        Path(light + '.guard').unlink()
         calm.LEAD = 0.5
         trace.write_text('')
         job = small('stays')
