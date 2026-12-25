@@ -8,7 +8,7 @@ The folders also have standalone PNGs for their actual display sizes.
 ## View
 
 Open `gallery.html` through a local HTTP server to view the exported animations.
-The gallery includes all 61 designs, pause, and a dark background.
+The gallery includes all 65 designs, pause, and a dark background.
 It starts paused when the system requests reduced motion.
 
 ```sh
