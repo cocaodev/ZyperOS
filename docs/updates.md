@@ -194,6 +194,11 @@ is from an updater before 1.1.3 and is taken as it was. One for a version that
 `ZyperOS.prev/` does not hold any more is dropped. The request goes last:
 with the power gone at any step of the swap, the next start finishes it.
 
+Logs that Report a Bug saved in `ZyperOS/logs` do not go with the folder:
+as the step back is written down, `zyperos-update` moves the pack to the
+card's top, where every version before 1.1.3 looks for it; a later version
+moves it back into the folder at its next start.
+
 What it costs: the download is the changed files only (a launcher-only
 release is a few MB; a release that changes cores, more). The card holds up
 to three folders for a moment (running, staged, previous), about 200 MB each

@@ -4,7 +4,8 @@ CHECKS += check-update
 #| and after them, after a step back and after a version that did not start): two fake releases packed and signed with a throwaway key, check,
 #| download, a cut download resumed, refused lists and packs, the boot switch and its step back,
 #| Roll Back to the other system slot with the folder: back with it when it is that system's own,
-#| kept when it runs there (its MIN-SYSTEM), refused with the reason otherwise; a start on the other
+#| kept when it runs there (its MIN-SYSTEM), refused with the reason otherwise; the logs Report a Bug saved
+#| at the card's top before the folder goes back; a start on the other
 #| slot for one time (`zyperos.once=1`), as this one's files were not read, loses no step back,
 #| switches no folder, counts no trial and is in the log, and the third without a confirm of its
 #| own gives the slot up; a folder's step back names its system, so it goes in with that system

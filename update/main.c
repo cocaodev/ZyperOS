@@ -43,6 +43,7 @@
 #include <zlib.h>
 
 #include "update.h"
+#include "../src/reportcard.h"
 
 #ifndef ZYPEROS_VERSION
 #define ZYPEROS_VERSION "0.0"
@@ -1151,6 +1152,31 @@ static rb_plan rollback_plan(const char *other, char slot, char *why, size_t wn)
 	return RB_STAYS;
 }
 
+/* The logs Report a Bug saved, before the folder they are in is set aside: to
+ * the card's top, where every ZyperOS before 1.1.3 has them, and where a later
+ * one finds them at its next start (reportcard_tidy). In ZyperOS.prev the
+ * version that runs would not offer them, and the next update would delete
+ * them. Here and not in update-apply.sh, which is the other slot's own on a
+ * card with slots. A newer pack at the top stays. On the card before the step
+ * back is written down: a cut between the two leaves them at the top, with
+ * nothing going back. Never a reason not to go back. */
+static void logs_out_of_folder(void)
+{
+	char in[PATH_MAX], top[PATH_MAX];
+	struct stat a, b;
+
+	snprintf(in, sizeof in, "%s/" REPORT_CARD_DIR "/" REPORT_CARD_PACK, C.card);
+	snprintf(top, sizeof top, "%s/" REPORT_CARD_PACK, C.card);
+	if (lstat(in, &a) != 0 || !S_ISREG(a.st_mode) || a.st_size <= 0) return;
+	if (lstat(top, &b) == 0 && S_ISREG(b.st_mode) && b.st_size > 0 && b.st_mtime >= a.st_mtime) return;
+	if (rename(in, top) != 0) {
+		logf_("the saved logs stay in " REPORT_CARD_DIR ": %s", strerror(errno));
+		return;
+	}
+	sync();
+	logf_("the saved logs are at the card's top, for the version before");
+}
+
 /* The folder's step back, for update-apply.sh at the next start: the version it
  * goes to, and the system it is for. That system may not start (given up, or
  * the power goes before bootstate.txt names its slot), and then another one
@@ -1189,6 +1215,7 @@ static int rollback_system(void)
 	snprintf(S.kind, sizeof S.kind, "system");
 	/* The folder's step back first: the next start's update-apply.sh swaps
 	 * it in once this slot's system runs */
+	if (plan == RB_BACK) logs_out_of_folder();
 	snprintf(p, sizeof p, "%s/rollback", C.state);
 	if (plan == RB_BACK && !ask_folder_back(p, ver, ver)) {
 		up_boot_close();
@@ -2203,6 +2230,7 @@ static int do_rollback(void)
 		say("error", "%s needs system %s, and this is %s", v, min, C.sys_version);
 		return 2;
 	}
+	logs_out_of_folder();
 	snprintf(p, sizeof p, "%s/rollback", C.state);
 	if (!ask_folder_back(p, v, C.sys_version)) { say("error", "cannot write %s", p); return 2; }
 	sync();

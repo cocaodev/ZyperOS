@@ -582,13 +582,14 @@ def report_logs(page, card, web):
     computer, the form opened with their ticket, the card's copy gone"""
     print("Report a Bug's logs on the card, sent through the computer:")
     board = Board()
-    pack, link = card / 'zyperos-logs.tar.gz', card / '.userdata/pixel2/report-logs.txt'
+    pack, link = card / 'ZyperOS/logs/zyperos-logs.tar.gz', card / '.userdata/pixel2/report-logs.txt'
     data = bytes([0x1f, 0x8b]) + bytes(range(256)) * 40
     try:
         server = Server(card, web, 'usb', 'update=off', 'report=' + board.origin + '/board')
         check(signed_in(page, server) and page.until("document.getElementById('report').hidden === true"),
               'with none on the card, nothing of it shows')
         server.stop()
+        pack.parent.mkdir(parents=True, exist_ok=True)
         pack.write_bytes(data)
         link.parent.mkdir(parents=True, exist_ok=True)
         link.write_text(board.origin + '/board/r?h=pixel2&v=1.1.2&r=K1W\n')
