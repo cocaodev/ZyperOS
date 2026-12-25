@@ -176,7 +176,7 @@ export async function itemUnlink(req, env, ctx, id) {
   if (out.moved) return refuse(id, 409, tr("This link moved the item to {status}, so it stays. If the fix is not in it, press Still broken on the item.", { status: tr(STATUS[out.moved]) }));
   return done(`/board/${id}`, "saved");
 }
-const linkField = r => (!LINKABLE.includes(r.status) ? "" : html`<form method="post" action="${`/board/${r.id}/pr`}" class="row2"><label for="linkpr">${tr("Pull request")}</label><input id="linkpr" name="number" inputmode="numeric" pattern="#?[0-9]+" required placeholder="1234" autocomplete="off">
+const linkField = r => (!LINKABLE.includes(r.status) ? "" : html`<form method="post" action="${`/board/${r.id}/pr`}" class="row2 linkpr"><label for="linkpr">${tr("Pull request")}</label><input id="linkpr" name="number" inputmode="numeric" pattern="#?[0-9]+" required placeholder="1234" autocomplete="off">
 <select name="rel" aria-label="${tr("How")}"><option value="fixes">${tr("Fixes")}</option><option value="part">${tr("Part of")}</option></select><button class="btn">${tr("Link")}</button></form>
 <p class="small">${tr("For maintainers only. It moves the item in public, as a merge does: its history, its step, its followers' messages and the author's bones.")}</p>`);
 
