@@ -137,10 +137,14 @@ check-checkrun:
 # shares with check-ss (without SDL2, the header alone); and player 2's p2d,
 # its feed, the codec check and the theme writer's check, which check-p2d,
 # check-p2codec, check-webtheme and check-play run; and System Update's
-# program, which check-update and check-checksync read.
+# program, which check-update and check-checksync read; and Diatom's desktop
+# build and its stub core, which check-diatom, check-samebuttons,
+# check-loadstate, check-coreopts-x, check-link-code and check-premap-home
+# run: two of them building it at once linked an object half written.
 check-prep: src/i18n_tables.c
 	@if pkg-config --exists sdl2 SDL2_image SDL2_ttf 2>/dev/null; then \
-		$(MAKE) --no-print-directory native; \
+		$(MAKE) --no-print-directory native && \
+		$(MAKE) --no-print-directory -C diatom $(NATIVE_J) all stub >/dev/null; \
 	else \
 		$(MAKE) --no-print-directory -f mk/native.mk VERSION=$(VERSION) creds; \
 	fi
