@@ -63,6 +63,9 @@
   be started (no process free), or whose log cannot be written, is a failed one
   with the reason, the rest go on, the quiet lane too; one whose thread died is
   named; and the end says how many ran of how many
+- a check that failed: its memory and load, as it began and as it ended, on
+  the line under its own, and none for one that passed; numbers that cannot be
+  read are said and turn no check red
 - headless: every check's environment has SDL_VIDEODRIVER=dummy, whatever
   the run's own said, and ZYPEROS_HEADLESS and SDL_RENDER_DRIVER as the run
   had them (set or not: each check's own); one that says "#@ headless: no"
@@ -1077,6 +1080,27 @@ def verdicts(cr):
     try:
         rc, said, ran = run('light-1', 'quiet-1')
         check(rc == 0 and '\nran: 2 of 2 checks\n' in said, 'verdicts: a run says how many ran of how many')
+
+        full = r'[\d.]+ of \d+ GB free(?:, [\d.]+ GB compressed)?, [\d.]+ of [\d.]+ GB of swap used, load \d+'
+        kept = cr.watch
+        cr.watch = lambda p, *a: (1, None, None) if kept(p, *a) and p.args[-1] == 'light-2' else (0, None, None)
+        rc, said, ran = run('light-1', 'light-2')
+        check(rc == 1 and re.search(r'^FAIL light-2 .*\n     light-2: the computer as it began: ' + full +
+                                    '; as it ended: ' + full + '$', said, re.M) and 'light-1: the computer' not in said,
+              f'verdicts: a failed check: how full the computer was under its line, none for one that passed '
+              f'({[l for l in said.splitlines() if "the computer" in l]})')
+        load_of = cr.os.getloadavg
+
+        def no_load():
+            raise OSError('planted')
+        cr.os.getloadavg = no_load
+        try:
+            rc, said, ran = run('light-1', 'light-2')
+        finally:
+            cr.os.getloadavg, cr.watch = load_of, kept
+        check(rc == 1 and 'as it began: not known (OSError: planted)' in said and 'ok   light-1' in said and
+              '\nran: 2 of 2 checks\n' in said,
+              f'verdicts: numbers that cannot be read: said, and no check red for them ({rc})')
 
         # Alone it was green; with a timing check still to come, the run hung
         cr.subprocess.Popen = no_process

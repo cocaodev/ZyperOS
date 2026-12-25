@@ -90,6 +90,12 @@ one that could not be started, or that no thread of the run got to, is a failed
 one with the reason on its line, and the end says how many ran of how many
 ("ran: 473 of 473 checks").
 
+Under the line of a check that failed: how full the computer was as it began and
+as it ended (its free memory, what of it is compressed, the swap, the load), so
+a check that was late for want of memory is told from one that is broken. Two
+runs' check-badges failed within ten seconds of each other with 0.1 GB of 64
+free (2026-12-25), and only the system's own report, found by hand, said so.
+
 Every check has a time limit. It runs in a process group of its own (its
 make leads it), and one that hangs is stopped with everything it started:
 TERM to its group and every process under it, KILL GRACE s later to whatever
@@ -160,6 +166,7 @@ is not in the list.
 """
 import argparse
 import contextlib
+import ctypes
 import fcntl
 import os
 from pathlib import Path
@@ -493,6 +500,42 @@ class Slots:
             except (OSError, Refused):
                 pass
         return [s for s in said if s and s != 'free']
+
+
+class Swap(ctypes.Structure):
+    """macOS's struct xsw_usage (sys/sysctl.h)"""
+    _fields_ = [('total', ctypes.c_uint64), ('avail', ctypes.c_uint64), ('used', ctypes.c_uint64),
+                ('pagesize', ctypes.c_uint32), ('encrypted', ctypes.c_bool)]
+
+
+def sysctl(name, kind=ctypes.c_uint64):
+    """macOS's own number of that name, with no program started for it: on the
+    computer it is asked about, starting one can take seconds"""
+    got = kind()
+    size = ctypes.c_size_t(ctypes.sizeof(got))
+    if ctypes.CDLL(None, use_errno=True).sysctlbyname(name.encode(), ctypes.byref(got), ctypes.byref(size), None, 0):
+        raise OSError(ctypes.get_errno(), name)
+    return got
+
+
+def fullness():
+    """The computer's memory and load now, in words. What cannot be read is
+    said and fails nothing"""
+    GIB = 2 ** 30
+    try:
+        if sys.platform == 'darwin':
+            swap = sysctl('vm.swapusage', Swap)
+            total, free = sysctl('hw.memsize').value, sysctl('vm.page_free_count').value * sysctl('hw.pagesize').value
+            packed = f', {sysctl("vm.compressor_bytes_used").value / GIB:.1f} GB compressed'
+            swap_total, swap_used = swap.total, swap.used
+        else:
+            info = {l.split(':')[0]: int(l.split()[1]) * 1024 for l in Path('/proc/meminfo').read_text().splitlines()}
+            total, free, packed = info['MemTotal'], info['MemAvailable'], ''
+            swap_total, swap_used = info['SwapTotal'], info['SwapTotal'] - info['SwapFree']
+        return (f'{free / GIB:.1f} of {total / GIB:.0f} GB free{packed}, '
+                f'{swap_used / GIB:.1f} of {swap_total / GIB:.1f} GB of swap used, load {os.getloadavg()[0]:.0f}')
+    except (OSError, AttributeError, KeyError, ValueError, IndexError) as e:
+        return f'not known ({type(e).__name__}: {e})'
 
 
 def under(pid):
@@ -832,6 +875,7 @@ def main(argv=None):
                 beside = say.on(lambda: stopping[0])
                 if stopping[0]:
                     return
+            began = fullness()
             t0 = time.monotonic()
             with open(LOGS / f'{check}.log', 'wb') as log:
                 p = subprocess.Popen(MAKE + [check], cwd=ROOT, env=check_env(env, decl[check]),
@@ -869,6 +913,8 @@ def main(argv=None):
             if not stopping[0]:
                 print(f'{"FAIL" if rc or late or beside else "ok  "} {check:<{width}} {dt:6.1f} s{wait}{why}',
                       flush=True)
+                if rc or late or beside:
+                    print(f'     {check}: the computer as it began: {began}; as it ended: {fullness()}', flush=True)
 
     def not_run(check, why):
         """A check that could not be run is a failed one, whatever stopped it:
