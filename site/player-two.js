@@ -51,7 +51,9 @@
 
   /* ---- the pad: RetroPad bits, as the play page sends them ---- */
   const B = 1, SELECT = 4, START = 8, UP = 16, DOWN = 32, LEFT = 64, RIGHT = 128, A = 256;
-  let pad = 0;
+  // `hit`: the ones pressed since the last step, held still or let go already.
+  // A slow phone draws a frame in more time than a tap takes, and a tap counts
+  let pad = 0, hit = 0;
 
   /* ---- the game's state ---- */
   const W = 288, H = 216, GROUND = 188, STEP = 1 / 60;
@@ -381,16 +383,15 @@
   let lastPad = 0;
   function update(dt) {
     elapsed += dt;
-    const you = players[1];
+    const you = players[1], held = pad | hit, pressed = hit | (pad & ~lastPad);
+    hit = 0; lastPad = pad;
     const mine = {
-      x: (pad & RIGHT ? 1 : 0) - (pad & LEFT ? 1 : 0), y: (pad & DOWN ? 1 : 0) - (pad & UP ? 1 : 0),
-      a: Boolean(pad & A), aPress: Boolean(pad & A & ~lastPad), bPress: Boolean(pad & B & ~lastPad), pace: 1,
+      x: (held & RIGHT ? 1 : 0) - (held & LEFT ? 1 : 0), y: (held & DOWN ? 1 : 0) - (held & UP ? 1 : 0),
+      a: Boolean(held & A), aPress: Boolean(pressed & A), bPress: Boolean(pressed & B), pace: 1,
     };
     // Zyper's secret, as in Try It: Down held for hold-egg and he falls
     // asleep where he is. The push that put him to sleep does not wake him;
     // any new one does, and he stretches over zyper-stretch before he plays on
-    const pressed = pad & ~lastPad;
-    lastPad = pad;
     if (you.mode === 'nap') {
       you.sleep += dt;
       if (pressed && !partyAt) { you.mode = 'ground'; you.woke = STRETCH; you.down = 0; }
@@ -528,7 +529,7 @@
   }
 
   /* ---- start, pause, again ---- */
-  function releaseAll() { pad = 0; lastPad = 0; }
+  function releaseAll() { pad = 0; lastPad = 0; hit = 0; }
   function stop(message) {
     running = false;
     cancelAnimationFrame(raf); raf = 0; previous = 0; accumulator = 0;
@@ -563,8 +564,10 @@
   function tick(time) {
     raf = 0;
     if (!running) return;
-    // A stalled frame never jumps the players across the valley.
-    const delta = previous ? Math.min((time - previous) / 1000, .05) : 0;
+    // The game keeps the clock's time down to four frames a second, in steps of
+    // the same length, so a slow phone plays the same game with fewer pictures.
+    // A page that stood still for longer goes on from where it was.
+    const delta = previous ? Math.min((time - previous) / 1000, .25) : 0;
     previous = time; accumulator += delta;
     while (accumulator >= STEP && running) { update(STEP); accumulator -= STEP; }
     if (running) { draw(); raf = requestAnimationFrame(tick); }
@@ -604,7 +607,7 @@
       const d = deviceList.find(item => item.id === id) || {};
       const { mount } = await import('./pixel2.js');
       const view = await mount(canvas, {
-        glb: d.glb, studio: d.studio, screenSource: handheldScreen, turntable: false, interactive: false,
+        glb: d.glb, studio: d.studio, screenSource: handheldScreen, turntable: false, interactive: false, needsGpu: true,
         pose: { pitch: 0.035, yaw: -0.28, roll: -0.015 }
       });
       if (views.get(id) === 'failed') return;
@@ -628,7 +631,8 @@
     pad = mask;
     if (!loaded) return;
     if (pressed & SELECT) { fresh(); return; }
-    if (!running) { if (pressed) { start(); lastPad = running ? pad & ~(A | B) : 0; } return; }
+    if (!running) { if (pressed) { start(); lastPad = running ? pad & ~(A | B) : 0; if (running) hit = pressed & ~START; } return; }
+    hit |= pressed & ~START;
     if (pressed & START) toggle();
   }
   function pageReady() {

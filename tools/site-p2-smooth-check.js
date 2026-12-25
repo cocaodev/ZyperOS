@@ -26,6 +26,12 @@
  *     with a push (he stretches); and the wandering visitor crawls
  *   - and every game ends with all eight toys
  *
+ * And a slow phone, one that draws 30, 12 or 5 frames a second: the game
+ * keeps the clock's time (it went at a quarter of it at 5 frames once), and
+ * a press that comes and goes between two frames still counts (it was lost
+ * once, so a tap on A did not jump): a tap that starts the game, a tap on A
+ * from the ground, A let go and pressed again in the air, and a tap on B.
+ *
  * --why prints each fault with its time. SITE: another copy of the site's
  * folder (a check of this check). */
 'use strict';
@@ -50,7 +56,7 @@ function page() {
 	const parts = { '[data-p2-page]': phonePage, '[data-p2-screen="handheld"]': canvas };
 	const section = el({ querySelector: (q) => parts[q] || el(), querySelectorAll: () => [] });
 	const win = { matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, setInterval: () => 0, clearInterval() {},
-		requestAnimationFrame: () => 0, cancelAnimationFrame() {}, setTimeout, atob: (s) => Buffer.from(s, 'base64').toString('binary'), URL, console };
+		requestAnimationFrame: (fn) => { win.next = fn; return 1; }, cancelAnimationFrame() { win.next = null; }, setTimeout, atob: (s) => Buffer.from(s, 'base64').toString('binary'), URL, console };
 	win.window = win;
 	win.MutationObserver = class { observe() {} };
 	let ctx = null;
@@ -61,7 +67,8 @@ function page() {
 	ctx = vm.createContext(win);
 	vm.runInContext(SOURCE, ctx);
 	return new Promise((done, fail) => {
-		const wait = (n) => (win.p2fetch ? done({ game: win.p2fetch, pad: (m) => demo.onpad && demo.onpad(m) })
+		const wait = (n) => (win.p2fetch ? done({ game: win.p2fetch, pad: (m) => demo.onpad && demo.onpad(m),
+			frame: (ms) => { const fn = win.next; win.next = null; if (fn) fn(ms); } })
 			: n ? setTimeout(wait, 5, n - 1) : fail(new Error('the game did not load')));
 		wait(200);
 	});
@@ -172,6 +179,43 @@ function faults(seed, { log, score }) {
 	return out.map((line) => `game ${seed}: ${line}`);
 }
 
+/* The same game drawn `fps` times a second, by the page's own frames: what is
+ * wrong with it, a line each */
+async function slow(fps) {
+	const { game, pad, frame } = await page(), out = [];
+	let now = 1000;
+	const run = (seconds) => { for (const end = now + seconds * 1000; now < end - 1e-6;) { now += 1000 / fps; frame(now); } };
+	const you = () => game.state.players[1];
+	const tap = (mask, held = 0) => { pad(held | mask); pad(held); };
+	tap(A);                                        /* both between two frames, as every tap here */
+	if (!game.state.running) out.push('a tap did not start the game');
+	run(2);
+	const t0 = game.state.elapsed, w0 = now;
+	pad(LEFT);
+	const x0 = you().x;
+	run(1);
+	pad(0);
+	const ran = game.state.elapsed - t0, wall = (now - w0) / 1000;
+	if (Math.abs(ran - wall) > 0.1) out.push(`${wall.toFixed(2)} s of the clock were ${ran.toFixed(2)} s of the game`);
+	if (x0 - you().x < 40) out.push(`Left held for a second took him ${(x0 - you().x).toFixed(0)} px`);
+	run(1);
+	tap(A);
+	run(1 / fps);
+	if (you().mode === 'ground') out.push('a tap on A did not jump');
+	run(2);
+	pad(A);
+	run(1 / fps);
+	pad(0); pad(A);
+	run(1 / fps);
+	if (you().mode !== 'fly') out.push(`A let go and pressed again within a frame did not open the cape (${you().mode})`);
+	pad(0);
+	run(3);
+	tap(B);
+	run(1 / fps);
+	if (!/bark/.test(you().pose)) out.push(`a tap on B did not bark (${you().pose})`);
+	return out.map((line) => `at ${fps} frames a second: ${line}`);
+}
+
 (async () => {
 	let bad = 0, steps = 0, crawls = 0;
 	for (let seed = 0; seed < GAMES; seed++) {
@@ -181,6 +225,7 @@ function faults(seed, { log, score }) {
 		bad += found.length;
 		if (why || found.length) for (const line of found.slice(0, why ? found.length : 4)) console.log('FAIL ' + line);
 	}
+	for (const fps of [30, 12, 5]) for (const line of await slow(fps)) { bad++; console.log('FAIL ' + line); }
 	if (!crawls) { bad++; console.log('FAIL Zyper never crawled in any game'); }
 	console.log(`check-site-p2-smooth: ${GAMES} games, ${steps} steps, ${bad} faults`);
 	process.exit(bad ? 1 : 0);

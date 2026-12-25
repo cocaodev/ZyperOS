@@ -199,20 +199,33 @@ def game(tab):
 def to_section(tab):
     """The section in view, the demo loaded and the phone's page playing. The
     page above it grows as its pictures come (they load as the scroll passes
-    them), so the phone is brought to the middle until it stays there."""
-    middle = f"{SECTION}.querySelector('.p2-phone').scrollIntoView({{ block: 'center' }})"
+    them), so the phone is brought to the middle until it stays there: at
+    once, not by the site's smooth scroll, which goes on for some frames after
+    the call and moved the page under the next test on a slow machine; and it
+    stays there once two frames are drawn with it in one place, however long
+    those take."""
+    middle = f"{SECTION}.querySelector('.p2-phone').scrollIntoView({{ block: 'center', behavior: 'instant' }})"
     tab.js(middle)
     ok = tab.until(f"{SECTION}.dataset.p2Demo === 'ready' && window.p2fetch && {INSIDE}.P2DEMO.open"
                    f" && {INSIDE}.p2.frame > 0", 30)
     top = None
     for _ in range(40):
         tab.js(middle)
-        time.sleep(0.1)
-        now = tab.js(f"Math.round({SECTION}.querySelector('.p2-phone').getBoundingClientRect().top)")
+        now = tab.js(f"""new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() =>
+            done(Math.round({SECTION}.querySelector('.p2-phone').getBoundingClientRect().top)), 50))))""")
         if now == top:
             break
         top = now
     return ok and tab.until('window.p2fetch.state.visible', 5)
+
+
+def pace(tab):
+    """Said, not held: how fast this machine draws the page, and what the
+    handheld is drawn as, for whoever reads a red run"""
+    fps = tab.js("""new Promise(done => { let n = 0; const from = performance.now();
+        const next = now => { n++; if (now - from < 1000) requestAnimationFrame(next); else done(n * 1000 / (now - from)); }; requestAnimationFrame(next); })""")
+    model = tab.js(f"{SECTION}.querySelector('.p2-handheld').dataset.p2Model")
+    print(f"  {fps:.1f} frames a second here, the handheld's model: {model}", flush=True)
 
 
 def clip_of(tab, selector, pad=0):
@@ -326,6 +339,7 @@ def keyboard(tab, base):
     tab.held = set()
     tab.js(f"{SECTION}.querySelector('.p2-phone').focus()")
     check(game(tab)['running'] is False, 'the game waits')
+    pace(tab)
     tab.key('ArrowRight', True)
     check(tab.until('window.p2fetch.state.running', 5), 'the first key starts it')
     check(tab.until(f"{INSIDE}.document.querySelector('#dpad').dataset.held !== undefined || true", 1), 'the key is the play page\'s')
@@ -426,6 +440,7 @@ def touches(tab, base):
     print('touch: a phone\'s thumbs on the pad, and a thumb on the picture', flush=True)
     tab.open(base + '/index.html')
     check(to_section(tab), 'the demo loads on a phone')
+    pace(tab)
     tab.shot('phone', clip_of(tab, '.p2-phone', 8))
     x, y, w, h = in_phone(tab, '#dpad')
     right = (x + w * 0.33, y)
@@ -471,6 +486,7 @@ def dark(tab, base):
     tab.media('dark')
     tab.open(base + '/index.html')
     check(to_section(tab), 'the demo loads')
+    pace(tab)
     sky = tab.js(f"""(() => {{ const c = {SECTION}.querySelector('[data-p2-screen="handheld"]');
         return [...c.getContext('2d').getImageData(150, 3, 1, 1).data]; }})()""")
     check(sky[2] < 100, f'the handheld\'s sky is the night\'s ({sky[:3]})')

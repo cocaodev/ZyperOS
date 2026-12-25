@@ -4,8 +4,9 @@ CHECKS += check-site-p2-smooth
 #| who only fetches and the rest by one who wanders, flies and barks between his toys; Player 1
 #| never turns twice while he is off the ground (he turned at every step under a toy once), no dog
 #| turns three times in half a second, no dog's place goes one way, back and the first way again,
-#| no pose comes back within a tenth of a second, and every game ends with eight toys (needs node;
-#| says so and skips without it)
+#| no pose comes back within a tenth of a second, and every game ends with eight toys; and on a
+#| page that draws 30, 12 or 5 frames a second the game keeps the clock's time and a press that
+#| comes and goes between two frames counts (needs node; says so and skips without it)
 
 check-site-p2-smooth:
 	@if ! command -v node > /dev/null 2>&1; then \
