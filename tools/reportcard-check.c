@@ -176,7 +176,7 @@ static void tidy(void)
 
 	/* The player's own files at the top, and what stays there */
 	static const char *const MINE[] = { "zyperos-no-start.txt", "zyperos-logs.tar.gz.bak", "zyperos-logs-2.tar.gz",
-	                                    "logs.tar.gz" };
+	                                    "zyperos-logs (1).tar.gz", "zyperos-logs.tar.gz.part", "logs.tar.gz" };
 
 	fresh("tidy");
 	CHECK(reportcard_tidy(card) == 0 && !there(at("ZyperOS/logs")), "nothing old: nothing done, no folder made");
@@ -241,6 +241,15 @@ static void tidy(void)
 	put(at("ZyperOS/logs"), "a file in its way", 0);
 	reportcard_tidy(card);
 	CHECK(!strcmp(text(at(OLD)), "old"), "one that cannot move stays as it is");
+
+	/* The folder there, and the move itself refused (a folder of the pack's
+	 * name in it) */
+	fresh("refused");
+	mkdir(at("ZyperOS/logs"), 0755);
+	mkdir(at(PACK), 0755);
+	put(at(OLD), "old", 1000);
+	reportcard_tidy(card);
+	CHECK(!strcmp(text(at(OLD)), "old") && there(at(PACK)), "one whose move is refused stays too");
 }
 
 int main(void)
