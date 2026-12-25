@@ -356,7 +356,9 @@ grid's names; `ui_face_at`), looks the same way among the Chinese and
 Japanese cuts of its size and weight, opened the first time a line needs one:
 `ui_face_open` keeps each face's size and cut for it. Until 2026-11-23 it
 drew such a line in Lexend, and a Japanese song title in the top bar was
-all boxes (Discord; `make check-cjkface`). The button letters
+all boxes (Discord; `make check-cjkface`). A line with none of those scripts
+whose letters the set that is on lacks (the Noto cuts end at U+017F, so
+a Vietnamese name) is drawn in Lexend at the same size. The button letters
 and the cards the launcher draws stay Lexend in every language: they are
 marks. Measured on an M3 against Lexend (2026-11-07): 1 ms to open the eight
 sizes, 0.5 MB more memory, and a new line of Chinese about six times
@@ -3233,9 +3235,10 @@ it is a name and the language in its own words (`한국어`). Under Testing it i
 a handheld and its testers' names. A text too long to sit beside its label
 with a row's height of air goes on under it, right-aligned on rows of their
 own, broken after a comma (`moroboshi69, Sylver,` then `trevorcdzrpg`), never
-cut; the testers' lists go as far as the page's other rows, so a long one
-does not widen the panel. The page is as long as its lists, so no name is left out: the tables are
-src/about_thanks.c's, the only place a name is written, and
+cut and no name in two lines; the testers' lists go as far as the page's
+other rows, or as a handheld with its first name beside it, so a long one does
+not widen the panel. The page is as long as its lists, so no name is left out:
+the tables are src/about_thanks.c's, the only place a name is written, and
 `check-about-thanks` reads every one of them back from the page. After them,
 under a rule, **Thank you for every tip** over the row **The list**,
 `zyperos.com/tip`, with no name of theirs here; and held at the foot,

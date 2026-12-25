@@ -33,6 +33,8 @@ static int width(const char *s)
  * text the rows' joined with a space. Returns the row after. */
 static int group(const about_thanks_page *p, int at, str_id heading, const about_person *list, int most)
 {
+	const bool list_of_names = list == ABOUT_TESTING;
+
 	CK(at + 1 < p->n && p->rows[at].value == MENU_HR_MARK, "row %d is no rule over a group", at);
 	CK(at + 1 < p->n && ROW_IS_NOTE(p->rows[at + 1]) && !strcmp(p->rows[at + 1].label, T(heading)),
 	   "row %d is not the heading %s", at + 1, T(heading));
@@ -49,9 +51,13 @@ static int group(const about_thanks_page *p, int at, str_id heading, const about
 			const char *v = p->rows[at].value;
 			int room = most - AIR - (at == first ? width(list->who) : 0);
 
-			CK(width(v) <= room || !strchr(v, ' '), "\"%s\" is wider than its row at %d units", v, most);
-			if (at > first) strncat(got, " ", sizeof got - strlen(got) - 1);
+			CK(width(v) <= room || !strchr(v, ' ') || (list_of_names && !strchr(v, ',')),
+			   "\"%s\" is wider than its row at %d units", v, most);
+			if (*got) strncat(got, " ", sizeof got - strlen(got) - 1);
 			strncat(got, v, sizeof got - strlen(got) - 1);
+			/* A line of names ends where a name does */
+			CK(!list_of_names || !*v || v[strlen(v) - 1] == ',' || !strcmp(got, what),
+			   "%s: a name is in two lines at \"%s\", at %d units", list->who, v, most);
 			at++;
 		} while (at < p->n && strlen(got) < strlen(what) && p->rows[at].label && !*p->rows[at].label);
 		CK(!strcmp(got, what), "%s: \"%s\" is on the page as \"%s\" at %d units", list->who, what, got, most);

@@ -64,25 +64,29 @@ const about_person ABOUT_TRANSLATIONS[] = {
  * between two. Someone who tests two handhelds is on both; an R36S clone's
  * tester is on the R36S's. */
 const about_person ABOUT_TESTING[] = {
-	{ "GKD Pixel 2", "r00zxx, zazouboy, Rasha", 0 },
-	{ "TrimUI Brick", "autobiogphnation, moroboshi69, fededonna, Joshua, joroboyo, BINGBING, doujor, raiod", 0 },
+	{ "GKD Pixel 2", "r00zxx, zazouboy, Rasha, metior, Wildkatz, DoctorIssa, roverfine", 0 },
+	{ "TrimUI Brick",
+	  "autobiogphnation, moroboshi69, fededonna, Joshua, joroboyo, BINGBING, doujor, raiod, "
+	  "intønality, jmanuel, IceCube, dantist", 0 },
 	{ "TrimUI Brick Pro", "fededonna", 0 },
 	{ "TrimUI Smart Pro", "moroboshi69, Ben-Igel, fededonna, Camus", 0 },
-	{ "TrimUI Smart Pro S", "fededonna, Tomplay2341, ALEX4ONE, TayTaay", 0 },
+	{ "TrimUI Smart Pro S", "fededonna, Tomplay2341, ALEX4ONE, TayTaay, suburbanidiot, nem0", 0 },
 	{ "R36S",
 	  "moroboshi69, Sylver, joerow, trevorcdzrpg, kaiobrenos, joroboyo, GoRk, Belwas, "
 	  "Yeeno, HairlessMunkey, Camus, B.Z.B, Cryptic Soldier, Mimikre, Emawind, jesse, "
 	  "MiSTer Fox, Warrior0fDoom, Nameless king, Xuân Dương, Beep, PaTo-Bun, T-1000SKYNET, "
-	  "Ariel, been-a-son, Jacob Reynold, jardimdanificado, Carlos Leite, Aziz, 314", 0 },
-	{ "R36S Plus", "moroboshi69", 0 },
+	  "Ariel, been-a-son, Jacob Reynold, jardimdanificado, Carlos Leite, Aziz, 314, "
+	  "HagenKemal, NOMAR_, geratentia, Matheus Souto, Marcelo, Francesco, cilantro, "
+	  "kenforee, HarsH", 0 },
+	{ "R36S Plus", "moroboshi69, Last Night", 0 },
 	{ "R36XX", "Backslash, Jason3x", 0 },
 	{ "R36H", "moroboshi69, nicky, kaiobrenos, RaZa", 0 },
 	{ "R46H", "Tuấn Anh", 0 },
 	{ "R36 Ultra", "moroboshi69, RayMk", 0 },
 	{ "R36 Ultra X", "OldDirtyBastard", 0 },
-	{ "BatleXP G350", "vibeveloper, nbsimmons, fededonna, whaletrain", 0 },
+	{ "BatleXP G350", "vibeveloper, nbsimmons, fededonna, whaletrain, GuihCarvalho", 0 },
 	{ "Powkiddy RGB20S", "MiSTer Fox", 0 },
-	{ "Anbernic RG35XX SP", "megamind, thebrain2u, WhatPriceLJN", 0 },
+	{ "Anbernic RG35XX SP", "megamind, thebrain2u, WhatPriceLJN, Maztec", 0 },
 	{ NULL, NULL, 0 }
 };
 
@@ -95,21 +99,22 @@ static const struct { str_id heading; const about_person *people; } GROUPS[] = {
 static const char *what_of(const about_person *p) { return p->what ? p->what : T(p->what_s); }
 
 /* The end of `s`'s first line in `room`: the last break whose start fits, a
- * break the space after a comma, else any space. Where not even the first
- * word fits, that word is the line. NULL when `s` is one line whole. */
-static char *line_end(char *s, int room, int (*width)(const char *))
+ * break the space after a comma, else any space, which `names` has none of: a
+ * name is never in two lines. Where not even the first piece fits, that piece
+ * is the line. NULL when `s` is one line whole. */
+static char *line_end(char *s, int room, bool names, int (*width)(const char *))
 {
 	char *first = NULL;
 
 	if (width(s) <= room) return NULL;
-	for (int pass = 0; pass < 2; pass++) {
+	for (int pass = 0; pass < (names ? 1 : 2); pass++) {
 		char *best = NULL;
 
 		for (char *c = strchr(s, ' '); c; c = strchr(c + 1, ' ')) {
 			bool fits;
 
 			if (c == s || (pass == 0 && c[-1] != ',')) continue;
-			if (pass == 1 && !first) first = c;
+			if (!first || pass == 1) first = !first || c < first ? c : first;
 			*c = '\0';
 			fits = width(s) <= room;
 			*c = ' ';
@@ -125,16 +130,23 @@ static char *line_end(char *s, int room, int (*width)(const char *))
  * does not fit beside the name at the panel's widest: no text is cut, the
  * layout changes (DESIGN.md 12). As much as fits stays beside the name; the
  * rest goes right-aligned on a row with no name, as many rows as it takes.
- * `text` is a copy of the words, a break's space becoming the line's end. */
-static int person_rows(menu_row *out, const char *who, char *text, int most, int air,
+ * Of `names`, none stays when the first does not fit there. `text` is a copy
+ * of the words, a break's space becoming the line's end. */
+static int person_rows(menu_row *out, const char *who, char *text, bool names, int most, int air,
                        int (*width)(const char *))
 {
 	int n = 0;
 
 	while (text) {
-		char *end = line_end(text, most - air - (n ? 0 : width(who)), width);
+		const int room = most - air - (n ? 0 : width(who));
+		char *end = line_end(text, room, names, width);
 
 		if (end) *end++ = '\0';
+		if (names && !n && width(text) > room) {
+			out[n++] = (menu_row){ who, "", false };
+			if (end) end[-1] = ' ';
+			continue;
+		}
 		out[n] = (menu_row){ n ? "" : who, text, false };
 		n++;
 		text = end;
@@ -152,12 +164,13 @@ void about_thanks_build(about_thanks_page *p, const char *kernel_who, const char
 	char *text;
 
 	/* A line ends at a space or at the end, so a text has at most one line
-	 * more than it has spaces, and its lines take its own length and a NUL */
+	 * more than it has spaces, and one before them for a name on its own; its
+	 * lines take its own length and a NUL */
 	for (i = 0; i < ARRAY_N(GROUPS); i++)
 		for (const about_person *q = GROUPS[i].people; q->who; q++) {
 			const char *w = what_of(q);
 
-			rows++;
+			rows += 2;
 			bytes += strlen(w) + 1;
 			for (; *w; w++) rows += *w == ' ';
 		}
@@ -185,13 +198,25 @@ void about_thanks_build(about_thanks_page *p, const char *kernel_who, const char
 			                           t->what ? t->what : T(t->what_s), false };
 	}
 	for (i = 0; i < ARRAY_N(GROUPS); i++) {
+		const bool names = GROUPS[i].people == ABOUT_TESTING;
+
 		/* The testers' lists go as far as the rows above them do, or the
-		 * panel's own width: a list would widen it to the whole screen */
-		if (GROUPS[i].people == ABOUT_TESTING) {
+		 * panel's own width, or a handheld with its first name beside it:
+		 * a list would widen it to the whole screen */
+		if (names) {
 			for (int k = 0; k < n; k++) {
 				const menu_row *r = &p->rows[k];
 				int w = r->label && !ROW_IS_NOTE(*r) ? width(r->label) + air + width(r->value) : 0;
 
+				if (w > std) std = w;
+			}
+			for (const about_person *q = GROUPS[i].people; q->who; q++) {
+				size_t len = strcspn(q->what, ",") + (strchr(q->what, ',') != NULL);
+				int w;
+
+				memcpy(text, q->what, len);
+				text[len] = '\0';
+				w = width(q->who) + air + width(text);
 				if (w > std) std = w;
 			}
 			if (std > most) std = most;
@@ -202,8 +227,7 @@ void about_thanks_build(about_thanks_page *p, const char *kernel_who, const char
 			size_t len = strlen(what_of(q)) + 1;
 
 			memcpy(text, what_of(q), len);
-			n += person_rows(&p->rows[n], q->who, text, GROUPS[i].people == ABOUT_TESTING ? std : most,
-			                 air, width);
+			n += person_rows(&p->rows[n], q->who, text, names, names ? std : most, air, width);
 			text += len;
 		}
 	}
