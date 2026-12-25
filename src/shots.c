@@ -161,7 +161,7 @@ nq_kind shot_notice_kind = NQ_SET;
 /* --notice-heat: the notice with the thermometer where a badge goes, as
  * "Getting hot" is over a game (DESIGN.md 11.23) */
 int shot_notice_mark;
-/* --popup saved|loaded|save_failed|load_failed|slot_empty|no_states|dslang|corestate|savechanged|stick_on|stick_off|
+/* --popup saved|loaded|save_failed|srm_failed|load_failed|slot_empty|no_states|dslang|corestate|savechanged|stick_on|stick_off|
  * shot|shader|display|disk_side|disk_in|disk_out|disk_first|speed N|
  * player2_joined|player2_left|player2_stopped|player2_same|player2_off|player2_same_off|
  * player2_waiting|player2_cable:
@@ -2791,6 +2791,11 @@ static void shot_compose_once(app *a)
 		else if (!strcmp(shot_popup, "loaded"))       shot_notice_head = T(S_POPUP_LOADED);
 		else if (!strcmp(shot_popup, "save_failed"))  shot_notice_head = T(S_POPUP_SAVE_FAILED);
 		else if (!strcmp(shot_popup, "load_failed"))  shot_notice_head = T(S_POPUP_LOAD_FAILED);
+		else if (!strcmp(shot_popup, "srm_failed")) {
+			/* The game's own save, which the card did not take */
+			shot_notice_head = T(S_POPUP_SRM_FAILED_HEAD);
+			snprintf(pbody, sizeof pbody, "%s", T(S_POPUP_SRM_FAILED_BODY));
+		}
 		else if (!strcmp(shot_popup, "slot_empty"))   shot_notice_head = T(S_POPUP_SLOT_EMPTY);
 		else if (!strcmp(shot_popup, "no_states")) {
 			shot_notice_head = T(S_POPUP_NO_STATES);

@@ -22,6 +22,7 @@
 #include "device.h"
 #include "dl_screen.h"
 #include "dlq.h"
+#include "ds/pop.h"
 #include "dscache.h"
 #include "dsv.h"
 #include "ingame_screen.h"
@@ -2088,6 +2089,7 @@ static void launch_on_run(app *a)
 	} else {
 		/* The game just played first on Recents (src/homesys.h) */
 		refresh_recents_shelf(a);
+		if (srm_lost_take()) ds_pop_say(UI_GLYPH_CARD, T(S_POPUP_SRM_FAILED_HEAD), plat_now_ms());
 	}
 	/* Its shots on the Screenshots shelf, the first one making it
 	 * (DESIGN.md 11.68): read again only after a game that took one */
