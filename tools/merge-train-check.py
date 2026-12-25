@@ -1350,7 +1350,8 @@ def main():
             status = sh(tree, 'git', 'status', '--porcelain')
             check(status == '', f'and the train left as it was before that PR ({status!r})')
     finally:
-        subprocess.call(['rm', '-rf', str(tmp), CALM])
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(CALM, ignore_errors=True)
     print(f'check-mergetrain: {"all passed" if not fails else f"{len(fails)} FAILED"}')
     return 1 if fails else 0
 
