@@ -61,8 +61,9 @@ BEFORE = {
     'r36ultra': 'model place readme',
 }
 # The handhelds a "coming" line of config/family-boards may name, with the
-# maintainer's word as well: none now.
-COMING = set()
+# maintainer's word as well. The R36 Ultra X's board and panel were merged
+# first; its model, page and the rest follow together.
+COMING = {'r36ultrax'}
 
 FOR = {'every handheld': lambda h: True, 'its own image': lambda h: h.own, "another's image": lambda h: not h.own}
 HELP = f"""
