@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <b>One system for 13 handhelds</b>, from the GKD Pixel 2 and the TrimUI Brick to the R36S and its family.<br>
+  <b>One system for 12 handhelds</b>, from the GKD Pixel 2 and the TrimUI Brick to the R36S and its family.<br>
   It plays your whole library with its box art, keeps your saves the same on every handheld,<br>
   and starts back in your game after you turn it off.
 </p>
@@ -33,7 +33,7 @@
 
 Everything is in [the 1.1.2 release notes](https://github.com/tarikbc/ZyperOS/releases/tag/v1.1.2), and the Board lists [each bug and idea that 1.1.2 closed](https://zyperos.com/board/v/1.1.2).
 
-- **Nine more handhelds:** the TrimUI Brick Pro and Smart Pro S, the R36S Plus, R36XX, R36H and R46H, the BatleXP G350, the Powkiddy RGB20S and the Anbernic RG35XX SP, and the R36S's clone boards.
+- **Eight more handhelds:** the TrimUI Brick Pro and Smart Pro S, the R36S Plus, R36XX and R36H, the BatleXP G350, the Powkiddy RGB20S and the Anbernic RG35XX SP, and the R36S's clone boards.
 - **Sync:** your saves, save states and settings stay the same on your handhelds, your phone and your computer. **Two Saves** shows both when two handhelds played the same game apart.
 - **A second card for games** on a handheld with two slots, such as the R36S and the G350, read as it is.
 - **Same Buttons:** player 2 on the handheld's own buttons, in 22 systems.
@@ -66,7 +66,7 @@ ZyperOS runs from a microSD card, with the same menus on each handheld, drawn fo
 <tr>
 <td align="center"><a href="https://zyperos.com/handhelds/trimui-smart-pro/"><img src="design/handhelds/models/smartpro-thumb.png" height="140" alt="A TrimUI Smart Pro showing the ZyperOS home"><br><b>TrimUI Smart Pro</b></a><br><sub>Its 16:9 screen, both sticks</sub></td>
 <td align="center"><a href="https://zyperos.com/handhelds/trimui-smart-pro-s/"><img src="design/handhelds/models/smartpros-thumb.png" height="140" alt="A TrimUI Smart Pro S showing the ZyperOS home"><br><b>TrimUI Smart Pro S</b></a><br><sub>Allwinner A523 · Bluetooth and rumble</sub></td>
-<td align="center"><a href="https://zyperos.com/handhelds/r36s/"><img src="design/handhelds/models/r36s-thumb.png" height="140" alt="A white R36S showing the ZyperOS home"><br><b>R36S and its family</b></a><br><sub>R36S Plus, R36XX, R36H, R46H and the clone boards</sub></td>
+<td align="center"><a href="https://zyperos.com/handhelds/r36s/"><img src="design/handhelds/models/r36s-thumb.png" height="140" alt="A white R36S showing the ZyperOS home"><br><b>R36S and its family</b></a><br><sub>R36S Plus, R36XX, R36H and the clone boards</sub></td>
 </tr>
 <tr>
 <td align="center"><a href="https://zyperos.com/handhelds/batlexp-g350/"><img src="design/handhelds/models/g350-thumb.png" height="140" alt="A BatleXP G350 showing the ZyperOS home"><br><b>BatleXP G350</b></a><br><sub>Two sticks and rumble</sub></td>
@@ -137,7 +137,7 @@ On the handheld, **MENU > About > Report a Bug** opens the Board on your phone w
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="res/readme/numbers-dark.png">
-    <img src="res/readme/numbers-light.png" width="100%" alt="2 seconds back in your game, 45 systems, 13 handhelds, 10 languages">
+    <img src="res/readme/numbers-light.png" width="100%" alt="2 seconds back in your game, 45 systems, 12 handhelds, 10 languages">
   </picture>
 </p>
 <p align="center"><sub>Back in your game: turned off mid-game, my GKD Pixel 2 is back in it about 2 seconds after the power button, where its stock firmware takes 30 to 40 to start.</sub></p>

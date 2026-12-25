@@ -631,6 +631,9 @@ def render_feed(posts, I):
 #     guides     the blog's posts for it, by slug, comma-separated (may be empty)
 #     weight     optional: its place among its family's on the hub, lower first (50)
 #     install    optional: its install guide's slug, for the side box
+#     work       optional: its item on the Board, for a handheld ZyperOS does not
+#                run right on yet: the hub lists it under In work, and no list of
+#                the handhelds ZyperOS runs on names it
 #
 # site/release.json says which release is out (latest, and its day once it
 # is known) and which is in testing (candidate, or null). A page about a
@@ -701,6 +704,8 @@ def load_handhelds(posts):
         else:
             page["model"] = device_model(PLACEHOLDER)["model"]
             page["placeholder"] = True
+        if page.get("work") and not page["work"].isdigit():
+            raise Fail("%s: work is the number of its item on the Board" % path.name)
         page["guides"] = [s.strip() for s in page.get("guides", "").split(",") if s.strip()]
         for s in page["guides"] + ([page["install"]] if page.get("install") else []):
             if s not in slugs:
@@ -838,8 +843,9 @@ def render_handheld(page, pages, posts, assets, used, I):
                   % (I.tr("Guides for the {short}", short=esc(page["short"])),
                      "".join('<li><a href="/blog/%s/"><span class="topic">%s</span><b>%s</b></a></li>'
                              % (s, topic(by_slug[s]["topic"], I), esc(by_slug[s]["title"])) for s in page["guides"])))
-    family = [p for p in pages if p["slug"] != page["slug"] and p["family"] == page["family"]]
-    others = [p for p in pages if p["slug"] != page["slug"] and p["family"] != page["family"]]
+    runs = [p for p in pages if not p.get("work")]
+    family = [p for p in runs if p["slug"] != page["slug"] and p["family"] == page["family"]]
+    others = [p for p in runs if p["slug"] != page["slug"] and p["family"] != page["family"]]
     elsewhere = ""
     # Each sentence's own "the {name}": a language may say it another way in each
     if family:
@@ -850,6 +856,8 @@ def render_handheld(page, pages, posts, assets, used, I):
             ['<a href="/handhelds/%s/">%s</a>' % (p["slug"], I.tr("the {name}", "ZyperOS also runs on", name=esc(p["name"]))) for p in others], I))
     side_install = ('<a class="btn go" href="/blog/%s/">%s</a>' % (page["install"], I.tr("Installation guide"))) if page.get("install") \
         else '<a class="btn go" href="#%s">%s</a>' % (steps_id, I.tr("Install it"))
+    if page.get("work"):
+        side_install = '<a class="btn go" href="%s/board/%s">%s</a>' % (SITE, page["work"], I.tr("Its post on the Board"))
     pw, ph = page["model"]["poster_px"]
     poster = ('<img class="handheld-poster" src="/%s" width="%d" height="%d" alt="%s" fetchpriority="high">'
               % (page["model"]["poster"], pw, ph, esc(I.tr("{name} running ZyperOS", name=page["model"]["label"]))))
@@ -908,26 +916,32 @@ def render_hub(pages, assets, I):
     rel = release()
     url = I.url("/handhelds/")
     sections = []
-    for family in HUB_ORDER:
-        title = I.tr(dict(FAMILIES)[family])
+    runs = [p for p in pages if not p.get("work")]
+    groups = [(I.tr(dict(FAMILIES)[f]), "", [p for p in runs if p["family"] == f]) for f in HUB_ORDER]
+    groups.append((I.tr("In work"), '<p class="soft">%s</p>\n  ' % I.tr(
+        "ZyperOS {latest} does not run right on these yet. Each page says what is known.", latest=rel["latest"]),
+        [p for p in pages if p.get("work")]))
+    for title, words, group in groups:
         cards = []
-        for p in (p for p in pages if p["family"] == family):
+        for p in group:
             pw, ph = p["model"]["poster_px"]
             pic = '<img src="/%s" width="%d" height="%d" alt="" decoding="async" loading="lazy">' % (p["model"]["poster"], pw, ph)
             tag = "ZyperOS %s" % p["version"]
-            if p["since"] == p["version"]:
+            if p.get("work"):
+                tag = I.tr("In work")
+            elif p["since"] == p["version"]:
                 tag = I.tr("New in ZyperOS {version}", version=p["since"])
             cards.append('<li><a class="card handheld-card" href="/handhelds/%s/">%s'
                          '<span class="topic">%s</span><b>%s</b><span class="soft">%s</span></a></li>'
                          % (p["slug"], pic, esc(tag), esc(p["name"]), esc(p["summary"])))
         if cards:
-            sections.append('<h2 class="hub-family">%s</h2>\n  <ul class="cards handheld-cards">\n%s\n  </ul>' % (esc(title), "\n".join(cards)))
+            sections.append('<h2 class="hub-family">%s</h2>\n  %s<ul class="cards handheld-cards">\n%s\n  </ul>' % (esc(title), words, "\n".join(cards)))
     graph = [
         {"@type": "CollectionPage", "@id": url + "#page", "url": url, "name": I.tr(HUB_TITLE), "description": I.tr(HUB_DESC),
          "inLanguage": I.hreflang, "author": AUTHOR,
          "mainEntity": {"@type": "ItemList", "itemListElement": [
              {"@type": "ListItem", "position": i + 1, "name": p["name"], "url": p["url"]}
-             for i, p in enumerate(sorted(pages, key=lambda p: HUB_ORDER.index(p["family"])))]}},
+             for i, p in enumerate(sorted(runs, key=lambda p: HUB_ORDER.index(p["family"])))]}},
         crumb_graph([("ZyperOS", I.url("/")), (I.tr("Handhelds"), url)]),
     ]
     # Both intros asked of every language, so the one for a release in testing is there when one is
@@ -997,8 +1011,9 @@ def handhelds_section(pages):
     if not pages:
         return ""
     out = ["", "## Handhelds", "- [Every handheld](%s/handhelds/): the handhelds ZyperOS runs on." % SITE]
-    for p in pages:
-        out.append("- [ZyperOS for the %s](%s): %s As text: %sllms.txt" % (p["name"], p["url"], p["summary"], p["url"]))
+    for p in sorted(pages, key=lambda p: bool(p.get("work"))):
+        out.append("- [ZyperOS for the %s](%s)" % (p["name"], p["url"]) + (", in work" if p.get("work") else "")
+                   + ": %s As text: %sllms.txt" % (p["summary"], p["url"]))
     return "\n".join(out) + "\n"
 
 

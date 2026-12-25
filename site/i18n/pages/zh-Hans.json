@@ -80,5 +80,8 @@
  "ZyperOS {latest}, the latest release, runs on it already, as the page's install steps say.": "最新正式版 ZyperOS {latest} 已经能在它上面运行，安装步骤见本页。",
  "<strong>ZyperOS {version} is in testing.</strong> {runs} Until {version} is out, its release candidate is on <a href=\"{releases}\">the releases page</a>: there, download ZyperOS Installer and the {image} card image, and choose that image at the installer's <strong>Which ZyperOS?</strong> step. A handheld on ZyperOS already gets it from <strong>MENU &gt; System Update</strong> with <strong>MENU &gt; System &gt; Update Channel</strong> on Test.": "<strong>ZyperOS {version} 正在测试。</strong>{runs} {version} 发布前，它的候选版本放在<a href=\"{releases}\">发布页面</a>：在那里下载 ZyperOS Installer 和 {image} 存储卡镜像，然后在安装器的 <strong>Which ZyperOS?</strong> 步骤选择这个镜像。已经运行 ZyperOS 的掌机，把 <strong>MENU &gt; 系统 &gt; 更新渠道</strong> 设为测试版，再到 <strong>MENU &gt; 系统更新</strong> 获取。",
  "Free and open source, for your {short}.": "免费开源，适用于你的 {short}。",
- "Download": "下载"
+ "Download": "下载",
+ "In work": "处理中",
+ "ZyperOS {latest} does not run right on these yet. Each page says what is known.": "ZyperOS {latest} 在这些机型上还不能正常运行。每个页面都写明了目前已知的情况。",
+ "Its post on the Board": "它在 Board 上的帖子"
 }
