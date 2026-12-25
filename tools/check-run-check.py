@@ -708,7 +708,7 @@ def verdicts(cr):
     """No check without a verdict: each way to lose one, planted"""
     import contextlib
     import io
-    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-verdict-'))
+    tmp = Path(scratch.folder('zyperos-checkrun-verdict-'))
     (tmp / 'stand-in.py').write_text(STAND_IN)
     trace = tmp / 'trace'
     old = (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR)
@@ -737,7 +737,7 @@ def verdicts(cr):
 
     def no_thread(p, *a):
         if p.args[-1] == 'light-2':
-            raise SystemExit
+            sys.exit()
         return watch(p, *a)
 
     def no_slot(self, check, n):
