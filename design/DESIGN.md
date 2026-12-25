@@ -3231,13 +3231,14 @@ its own, **Code**, **Translations** and **Testing**. Under Code a row is a
 name and the part: a part with a name in ZyperOS is that name in its language
 (**Core Settings**), a handheld is written as it is in every language, and a
 person's next part is a row under the first with no name. Under Translations
-it is a name and the language in its own words (`한국어`). Under Testing it is
-a handheld and its testers' names. A text too long to sit beside its label
-with a row's height of air goes on under it, right-aligned on rows of their
-own, broken after a comma (`moroboshi69, Sylver,` then `trevorcdzrpg`), never
-cut and no name in two lines; the testers' lists go as far as the page's
-other rows, or as a handheld with its first name beside it, so a long one does
-not widen the panel. The page is as long as its lists, so no name is left out:
+it is a name and the language in its own words (`한국어`). A text too long to
+sit beside its name with a row's height of air goes on under it, right-aligned
+on rows of their own, never cut. Under Testing a handheld's name has a row of
+its own, and under it are its testers' names from the same left edge, a comma
+between two, as wide as the page's other rows so a long list does not widen
+the panel, and no name in two lines; over each handheld but the first is the
+air of a rule with none in it (`MENU_GAP`), so a name belongs to the list
+under it. The page is as long as its lists, so no name is left out:
 the tables are src/about_thanks.c's, the only place a name is written, and
 `check-about-thanks` reads every one of them back from the page. After them,
 under a rule, **Thank you for every tip** over the row **The list**,

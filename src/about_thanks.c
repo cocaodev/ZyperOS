@@ -60,7 +60,7 @@ const about_person ABOUT_TRANSLATIONS[] = {
 	{ NULL, NULL, 0 }
 };
 
-/* Who tested, a row a handheld: its name and theirs, a comma and a space
+/* Who tested, a handheld at a time: its name and theirs, a comma and a space
  * between two. Someone who tests two handhelds is on both; an R36S clone's
  * tester is on the R36S's. */
 const about_person ABOUT_TESTING[] = {
@@ -126,29 +126,39 @@ static char *line_end(char *s, int room, bool names, int (*width)(const char *))
 	return first;
 }
 
-/* A person's row (or a handheld's), and under it the rest of its text when it
- * does not fit beside the name at the panel's widest: no text is cut, the
- * layout changes (DESIGN.md 12). As much as fits stays beside the name; the
- * rest goes right-aligned on a row with no name, as many rows as it takes.
- * Of `names`, none stays when the first does not fit there. `text` is a copy
- * of the words, a break's space becoming the line's end. */
-static int person_rows(menu_row *out, const char *who, char *text, bool names, int most, int air,
+/* A person's row, and under it the rest of its text when it does not fit
+ * beside the name at the panel's widest: no text is cut, the layout changes
+ * (DESIGN.md 12). As much as fits stays beside the name; the rest goes
+ * right-aligned on a row with no name, as many rows as it takes. `text` is a
+ * copy of the words, a break's space becoming the line's end. */
+static int person_rows(menu_row *out, const char *who, char *text, int most, int air,
                        int (*width)(const char *))
 {
 	int n = 0;
 
 	while (text) {
-		const int room = most - air - (n ? 0 : width(who));
-		char *end = line_end(text, room, names, width);
+		char *end = line_end(text, most - air - (n ? 0 : width(who)), false, width);
 
 		if (end) *end++ = '\0';
-		if (names && !n && width(text) > room) {
-			out[n++] = (menu_row){ who, "", false };
-			if (end) end[-1] = ' ';
-			continue;
-		}
 		out[n] = (menu_row){ n ? "" : who, text, false };
 		n++;
+		text = end;
+	}
+	return n;
+}
+
+/* A handheld's testers: its name on a row of its own, and theirs under it as
+ * a paragraph from the same left edge, `room` wide */
+static int tester_rows(menu_row *out, const char *who, char *text, int room, int (*width)(const char *))
+{
+	int n = 0;
+
+	out[n++] = (menu_row){ who, NULL, false };
+	while (text) {
+		char *end = line_end(text, room, true, width);
+
+		if (end) *end++ = '\0';
+		out[n++] = MENU_BODY(text);
 		text = end;
 	}
 	return n;
@@ -164,13 +174,13 @@ void about_thanks_build(about_thanks_page *p, const char *kernel_who, const char
 	char *text;
 
 	/* A line ends at a space or at the end, so a text has at most one line
-	 * more than it has spaces, and one before them for a name on its own; its
-	 * lines take its own length and a NUL */
+	 * more than it has spaces, a handheld's with a gap and its name before
+	 * them; its lines take its own length and a NUL */
 	for (i = 0; i < ARRAY_N(GROUPS); i++)
 		for (const about_person *q = GROUPS[i].people; q->who; q++) {
 			const char *w = what_of(q);
 
-			rows += 2;
+			rows += 3;
 			bytes += strlen(w) + 1;
 			for (; *w; w++) rows += *w == ' ';
 		}
@@ -200,23 +210,14 @@ void about_thanks_build(about_thanks_page *p, const char *kernel_who, const char
 	for (i = 0; i < ARRAY_N(GROUPS); i++) {
 		const bool names = GROUPS[i].people == ABOUT_TESTING;
 
-		/* The testers' lists go as far as the rows above them do, or the
-		 * panel's own width, or a handheld with its first name beside it:
-		 * a list would widen it to the whole screen */
+		/* The testers' lines go as far as the rows above them do, or the
+		 * panel's own width: one line a handheld would widen it to the
+		 * whole screen */
 		if (names) {
 			for (int k = 0; k < n; k++) {
 				const menu_row *r = &p->rows[k];
 				int w = r->label && !ROW_IS_NOTE(*r) ? width(r->label) + air + width(r->value) : 0;
 
-				if (w > std) std = w;
-			}
-			for (const about_person *q = GROUPS[i].people; q->who; q++) {
-				size_t len = strcspn(q->what, ",") + (strchr(q->what, ',') != NULL);
-				int w;
-
-				memcpy(text, q->what, len);
-				text[len] = '\0';
-				w = width(q->who) + air + width(text);
 				if (w > std) std = w;
 			}
 			if (std > most) std = most;
@@ -227,7 +228,12 @@ void about_thanks_build(about_thanks_page *p, const char *kernel_who, const char
 			size_t len = strlen(what_of(q)) + 1;
 
 			memcpy(text, what_of(q), len);
-			n += person_rows(&p->rows[n], q->who, text, names, names ? std : most, air, width);
+			if (names) {
+				if (q != GROUPS[i].people) p->rows[n++] = MENU_GAP;
+				n += tester_rows(&p->rows[n], q->who, text, std, width);
+			} else {
+				n += person_rows(&p->rows[n], q->who, text, most, air, width);
+			}
 			text += len;
 		}
 	}

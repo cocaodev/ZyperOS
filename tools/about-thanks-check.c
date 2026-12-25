@@ -29,16 +29,20 @@ static int width(const char *s)
 	return w;
 }
 
+/* The rule and the heading over a group, at row `at`; the row after */
+static int headed(const about_thanks_page *p, int at, str_id heading)
+{
+	CK(at + 1 < p->n && p->rows[at].value == MENU_HR_MARK, "row %d is no rule over a group", at);
+	CK(at + 1 < p->n && ROW_IS_NOTE(p->rows[at + 1]) && !strcmp(p->rows[at + 1].label, T(heading)),
+	   "row %d is not the heading %s", at + 1, T(heading));
+	return at + 2;
+}
+
 /* `list` under `heading`, from row `at` of the page: every person of it, their
  * text the rows' joined with a space. Returns the row after. */
 static int group(const about_thanks_page *p, int at, str_id heading, const about_person *list, int most)
 {
-	const bool list_of_names = list == ABOUT_TESTING;
-
-	CK(at + 1 < p->n && p->rows[at].value == MENU_HR_MARK, "row %d is no rule over a group", at);
-	CK(at + 1 < p->n && ROW_IS_NOTE(p->rows[at + 1]) && !strcmp(p->rows[at + 1].label, T(heading)),
-	   "row %d is not the heading %s", at + 1, T(heading));
-	for (at += 2; list->who; list++) {
+	for (at = headed(p, at, heading); list->who; list++) {
 		const char *what = list->what ? list->what : T(list->what_s);
 		char got[4096] = "";
 		int first = at;
@@ -51,16 +55,45 @@ static int group(const about_thanks_page *p, int at, str_id heading, const about
 			const char *v = p->rows[at].value;
 			int room = most - AIR - (at == first ? width(list->who) : 0);
 
-			CK(width(v) <= room || !strchr(v, ' ') || (list_of_names && !strchr(v, ',')),
-			   "\"%s\" is wider than its row at %d units", v, most);
-			if (*got) strncat(got, " ", sizeof got - strlen(got) - 1);
+			CK(width(v) <= room || !strchr(v, ' '), "\"%s\" is wider than its row at %d units", v, most);
+			if (at > first) strncat(got, " ", sizeof got - strlen(got) - 1);
 			strncat(got, v, sizeof got - strlen(got) - 1);
-			/* A line of names ends where a name does */
-			CK(!list_of_names || !*v || v[strlen(v) - 1] == ',' || !strcmp(got, what),
-			   "%s: a name is in two lines at \"%s\", at %d units", list->who, v, most);
 			at++;
 		} while (at < p->n && strlen(got) < strlen(what) && p->rows[at].label && !*p->rows[at].label);
 		CK(!strcmp(got, what), "%s: \"%s\" is on the page as \"%s\" at %d units", list->who, what, got, most);
+	}
+	return at;
+}
+
+/* The testers from row `at`: a handheld's name on a row of its own, the gap
+ * over each but the first, and its testers under it from the left edge, every
+ * name whole in one line. Returns the row after. */
+static int tested(const about_thanks_page *p, int at, int most)
+{
+	at = headed(p, at, S_ABOUT_THANKS_TESTING);
+	for (const about_person *t = ABOUT_TESTING; t->who; t++) {
+		char got[4096] = "";
+
+		if (t != ABOUT_TESTING) {
+			CK(at < p->n && ROW_IS_GAP(p->rows[at]), "no gap over %s at %d units", t->who, most);
+			at++;
+		}
+		if (at >= p->n || !p->rows[at].label || strcmp(p->rows[at].label, t->who) || p->rows[at].value) {
+			CK(0, "%s is not on a row of its own at %d units", t->who, most);
+			return at;
+		}
+		for (at++; at < p->n && p->rows[at].label && ROW_IS_BODY(p->rows[at]); at++) {
+			const char *v = p->rows[at].label;
+
+			CK(width(v) <= most || !strchr(v, ',') || strchr(v, ',') == v + strlen(v) - 1,
+			   "\"%s\" is wider than the panel at %d units", v, most);
+			CK(width(v) < 1200, "\"%s\" makes a panel of any width", v);
+			if (*got) strncat(got, " ", sizeof got - strlen(got) - 1);
+			strncat(got, v, sizeof got - strlen(got) - 1);
+			CK(v[strlen(v) - 1] == ',' || !strcmp(got, t->what), "%s: a name is in two lines at \"%s\", at %d units",
+			   t->who, v, most);
+		}
+		CK(!strcmp(got, t->what), "%s: \"%s\" is on the page as \"%s\" at %d units", t->who, t->what, got, most);
 	}
 	return at;
 }
@@ -105,7 +138,7 @@ int main(void)
 			CK(at > 10, "the page starts with the projects");
 			at = group(&p, at, S_ABOUT_THANKS_CODE, ABOUT_CODE, MOST[i]);
 			at = group(&p, at, S_ABOUT_THANKS_TRANSLATIONS, ABOUT_TRANSLATIONS, MOST[i]);
-			at = group(&p, at, S_ABOUT_THANKS_TESTING, ABOUT_TESTING, MOST[i]);
+			at = tested(&p, at, MOST[i]);
 			CK(at + 5 == p.n, "%d rows are after the testers, not the tips' three and the foot's two", p.n - at);
 			if (at + 5 == p.n) {
 				CK(!strcmp(p.rows[at + 1].label, T(S_ABOUT_THANKS_TIPS)), "the tips have no heading");
@@ -113,9 +146,6 @@ int main(void)
 				CK(!p.rows[at + 3].label && !p.rows[at + 3].value, "the foot has no rule");
 				CK(!strcmp(p.rows[at + 4].label, T(S_ABOUT_LICENSES)), "the foot has no note");
 			}
-			for (int k = 0; k < p.n && MOST[i] == 40000; k++)
-				CK(!p.rows[k].label || ROW_IS_NOTE(p.rows[k]) || width(p.rows[k].value) < 1200,
-				   "\"%s\" makes a panel of any width", p.rows[k].value);
 			if (p.n > rows) rows = p.n;
 		}
 	}
