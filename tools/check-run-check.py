@@ -787,6 +787,24 @@ while True:
 '''
 
 
+# One that has the lock and has looked: "on" comes, and then it takes its place
+TAKES = '''
+import fcntl, glob, os, sys, time
+place, timing = sys.argv[1:]
+with open(place + '.guard', 'a') as f:
+    fcntl.flock(f, fcntl.LOCK_EX)
+    print('looked', flush=True)
+    while not any(open(w).read().splitlines()[1:2] == ['on'] for w in glob.glob(timing + '/[0-9]*')):
+        time.sleep(0.02)
+    time.sleep(0.5)
+    os.mkdir(place)
+    for name, word in (('what', 'python3 late.py'), ('pid', str(os.getpid()))):
+        with open(place + '/' + name, 'w') as g:
+            g.write(word + chr(10))
+time.sleep(60)
+'''
+
+
 def calm_said(cr):
     """When the lane runs, said to others' small jobs (tools/calm.py)"""
     calm = cr.calm
@@ -903,6 +921,24 @@ def calm_said(cr):
         said.end()
         check(there and free < 10 and why == '',
               f'four that look for a place, none in one: its turn comes, nobody is named ({free} of 20 free, {why!r})')
+        # With the same four there, a real job in a place: waited for until it
+        # has gone, and named when it stays
+        trace.write_text('')
+        job = small()
+        why = said.on()
+        gone = at(trace, 'end', 'small-gone')
+        said.end()
+        job.wait(timeout=30)
+        check(why == '' and gone is not None and not Path(light).exists(),
+              f'the four and a job that goes: waited for ({gone}, {why!r})')
+        job = small('stays')
+        why = said.on()
+        said.end()
+        check(why == f'a small job kept its place beside it: python3 look.py (pid {job.pid})',
+              f'the four and a job that stays: named ({why!r})')
+        job.kill()
+        job.wait()
+        subprocess.call(['rm', '-rf', light])
         # One of them stops while it has the lock: no turn, and that is said
         turn, calm.TURN = calm.TURN, 0.5
         for p in looks:
@@ -915,8 +951,20 @@ def calm_said(cr):
         calm.TURN = turn
         check(why == f'a small job kept its place beside it: whoever holds {light}.guard',
               f'one that never lets go of that lock: said ({why!r})')
-        Path(light + '.guard').unlink()
+        # One that looked just before the "on" was said: it takes its place
+        # under the lock after it, and is not missed
         calm.LEAD = 0.5
+        job = popen([sys.executable, '-c', TAKES, light, str(timing)], stdout=subprocess.PIPE, text=True)
+        kids.append(job)
+        job.stdout.readline()
+        why = said.on()
+        said.end()
+        check(why == f'a small job kept its place beside it: python3 late.py (pid {job.pid})',
+              f'a job that takes its place just after the word: named ({why!r})')
+        job.kill()
+        job.wait()
+        subprocess.call(['rm', '-rf', light])
+        Path(light + '.guard').unlink()
         trace.write_text('')
         job = small('stays')
         def lane():
