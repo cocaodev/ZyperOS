@@ -938,6 +938,9 @@ def calm_said(cr):
         calm.LEAD = 5.0         # inside waits twice that: this one's looks take their time too
         with said.in_box(ROOT) as args:
             os.environ['CHECK_TIMING_BOX'] = args[args.index('-v') + 1].rpartition(':')[0]
+            mine = tmp / 'not-the-boxs'
+            mine.write_text('as it was')
+            (Path(os.environ['CHECK_TIMING_BOX']) / 'answer').symlink_to(mine)
             try:
                 why = calm.Calm('in the container').on()
             finally:
@@ -949,6 +952,7 @@ def calm_said(cr):
         said.end()
         check(why == f'a small job kept its place beside it: python3 look.py (pid {job.pid})',
               f'in a container: the job that stays named there too ({why})')
+        check(mine.read_text() == 'as it was', 'in a container: a link left in the box is not written through')
         job.kill()
         job.wait()
         subprocess.call(['rm', '-rf', light])

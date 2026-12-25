@@ -188,14 +188,15 @@ class Calm:
         time, said by this process for it. A tree whose runner does not know
         how to ask (no tools/calm.py) may at any moment, and so may one with no
         folder to ask through: "on" for all of it"""
-        box, shared, done = None, False, threading.Event()
+        own, box, done = None, None, threading.Event()
         try:
             if (Path(tree) / 'tools/calm.py').exists():
                 with passed_over():
-                    box = Path(tempfile.mkdtemp(prefix='zyperos-calm-'))
-                    box.chmod(0o777)        # the container's user is another
-                    shared = True
-            if not shared:
+                    own = Path(tempfile.mkdtemp(prefix='zyperos-calm-'))
+                    (own / 'box').mkdir()
+                    (own / 'box').chmod(0o777)      # the container's user is another
+                    box = own / 'box'
+            if box is None:
                 why = self.on()
                 if why:
                     print(f'calm: the container measures time, and {why}', file=sys.stderr, flush=True)
@@ -210,9 +211,12 @@ class Calm:
                     asked = (box / 'ask').exists()
                     if asked and not (box / 'calm').exists():
                         why = self.on(done.is_set)
+                        # Written where the container cannot reach: a link it
+                        # left in the box would be written through. A rename
+                        # takes a link's place
                         with passed_over():
-                            (box / 'answer').write_text(why + '\n')
-                            (box / 'answer').replace(box / 'calm')
+                            (own / 'answer').write_text(why + '\n')
+                            (own / 'answer').replace(box / 'calm')
                     elif not asked and self.is_on:
                         self.off()
             t = threading.Thread(target=answer, daemon=True)
@@ -225,5 +229,5 @@ class Calm:
                 t.join()
                 self.off()
         finally:
-            if box:
-                shutil.rmtree(box, ignore_errors=True)
+            if own:
+                shutil.rmtree(own, ignore_errors=True)
