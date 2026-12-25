@@ -1,42 +1,38 @@
 {
  "key": "FAVORITES",
  "name": "Favorites",
- "description": "The heart draws in, beats twice, the second beat smaller, and settles; a lime spark flashes on each beat",
+ "description": "The heart pulls in and lets go, twice; on each beat two lime sparks jump from its upper right, then they go out",
  "region": [
-  12,
-  24,
-  240,
-  206
+  40,
+  44,
+  212,
+  177
  ],
  "still": "rest",
  "frames": [
   [
    "rest",
-   1300
+   1100
   ],
   [
    "in",
-   90
+   110
   ],
   [
    "beat",
-   90
+   130
   ],
   [
-   "ease",
-   80
-  ],
-  [
-   "in2",
-   80
+   "in",
+   110
   ],
   [
    "beat2",
-   90
+   170
   ],
   [
-   "under",
-   100
+   "out",
+   110
   ]
  ]
 }

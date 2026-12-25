@@ -1569,22 +1569,22 @@
     {
       "key": "ARCADE",
       "name": "Arcade",
-      "description": "The stick goes left and right with a button each time and settles; then the coin hops and turns once",
+      "description": "The stick goes left and right, three buttons go down one after the other, and the coin hops, comes down and bounces once",
       "cell": 256,
       "cols": 8,
       "rows": 2,
-      "unique": 12,
-      "duration_ms": 2630,
+      "unique": 10,
+      "duration_ms": 2160,
       "kind": "system",
       "static": false,
-      "expected_poses": 12,
+      "expected_poses": 10,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        20,
-        56,
-        226,
-        162
+        50,
+        58,
+        161,
+        149
       ],
       "frames": [
         {
@@ -1593,55 +1593,51 @@
         },
         {
           "tile": 1,
-          "ms": 60
-        },
-        {
-          "tile": 2,
-          "ms": 220
-        },
-        {
-          "tile": 1,
-          "ms": 50
-        },
-        {
-          "tile": 3,
-          "ms": 60
-        },
-        {
-          "tile": 4,
-          "ms": 220
-        },
-        {
-          "tile": 5,
-          "ms": 80
-        },
-        {
-          "tile": 6,
-          "ms": 70
+          "ms": 110
         },
         {
           "tile": 0,
-          "ms": 300
+          "ms": 50
+        },
+        {
+          "tile": 2,
+          "ms": 110
+        },
+        {
+          "tile": 3,
+          "ms": 70
+        },
+        {
+          "tile": 4,
+          "ms": 100
+        },
+        {
+          "tile": 5,
+          "ms": 100
+        },
+        {
+          "tile": 6,
+          "ms": 100
         },
         {
           "tile": 7,
-          "ms": 70
+          "ms": 50
         },
         {
           "tile": 8,
-          "ms": 70
+          "ms": 90
+        },
+        {
+          "tile": 7,
+          "ms": 50
+        },
+        {
+          "tile": 0,
+          "ms": 60
         },
         {
           "tile": 9,
-          "ms": 80
-        },
-        {
-          "tile": 10,
           "ms": 70
-        },
-        {
-          "tile": 11,
-          "ms": 80
         }
       ],
       "still_time_ms": 0,
@@ -1654,42 +1650,38 @@
         "pixel/ARCADE/poses/c1.txt",
         "pixel/ARCADE/poses/c2.txt",
         "pixel/ARCADE/poses/c3.txt",
-        "pixel/ARCADE/poses/c4.txt",
-        "pixel/ARCADE/poses/l1.txt",
-        "pixel/ARCADE/poses/land.txt",
+        "pixel/ARCADE/poses/green.txt",
         "pixel/ARCADE/poses/left.txt",
-        "pixel/ARCADE/poses/over.txt",
-        "pixel/ARCADE/poses/r1.txt",
+        "pixel/ARCADE/poses/red.txt",
         "pixel/ARCADE/poses/rest.txt",
-        "pixel/ARCADE/poses/right.txt"
+        "pixel/ARCADE/poses/right.txt",
+        "pixel/ARCADE/poses/yellow.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/ARCADE/palette.txt": "c612133b41f7fa1fb9bd9146484c19cb3c9530784bf2b9261fc207e8eba592c9",
-        "pixel/ARCADE/case.txt": "7801dc42090cd969827da89df6c2d450c5eb076f1b54bf852d0c6b348ad614d3",
-        "pixel/ARCADE/scene.json": "e036f73327d001da35e57fc6aa6b1d0b1b245a963b75f8c13a9f10228a8c36e3",
-        "pixel/ARCADE/poses/back.txt": "a4d8ef0ad0bbb6f457c9cda36bee679622c7b4805cc9ad95cf88111406acf28e",
-        "pixel/ARCADE/poses/c1.txt": "044462c92997db37485663766f6af0a45ccd72c8a39eda006558da8a144ddb02",
-        "pixel/ARCADE/poses/c2.txt": "f7b1ea89cf9dc94e953349befdde50d6a414c3c6bb3edd400860909c2705271f",
-        "pixel/ARCADE/poses/c3.txt": "3d8996a055d5f1ce34a61da785661da544e5d9ce0276d3110bcde0662fbfe0c8",
-        "pixel/ARCADE/poses/c4.txt": "cce8753d449441b464d5aca5d0e3ca8d53fbb22d985c2cbafc1e9e0054d2ddd2",
-        "pixel/ARCADE/poses/l1.txt": "0533548feec4c5a4e2e63b88677d73624f96f9b6080f80fbcf1cfe01069c74c9",
-        "pixel/ARCADE/poses/land.txt": "f8e2afbaf152a82afae3c3275402ed395b0c956620538c3fcf63b68e81961c1e",
-        "pixel/ARCADE/poses/left.txt": "ae37614ea91284b5ac84a0b815c06e93e4cb8961cd75fb123110968eda62d09e",
-        "pixel/ARCADE/poses/over.txt": "e0ba14e8ac686778f44514ee3acf9c968234f00244f01be8d1a8802779fc1034",
-        "pixel/ARCADE/poses/r1.txt": "dde8d93e5a4fd7b84a3bf9c12159224800e0a2660d65c7c1258b1999271894f2",
-        "pixel/ARCADE/poses/rest.txt": "04f1526e189365a8de22ac6b5ae850630e68717b89d961fe4499fbe659689987",
-        "pixel/ARCADE/poses/right.txt": "28c9187ca07af98f82f302c5fca823bb491b5cb4dde15e5497efd8f547072baa"
+        "pixel/ARCADE/palette.txt": "3e66f088aca2f971bba572f04d2b518c8b03c7887485d79c547233ebf37fa9b8",
+        "pixel/ARCADE/case.txt": "a7144c1d76529327e8b2171b53314792befb741f1047a26836742ffebd3c7c12",
+        "pixel/ARCADE/scene.json": "37cafc52ba9c0273e119c3246381607d6589d282bcb5ab823f8700472c300e15",
+        "pixel/ARCADE/poses/back.txt": "81f5fb5dadfdb71cac71e07f2b034048143e7f7c1276c6e651ed595516e3cd2b",
+        "pixel/ARCADE/poses/c1.txt": "08c85dfd99f8329e70e4f7744d61799ce3c824575317a612501dd417cce8951f",
+        "pixel/ARCADE/poses/c2.txt": "12c66ec05173fc728458f57f908d4f50aaece67f6a4d8b3c07d6af2952a0acdd",
+        "pixel/ARCADE/poses/c3.txt": "d30c66293787fff8056c6b9bdcee7f237c7c3093b4557a97b05709dab6935db6",
+        "pixel/ARCADE/poses/green.txt": "1e9c68134f6ccd83544ffa0aab4024323955853efccfe0ee286f81c7adc62237",
+        "pixel/ARCADE/poses/left.txt": "19a1b7facff1bb8719a7ab882b8b5e3a83a9054ec3620d5d8c85eb62ddc4d85c",
+        "pixel/ARCADE/poses/red.txt": "eb37881e0c83a37d3b3fcf217c5ea39dd634399dd8e406c9608152eb297741a3",
+        "pixel/ARCADE/poses/rest.txt": "dd328c92727e600fd5635fb70582ea8f31943418d60fff0515e57aa3a53756c5",
+        "pixel/ARCADE/poses/right.txt": "04bf20ac955b4d7f9c57f2921e381cb6d7d450b3a98cb33044a039da592a5ecb",
+        "pixel/ARCADE/poses/yellow.txt": "4d936b678df28f4c8c6514e2ebfa8eac958752132cf409c41baa5d2c3843676f"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "ARCADE.png",
       "still": "ARCADE-still.png",
-      "atlas_sha256": "6b3d28351ce10ecdcf918a7cc7d6b55b9bad8d3ae3ffd54f2dcc407e46a18455",
-      "still_sha256": "94113580ee7b97a4b33dda6e643cf42622741444157960a85a48b0a80ec9b9ab"
+      "atlas_sha256": "451d123f36f0582b6f70f53b6e9d83d84d5819fa6ce232556790b4dff8b983e2",
+      "still_sha256": "b8e099f6934244f613d8e35f454ee58fd2bcd783f0c5c3854aaf92efef373f28"
     },
     {
       "key": "AW",
@@ -2660,89 +2652,81 @@
     {
       "key": "FAVORITES",
       "name": "Favorites",
-      "description": "The heart draws in, beats twice, the second beat smaller, and settles; a lime spark flashes on each beat",
+      "description": "The heart pulls in and lets go, twice; on each beat two lime sparks jump from its upper right, then they go out",
       "cell": 256,
-      "cols": 7,
+      "cols": 5,
       "rows": 1,
-      "unique": 7,
-      "duration_ms": 1830,
+      "unique": 5,
+      "duration_ms": 1730,
       "kind": "system",
       "static": false,
-      "expected_poses": 7,
+      "expected_poses": 5,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        12,
-        24,
-        240,
-        206
+        40,
+        44,
+        212,
+        177
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 1300
+          "ms": 1100
         },
         {
           "tile": 1,
-          "ms": 90
+          "ms": 110
         },
         {
           "tile": 2,
-          "ms": 90
+          "ms": 130
+        },
+        {
+          "tile": 1,
+          "ms": 110
         },
         {
           "tile": 3,
-          "ms": 80
+          "ms": 170
         },
         {
           "tile": 4,
-          "ms": 80
-        },
-        {
-          "tile": 5,
-          "ms": 90
-        },
-        {
-          "tile": 6,
-          "ms": 100
+          "ms": 110
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 1835008,
+      "decoded_atlas_bytes": 1310720,
       "inputs": [
         "pixel/FAVORITES/palette.txt",
         "pixel/FAVORITES/case.txt",
         "pixel/FAVORITES/scene.json",
         "pixel/FAVORITES/poses/beat.txt",
         "pixel/FAVORITES/poses/beat2.txt",
-        "pixel/FAVORITES/poses/ease.txt",
         "pixel/FAVORITES/poses/in.txt",
-        "pixel/FAVORITES/poses/in2.txt",
-        "pixel/FAVORITES/poses/rest.txt",
-        "pixel/FAVORITES/poses/under.txt"
+        "pixel/FAVORITES/poses/out.txt",
+        "pixel/FAVORITES/poses/rest.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/FAVORITES/palette.txt": "4ef6785840c832090531e6c8e95a3a51d1427e49454cdcefe1455395282c37bc",
-        "pixel/FAVORITES/case.txt": "2c12f2da3730fd3d7195bb11f3439af4ce66cf22e0bc8e7b5d5ed8b0bb73ccd1",
-        "pixel/FAVORITES/scene.json": "ef8f91579174057d53be9c61d5bd4a5baa653c98703800e41c3466277df53a59",
-        "pixel/FAVORITES/poses/beat.txt": "2aa62b2589248fb6a27948f3e2ea634c8693462e0f68f4ef9d1b68381c5b3e64",
-        "pixel/FAVORITES/poses/beat2.txt": "4b299f22b9a24b51c094d6593d6ca3a5e9cfb4f0c6e12ed1b8e5f7d6e842209a",
-        "pixel/FAVORITES/poses/ease.txt": "335c74d73d7dd8476c012c4588e980bc23c5336e925f83003decb806efaa8b09",
-        "pixel/FAVORITES/poses/in.txt": "03cdbb89e62d90073755194ffe58982d584ac9d8e827a5cbdc9248525f9516de",
-        "pixel/FAVORITES/poses/in2.txt": "50caa99ab8752aa9acc5f8127f76243a5e72667dff4949827cad4d0a2a7537fd",
-        "pixel/FAVORITES/poses/rest.txt": "5b3e858bb2fabb90fa3d92b677d4d7b835a9aada9d360b00676a66f316bdf336",
-        "pixel/FAVORITES/poses/under.txt": "85794bf970dabf237671fd20435a11b24edeeb97b16c6d7a7646ab4a9acfad0f"
+        "pixel/FAVORITES/palette.txt": "96da31a975fe6db66faf10ce4ab8ff903b58c5cd1b65b99a7839e9efd7160f85",
+        "pixel/FAVORITES/case.txt": "a6236f580003508344cfc2987f372fbecae7598db970d40fe357971f272291c8",
+        "pixel/FAVORITES/scene.json": "74493644826c619ec4be71fe825dbf7979649706c32495eff5f6d56cf9f37ea1",
+        "pixel/FAVORITES/poses/beat.txt": "d004efbf4d1ba64ec1a4abb2e380af302e932baf0c5cd42e71bf2437214dc430",
+        "pixel/FAVORITES/poses/beat2.txt": "51e98c3271e3439e4480c8e61bdb347cee42878a02d2e01e772818c0cdde4259",
+        "pixel/FAVORITES/poses/in.txt": "0cd27d13cfca1bb732fc876fdaadf3f9169e4ab1a16c0aa400e5866c3a5c2b98",
+        "pixel/FAVORITES/poses/out.txt": "2478cb9eea6d9ad99470484caa5118b4c96eb0dcdd7688addbf961c292fcdc2f",
+        "pixel/FAVORITES/poses/rest.txt": "9b040eebcdd6bfac137e015449a7bcf5693476bacb216d01364444dd9be508b1"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "FAVORITES.png",
       "still": "FAVORITES-still.png",
-      "atlas_sha256": "cec9196bfd4c7860f6d21c0919d64cf85337a94f94fda3bb7b8d2575c7e5f025",
-      "still_sha256": "7831293d49cae9135de6752e1e7802f74c5e0ff65d053c466ef2c20e7e3eef76"
+      "atlas_sha256": "056b1381a5081fa92b9e92b74654da917580825899378f96924cc5662ba25c6b",
+      "still_sha256": "18cfbdf617e64e3e576cb6bfed7cfea310799b1bad8e64397002e7e554bcedae"
     },
     {
       "key": "FOLDER",
@@ -4236,47 +4220,31 @@
     {
       "key": "MP4",
       "name": "MP4",
-      "description": "A cassette with a film strip, a play mark and a note on its label: it is pressed, its hubs go round, slower and slower, and stop",
+      "description": "The film runs, its holes going down, and the note hops on it: it bends, goes up fast, hangs, comes down, lands a cell too low and settles",
       "cell": 256,
-      "cols": 6,
+      "cols": 7,
       "rows": 1,
-      "unique": 6,
-      "duration_ms": 2180,
+      "unique": 7,
+      "duration_ms": 1640,
       "kind": "system",
       "static": false,
-      "expected_poses": 6,
+      "expected_poses": 7,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
         24,
-        60,
-        208,
-        138
+        80,
+        219,
+        111
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 1300
+          "ms": 1200
         },
         {
           "tile": 1,
-          "ms": 90
-        },
-        {
-          "tile": 2,
-          "ms": 50
-        },
-        {
-          "tile": 3,
-          "ms": 50
-        },
-        {
-          "tile": 4,
-          "ms": 50
-        },
-        {
-          "tile": 0,
-          "ms": 50
+          "ms": 80
         },
         {
           "tile": 2,
@@ -4284,59 +4252,57 @@
         },
         {
           "tile": 3,
-          "ms": 70
+          "ms": 60
         },
         {
           "tile": 4,
-          "ms": 90
-        },
-        {
-          "tile": 0,
-          "ms": 110
-        },
-        {
-          "tile": 2,
-          "ms": 140
+          "ms": 100
         },
         {
           "tile": 5,
-          "ms": 120
+          "ms": 60
+        },
+        {
+          "tile": 6,
+          "ms": 80
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 1572864,
+      "decoded_atlas_bytes": 1835008,
       "inputs": [
         "pixel/MP4/palette.txt",
         "pixel/MP4/case.txt",
         "pixel/MP4/scene.json",
-        "pixel/MP4/poses/a.txt",
-        "pixel/MP4/poses/b.txt",
-        "pixel/MP4/poses/back.txt",
-        "pixel/MP4/poses/c.txt",
-        "pixel/MP4/poses/press.txt",
-        "pixel/MP4/poses/rest.txt"
+        "pixel/MP4/poses/bend.txt",
+        "pixel/MP4/poses/down.txt",
+        "pixel/MP4/poses/hang.txt",
+        "pixel/MP4/poses/land.txt",
+        "pixel/MP4/poses/rest.txt",
+        "pixel/MP4/poses/up1.txt",
+        "pixel/MP4/poses/up2.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
       ],
       "input_sha256": {
-        "pixel/MP4/palette.txt": "7f2dfa0058cb0230bf529bb19d2a6bbff289fd7d8b641efe646257a6a926bdf5",
-        "pixel/MP4/case.txt": "5374198593629d8731aa06a4392838c3f449a8a338c8f7e076ef1808b7d3a0f1",
-        "pixel/MP4/scene.json": "f79c1f81b60c92e93ae323b6cde737eae9f13f050304ccb0c1e57076c34d047b",
-        "pixel/MP4/poses/a.txt": "d9fa85eab460d7e37d4f73cf9239dbb162ca03de2aaa43fa21182e2b0823b816",
-        "pixel/MP4/poses/b.txt": "136b59fe3305c70630090edce31b9de13a3553f0b9df850a9955b4b8fc7e870a",
-        "pixel/MP4/poses/back.txt": "5db555fb26c62fc6264570d27faaa972683e151a14c93b9a9bab46be3ff92d8d",
-        "pixel/MP4/poses/c.txt": "1d78f61ae8e15756cb5d3504a5e5a7c11b12a34db91283c68528ff15e4fb3289",
-        "pixel/MP4/poses/press.txt": "6b01ced563a2c1369e5d73522c63f406e37c11837942838a8354fd5df2e4eb1c",
-        "pixel/MP4/poses/rest.txt": "f3387a085272e06670f5ffefd2ff32990a8259fefa81de98be583a38b5e31e54"
+        "pixel/MP4/palette.txt": "88ff6b98529a415c72e10dac198886d6b262cc44dd774190b666829633212a7f",
+        "pixel/MP4/case.txt": "939ddde2594ce22966c11ab7eb9e83fd349afbbf7d65a4fe57b0159b1a611307",
+        "pixel/MP4/scene.json": "3b502d3ba48c1282e8de7d6aa48fb04431ec763a3d030a1c597272fb0a812da7",
+        "pixel/MP4/poses/bend.txt": "37dfd364d8e696cb6ce649a31a2b5086b0af2be4d2d101f0853cb3d62415a353",
+        "pixel/MP4/poses/down.txt": "181c1758f5b4cdcec017d43a50c99556d51ea29dbe8099ac80e841253707ddcf",
+        "pixel/MP4/poses/hang.txt": "805a5cd2f8c4542e0e696c4b610661e0f366ded1b98a85145212ef9a383ed0d8",
+        "pixel/MP4/poses/land.txt": "f68724b5f026c3a3e5a036d56014892e15d0e585ab0b1b84a1f6984029a8b530",
+        "pixel/MP4/poses/rest.txt": "a879a1d8519e96abc85f722c3237c375686c7d19cae87f6f07bdc271a51c0f8a",
+        "pixel/MP4/poses/up1.txt": "6818c7f3998c683872caafec93ab6e676699a29882b631ca0aaf9e633e1ab1a3",
+        "pixel/MP4/poses/up2.txt": "aff8b83977e746e7e33944b5119df9273869b29460ad801afebe4be89a98b555"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "MP4.png",
       "still": "MP4-still.png",
-      "atlas_sha256": "28d5c85096e388e210124ca1884d0c1b6f6d9b2ecce7e9fcc822cad080d8ff5e",
-      "still_sha256": "1c604946ee189389c587a1c8ef6d319fb265bb7a99979fee60aa7474e551a59f"
+      "atlas_sha256": "7a74bcfe9053e9af46c4f2cbb6dc1da02b67263bc2b2952857ba4bae9ed5f641",
+      "still_sha256": "04a52061cb69d9ea7933c7cf8fb0a321686cf9af407db8bf740391f04c2e5210"
     },
     {
       "key": "MSX2",
@@ -6281,41 +6247,71 @@
     {
       "key": "OPENBOR",
       "name": "OpenBOR",
-      "description": "The glove hits; the star shows on the hit",
+      "description": "A boxing glove draws back and hits; a star comes out from behind it and bursts, and the glove comes back past its rest and settles",
       "cell": 256,
-      "cols": 2,
+      "cols": 8,
       "rows": 1,
-      "unique": 2,
-      "duration_ms": 800,
+      "unique": 8,
+      "duration_ms": 2010,
       "kind": "system",
       "static": false,
-      "expected_poses": 2,
+      "expected_poses": 8,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        59,
+        56,
         51,
-        140,
-        168
+        143,
+        171
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 400
+          "ms": 1300
         },
         {
           "tile": 1,
-          "ms": 400
+          "ms": 150
+        },
+        {
+          "tile": 2,
+          "ms": 40
+        },
+        {
+          "tile": 3,
+          "ms": 50
+        },
+        {
+          "tile": 4,
+          "ms": 70
+        },
+        {
+          "tile": 5,
+          "ms": 220
+        },
+        {
+          "tile": 6,
+          "ms": 70
+        },
+        {
+          "tile": 7,
+          "ms": 110
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 524288,
+      "decoded_atlas_bytes": 2097152,
       "inputs": [
         "pixel/OPENBOR/palette.txt",
         "pixel/OPENBOR/case.txt",
         "pixel/OPENBOR/scene.json",
-        "pixel/OPENBOR/poses/move.txt",
-        "pixel/OPENBOR/poses/rest.txt"
+        "pixel/OPENBOR/poses/away.txt",
+        "pixel/OPENBOR/poses/back.txt",
+        "pixel/OPENBOR/poses/burst.txt",
+        "pixel/OPENBOR/poses/go.txt",
+        "pixel/OPENBOR/poses/held.txt",
+        "pixel/OPENBOR/poses/hit.txt",
+        "pixel/OPENBOR/poses/rest.txt",
+        "pixel/OPENBOR/poses/under.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
@@ -6323,16 +6319,22 @@
       "input_sha256": {
         "pixel/OPENBOR/palette.txt": "b230be0a39cfcbb6e1ec9f6483da4cd3dcfdc57865d48e2d714ccc6235ef53e6",
         "pixel/OPENBOR/case.txt": "78b121df21f6614ff1c1aeb1a5171a4c48a7436792e17b5f2aa2f48f6faf976a",
-        "pixel/OPENBOR/scene.json": "1b9e8ca94e44be9d7d6009c0cc9d9facbd612abeb32668489a6c8c5603b291ff",
-        "pixel/OPENBOR/poses/move.txt": "0df63325684a5e4d13c77a46f5958f5cb3e58111700c9386478cedff7088c7e1",
-        "pixel/OPENBOR/poses/rest.txt": "bd21183e737b19e123f5b5cbea42e3f419860e532e9a083ce6904e81bac45f77"
+        "pixel/OPENBOR/scene.json": "f8e78044ab875e218960a33e701084ef507650ff3345e260fd2fb77995ef616f",
+        "pixel/OPENBOR/poses/away.txt": "cdcce953cadc8b91d9d266dcc92f9c2fad54abf92cacbea930a29f58a5b550cf",
+        "pixel/OPENBOR/poses/back.txt": "34a98909800b89c4957a14a11aad1373dc50f8f8437692da17ae6bcd87159b0a",
+        "pixel/OPENBOR/poses/burst.txt": "4fc6f63ae6bc81ed51d46c13e35cda4fb5cfada1a8b4f6617dafa11b978aed50",
+        "pixel/OPENBOR/poses/go.txt": "021aa6f0dd82f69cb675ac1e3d3c46d8cde8742d3ccb6da0214e3d3b1bd39b2e",
+        "pixel/OPENBOR/poses/held.txt": "8e354f1fd2007de4ed1d80eae5c9a6428a45f28870aa5bd5ecb8e8b3bdfb12e7",
+        "pixel/OPENBOR/poses/hit.txt": "a1262e2ae1068d11fb56ff0389bd3bf6ebcc20644b84d869920d6d4a0838d426",
+        "pixel/OPENBOR/poses/rest.txt": "0cb8aae794bd3e56aa5fded5a7219f4daccc54785141503c98c7643acd9fd46a",
+        "pixel/OPENBOR/poses/under.txt": "637699957030decff5ce51affbb5820cc6df583ee2b4275ba00e023d16a0be7e"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "OPENBOR.png",
       "still": "OPENBOR-still.png",
-      "atlas_sha256": "a8505b7fda9fb806d19bcfdebb5960381fe0665dde514f5354d80e09e12ff3a7",
+      "atlas_sha256": "7eb6cab19bbf755f9c15c7b20bdc846dd9cec2db7103c349829ba070432269ca",
       "still_sha256": "822ce2a51357bfccf878eff123bec66412f5d550f9a2218b19cc0f4de3ea002e"
     },
     {
@@ -6735,40 +6737,77 @@
     {
       "key": "PORTMASTER",
       "name": "PortMaster",
-      "description": "The crane lowers its load and lifts it; the rope gets longer",
+      "description": "A harbor crane lowers its box onto the upper container: it lands a cell too deep, comes up and stays; then it is lifted a cell past its place and settles",
       "cell": 256,
-      "cols": 2,
+      "cols": 7,
       "rows": 1,
-      "unique": 2,
-      "duration_ms": 800,
-      "kind": "utility",
+      "unique": 7,
+      "duration_ms": 2290,
+      "kind": "system",
       "static": false,
-      "expected_poses": 2,
+      "expected_poses": 7,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        127,
-        92,
-        51,
-        58
+        124,
+        90,
+        57,
+        69
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 400
+          "ms": 1200
         },
         {
           "tile": 1,
-          "ms": 400
+          "ms": 80
+        },
+        {
+          "tile": 2,
+          "ms": 70
+        },
+        {
+          "tile": 3,
+          "ms": 60
+        },
+        {
+          "tile": 4,
+          "ms": 80
+        },
+        {
+          "tile": 5,
+          "ms": 420
+        },
+        {
+          "tile": 3,
+          "ms": 90
+        },
+        {
+          "tile": 2,
+          "ms": 90
+        },
+        {
+          "tile": 1,
+          "ms": 90
+        },
+        {
+          "tile": 6,
+          "ms": 110
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 524288,
+      "decoded_atlas_bytes": 1835008,
       "inputs": [
         "pixel/PORTMASTER/palette.txt",
         "pixel/PORTMASTER/case.txt",
         "pixel/PORTMASTER/scene.json",
-        "pixel/PORTMASTER/poses/move.txt",
+        "pixel/PORTMASTER/poses/d1.txt",
+        "pixel/PORTMASTER/poses/d2.txt",
+        "pixel/PORTMASTER/poses/d3.txt",
+        "pixel/PORTMASTER/poses/down.txt",
+        "pixel/PORTMASTER/poses/land.txt",
+        "pixel/PORTMASTER/poses/over.txt",
         "pixel/PORTMASTER/poses/rest.txt"
       ],
       "renderers": [
@@ -6777,16 +6816,21 @@
       "input_sha256": {
         "pixel/PORTMASTER/palette.txt": "71761495ad4b56d868338aea7e1155f73fdb4e61b6eab5577f223a14b6fb3ff6",
         "pixel/PORTMASTER/case.txt": "87e0f032f8b4c000d12fbe0ddacb0c8cee1ab31f5ea3c64114a4673bf6b7c22f",
-        "pixel/PORTMASTER/scene.json": "881b38ad186ce9d331a997a04a900dfb30803c73ffd57d94b5c6540bf21fa59c",
-        "pixel/PORTMASTER/poses/move.txt": "d33bf91fd488dba68d7d2d38c31d9719c215c99db3cc8ef07cf6cf6063a49313",
-        "pixel/PORTMASTER/poses/rest.txt": "fb6700897e494df0f58290f5e6b5a2c8282e78c1bee28079605a02fccc0e67e6"
+        "pixel/PORTMASTER/scene.json": "ceec3e740f9aed331f37ef666728749f292d4741c184c61ce8c05c82a386ea68",
+        "pixel/PORTMASTER/poses/d1.txt": "6cee69d5bd24b962c1b86c69420ce5567876acc6ca45db648927bb523ff0d828",
+        "pixel/PORTMASTER/poses/d2.txt": "192813b2552cecc35d6a386b9bc7c3762c5079a84372b0d6ee8be6db939da261",
+        "pixel/PORTMASTER/poses/d3.txt": "76aa97c762c095452ce2250d91cd4560d36d14a80be1365183ee8548caa9eb6c",
+        "pixel/PORTMASTER/poses/down.txt": "ef216b3b527509fd0668d8ac3c5e1f5664bf623888e92a6304094a18a4d5e22b",
+        "pixel/PORTMASTER/poses/land.txt": "2f3dfe041dceeb568c7d194359dc000caa870a5c4e6ad4166a7a0e10571978ea",
+        "pixel/PORTMASTER/poses/over.txt": "155a73872e43bdee10d58b065a8ae218d531f3caf4f6e2a153329d677168404c",
+        "pixel/PORTMASTER/poses/rest.txt": "cb70a237da262d79d7b45a09ed6c04da0f9e93f9cc06c09b85a6ab18376020f0"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "PORTMASTER.png",
       "still": "PORTMASTER-still.png",
-      "atlas_sha256": "9646848fb13244c76bf0204f5d2374db0741123c3e3f57f48bbcc734eecd2c86",
+      "atlas_sha256": "48bb3efc636552b9ea465c4e6cba839610721eaeddaf64c9d0148282d5e8664b",
       "still_sha256": "df7a55ecf47b4f4366a0ec7b5717a9f3676a099451243249687134bdeabd6845"
     },
     {
@@ -7804,41 +7848,99 @@
     {
       "key": "SCUMMVM",
       "name": "ScummVM",
-      "description": "The compass needle swings to the north and comes back",
+      "description": "On a torn treasure map the dotted way is drawn from its start to the cross and the cross is stamped; the compass needle swings to north, past it, back past its rest, and settles",
       "cell": 256,
-      "cols": 2,
-      "rows": 1,
-      "unique": 2,
-      "duration_ms": 800,
+      "cols": 8,
+      "rows": 2,
+      "unique": 12,
+      "duration_ms": 2520,
       "kind": "system",
       "static": false,
-      "expected_poses": 2,
+      "expected_poses": 12,
       "pixel": true,
       "grid": 256,
       "motion_bounds": [
-        50,
-        168,
-        25,
-        33
+        40,
+        103,
+        164,
+        105
       ],
       "frames": [
         {
           "tile": 0,
-          "ms": 400
+          "ms": 1300
         },
         {
           "tile": 1,
-          "ms": 400
+          "ms": 180
+        },
+        {
+          "tile": 2,
+          "ms": 90
+        },
+        {
+          "tile": 3,
+          "ms": 90
+        },
+        {
+          "tile": 4,
+          "ms": 90
+        },
+        {
+          "tile": 5,
+          "ms": 90
+        },
+        {
+          "tile": 6,
+          "ms": 110
+        },
+        {
+          "tile": 7,
+          "ms": 90
+        },
+        {
+          "tile": 8,
+          "ms": 70
+        },
+        {
+          "tile": 9,
+          "ms": 80
+        },
+        {
+          "tile": 10,
+          "ms": 100
+        },
+        {
+          "tile": 9,
+          "ms": 70
+        },
+        {
+          "tile": 8,
+          "ms": 60
+        },
+        {
+          "tile": 11,
+          "ms": 100
         }
       ],
       "still_time_ms": 0,
-      "decoded_atlas_bytes": 524288,
+      "decoded_atlas_bytes": 4194304,
       "inputs": [
         "pixel/SCUMMVM/palette.txt",
         "pixel/SCUMMVM/case.txt",
         "pixel/SCUMMVM/scene.json",
-        "pixel/SCUMMVM/poses/move.txt",
-        "pixel/SCUMMVM/poses/rest.txt"
+        "pixel/SCUMMVM/poses/n1.txt",
+        "pixel/SCUMMVM/poses/n2.txt",
+        "pixel/SCUMMVM/poses/n3.txt",
+        "pixel/SCUMMVM/poses/north.txt",
+        "pixel/SCUMMVM/poses/rest.txt",
+        "pixel/SCUMMVM/poses/stamp.txt",
+        "pixel/SCUMMVM/poses/w0.txt",
+        "pixel/SCUMMVM/poses/w12.txt",
+        "pixel/SCUMMVM/poses/w16.txt",
+        "pixel/SCUMMVM/poses/w3.txt",
+        "pixel/SCUMMVM/poses/w6.txt",
+        "pixel/SCUMMVM/poses/w9.txt"
       ],
       "renderers": [
         "../../tools/systemart-pixel.py"
@@ -7846,16 +7948,26 @@
       "input_sha256": {
         "pixel/SCUMMVM/palette.txt": "36c76e02324ada6b14ac2246086b71e68a4890311f528311d4a855d2822e1d72",
         "pixel/SCUMMVM/case.txt": "1484705373685dd50bdb5db85137b20c330f9f3e5a7705627bedd6372c1f22ca",
-        "pixel/SCUMMVM/scene.json": "16b5ec1c374516d60b8fba4ae0b8ab9cecbfdf044e327ac74d49d433f11f68b7",
-        "pixel/SCUMMVM/poses/move.txt": "8172aafc7ace7bb2c775faf2546d954974709f30e7191a810afcfd80e00d6551",
-        "pixel/SCUMMVM/poses/rest.txt": "38ab99d8ce6c6b897cb3591afbd457156ef70360b403a15a5c5af8a458711537"
+        "pixel/SCUMMVM/scene.json": "f80ad638cfac93dc68819b99171ee4f2acd9213178ac75fcc74fe9f2718b026f",
+        "pixel/SCUMMVM/poses/n1.txt": "710df58b2f994844b914eacbcdcd11903126105f056f38600864df3f65cc1f64",
+        "pixel/SCUMMVM/poses/n2.txt": "f993d7beaf1862420d85ea662956cc45a274a055c9b72082d49f82c6a8c67e35",
+        "pixel/SCUMMVM/poses/n3.txt": "1c590a0a7d5f9d909681bc0af950924cb68433dd6a8d560527865da5f76a75ba",
+        "pixel/SCUMMVM/poses/north.txt": "4fe2fb1657b057f56e1200ef522417eef5566b2f208b21df8dfa4ded0271a287",
+        "pixel/SCUMMVM/poses/rest.txt": "915877ac1deffaa7cc99de8ca871348b667f290a3a953444ddd98e4b342115cc",
+        "pixel/SCUMMVM/poses/stamp.txt": "5529695699969e20b9cbfbc96543cd496117b703bfdbb52dea21c7e9acf810cc",
+        "pixel/SCUMMVM/poses/w0.txt": "5607189a6eabc54661ee2ff62348640c4910a248db665f84418e74f28ccd2b38",
+        "pixel/SCUMMVM/poses/w12.txt": "c372aff337b28ff8ddb526c647ffff51f9375ced6cfd824f4c898efa88037c45",
+        "pixel/SCUMMVM/poses/w16.txt": "406e295f2429d88de3c9c5fe86259c4572f0d59253f1cf8f01d9f396a11d7f63",
+        "pixel/SCUMMVM/poses/w3.txt": "bf19683c3e18a2fcb0fb3590483ab07f4576924c175cfead31466adb9aa18886",
+        "pixel/SCUMMVM/poses/w6.txt": "372ba7e04d714e1e40202cd9f25912aa6ebb5291b369e4d7a4f23e9a6fb4bcd5",
+        "pixel/SCUMMVM/poses/w9.txt": "1bc52531fba2d730ef5283cbad36bf1efb3ee7bf06771ebae3b91c906601039a"
       },
       "renderer_sha256": {
         "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
       },
       "atlas": "SCUMMVM.png",
       "still": "SCUMMVM-still.png",
-      "atlas_sha256": "d781cc7c1bc8683c1ad4873578e21d4868ebdc4fde5194eaaa4c06bb70cf7983",
+      "atlas_sha256": "4bbc5ccbd6e1b91013f1ff2c7224ab36eeb276627920567fb6e62321818b6279",
       "still_sha256": "b2317609b2b6c11445eea0a685828b1a925140bdbbf7f36df3771a4a051062a6"
     },
     {
@@ -9550,6 +9662,6 @@
       "still_sha256": "30c5b082a7f4d28fddd11d98a720b9dd5dba391061db79c9910b3146be4675c3"
     }
   ],
-  "total_png_bytes": 3281795,
+  "total_png_bytes": 3335805,
   "largest_decoded_atlas_bytes": 12582912
 }

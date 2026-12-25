@@ -106,8 +106,9 @@ Their pixel regression check protects nearby lettering and the symbols' colors.
 ## Designs drawn from nothing
 
 The home's symbols and the SG-1000 were placeholders drawn by scripts. They are drawn as cells now, each with a `make.py` that draws its cells with `pixel/tools/draw.py`:
-Recents, Collections, All Games, Apps, Add your games, the Album card, Favorites, MP4, Arcade, MAME and the SG-1000
-(`pixel/RECENTS`, `pixel/COLLECTIONS`, `pixel/ALLGAMES`, `pixel/APPS`, `pixel/ADD`, `pixel/SCREENSHOTS`, `pixel/FAVORITES`, `pixel/MP4`, `pixel/ARCADE`, `pixel/MAME`, `pixel/SG1000`).
+Recents, Collections, All Games, Apps, Add your games, the Album card, MAME and the SG-1000
+(`pixel/RECENTS`, `pixel/COLLECTIONS`, `pixel/ALLGAMES`, `pixel/APPS`, `pixel/ADD`, `pixel/SCREENSHOTS`, `pixel/MAME`, `pixel/SG1000`).
+Favorites, MP4, Arcade, ScummVM, OpenBOR and PortMaster keep their drawing as the first pose, cell for cell, and their `make.py` adds the loop to it with `pixel/tools/keep.py`.
 No placeholder is left.
 
 ## Utility files

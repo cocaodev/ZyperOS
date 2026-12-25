@@ -1,47 +1,31 @@
 {
   "key": "MP4",
   "name": "MP4",
-  "description": "A cassette with a film strip, a play mark and a note on its label: it is pressed, its hubs go round, slower and slower, and stop",
+  "description": "The film runs, its holes going down, and the note hops on it: it bends, goes up fast, hangs, comes down, lands a cell too low and settles",
   "cell": 256,
-  "cols": 6,
+  "cols": 7,
   "rows": 1,
-  "unique": 6,
-  "duration_ms": 2180,
+  "unique": 7,
+  "duration_ms": 1640,
   "kind": "system",
   "static": false,
-  "expected_poses": 6,
+  "expected_poses": 7,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
     24,
-    60,
-    208,
-    138
+    80,
+    219,
+    111
   ],
   "frames": [
     {
       "tile": 0,
-      "ms": 1300
+      "ms": 1200
     },
     {
       "tile": 1,
-      "ms": 90
-    },
-    {
-      "tile": 2,
-      "ms": 50
-    },
-    {
-      "tile": 3,
-      "ms": 50
-    },
-    {
-      "tile": 4,
-      "ms": 50
-    },
-    {
-      "tile": 0,
-      "ms": 50
+      "ms": 80
     },
     {
       "tile": 2,
@@ -49,57 +33,55 @@
     },
     {
       "tile": 3,
-      "ms": 70
+      "ms": 60
     },
     {
       "tile": 4,
-      "ms": 90
-    },
-    {
-      "tile": 0,
-      "ms": 110
-    },
-    {
-      "tile": 2,
-      "ms": 140
+      "ms": 100
     },
     {
       "tile": 5,
-      "ms": 120
+      "ms": 60
+    },
+    {
+      "tile": 6,
+      "ms": 80
     }
   ],
   "still_time_ms": 0,
-  "decoded_atlas_bytes": 1572864,
+  "decoded_atlas_bytes": 1835008,
   "inputs": [
     "pixel/MP4/palette.txt",
     "pixel/MP4/case.txt",
     "pixel/MP4/scene.json",
-    "pixel/MP4/poses/a.txt",
-    "pixel/MP4/poses/b.txt",
-    "pixel/MP4/poses/back.txt",
-    "pixel/MP4/poses/c.txt",
-    "pixel/MP4/poses/press.txt",
-    "pixel/MP4/poses/rest.txt"
+    "pixel/MP4/poses/bend.txt",
+    "pixel/MP4/poses/down.txt",
+    "pixel/MP4/poses/hang.txt",
+    "pixel/MP4/poses/land.txt",
+    "pixel/MP4/poses/rest.txt",
+    "pixel/MP4/poses/up1.txt",
+    "pixel/MP4/poses/up2.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/MP4/palette.txt": "7f2dfa0058cb0230bf529bb19d2a6bbff289fd7d8b641efe646257a6a926bdf5",
-    "pixel/MP4/case.txt": "5374198593629d8731aa06a4392838c3f449a8a338c8f7e076ef1808b7d3a0f1",
-    "pixel/MP4/scene.json": "f79c1f81b60c92e93ae323b6cde737eae9f13f050304ccb0c1e57076c34d047b",
-    "pixel/MP4/poses/a.txt": "d9fa85eab460d7e37d4f73cf9239dbb162ca03de2aaa43fa21182e2b0823b816",
-    "pixel/MP4/poses/b.txt": "136b59fe3305c70630090edce31b9de13a3553f0b9df850a9955b4b8fc7e870a",
-    "pixel/MP4/poses/back.txt": "5db555fb26c62fc6264570d27faaa972683e151a14c93b9a9bab46be3ff92d8d",
-    "pixel/MP4/poses/c.txt": "1d78f61ae8e15756cb5d3504a5e5a7c11b12a34db91283c68528ff15e4fb3289",
-    "pixel/MP4/poses/press.txt": "6b01ced563a2c1369e5d73522c63f406e37c11837942838a8354fd5df2e4eb1c",
-    "pixel/MP4/poses/rest.txt": "f3387a085272e06670f5ffefd2ff32990a8259fefa81de98be583a38b5e31e54"
+    "pixel/MP4/palette.txt": "88ff6b98529a415c72e10dac198886d6b262cc44dd774190b666829633212a7f",
+    "pixel/MP4/case.txt": "939ddde2594ce22966c11ab7eb9e83fd349afbbf7d65a4fe57b0159b1a611307",
+    "pixel/MP4/scene.json": "3b502d3ba48c1282e8de7d6aa48fb04431ec763a3d030a1c597272fb0a812da7",
+    "pixel/MP4/poses/bend.txt": "37dfd364d8e696cb6ce649a31a2b5086b0af2be4d2d101f0853cb3d62415a353",
+    "pixel/MP4/poses/down.txt": "181c1758f5b4cdcec017d43a50c99556d51ea29dbe8099ac80e841253707ddcf",
+    "pixel/MP4/poses/hang.txt": "805a5cd2f8c4542e0e696c4b610661e0f366ded1b98a85145212ef9a383ed0d8",
+    "pixel/MP4/poses/land.txt": "f68724b5f026c3a3e5a036d56014892e15d0e585ab0b1b84a1f6984029a8b530",
+    "pixel/MP4/poses/rest.txt": "a879a1d8519e96abc85f722c3237c375686c7d19cae87f6f07bdc271a51c0f8a",
+    "pixel/MP4/poses/up1.txt": "6818c7f3998c683872caafec93ab6e676699a29882b631ca0aaf9e633e1ab1a3",
+    "pixel/MP4/poses/up2.txt": "aff8b83977e746e7e33944b5119df9273869b29460ad801afebe4be89a98b555"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "MP4.png",
   "still": "MP4-still.png",
-  "atlas_sha256": "28d5c85096e388e210124ca1884d0c1b6f6d9b2ecce7e9fcc822cad080d8ff5e",
-  "still_sha256": "1c604946ee189389c587a1c8ef6d319fb265bb7a99979fee60aa7474e551a59f"
+  "atlas_sha256": "7a74bcfe9053e9af46c4f2cbb6dc1da02b67263bc2b2952857ba4bae9ed5f641",
+  "still_sha256": "04a52061cb69d9ea7933c7cf8fb0a321686cf9af407db8bf740391f04c2e5210"
 }

@@ -1,62 +1,42 @@
 {
  "key": "MP4",
  "name": "MP4",
- "description": "A cassette with a film strip, a play mark and a note on its label: it is pressed, its hubs go round, slower and slower, and stop",
+ "description": "The film runs, its holes going down, and the note hops on it: it bends, goes up fast, hangs, comes down, lands a cell too low and settles",
  "region": [
   24,
-  60,
-  208,
-  138
+  80,
+  219,
+  111
  ],
  "still": "rest",
  "frames": [
   [
    "rest",
-   1300
+   1200
   ],
   [
-   "press",
-   90
+   "bend",
+   80
   ],
   [
-   "a",
-   50
-  ],
-  [
-   "b",
-   50
-  ],
-  [
-   "c",
-   50
-  ],
-  [
-   "rest",
-   50
-  ],
-  [
-   "a",
+   "up1",
    60
   ],
   [
-   "b",
-   70
+   "up2",
+   60
   ],
   [
-   "c",
-   90
+   "hang",
+   100
   ],
   [
-   "rest",
-   110
+   "down",
+   60
   ],
   [
-   "a",
-   140
-  ],
-  [
-   "back",
-   120
+   "land",
+   80
   ]
  ]
 }

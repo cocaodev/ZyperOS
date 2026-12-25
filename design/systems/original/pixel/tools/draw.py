@@ -4,6 +4,11 @@ Nothing is scaled, turned or blended: a shape is the cells whose middle is insid
 import json, math, os
 LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 N = 128
+# Our own block letters, 11 cells high and three cells a stroke: for a name that the old drawing had
+BLOCK = {'M': ["XXX.....XXX", "XXXX...XXXX", "XXXXX.XXXXX", "XXXXXXXXXXX", "XXX.XXX.XXX", "XXX..X..XXX", "XXX.....XXX", "XXX.....XXX", "XXX.....XXX", "XXX.....XXX", "XXX.....XXX"],
+         'A': ["..XXXXX..", ".XXXXXXX.", "XXX...XXX", "XXX...XXX", "XXX...XXX", "XXXXXXXXX", "XXXXXXXXX", "XXX...XXX", "XXX...XXX", "XXX...XXX", "XXX...XXX"],
+         'E': ["XXXXXXXX", "XXXXXXXX", "XXX.....", "XXX.....", "XXXXXXX.", "XXXXXXX.", "XXX.....", "XXX.....", "XXX.....", "XXXXXXXX", "XXXXXXXX"]}
+def block_width(words, gap=2): return sum(len(BLOCK[ch][0]) for ch in words) + gap * (len(words) - 1)
 class Sheet:
     def __init__(self, colors):
         self.colors = colors                      # name -> (#hex, note), in the palette's order
@@ -51,6 +56,13 @@ class Sheet:
                 for i, m in enumerate(row):
                     if m == 'X': self.put(x + i, y + j, c)
             x += len(rows[0]) + gap
+        return x
+    def block(self, x, y, words, c, top=None, gap=2):    # a word in BLOCK letters; top: the color of its first row
+        for ch in words:
+            for j, row in enumerate(BLOCK[ch]):
+                for i, m in enumerate(row):
+                    if m == 'X': self.put(x + i, y + j, top if top and j == 0 else c)
+            x += len(BLOCK[ch][0]) + gap
         return x
     def outline(self, c, times=1):
         for _ in range(times):

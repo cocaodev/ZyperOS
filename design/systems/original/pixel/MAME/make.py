@@ -10,20 +10,12 @@ C = {'line': ('#161b30', 'the outline'), 'body': ('#4f5b82', 'the cabinet'), 'bo
      'boom': ('#fbcf33', 'the hit'), 'panel': ('#8a90a6', 'the control panel'), 'panelhi': ('#bcc2d3', 'the control panel, lit'), 'ball': ('#e5484d', "the stick's ball, a button, and the coin light"),
      'shaft': ('#d9dbe6', "the stick's shaft"), 'coinoff': ('#6b2a36', 'the coin light, off'), 'foot': ('#272c45', 'the base')}
 INV = ["..XX.....", ".XXXXXXX.", "XXXXXXXXX", "XX...XXXX", "XX.X.XXXX", "XX...XXXX", "XXXXXXXXX", ".XX...XX.", "XXX...XXX"]   # a creature of our own: one eye, a tuft, two feet
-LETTER = {'M': ["XXX.....XXX", "XXXX...XXXX", "XXXXX.XXXXX", "XXXXXXXXXXX", "XXX.XXX.XXX", "XXX..X..XXX", "XXX.....XXX", "XXX.....XXX", "XXX.....XXX", "XXX.....XXX", "XXX.....XXX"],
-          'A': ["..XXXXX..", ".XXXXXXX.", "XXX...XXX", "XXX...XXX", "XXX...XXX", "XXXXXXXXX", "XXXXXXXXX", "XXX...XXX", "XXX...XXX", "XXX...XXX", "XXX...XXX"],
-          'E': ["XXXXXXXX", "XXXXXXXX", "XXX.....", "XXX.....", "XXXXXXX.", "XXXXXXX.", "XXX.....", "XXX.....", "XXX.....", "XXXXXXXX", "XXXXXXXX"]}
 def scene(ship, shot, inv, boom, lean, fire, coin, lit):
     s = draw.Sheet(C); k = draw.Sheet(C)
     k.rect(36, 12, 91, 116, 'body'); k.rect(36, 12, 37, 116, 'bodyhi'); k.rect(90, 12, 91, 116, 'bodylo')
     k.rect(38, 78, 40, 112, 'lime'); k.rect(87, 78, 89, 112, 'lime')                                               # the side stripes
     k.rect(34, 9, 93, 29, 'bodylo'); k.rect(36, 11, 91, 27, 'sign' if lit else 'signdim')                          # the sign
-    x, tone = 42, 'word' if lit else 'worddim'
-    for ch in 'MAME':                                                                                              # the word, in letters of our own, three cells a stroke
-        for j, row in enumerate(LETTER[ch]):
-            for i, m in enumerate(row):
-                if m == 'X': k.put(x + i, 14 + j, 'wordhi' if lit and j == 0 else tone)
-        x += len(LETTER[ch][0]) + 2
+    k.block(42, 14, 'MAME', 'word' if lit else 'worddim', 'wordhi' if lit else None)                           # the word, in our own block letters
     k.rect(40, 31, 87, 66, 'bezel'); k.rect(43, 34, 84, 63, 'screen')                                               # the screen
     if inv is not None:
         for j, row in enumerate(INV):

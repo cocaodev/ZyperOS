@@ -24,6 +24,7 @@ solid or empty, every color one of the palette's, the same budgets.
 | `scene.json` | the region (`x, y, w, h` in cells), the frames (`[pose, ms]`) and the still's pose |
 | `make.py` | the design's own kit: it draws every pose again from the case and the model |
 | `draft-case.txt`, `bare.txt` | the case as it was taken from the drawing, before the clean-up and the hand-set cells |
+| `palette-auto.txt`, `bare-<pose>.txt` | for a design that keeps its drawing as the first pose (`tools/keep.py`): the drawing's own colors, and its own second pose where the loop uses it |
 | `touch.txt` | the cells set by hand on the case: small print, ports, vents, outlines (`tools/polish.py` says how a line reads) |
 | `part-touch.txt` | the same for the part that moves |
 | `slot.txt` | the empty slot, as a place: its dark inside, its far wall, its lit lip |

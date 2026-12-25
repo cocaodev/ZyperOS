@@ -1,22 +1,22 @@
 {
   "key": "ARCADE",
   "name": "Arcade",
-  "description": "The stick goes left and right with a button each time and settles; then the coin hops and turns once",
+  "description": "The stick goes left and right, three buttons go down one after the other, and the coin hops, comes down and bounces once",
   "cell": 256,
   "cols": 8,
   "rows": 2,
-  "unique": 12,
-  "duration_ms": 2630,
+  "unique": 10,
+  "duration_ms": 2160,
   "kind": "system",
   "static": false,
-  "expected_poses": 12,
+  "expected_poses": 10,
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    20,
-    56,
-    226,
-    162
+    50,
+    58,
+    161,
+    149
   ],
   "frames": [
     {
@@ -25,55 +25,51 @@
     },
     {
       "tile": 1,
-      "ms": 60
-    },
-    {
-      "tile": 2,
-      "ms": 220
-    },
-    {
-      "tile": 1,
-      "ms": 50
-    },
-    {
-      "tile": 3,
-      "ms": 60
-    },
-    {
-      "tile": 4,
-      "ms": 220
-    },
-    {
-      "tile": 5,
-      "ms": 80
-    },
-    {
-      "tile": 6,
-      "ms": 70
+      "ms": 110
     },
     {
       "tile": 0,
-      "ms": 300
+      "ms": 50
+    },
+    {
+      "tile": 2,
+      "ms": 110
+    },
+    {
+      "tile": 3,
+      "ms": 70
+    },
+    {
+      "tile": 4,
+      "ms": 100
+    },
+    {
+      "tile": 5,
+      "ms": 100
+    },
+    {
+      "tile": 6,
+      "ms": 100
     },
     {
       "tile": 7,
-      "ms": 70
+      "ms": 50
     },
     {
       "tile": 8,
-      "ms": 70
+      "ms": 90
+    },
+    {
+      "tile": 7,
+      "ms": 50
+    },
+    {
+      "tile": 0,
+      "ms": 60
     },
     {
       "tile": 9,
-      "ms": 80
-    },
-    {
-      "tile": 10,
       "ms": 70
-    },
-    {
-      "tile": 11,
-      "ms": 80
     }
   ],
   "still_time_ms": 0,
@@ -86,40 +82,36 @@
     "pixel/ARCADE/poses/c1.txt",
     "pixel/ARCADE/poses/c2.txt",
     "pixel/ARCADE/poses/c3.txt",
-    "pixel/ARCADE/poses/c4.txt",
-    "pixel/ARCADE/poses/l1.txt",
-    "pixel/ARCADE/poses/land.txt",
+    "pixel/ARCADE/poses/green.txt",
     "pixel/ARCADE/poses/left.txt",
-    "pixel/ARCADE/poses/over.txt",
-    "pixel/ARCADE/poses/r1.txt",
+    "pixel/ARCADE/poses/red.txt",
     "pixel/ARCADE/poses/rest.txt",
-    "pixel/ARCADE/poses/right.txt"
+    "pixel/ARCADE/poses/right.txt",
+    "pixel/ARCADE/poses/yellow.txt"
   ],
   "renderers": [
     "../../tools/systemart-pixel.py"
   ],
   "input_sha256": {
-    "pixel/ARCADE/palette.txt": "c612133b41f7fa1fb9bd9146484c19cb3c9530784bf2b9261fc207e8eba592c9",
-    "pixel/ARCADE/case.txt": "7801dc42090cd969827da89df6c2d450c5eb076f1b54bf852d0c6b348ad614d3",
-    "pixel/ARCADE/scene.json": "e036f73327d001da35e57fc6aa6b1d0b1b245a963b75f8c13a9f10228a8c36e3",
-    "pixel/ARCADE/poses/back.txt": "a4d8ef0ad0bbb6f457c9cda36bee679622c7b4805cc9ad95cf88111406acf28e",
-    "pixel/ARCADE/poses/c1.txt": "044462c92997db37485663766f6af0a45ccd72c8a39eda006558da8a144ddb02",
-    "pixel/ARCADE/poses/c2.txt": "f7b1ea89cf9dc94e953349befdde50d6a414c3c6bb3edd400860909c2705271f",
-    "pixel/ARCADE/poses/c3.txt": "3d8996a055d5f1ce34a61da785661da544e5d9ce0276d3110bcde0662fbfe0c8",
-    "pixel/ARCADE/poses/c4.txt": "cce8753d449441b464d5aca5d0e3ca8d53fbb22d985c2cbafc1e9e0054d2ddd2",
-    "pixel/ARCADE/poses/l1.txt": "0533548feec4c5a4e2e63b88677d73624f96f9b6080f80fbcf1cfe01069c74c9",
-    "pixel/ARCADE/poses/land.txt": "f8e2afbaf152a82afae3c3275402ed395b0c956620538c3fcf63b68e81961c1e",
-    "pixel/ARCADE/poses/left.txt": "ae37614ea91284b5ac84a0b815c06e93e4cb8961cd75fb123110968eda62d09e",
-    "pixel/ARCADE/poses/over.txt": "e0ba14e8ac686778f44514ee3acf9c968234f00244f01be8d1a8802779fc1034",
-    "pixel/ARCADE/poses/r1.txt": "dde8d93e5a4fd7b84a3bf9c12159224800e0a2660d65c7c1258b1999271894f2",
-    "pixel/ARCADE/poses/rest.txt": "04f1526e189365a8de22ac6b5ae850630e68717b89d961fe4499fbe659689987",
-    "pixel/ARCADE/poses/right.txt": "28c9187ca07af98f82f302c5fca823bb491b5cb4dde15e5497efd8f547072baa"
+    "pixel/ARCADE/palette.txt": "3e66f088aca2f971bba572f04d2b518c8b03c7887485d79c547233ebf37fa9b8",
+    "pixel/ARCADE/case.txt": "a7144c1d76529327e8b2171b53314792befb741f1047a26836742ffebd3c7c12",
+    "pixel/ARCADE/scene.json": "37cafc52ba9c0273e119c3246381607d6589d282bcb5ab823f8700472c300e15",
+    "pixel/ARCADE/poses/back.txt": "81f5fb5dadfdb71cac71e07f2b034048143e7f7c1276c6e651ed595516e3cd2b",
+    "pixel/ARCADE/poses/c1.txt": "08c85dfd99f8329e70e4f7744d61799ce3c824575317a612501dd417cce8951f",
+    "pixel/ARCADE/poses/c2.txt": "12c66ec05173fc728458f57f908d4f50aaece67f6a4d8b3c07d6af2952a0acdd",
+    "pixel/ARCADE/poses/c3.txt": "d30c66293787fff8056c6b9bdcee7f237c7c3093b4557a97b05709dab6935db6",
+    "pixel/ARCADE/poses/green.txt": "1e9c68134f6ccd83544ffa0aab4024323955853efccfe0ee286f81c7adc62237",
+    "pixel/ARCADE/poses/left.txt": "19a1b7facff1bb8719a7ab882b8b5e3a83a9054ec3620d5d8c85eb62ddc4d85c",
+    "pixel/ARCADE/poses/red.txt": "eb37881e0c83a37d3b3fcf217c5ea39dd634399dd8e406c9608152eb297741a3",
+    "pixel/ARCADE/poses/rest.txt": "dd328c92727e600fd5635fb70582ea8f31943418d60fff0515e57aa3a53756c5",
+    "pixel/ARCADE/poses/right.txt": "04bf20ac955b4d7f9c57f2921e381cb6d7d450b3a98cb33044a039da592a5ecb",
+    "pixel/ARCADE/poses/yellow.txt": "4d936b678df28f4c8c6514e2ebfa8eac958752132cf409c41baa5d2c3843676f"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "ARCADE.png",
   "still": "ARCADE-still.png",
-  "atlas_sha256": "6b3d28351ce10ecdcf918a7cc7d6b55b9bad8d3ae3ffd54f2dcc407e46a18455",
-  "still_sha256": "94113580ee7b97a4b33dda6e643cf42622741444157960a85a48b0a80ec9b9ab"
+  "atlas_sha256": "451d123f36f0582b6f70f53b6e9d83d84d5819fa6ce232556790b4dff8b983e2",
+  "still_sha256": "b8e099f6934244f613d8e35f454ee58fd2bcd783f0c5c3854aaf92efef373f28"
 }

@@ -1,16 +1,30 @@
-a #161b30 the outline, and the holes
-b #4a5276 the shell
-c #7684b3 the shell, lit
-d #333a57 the shell, in shade
-e #aab2cf a screw
-f #fbf2d0 the label
-g #d8cdaa the label's rule and last row
-h #a6d23a the film strip
-i #6c9a2b the film strip, in shade
-j #6a55b8 the play mark
-k #e5484d the note
-l #232a47 the window
-m #6b4a3a tape on a reel
-n #4a3228 tape, in shade
-o #eef1f7 a hub
-p #5b648c the raised head end
+a #130c19
+b #201c2b
+c #481a25
+d #2d2a39
+e #3e3837
+f #423851
+g #4e483e
+h #615a53
+i #6e5f85
+j #83709d
+k #999584
+l #ae9cca
+m #c1b79e
+n #dcbccd
+o #faefce
+p #fbf7d9
+A #9654dc
+B #fdefc7
+C #fb625f
+D #aa96c8
+E #826e9e
+F #8857cd
+G #482a69
+H #7c2e36
+I #bd4e4f
+J #fdcbad
+K #a073cf
+L #c56b7c
+M #663c99
+N #fb9280
