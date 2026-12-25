@@ -29,6 +29,9 @@ typedef struct {
 	 * and rumble, which its next work needs facts about */
 	char leds[256];
 	char motor_rail[96];
+	/* The memory chips' type as the loader found it, "" where nothing says
+	 * it (src/device/rk3326_ddr.h) */
+	char memory_type[96];
 	/* The memory and the swap, hw_memory_from's line, "" where unread (the
 	 * host): whether a port that ran out of memory had zram to go to */
 	char memory[256];

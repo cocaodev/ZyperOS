@@ -633,6 +633,9 @@ say how each was found):
   `gauge` and `lastoff` packages, with the board's defaults in
   `rootfs-overlay/etc/default/`.
 - **The log pack's report:** `src/device/<backend>_hw.c`, `plat_hw_facts`.
+  A handheld whose system keeps the setup record (plastron's `setuplog`, on
+  the boot partition) includes `src/device/bootread.h` there too: that puts
+  `zyperos-setup.txt` in the pack.
 - **Hardware Check** (Developer Tools): the motor's buzz is Rumble's own
   (`plat_rumble_buzz`), and the lights' walk goes through the LED class
   (`/sys/class/leds`); a handheld whose LEDs have a power line of their own
@@ -931,7 +934,8 @@ Discord channel, with a short list of what changed, what to test and how
 to write it (ZyperOS Installer, Image file). The maintainer publishes it as
 a pre-release of its own; it is never a release. The card's log is in
 `zyperos-setup.txt` on the boot partition and in `.userdata/<id>/logs/` on
-the games partition; File Transfer's **Download logs** gets them too.
+the games partition; File Transfer's **Download logs** and **Report a Bug**
+get both.
 
 **A release** carries a handheld from the version a tester has passed it:
 it joins `config/devices` then, never before, and stays. It needs its

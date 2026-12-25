@@ -33,6 +33,7 @@ size_t hwreport_build(const hw_facts *f, char *out, size_t n)
 	PUT("  GPU driver: %s\n", or_dash(f->gpu_kernel));
 	PUT("  Graphics: %s\n", or_dash(f->gpu_user));
 	PUT("  Wi-Fi: %s\n", or_dash(f->wifi));
+	if (f->memory_type[0]) PUT("  Memory type: %s\n", f->memory_type);
 	if (f->memory[0]) PUT("  Memory: %s\n", f->memory);
 	if (f->closed_total >= 0)
 		PUT("  Closed files: %d of %d\n", f->closed_present, f->closed_total);
