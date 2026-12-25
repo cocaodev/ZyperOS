@@ -551,6 +551,20 @@ steady_memory() {
 # At shutdown, ahead of init's TERM to everything: launch.sh first, or it
 # starts ZyperOS again the moment ZyperOS goes, then ZyperOS, MP4 and Diatom,
 # waiting up to 2 s for Diatom, which saves a running game on its TERM
+# "stop: Diatom still runs ..." into Diatom's own output, PID's, when that is
+# a file on the card. Nothing for one that has just ended
+still_there() {
+	local log t name at in=
+	log=$(readlink "/proc/$1/fd/2" 2> /dev/null)
+	case $log in "$CARD"/*) ;; *) return 0 ;; esac
+	for t in "/proc/$1"/task/*; do
+		name= at=
+		{ read -r name < "$t/comm"; read -r at < "$t/wchan"; } 2> /dev/null
+		[ -n "$name" ] && in="$in, $name in ${at:-?}"
+	done
+	echo "stop: Diatom still runs 2 s after it was asked to end: ${in#, }" 2> /dev/null >> "$log"
+}
+
 stop() {
 	local p kids said
 	if [ -f $PID ] && read p < $PID; then
@@ -562,7 +576,11 @@ stop() {
 		[ -n "$kids" ] && kill $kids 2>/dev/null
 	fi
 	killall -TERM zyperos.elf mp4d diatom 2>/dev/null
-	for i in $(seq 1 20); do pidof diatom > /dev/null || break; sleep 0.1; done
+	for i in $(seq 1 20); do p=$(pidof diatom) || break; sleep 0.1; done
+	# Still there: it keeps the card in use, so the unmount after this fails
+	# and the next start may check the card. One line in the log it writes
+	# itself, while the card is there, with where each of its threads waits
+	[ -n "$p" ] && still_there "${p%% *}"
 	# The battery's line at the power-off, with the game gone and the card
 	# still there (plastron's battlog; nothing on a board without its
 	# /etc/default/battlog): the level, the voltage and the power chip's word
