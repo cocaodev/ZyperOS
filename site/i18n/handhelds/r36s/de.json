@@ -50,7 +50,7 @@
  "Sync": "Synchronisierung",
  "[yes: With a Wi-Fi adapter] Saves, save states and the settings you choose, the same on your other handhelds, phone and computer. You can start a Mario Kart DS race on a GKD Pixel 2 and finish it on the R36S": "[yes: Mit einem WLAN-Adapter] Spielstände, Speicherstände und die Einstellungen, die du wählst, gleich auf deinen anderen Handhelds, deinem Handy und deinem Computer. Ein Mario-Kart-DS-Rennen, das du auf einem GKD Pixel 2 beginnst, kannst du auf dem R36S zu Ende fahren",
  "Rumble": "Vibration",
- "[no] The R36S has no motor": "[no] Der R36S hat keinen Motor",
+ "No motor of its own. One you add works: turn on <strong>A rumble motor added to this R36S</strong> at ZyperOS Installer's Board step": "Kein eigener Motor. Ein selbst eingebauter funktioniert: Aktiviere in ZyperOS Installer im Schritt Board <strong>A rumble motor added to this R36S</strong>",
  "Bluetooth": "Bluetooth",
  "[no] None built in": "[no] Keines eingebaut",
  "Charge limit": "Ladelimit",

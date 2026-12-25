@@ -50,7 +50,7 @@
  "Sync": "Đồng bộ",
  "[yes: With a Wi-Fi adapter] Saves, save states and the settings you choose, the same on your other handhelds, phone and computer. You can start a Mario Kart DS race on a GKD Pixel 2 and finish it on the R36S": "[yes: Với bộ thu Wi-Fi] Bản lưu, điểm lưu và các cài đặt bạn chọn, giống nhau trên những máy cầm tay khác, điện thoại và máy tính. Bạn có thể bắt đầu một ván Mario Kart DS trên GKD Pixel 2 rồi chơi tiếp trên R36S",
  "Rumble": "Rung",
- "[no] The R36S has no motor": "[no] R36S không có mô-tơ rung",
+ "No motor of its own. One you add works: turn on <strong>A rumble motor added to this R36S</strong> at ZyperOS Installer's Board step": "Không có sẵn mô-tơ. Lắp thêm là dùng được: bật <strong>A rumble motor added to this R36S</strong> ở bước Board của ZyperOS Installer",
  "Bluetooth": "Bluetooth",
  "[no] None built in": "[no] Không có sẵn",
  "Charge limit": "Giới hạn sạc",

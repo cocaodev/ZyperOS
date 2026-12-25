@@ -62,8 +62,14 @@ def pictures(shots, code):
                                      devices=[show("brick", brick, 600, 26, 290), show("pixel2", pixel2, 900, 26, 280),
                                               show("r36s", r36s, 752, 306, 290)])
     for page in blog.load_handhelds(posts):
-        # A handheld with no model of its own wears the R36S's poster, as on its page
-        id = page.get("device") if page.get("device") in DEVICES else "r36s"
+        # A handheld with no model of its own shows none, as on its page
+        id = page.get("device") or page.get("case")
+        # Its picture was drawn with its model, whose screen's corners come with its line in site/devices.json
+        if page.get("poster"):
+            continue
+        if not id:
+            yield page["slug"], dict(base, label=page["name"], edge=1160, devices=[])
+            continue
         pw, ph = DEVICES[id]["model"]["poster_px"]
         w = min(570, round(540 * pw / ph))
         x = 1180 - w if pw > ph else 890 - w // 2
