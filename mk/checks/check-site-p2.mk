@@ -1,4 +1,5 @@
 CHECKS += check-site-p2
+#@ quiet
 #| zyperos.com's Player 2 demo, played in headless Chrome on the site as Cloudflare Pages builds it
 #| (`tools/site-p2-check.py`): nothing of it loads before its section comes near; the phone's page
 #| is the play page itself (`res/web/play`, byte for byte) and its picture is the handheld's, pixel
