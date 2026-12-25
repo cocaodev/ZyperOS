@@ -896,6 +896,35 @@ done
 # of them in /usr/lib32 passes and counts them; one gone fails and names
 # it; a root without the loader is not asked for them
 cp -R "$D/full" "$D/armhf"
+# bash with the system's readline, as on 1.1.2: a port's older libreadline.so.8
+# took its place and stopped every bash script the port ran
+rm -rf "$D/bash"
+cp -R "$D/full" "$D/bash"
+for d in usr/bin bin usr/sbin sbin; do rm -f "$D/bash/$d/bash"; done
+for v in libreadline.so.8 libncurses.so.6; do
+	printf '\177ELF\000%s\000libc.so.6\000' "$v" > "$D/bash/bin/bash"
+	chmod 755 "$D/bash/bin/bash"
+	out=$(sh "$LIBS" "$D/bash" 2>&1)
+	s=$?
+	if [ "$v" = libncurses.so.6 ]; then
+		if [ "$s" -eq 0 ]; then
+			ok "bash with its own readline inside: passes"
+		else
+			fail "bash with its own readline inside: $out"
+		fi
+	elif [ "$s" -eq 1 ] && [ "$(printf '%s\n' "$out" | grep -c '^ports-libs')" -eq 1 ] &&
+		printf '%s\n' "$out" | grep -q '/bin/bash loads libreadline.so'; then
+		ok "bash that loads the system's libreadline.so.8, as on 1.1.2: fails and says so"
+	else
+		fail "bash that loads the system's libreadline.so.8: exit $s, $out"
+	fi
+done
+if grep -q -- '--without-installed-readline' "$P/package/bash/bash.mk" 2>/dev/null; then
+	ok "bash is built with the readline in its own source"
+else
+	fail "$P/package/bash/bash.mk does not build bash with its own readline"
+fi
+
 mkdir -p "$D/armhf/lib" "$D/armhf/usr/lib32/gbm" "$D/armhf/usr/lib32/ladspa"
 : > "$D/armhf/lib/ld-linux-armhf.so.3"
 grep -v '^[[:space:]]*#' "$L32" | awk 'NF { print $1 }' > "$D/names32"
@@ -914,6 +943,25 @@ if [ "$s" -eq 1 ] && [ "$(printf '%s\n' "$out" | grep -c 'is not in the image')"
 else
 	fail "the 32-bit SDL2 gone: exit $s, $out"
 fi
+# And every other name of the list, one at a time: the release's check must
+# miss none of them, also not one that no other library on the list loads
+# (1.1.2's list had 29 names; an image could lose libcurl.so.4 or
+# libglib-2.0.so.0 from /usr/lib32 with nothing said)
+: > "$D/armhf/usr/lib32/libSDL2-2.0.so.0"
+unseen=
+while read -r so; do
+	rm -f "$D/armhf/usr/lib32/$so"
+	out=$(sh "$LIBS" "$D/armhf" 2>&1)
+	s=$?
+	[ "$s" -eq 1 ] && printf '%s\n' "$out" | grep -q "the 32-bit $so is not in the image" || unseen="$unseen $so"
+	mkdir -p "$(dirname "$D/armhf/usr/lib32/$so")"
+	: > "$D/armhf/usr/lib32/$so"
+done < "$D/names32"
+[ -z "$unseen" ] && ok "each of the $n32 gone alone: fails and names it" || fail "gone from /usr/lib32 and not seen:$unseen"
+for so in libcurl.so.4 libglib-2.0.so.0 libmpg123.so.0 libudev.so.1 libnss_dns.so.2; do
+	grep -q "^$so[[:space:]]" "$L32" || fail "$L32 does not name $so, which the 32-bit build makes for the ports"
+done
+rm -f "$D/armhf/usr/lib32/libSDL2-2.0.so.0"
 if out=$(sh "$LIBS" "$D/full" 2>&1) && ! printf '%s\n' "$out" | grep -q '32-bit'; then
 	ok "a root without the armhf loader (the A133 and A523 handhelds'): not asked for them"
 else
