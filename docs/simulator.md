@@ -34,6 +34,11 @@ Apple's hypervisor; the card's U-Boot and its system slots, for System
 Update, are `tools/qemu-run.sh start --uboot`, several times slower
 ([qemu.md](qemu.md), "How it boots").
 
+The images of 1.1.0 to 1.1.2 have a dark launcher in QEMU, and only a game
+shows ([qemu.md](qemu.md), "What it covers, and what still needs the
+device"). An image that plastron's `make qemu` builds now shows the launcher
+too.
+
 ## Using it
 
 - **Buttons.** Click and hold any of them: the d-pad (it rolls between
