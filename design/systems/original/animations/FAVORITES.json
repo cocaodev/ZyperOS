@@ -13,10 +13,10 @@
   "pixel": true,
   "grid": 256,
   "motion_bounds": [
-    48,
-    44,
-    196,
-    174
+    12,
+    24,
+    240,
+    206
   ],
   "frames": [
     {
@@ -67,21 +67,21 @@
   ],
   "input_sha256": {
     "pixel/FAVORITES/palette.txt": "4ef6785840c832090531e6c8e95a3a51d1427e49454cdcefe1455395282c37bc",
-    "pixel/FAVORITES/case.txt": "7c27d865ea958c2bf8c532d20ba2e74ef41400a6c8a7077f6cb27765e990fafd",
-    "pixel/FAVORITES/scene.json": "d616aad5c3be9b9a0a51fd647946bf2cc005f64233d40704882b237cc715b6ad",
-    "pixel/FAVORITES/poses/beat.txt": "48346c098b34743b774650eaa17a25660a477059d9bdb36e6a2fe67acd3bcab3",
-    "pixel/FAVORITES/poses/beat2.txt": "969896a39a93a869d217c560922c1249730424d09a3641765080112e162f935f",
-    "pixel/FAVORITES/poses/ease.txt": "dd4ff947d5943269083458906b0f1077c25983e480bdee26c775c2d8ebf3e357",
-    "pixel/FAVORITES/poses/in.txt": "54cc22d218c020d601d559dff6275b5afd42b644b964a9bb9788351004cf48f5",
-    "pixel/FAVORITES/poses/in2.txt": "1fb0621dbd22d3df943bdf24cdb1bff6044be1f835f6d642d6b194bbe205e4be",
-    "pixel/FAVORITES/poses/rest.txt": "eddfde4ac9fe07fe29dcab27c4883cbc202b530face5b5a2bd13c8ac3b3591e3",
-    "pixel/FAVORITES/poses/under.txt": "7370696bb87edd9894ec7523572ee027049395673365fe6023b1a60c7d56be86"
+    "pixel/FAVORITES/case.txt": "2c12f2da3730fd3d7195bb11f3439af4ce66cf22e0bc8e7b5d5ed8b0bb73ccd1",
+    "pixel/FAVORITES/scene.json": "ef8f91579174057d53be9c61d5bd4a5baa653c98703800e41c3466277df53a59",
+    "pixel/FAVORITES/poses/beat.txt": "2aa62b2589248fb6a27948f3e2ea634c8693462e0f68f4ef9d1b68381c5b3e64",
+    "pixel/FAVORITES/poses/beat2.txt": "4b299f22b9a24b51c094d6593d6ca3a5e9cfb4f0c6e12ed1b8e5f7d6e842209a",
+    "pixel/FAVORITES/poses/ease.txt": "335c74d73d7dd8476c012c4588e980bc23c5336e925f83003decb806efaa8b09",
+    "pixel/FAVORITES/poses/in.txt": "03cdbb89e62d90073755194ffe58982d584ac9d8e827a5cbdc9248525f9516de",
+    "pixel/FAVORITES/poses/in2.txt": "50caa99ab8752aa9acc5f8127f76243a5e72667dff4949827cad4d0a2a7537fd",
+    "pixel/FAVORITES/poses/rest.txt": "5b3e858bb2fabb90fa3d92b677d4d7b835a9aada9d360b00676a66f316bdf336",
+    "pixel/FAVORITES/poses/under.txt": "85794bf970dabf237671fd20435a11b24edeeb97b16c6d7a7646ab4a9acfad0f"
   },
   "renderer_sha256": {
     "../../tools/systemart-pixel.py": "e85b6f914a17cae081ac74118d814db9e542465ac92cab6a335817b1c074657a"
   },
   "atlas": "FAVORITES.png",
   "still": "FAVORITES-still.png",
-  "atlas_sha256": "6b643a9d1dd57d586b8bac19d6b1e0998791dcbf7807411c554029bcaeae348e",
-  "still_sha256": "9cc4a268506deac1a1a5a3be7889ec4f5d1042d0f79997125e2d68eb46022a0c"
+  "atlas_sha256": "cec9196bfd4c7860f6d21c0919d64cf85337a94f94fda3bb7b8d2575c7e5f025",
+  "still_sha256": "7831293d49cae9135de6752e1e7802f74c5e0ff65d053c466ef2c20e7e3eef76"
 }

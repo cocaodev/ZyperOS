@@ -9,24 +9,26 @@ C = {'line': ('#161b30', 'the outline'), 'body': ('#4f5b82', 'the cabinet'), 'bo
      'bezel': ('#232a47', "the screen's bezel, and the coin door"), 'screen': ('#0f1326', 'the screen'), 'lime': ('#a6d23a', 'the invader, and the side stripe'), 'ship': ('#fbf2d0', 'the ship and its shot'),
      'boom': ('#fbcf33', 'the hit'), 'panel': ('#8a90a6', 'the control panel'), 'panelhi': ('#bcc2d3', 'the control panel, lit'), 'ball': ('#e5484d', "the stick's ball, a button, and the coin light"),
      'shaft': ('#d9dbe6', "the stick's shaft"), 'coinoff': ('#6b2a36', 'the coin light, off'), 'foot': ('#272c45', 'the base')}
-INV = ["X.....X", ".X...X.", ".XXXXX.", "XX.X.XX", "XXXXXXX", "X.XXX.X", "X.X.X.X"]
+INV = ["..XX.....", ".XXXXXXX.", "XXXXXXXXX", "XX...XXXX", "XX.X.XXXX", "XX...XXXX", "XXXXXXXXX", ".XX...XX.", "XXX...XXX"]   # a creature of our own: one eye, a tuft, two feet
+LETTER = {'M': ["XXX.....XXX", "XXXX...XXXX", "XXXXX.XXXXX", "XXXXXXXXXXX", "XXX.XXX.XXX", "XXX..X..XXX", "XXX.....XXX", "XXX.....XXX", "XXX.....XXX", "XXX.....XXX", "XXX.....XXX"],
+          'A': ["..XXXXX..", ".XXXXXXX.", "XXX...XXX", "XXX...XXX", "XXX...XXX", "XXXXXXXXX", "XXXXXXXXX", "XXX...XXX", "XXX...XXX", "XXX...XXX", "XXX...XXX"],
+          'E': ["XXXXXXXX", "XXXXXXXX", "XXX.....", "XXX.....", "XXXXXXX.", "XXXXXXX.", "XXX.....", "XXX.....", "XXX.....", "XXXXXXXX", "XXXXXXXX"]}
 def scene(ship, shot, inv, boom, lean, fire, coin, lit):
     s = draw.Sheet(C); k = draw.Sheet(C)
     k.rect(36, 12, 91, 116, 'body'); k.rect(36, 12, 37, 116, 'bodyhi'); k.rect(90, 12, 91, 116, 'bodylo')
     k.rect(38, 78, 40, 112, 'lime'); k.rect(87, 78, 89, 112, 'lime')                                               # the side stripes
-    k.rect(34, 10, 93, 28, 'bodylo'); k.rect(36, 12, 91, 26, 'sign' if lit else 'signdim'); k.rect(36, 12, 91, 13, 'sign' if lit else 'signdim')                          # the sign
-    x, tone = 41, 'word' if lit else 'worddim'
-    for ch in 'MAME':                                                                                              # the word, each stroke two cells wide
-        w = draw.Sheet(C); w.text(x, 15, ch, tone, 5); w.text(x + 1, 15, ch, tone, 5); w.text(x, 16, ch, tone, 5); w.text(x + 1, 16, ch, tone, 5)
-        k.stamp(w); x += 12 if ch != 'A' else 12
-    if lit:
-        for px in range(40, 91):
-            if k.g[15][px] == 'word': k.put(px, 15, 'wordhi')
+    k.rect(34, 9, 93, 29, 'bodylo'); k.rect(36, 11, 91, 27, 'sign' if lit else 'signdim')                          # the sign
+    x, tone = 42, 'word' if lit else 'worddim'
+    for ch in 'MAME':                                                                                              # the word, in letters of our own, three cells a stroke
+        for j, row in enumerate(LETTER[ch]):
+            for i, m in enumerate(row):
+                if m == 'X': k.put(x + i, 14 + j, 'wordhi' if lit and j == 0 else tone)
+        x += len(LETTER[ch][0]) + 2
     k.rect(40, 31, 87, 66, 'bezel'); k.rect(43, 34, 84, 63, 'screen')                                               # the screen
     if inv is not None:
         for j, row in enumerate(INV):
             for i, m in enumerate(row):
-                if m == 'X': k.put(48 + inv + i, 38 + j, 'lime')
+                if m == 'X': k.put(47 + inv + i, 37 + j, 'lime')
     if boom is not None:
         bx, by = boom
         for dx, dy in ((0, -3), (0, 3), (-3, 0), (3, 0), (-2, -2), (2, 2), (-2, 2), (2, -2), (0, 0)): k.put(bx + dx, by + dy, 'boom')
@@ -48,11 +50,11 @@ loop = [('rest',  (0,  None,      0,    None,     0, False, True,  True), 1000),
         ('m2',    (-10, None,     4,    None,    -1, False, False, True), 140),
         ('fire',  (-10, (None, 52), 4,  None,     0, True,  False, True), 90),
         ('fly',   (-10, (50, 46), 2,    None,     0, False, True,  True), 90),
-        ('hit',   (-6, None,      None, (53, 41), 1, False, True,  False), 110),
+        ('hit',   (-6, None,      None, (53, 42), 1, False, True,  False), 110),
         ('gone',  (-2, None,      None, None,     1, False, False, True), 160),
         ('new',   (0,  None,      0,    None,     0, False, False, True), 180)]
 poses = {n: scene(*st) for n, st, _ in loop}
-box = (30, 8, 97, 119)
+box = (30, 7, 97, 119)
 draw.write(os.path.dirname(os.path.abspath(__file__)), 'MAME', 'MAME', 'On an upright cabinet the ship moves and shoots, the lime invader is hit and comes back; the stick, the fire button and the coin light follow',
            C, poses['rest'], poses, box, 'rest', [(n, ms) for n, _, ms in loop])
 print('MAME', len(poses), 'poses', sum(ms for _, _, ms in loop), 'ms')

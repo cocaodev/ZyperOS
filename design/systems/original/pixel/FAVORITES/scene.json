@@ -3,10 +3,10 @@
  "name": "Favorites",
  "description": "The heart draws in, beats twice, the second beat smaller, and settles; a lime spark flashes on each beat",
  "region": [
-  48,
-  44,
-  196,
-  174
+  12,
+  24,
+  240,
+  206
  ],
  "still": "rest",
  "frames": [

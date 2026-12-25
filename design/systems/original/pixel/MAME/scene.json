@@ -4,9 +4,9 @@
  "description": "On an upright cabinet the ship moves and shoots, the lime invader is hit and comes back; the stick, the fire button and the coin light follow",
  "region": [
   60,
-  16,
+  14,
   136,
-  224
+  226
  ],
  "still": "rest",
  "frames": [
