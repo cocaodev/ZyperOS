@@ -220,6 +220,9 @@ static void tidy(void)
 	put(at(OLD), "old", 1000);
 	CHECK(reportcard_tidy(card) == 2 && !there(at(OLD ".new")) && !strcmp(text(at(PACK)), "old"),
 	      "with the whole one beside it, that one is kept");
+	put(at(PACK ".new"), "half", 5000);
+	CHECK(reportcard_tidy(card) == 1 && !there(at(PACK ".new")) && !strcmp(text(at(PACK)), "old"),
+	      "half a pack in the folder goes too, and the whole one stays");
 	mkdir(at(OLD ".new"), 0755);
 	CHECK(reportcard_tidy(card) == 0 && there(at(OLD ".new")), "a folder of that name is not ours");
 

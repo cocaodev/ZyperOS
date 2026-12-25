@@ -143,6 +143,7 @@ int reportcard_tidy(const char *card)
 {
 	/* The card's top, until 1.1.3; and this folder as an update left it */
 	static const char *const OLD[] = { REPORT_CARD_PACK, "ZyperOS.prev/logs/" REPORT_CARD_PACK };
+	static const char *const HALF[] = { REPORT_CARD_PACK ".new", REPORT_CARD_DIR "/" REPORT_CARD_PACK ".new" };
 	char to[512], from[512], dir[512];
 	struct stat half;
 	int found = 0;
@@ -174,14 +175,17 @@ int reportcard_tidy(const char *card)
 		 * card finds the same pack at every start */
 		if (ok) settle(from);
 	}
-	/* Half a pack at the top, from a save the power was cut in there
-	 * (atomic_open's temporary): of use to nobody, and logs all the same */
-	snprintf(from, sizeof from, "%s/%s.new", card, REPORT_CARD_PACK);
-	if (plain(from, &half)) {
-		const bool ok = unlink(from) == 0;
+	/* Half a pack, from a save the power was cut in (atomic_open's
+	 * temporary), at the top or in the folder: of use to nobody, and logs
+	 * all the same. A save under way holds g_mu, so it is never its own */
+	for (size_t i = 0; i < sizeof HALF / sizeof HALF[0]; i++) {
+		bool ok;
 
+		snprintf(from, sizeof from, "%s/%s", card, HALF[i]);
+		if (!plain(from, &half)) continue;
 		found++;
-		fprintf(stderr, "report: half a pack at %s.new %s\n", REPORT_CARD_PACK, ok ? "removed" : "could not be removed");
+		ok = unlink(from) == 0;
+		fprintf(stderr, "report: half a pack at %s %s\n", HALF[i], ok ? "removed" : "could not be removed");
 		if (ok) settle(from);
 	}
 	pthread_mutex_unlock(&g_mu);
