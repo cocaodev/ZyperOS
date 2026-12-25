@@ -81,8 +81,9 @@ import re
 import signal
 import subprocess
 import sys
-import tempfile
 import time
+
+import scratch
 
 ROOT = Path(__file__).resolve().parent.parent
 fails = []
@@ -103,7 +104,7 @@ def load():
     return m
 
 
-CALM = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-calm-'))
+CALM = Path(scratch.folder('zyperos-checkrun-calm-'))
 os.environ.pop('CHECK_TIMING_BOX', None)
 
 
@@ -262,7 +263,7 @@ def most_at_once(sp, names):
 
 
 def slots(cr):
-    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-'))
+    tmp = Path(scratch.folder('zyperos-checkrun-'))
     stand_in = tmp / 'stand-in.py'
     stand_in.write_text(STAND_IN)
     trace = tmp / 'trace'
@@ -481,7 +482,7 @@ def alive(pid):
 
 def declarations(cr):
     """What a check says of itself, read and refused"""
-    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-decl-'))
+    tmp = Path(scratch.folder('zyperos-checkrun-decl-'))
     old = cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE
     cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE = tmp / 'mk', tmp / 'logs', tmp / 'logs' / 'times.tsv', tmp / 'rec'
     try:
@@ -527,7 +528,7 @@ def limits_and_preflight(cr):
     record; the preflight; --declared; and every check headless"""
     import contextlib
     import io
-    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-limit-'))
+    tmp = Path(scratch.folder('zyperos-checkrun-limit-'))
     stand_in = tmp / 'stand-in.py'
     stand_in.write_text(STAND_IN)
     trace = tmp / 'trace'
@@ -772,7 +773,7 @@ sys.exit(cr.main(['-j', '3'] + sys.argv[3:]))
 def calm_said(cr):
     """When the lane runs, said to others' small jobs (tools/calm.py)"""
     calm = cr.calm
-    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-said-'))
+    tmp = Path(scratch.folder('zyperos-checkrun-said-'))
     (tmp / 'stand-in.py').write_text(STAND_IN)
     trace, timing, light = tmp / 'trace', tmp / 'timing', str(tmp / 'light.lock')
     old = (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR, calm.DIR, calm.LIGHT, calm.LEAD)
@@ -1007,7 +1008,7 @@ def calm_said(cr):
 
 def skips_said(cr):
     """A preflight tells whose check skips where its file does not say it may"""
-    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-may-skip-'))
+    tmp = Path(scratch.folder('zyperos-checkrun-may-skip-'))
     old = cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR
     cr.DECL_DIR, cr.LOGS, cr.TIMES = tmp / 'mk', tmp / 'logs', tmp / 'logs' / 'times.tsv'
     cr.RECORD_FILE, cr.SLOTS_DIR, cr.MAKE = tmp / 'rec', tmp / 'slots', [sys.executable, '-c', 'print("skipped: no SDL2")']
@@ -1032,7 +1033,7 @@ def verdicts(cr):
     """No check without a verdict: each way to lose one, planted"""
     import contextlib
     import io
-    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-verdict-'))
+    tmp = Path(scratch.folder('zyperos-checkrun-verdict-'))
     (tmp / 'stand-in.py').write_text(STAND_IN)
     trace = tmp / 'trace'
     old = (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR)
@@ -1061,7 +1062,7 @@ def verdicts(cr):
 
     def no_thread(p, *a):
         if p.args[-1] == 'light-2':
-            raise SystemExit
+            sys.exit()
         return watch(p, *a)
 
     def no_slot(self, check, n):
@@ -1189,7 +1190,7 @@ def i18n_parts():
 
 
 def skips(cr):
-    tmp = Path(tempfile.mkdtemp(prefix='check-run-skips-'))
+    tmp = Path(scratch.folder('check-run-skips-'))
     old = cr.LOGS
     cr.LOGS = tmp
     try:

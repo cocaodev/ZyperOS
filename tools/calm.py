@@ -188,39 +188,42 @@ class Calm:
         time, said by this process for it. A tree whose runner does not know
         how to ask (no tools/calm.py) may at any moment, and so may one with no
         folder to ask through: "on" for all of it"""
-        box, done = None, threading.Event()
-        if (Path(tree) / 'tools/calm.py').exists():
-            with passed_over():
-                made = Path(tempfile.mkdtemp(prefix='zyperos-calm-'))
-                made.chmod(0o777)       # the container's user is another
-                box = made
-        if box is None:
-            why = self.on()
-            if why:
-                print(f'calm: the container measures time, and {why}', file=sys.stderr, flush=True)
-            try:
-                yield []
-            finally:
-                self.off()
-            return
-
-        def answer():
-            while not done.wait(LOOK):
-                asked = (box / 'ask').exists()
-                if asked and not (box / 'calm').exists():
-                    why = self.on(done.is_set)
-                    with passed_over():
-                        (box / 'answer').write_text(why + '\n')
-                        (box / 'answer').replace(box / 'calm')
-                elif not asked and self.is_on:
-                    self.off()
-        t = threading.Thread(target=answer, daemon=True)
-        self.off()
-        t.start()
+        box, shared, done = None, False, threading.Event()
         try:
-            yield ['-e', f'{BOX}=/calm', '-v', f'{box}:/calm']
-        finally:
-            done.set()
-            t.join()
+            if (Path(tree) / 'tools/calm.py').exists():
+                with passed_over():
+                    box = Path(tempfile.mkdtemp(prefix='zyperos-calm-'))
+                    box.chmod(0o777)        # the container's user is another
+                    shared = True
+            if not shared:
+                why = self.on()
+                if why:
+                    print(f'calm: the container measures time, and {why}', file=sys.stderr, flush=True)
+                try:
+                    yield []
+                finally:
+                    self.off()
+                return
+
+            def answer():
+                while not done.wait(LOOK):
+                    asked = (box / 'ask').exists()
+                    if asked and not (box / 'calm').exists():
+                        why = self.on(done.is_set)
+                        with passed_over():
+                            (box / 'answer').write_text(why + '\n')
+                            (box / 'answer').replace(box / 'calm')
+                    elif not asked and self.is_on:
+                        self.off()
+            t = threading.Thread(target=answer, daemon=True)
             self.off()
-            shutil.rmtree(box, ignore_errors=True)
+            t.start()
+            try:
+                yield ['-e', f'{BOX}=/calm', '-v', f'{box}:/calm']
+            finally:
+                done.set()
+                t.join()
+                self.off()
+        finally:
+            if box:
+                shutil.rmtree(box, ignore_errors=True)
