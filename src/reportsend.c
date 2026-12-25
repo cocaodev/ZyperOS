@@ -175,7 +175,7 @@ void reportsend_card_remove(void)
 static void *tidy_run(void *arg)
 {
 	(void)arg;
-	reportcard_tidy(P_CARD);
+	reportcard_tidy(P_CARD, P_USERDATA);
 	return NULL;
 }
 

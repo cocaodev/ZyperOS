@@ -457,7 +457,7 @@ expect "  ...logs that cannot move never stop it" "$?:$(state):$(logs_at):$(cat 
 logs saved
 mkdir "$WAIT"                         # the step back cannot be written down: as a cut just before it
 run rollback
-expect "  ...a cut before it is written down leaves them at the top" "$?:$(state):$(logs_at)" "2:error:top saved, folder -"
+expect "  ...one that cannot be written down, as with a cut before that, leaves them at the top" "$?:$(state):$(logs_at)" "2:error:top saved, folder -"
 rmdir "$WAIT"
 apply
 expect "  ...and nothing goes back" "$(cat "$CARD/ZyperOS/VERSION"):$(logs_at)" "0.2.0:top saved, folder -"

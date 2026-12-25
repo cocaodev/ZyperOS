@@ -25,6 +25,8 @@
 #define REPORT_CARD_DIR  "ZyperOS/logs"
 #define REPORT_CARD_PACK "zyperos-logs.tar.gz"
 #define REPORT_CARD_LINK "report-logs.txt"
+/* In the handheld's folder: a Roll Back that waits for the restart */
+#define REPORT_CARD_GOES_BACK "update/rollback"
 
 void reportcard_path(const char *card, char *out, size_t n);
 
@@ -44,10 +46,11 @@ bool reportcard_remove(const char *card, const char *user);
 /* A pack at the card's top, or in the folder an update set aside, moved to
  * its place, or gone where the one there is as new or newer; and the half of
  * one a power cut left at the top or in the folder (its name and .new) gone.
- * Those names, and plain files; nothing else there is looked at. How many it found. Not
+ * Those names, and plain files; nothing else there is looked at. No pack
+ * moves or goes while a Roll Back waits for the restart (`user`'s note). How many it found. Not
  * before the version is off trial (src/shelf_draw.c's tick_report_logs): one
  * that goes back by itself takes its folder with it. For a thread of its
  * own, as reportcard_keep; the two wait for each other. */
-int reportcard_tidy(const char *card);
+int reportcard_tidy(const char *card, const char *user);
 
 #endif

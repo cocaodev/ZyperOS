@@ -139,7 +139,18 @@ bool reportcard_remove(const char *card, const char *user)
 	return had;
 }
 
-int reportcard_tidy(const char *card)
+/* A step back waits for the next start (zyperos-update's note, which
+ * update/apply.sh takes away): the folder that runs is about to be set aside */
+static bool goes_back(const char *user)
+{
+	char p[512];
+	struct stat st;
+
+	snprintf(p, sizeof p, "%s/%s", user, REPORT_CARD_GOES_BACK);
+	return plain(p, &st);
+}
+
+int reportcard_tidy(const char *card, const char *user)
 {
 	/* The card's top, until 1.1.3; and this folder as an update left it */
 	static const char *const OLD[] = { REPORT_CARD_PACK, "ZyperOS.prev/logs/" REPORT_CARD_PACK };
@@ -156,6 +167,10 @@ int reportcard_tidy(const char *card)
 
 		snprintf(from, sizeof from, "%s/%s", card, OLD[i]);
 		if (!plain(from, &old)) continue;
+		/* Roll Back put it at the top for the version before, and a launcher
+		 * that comes up again before the restart, after a port, looks here
+		 * once more: each pack stays where it is, the older ones too */
+		if (goes_back(user)) continue;
 		found++;
 		/* An empty one is no pack: a save the power was cut in */
 		if (old.st_size <= 0 || (plain(to, &now) && now.st_size > 0 && now.st_mtime >= old.st_mtime)) {

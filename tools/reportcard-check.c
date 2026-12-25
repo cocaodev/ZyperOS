@@ -133,7 +133,7 @@ static void none(const char *from)
 	mkdir(card, 0755);
 	CHECK(!reportcard_keep(card, user, from, LINK), "no card: not saved");
 	CHECK(!reportcard_info(card, user, NULL, 0, NULL, NULL), "no card: none there");
-	CHECK(reportcard_tidy(card) == 0, "no card: nothing to move");
+	CHECK(reportcard_tidy(card, user) == 0, "no card: nothing to move");
 	CHECK(rmdir(card) == 0, "and nothing made where the card goes");
 }
 
@@ -179,7 +179,7 @@ static void tidy(void)
 	                                    "zyperos-logs (1).tar.gz", "zyperos-logs.tar.gz.part", "logs.tar.gz" };
 
 	fresh("tidy");
-	CHECK(reportcard_tidy(card) == 0 && !there(at("ZyperOS/logs")), "nothing old: nothing done, no folder made");
+	CHECK(reportcard_tidy(card, user) == 0 && !there(at("ZyperOS/logs")), "nothing old: nothing done, no folder made");
 
 	put(at(OLD), "old", 1000);
 	for (size_t i = 0; i < sizeof MINE / sizeof MINE[0]; i++) put(at(MINE[i]), MINE[i], 1000);
@@ -187,62 +187,80 @@ static void tidy(void)
 	mkdir(other, 0755);
 	snprintf(other, sizeof other, "%s/second/" OLD, top);
 	put(other, "the second card's", 1000);
-	CHECK(reportcard_tidy(card) == 1, "one at the top");
+	CHECK(reportcard_tidy(card, user) == 1, "one at the top");
 	CHECK(!there(at(OLD)) && !strcmp(text(at(PACK)), "old"), "moved to the folder");
 	for (size_t i = 0; i < sizeof MINE / sizeof MINE[0]; i++)
 		CHECK(!strcmp(text(at(MINE[i])), MINE[i]), "every other file at the top as it was");
 	CHECK(!strcmp(text(other), "the second card's"), "and the second card's too");
-	CHECK(reportcard_tidy(card) == 0, "once");
+	CHECK(reportcard_tidy(card, user) == 0, "once");
 
 	put(at(PACK), "newer", 2000);
 	put(at(OLD), "old", 1000);
-	CHECK(reportcard_tidy(card) == 1 && !there(at(OLD)) && !strcmp(text(at(PACK)), "newer"),
+	CHECK(reportcard_tidy(card, user) == 1 && !there(at(OLD)) && !strcmp(text(at(PACK)), "newer"),
 	      "an old one goes where the folder's is newer");
 
 	/* Rolled back, a report there, and forward again */
 	put(at(OLD), "newest", 3000);
-	CHECK(reportcard_tidy(card) == 1 && !there(at(OLD)) && !strcmp(text(at(PACK)), "newest"),
+	CHECK(reportcard_tidy(card, user) == 1 && !there(at(OLD)) && !strcmp(text(at(PACK)), "newest"),
 	      "one newer than the folder's takes its place");
 
 	put(at(OLD), "", 4000);
-	CHECK(reportcard_tidy(card) == 1 && !there(at(OLD)) && !strcmp(text(at(PACK)), "newest"),
+	CHECK(reportcard_tidy(card, user) == 1 && !there(at(OLD)) && !strcmp(text(at(PACK)), "newest"),
 	      "an empty one never replaces a pack");
 
 	unlink(at(OLD));
 	mkdir(at(OLD), 0755);
-	CHECK(reportcard_tidy(card) == 0 && there(at(OLD)), "a folder of that name is not ours");
+	CHECK(reportcard_tidy(card, user) == 0 && there(at(OLD)), "a folder of that name is not ours");
 
 	/* Half a pack from a power cut, never taken for one; not a folder */
 	fresh("half");
 	put(at(OLD ".new"), "half", 5000);
-	CHECK(reportcard_tidy(card) == 1 && !there(at(OLD ".new")) && !there(at(PACK)), "half a pack goes, and is no pack");
+	CHECK(reportcard_tidy(card, user) == 1 && !there(at(OLD ".new")) && !there(at(PACK)), "half a pack goes, and is no pack");
 	put(at(OLD ".new"), "half", 5000);
 	put(at(OLD), "old", 1000);
-	CHECK(reportcard_tidy(card) == 2 && !there(at(OLD ".new")) && !strcmp(text(at(PACK)), "old"),
+	CHECK(reportcard_tidy(card, user) == 2 && !there(at(OLD ".new")) && !strcmp(text(at(PACK)), "old"),
 	      "with the whole one beside it, that one is kept");
 	put(at(PACK ".new"), "half", 5000);
-	CHECK(reportcard_tidy(card) == 1 && !there(at(PACK ".new")) && !strcmp(text(at(PACK)), "old"),
+	CHECK(reportcard_tidy(card, user) == 1 && !there(at(PACK ".new")) && !strcmp(text(at(PACK)), "old"),
 	      "half a pack in the folder goes too, and the whole one stays");
 	mkdir(at(OLD ".new"), 0755);
-	CHECK(reportcard_tidy(card) == 0 && there(at(OLD ".new")), "a folder of that name is not ours");
+	CHECK(reportcard_tidy(card, user) == 0 && there(at(OLD ".new")), "a folder of that name is not ours");
 
 	/* An update: ZyperOS set aside, a new one in its place */
 	fresh("update");
 	mkdir(at("ZyperOS.prev"), 0755);
 	mkdir(at("ZyperOS.prev/logs"), 0755);
 	put(at(PREV), "from before the update", 1000);
-	CHECK(reportcard_tidy(card) == 1 && !there(at(PREV)) && !strcmp(text(at(PACK)), "from before the update"),
+	CHECK(reportcard_tidy(card, user) == 1 && !there(at(PREV)) && !strcmp(text(at(PACK)), "from before the update"),
 	      "an update keeps the logs");
 	put(at(PREV), "older", 500);
 	put(at(OLD), "oldest", 400);
-	CHECK(reportcard_tidy(card) == 2 && !there(at(PREV)) && !there(at(OLD)) &&
+	CHECK(reportcard_tidy(card, user) == 2 && !there(at(PREV)) && !there(at(OLD)) &&
 	      !strcmp(text(at(PACK)), "from before the update"), "the newest of the three stays");
+
+	/* A Roll Back waits for the restart: the pack it put at the top stays
+	 * there, though the folder has a newer one, and moves once nothing goes
+	 * back any more. Half a pack goes all the same */
+	fresh("back");
+	mkdir(at("ZyperOS/logs"), 0755);
+	mkdir(at(".userdata/update"), 0755);
+	put(at(".userdata/update/rollback"), "1.1.2", 0);
+	put(at(OLD), "for the version before", 1000);
+	put(at(OLD ".new"), "half", 1000);
+	CHECK(reportcard_tidy(card, user) == 1 && !strcmp(text(at(OLD)), "for the version before") && !there(at(PACK)) &&
+	      !there(at(OLD ".new")), "a step back waits: the pack at the top stays");
+	put(at(PACK), "newer", 2000);
+	CHECK(reportcard_tidy(card, user) == 0 && there(at(OLD)) && there(at(PACK)), "and stays beside a newer one in the folder");
+	unlink(at(PACK));
+	unlink(at(".userdata/update/rollback"));
+	CHECK(reportcard_tidy(card, user) == 1 && !there(at(OLD)) && !strcmp(text(at(PACK)), "for the version before"),
+	      "none waits any more: it moves to the folder");
 
 	/* No folder can be made (a full card): the old one is left whole */
 	fresh("stuck");
 	put(at(OLD), "old", 1000);
 	put(at("ZyperOS/logs"), "a file in its way", 0);
-	reportcard_tidy(card);
+	reportcard_tidy(card, user);
 	CHECK(!strcmp(text(at(OLD)), "old"), "one that cannot move stays as it is");
 
 	/* The folder there, and the move itself refused (a folder of the pack's
@@ -251,7 +269,7 @@ static void tidy(void)
 	mkdir(at("ZyperOS/logs"), 0755);
 	mkdir(at(PACK), 0755);
 	put(at(OLD), "old", 1000);
-	reportcard_tidy(card);
+	reportcard_tidy(card, user);
 	CHECK(!strcmp(text(at(OLD)), "old") && there(at(PACK)), "one whose move is refused stays too");
 }
 
