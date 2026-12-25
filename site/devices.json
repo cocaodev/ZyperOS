@@ -131,7 +131,7 @@
       "page": "r36s",
       "name": "R36S",
       "short": "R36S",
-      "home": {"title": "R36S and its family", "line": "R36XX and the clone boards", "order": 1},
+      "home": {"title": "R36S and its family", "line": "R36XX, R46H and the clone boards", "order": 1},
       "size_mm": [80, 119],
       "color": { "hex": "#ecece8", "of": "white", "source": "the white R36S of the maker's product photos (tools/build-r36s-model.py)" },
       "model": {
@@ -215,36 +215,6 @@
       "lines": {
         "p2-adapter": "Phone play needs a USB Wi-Fi adapter that can make a hotspot.",
         "wifi-faq": "For Wi-Fi, yes: the R36H takes a USB Wi-Fi adapter in its OTG port, which gives it Wi-Fi and its own hotspot. File Transfer works over the USB cable too."
-      }
-    },
-    {
-      "id": "r46h",
-      "page": "r46h",
-      "name": "R46H",
-      "short": "R46H",
-      "home": {"title": "R46H", "line": "The R36S's board, landscape · a 4.0 in screen", "order": 12},
-      "size_mm": [162, 79],
-      "color": { "hex": "#ececee", "of": "white", "source": "the white R46H of the maker's picture (tools/build-r46h-model.py)" },
-      "model": {
-        "glb": "models/r46h.glb",
-        "poster": "models/r46h-poster.webp",
-        "thumb": "models/r46h-thumb.png",
-        "music": "models/r46h-music.png",
-        "poster_px": [1640, 880],
-        "screen_px": [[458, 172], [1153, 162], [1154, 715], [458, 706]],
-        "frame_mm": 99.92,
-        "label": "White R46H",
-        "studio": { "env": 0.97, "tone": 0.58, "softbox": 0.35, "coat": 0.2 }
-      },
-      "captures": "r46h",
-      "alts": {
-        "controls-tab": "The in-game Controls tab with button remapping and an R46H drawing that highlights the selected buttons."
-      },
-      "hidden_systems": [],
-      "missing": {},
-      "lines": {
-        "p2-adapter": "Phone play needs a USB Wi-Fi adapter that can make a hotspot.",
-        "wifi-faq": "For Wi-Fi, yes: the R46H takes a USB Wi-Fi adapter in its OTG port, which gives it Wi-Fi and its own hotspot. File Transfer works over the USB cable too."
       }
     },
     {
