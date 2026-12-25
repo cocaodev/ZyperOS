@@ -9,7 +9,11 @@
  *
  * The folder is ZyperOS's own, which a System Update sets aside whole
  * (update/apply.sh: ZyperOS becomes ZyperOS.prev, and goes with the update
- * after it), so the same function takes the pack back out of there.
+ * after it), so the same function takes the pack back out of there. A Roll
+ * Back sets it aside too, for a version that may look at the top alone:
+ * zyperos-update moves the pack there as it writes the step back down
+ * (update/main.c). From then to the restart File Transfer offers none, and a
+ * pack saved in that time goes with the folder.
  *
  * `card` is the system card's top (P_CARD), `user` the handheld's folder on
  * it (P_USERDATA). No SDL and no platform header, so

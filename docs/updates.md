@@ -173,6 +173,12 @@ and a system in the other one, Roll Back goes to that system instead, and
 the folder goes back with it only when it is that system's own (layer 2,
 "A system update").
 
+Logs that Report a Bug saved in `ZyperOS/logs` do not go with the folder:
+as the step back is written down, `zyperos-update` moves the pack to the
+card's top, where every version before 1.1.3 looks for it; a later version
+moves it back into the folder at its next start. Logs saved after that and
+before the restart go with the folder, into `ZyperOS.prev/`.
+
 What it costs: the download is the changed files only (a launcher-only
 release is a few MB; a release that changes cores, more). The card holds up
 to three folders for a moment (running, staged, previous), about 200 MB each

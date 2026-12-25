@@ -423,6 +423,52 @@ expect "  ...and says why" "$(cat "$CARD/.userdata/pixel2/update/result")" "fail
 [ -e "$CARD/ZyperOS/.trial" ] && bad "  ...still on trial" || ok "  ...not on trial"
 expect "  ...the launcher's state kept" "$(cat "$CARD/ZyperOS/.last" 2>/dev/null)" "SNES|Chrono Trigger"
 
+# --- the logs Report a Bug saved, on a step back ------------------------------
+# In the folder that goes they would be out of sight of the version before, and
+# gone with the next update: they go to the card's top, before the step back is
+# written down
+newcard
+run download --source "file://$T/rel2/"
+apply
+rm -f "$CARD/ZyperOS/.trial"          # the launcher's word
+PACK=zyperos-logs.tar.gz
+WAIT=$CARD/.userdata/pixel2/update/rollback
+logs_at() { # what the pack is at the card's top, and in the folder
+	echo "top $(cat "$CARD/$PACK" 2>/dev/null || echo -), folder $(cat "$CARD/ZyperOS/logs/$PACK" 2>/dev/null || echo -)"
+}
+logs() { # logs FOLDER'S [TOP'S]: the packs before a step back, and none waiting
+	rm -rf "$WAIT" "${CARD:?}/$PACK" "$CARD/ZyperOS/logs"
+	mkdir -p "$CARD/ZyperOS/logs"
+	[ -z "$1" ] || { echo "$1" > "$CARD/ZyperOS/logs/$PACK"; touch -t 202612010000 "$CARD/ZyperOS/logs/$PACK"; }
+	[ -z "${2:-}" ] || echo "$2" > "$CARD/$PACK"
+}
+logs saved newer
+touch -t 202612020000 "$CARD/$PACK"
+run rollback
+expect "a step back: newer logs at the card's top stay" "$?:$(state):$(logs_at)" "0:rollback:top newer, folder saved"
+logs saved older
+touch -t 202611300000 "$CARD/$PACK"
+run rollback
+expect "  ...older ones there give way" "$?:$(state):$(logs_at)" "0:rollback:top saved, folder -"
+logs saved
+mkdir "$CARD/$PACK"
+run rollback
+expect "  ...logs that cannot move never stop it" "$?:$(state):$(logs_at):$(cat "$WAIT" 2>/dev/null | cut -c1-5)" "0:rollback:top -, folder saved:0.1.0"
+logs saved
+mkdir "$WAIT"                         # the step back cannot be written down: as a cut just before it
+run rollback
+expect "  ...a cut before it is written down leaves them at the top" "$?:$(state):$(logs_at)" "2:error:top saved, folder -"
+rmdir "$WAIT"
+apply
+expect "  ...and nothing goes back" "$(cat "$CARD/ZyperOS/VERSION"):$(logs_at)" "0.2.0:top saved, folder -"
+logs saved
+echo mine > "$CARD/zyperos-logs (1).tar.gz"
+echo mine > "$CARD/ZyperOS/logs/notes.txt"
+run rollback
+apply
+expect "  ...the version before has them at the card's top" "$(cat "$CARD/ZyperOS/VERSION"):$(logs_at)" "0.1.0:top saved, folder -"
+expect "  ...and no other file moved" "$(cat "$CARD/zyperos-logs (1).tar.gz" "$CARD/ZyperOS.prev/logs/notes.txt" 2>/dev/null | tr '\n' ' ')" "mine mine "
+
 # --- a step back asked for, and forward again ---------------------------------
 newcard
 run download --source "file://$T/rel2/"
@@ -529,6 +575,20 @@ folders() { # folders VERSION MIN-SYSTEM PREV-VERSION: the running folder's, Zyp
 	echo "$1" > "$CARD/ZyperOS/VERSION"
 	if [ -n "$2" ]; then echo "$2" > "$CARD/ZyperOS/MIN-SYSTEM"; else rm -f "$CARD/ZyperOS/MIN-SYSTEM"; fi
 }
+
+# The logs Report a Bug saved go to the card's top where the folder goes back,
+# and stay in it where it stays
+on_b
+folders 0.2.0 0.2.0 0.1.0
+logs saved
+run rollback
+expect "slots: a step back with the folder: its saved logs go to the card's top" "$?:$(state):$(field rollback-folder):$(logs_at)" "0:rollback:back:top saved, folder -"
+on_b
+folders 0.2.0 0.1.0 0.1.9
+logs saved
+run rollback
+expect "  ...and stay where the folder stays" "$?:$(state):$(field rollback-folder):$(logs_at)" "0:rollback:stays:top -, folder saved"
+rm -rf "$CARD/ZyperOS/logs"
 
 # A folder that needs a newer system than slot a's, with no folder of slot
 # a's to go back with it: the page offers no Roll Back, and one asked for
