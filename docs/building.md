@@ -1350,7 +1350,9 @@ refused, a link that leads out of it too.
 Its errors say a code and why: `bad-path`, `no-file`, `unknown-system`,
 `not-a-game`, `unknown-core`, `needs-bios`, `bad-bios` (a BIOS file of the
 wrong size), `not-running`, `busy`, `bad-command`. It exits 0 when done, 1
-for a refusal, 2 when no launcher answers or a wait runs out. The launcher
+for a refusal, 2 when no launcher answers or a wait runs out, 3 when the
+launcher is busy and its queue of connections is full: the home dark on the
+charger reads no command until a button lights it (`px2-input b`). The launcher
 reads the channel on the shelf, on every screen that runs a loop, and ten
 times a second in a game; a game started without the resident emulator (its
 fallback) has no launcher to answer until it ends. A game copied onto the
