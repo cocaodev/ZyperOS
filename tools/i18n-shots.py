@@ -2765,7 +2765,7 @@ def clone_card(src, dst):
     system clones (APFS) that cost nothing, but where it cannot (ext4 and
     overlayfs, as in Docker and on GitHub's runners) it was 316 MB a run,
     49 MB of each card the same res/ folders, and every handheld and
-    language at once (72 runs in tools/merge-train.py's Linux half) ran the disk
+    language at once (72 runs in the merge train's Linux half) ran the disk
     out: ENOSPC under /tmp/zyperos-i18n-en-.../demo, more with each
     handheld added. What a run copies now is what its shots may write, about
     3 MB, whatever the file system."""
@@ -3216,7 +3216,7 @@ def part_says(i, n, names, takes):
     """The line a part says of what it shot (takes, from the runs
     themselves), and --parts of what it is to shoot: the counts, and a sum
     over each handheld, language and shot, so the same line is the same
-    shots. tools/merge-train.py holds the one to the other."""
+    shots. The merge train holds the one to the other."""
     other = {s for _, c, s in takes if c != "en"}
     english = {s for _, c, s in takes if c == "en"}
     total = hashlib.sha256("\n".join(sorted("%s %s %s" % t for t in takes)).encode()).hexdigest()[:16]
