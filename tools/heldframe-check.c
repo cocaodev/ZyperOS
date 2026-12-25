@@ -5,7 +5,8 @@
  * plat_present holds such a frame back. SDL sends what was drawn on only at
  * a present, a change of target or a flush, and a held frame has none of the
  * first two: SDL kept every frame's vertices, in a buffer that doubled for
- * as long as the shelf moved. And with no flip to wait for, the frames came
+ * as long as the shelf moved. The driver runs what it was given at a buffer
+ * swap or a glFlush, and kept every draw the same way. And with no flip to wait for, the frames came
  * as fast as the CPU drew them.
  *
  * plat_present is cut out of each device file as it is (the make rule) and
@@ -22,6 +23,15 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+/* The driver told to run what it was given: glFlush, counted. The software
+ * renderer has no driver, so its lookup is answered here. */
+static int flushes;
+static void t_glflush(void) { flushes++; }
+static void *t_lookup(const char *name) { return strcmp(name, "glFlush") ? NULL : (void *)t_glflush; }
+#define SDL_GL_GetProcAddress t_lookup
+#include "heldframe.h"
 
 static int fails;
 
@@ -122,6 +132,7 @@ int main(void)
 	shown = 0;
 	for (i = 0; i < 600; i++) frame(i);
 	CHECK(shown == 0, "a game holds the display: 600 frames, none shown");
+	CHECK(flushes == 600, "the driver is told to run each of them (%d)", flushes);
 	CHECK(largest <= usual * 2 + 65536, "SDL keeps no frame's drawing (largest buffer %zu KB)", largest / 1024);
 	CHECK(now_ms >= 600 * 16 && now_ms <= 600 * 17, "a held frame takes a frame's time (%u ms for 600)", now_ms);
 

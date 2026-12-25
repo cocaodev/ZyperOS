@@ -2,8 +2,8 @@ CHECKS += check-heldframe
 #| the launcher's frames while a game still holds the display: `plat_present` cut out of
 #| `src/device/pixel2.c` (which `src/device/r36s.c` includes) and `src/device/rg35xxsp.c` as it is, on
 #| SDL's software renderer with SDL's allocations counted, and `src/displayback.c` asking a stand-in
-#| display: 600 held frames leave SDL's buffers as they were, each takes a frame's time in the ask for
-#| the display and no longer, the frame in which the display is let go is shown, and the frames after it
+#| display: 600 held frames leave SDL's buffers as they were, the driver is told to run each, each takes a
+#| frame's time in the ask for the display and no longer, the frame in which the display is let go is shown, and the frames after it
 #| wait for nothing. Skipped without SDL2
 
 HELD_DIR := build-native/heldframe

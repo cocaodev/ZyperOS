@@ -64,6 +64,7 @@ static bool link_on;
 #include "device.h"
 #include "displayback.h"
 #include "fileio.h"
+#include "heldframe.h"
 #include "hwput.h"
 #include "inengine.h"   /* ie_code: the power key by the profile's table */
 #include "nightkeep.h"
@@ -473,7 +474,7 @@ static void show_screen(void)
  * bound), master is asked for at each frame, for a frame's time, and the
  * frame is held back until it comes: SDL's flip would only be refused
  * (EACCES), once a frame, in the log. The frame is drawn in screen_tex all the
- * same, or SDL would keep its drawing, and goes up the moment master comes. */
+ * same (heldframe.h), and goes up the moment master comes. */
 void plat_present(void)
 {
 	Uint8 r, g, b, a;
@@ -493,7 +494,7 @@ void plat_present(void)
 	} else if (display_lost) {
 		int err = 0;
 
-		SDL_RenderFlush(ren);   /* no present sends this frame's drawing on */
+		heldframe_send(ren);    /* no present sends this frame's drawing on */
 		if (take_back(HELD_FRAME_MS, &err)) {
 			display_lost = false;
 			fprintf(stderr, "video: took the display back at a frame, %u ms after the game\n",
