@@ -40,6 +40,8 @@
  "Questions": "Questions",
  "Does ZyperOS run on the R36H Pro Max?": "ZyperOS fonctionne-t-il sur la R36H Pro Max ?",
  "Yes, from ZyperOS 1.1.3, on the R36S's card, with the HL-R45H-V22 row in ZyperOS Installer.": "Oui, à partir de ZyperOS 1.1.3, avec la carte de la R36S et la ligne HL-R45H-V22 dans ZyperOS Installer.",
+ "My R36H Pro Max's board says HL-R45H-V20. Does ZyperOS run on it?": "La carte mère de ma R36H Pro Max indique HL-R45H-V20. ZyperOS fonctionne-t-il dessus ?",
+ "Not yet. On one owner's V20, ZyperOS 1.1.2 played the menu's sounds and the screen stayed dark, and ZyperOS Installer has no row for that board. What is known about it is on <a href=\"https://zyperos.com/board/91\">its post on the ZyperOS Board</a>.": "Pas encore. Sur la V20 d'un propriétaire, ZyperOS 1.1.2 a joué les sons du menu, mais l'écran est resté noir, et ZyperOS Installer n'a pas de ligne pour cette carte mère. Ce que l'on sait de cette carte se trouve dans <a href=\"https://zyperos.com/board/91\">son sujet sur le ZyperOS Board</a>.",
  "Does the R36H Pro Max have Wi-Fi?": "La R36H Pro Max a-t-elle du Wi-Fi ?",
  "Yes, built in, so it needs no USB adapter. ZyperOS turns its chip on with the HL-R45H-V22 row.": "Oui, intégré : elle n'a pas besoin d'adaptateur USB. ZyperOS active sa puce avec la ligne HL-R45H-V22.",
  "Is it the same as the R36H?": "Est-ce la même que la R36H ?",

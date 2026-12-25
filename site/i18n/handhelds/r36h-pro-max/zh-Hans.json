@@ -40,6 +40,8 @@
  "Questions": "常见问题",
  "Does ZyperOS run on the R36H Pro Max?": "ZyperOS 能在 R36H Pro Max 上运行吗？",
  "Yes, from ZyperOS 1.1.3, on the R36S's card, with the HL-R45H-V22 row in ZyperOS Installer.": "可以。从 ZyperOS 1.1.3 起，使用 R36S 的存储卡，并在 ZyperOS Installer 中选择 HL-R45H-V22 一行。",
+ "My R36H Pro Max's board says HL-R45H-V20. Does ZyperOS run on it?": "我的 R36H Pro Max 主板上写着 HL-R45H-V20。ZyperOS 能在上面运行吗？",
+ "Not yet. On one owner's V20, ZyperOS 1.1.2 played the menu's sounds and the screen stayed dark, and ZyperOS Installer has no row for that board. What is known about it is on <a href=\"https://zyperos.com/board/91\">its post on the ZyperOS Board</a>.": "还不能。在一位机主的 V20 上，ZyperOS 1.1.2 能播放菜单的声音，但屏幕一直黑着，而且 ZyperOS Installer 里也没有这块主板对应的行。目前已知的情况都写在 <a href=\"https://zyperos.com/board/91\">ZyperOS Board 上的帖子</a>里。",
  "Does the R36H Pro Max have Wi-Fi?": "R36H Pro Max 有 Wi-Fi 吗？",
  "Yes, built in, so it needs no USB adapter. ZyperOS turns its chip on with the HL-R45H-V22 row.": "有，内置 Wi-Fi，不需要 USB 网卡。选择 HL-R45H-V22 一行后，ZyperOS 会启用它的芯片。",
  "Is it the same as the R36H?": "它和 R36H 是同一款吗？",
