@@ -35,7 +35,7 @@ build-native/mesh-check: tools/mesh-check.c $(MESH_CHECK_SRC) $(MESH_CHECK_SRC:.
 
 MESHD_CHECK_SRC := $(MESH_CHECK_SRC) src/meshd.c src/meshsvc.c src/meshsvc_meshnet.c src/db.c src/spawn.c
 
-build-native/meshd-check: tools/meshd-check.c $(MESHD_CHECK_SRC) src/meshd.h src/meshsvc.h $(I18N_SRC) FORCE
+build-native/meshd-check: tools/meshd-check.c tools/meshd-waits.h $(MESHD_CHECK_SRC) src/meshd.h src/meshsvc.h $(I18N_SRC) FORCE
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -Werror -D_GNU_SOURCE -O1 -g $(MEDIA_SAN) $(shell sdl2-config --cflags 2>/dev/null) \
-	      -o $@ tools/meshd-check.c $(MESHD_CHECK_SRC) $(I18N_SRC) -lsqlite3 -lpthread
+	      -include tools/meshd-waits.h -o $@ tools/meshd-check.c $(MESHD_CHECK_SRC) $(I18N_SRC) -lsqlite3 -lpthread

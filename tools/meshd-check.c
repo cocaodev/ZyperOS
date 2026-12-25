@@ -45,7 +45,11 @@ const char *P_CARD, *P_SHARED, *P_USERDATA;
 extern char **environ;
 static unsigned skip;
 static int fails;
+/* Of the passes since both were cleared: the processor time of the longest,
+ * and the first call that could wait (tools/meshd-waits.h) */
 static unsigned worst;
+static const char *waited;
+static bool passing;
 
 #define OK(c, ...) do { if (!(c)) { fails++; printf("  FAIL %s:%d: ", __func__, __LINE__); printf(__VA_ARGS__); putchar('\n'); } } while (0)
 
@@ -74,12 +78,43 @@ static void good(void)
 	facts = (mesh_facts){ .network = true, .battery = 80, .lan_ip = IP(192, 168, 1, 42) };
 }
 
+void wait_call(const char *what)
+{
+	if (passing && !waited) waited = what;
+}
+
+bool wait_none(int fd, const char *what)
+{
+	struct stat st;
+
+	if (!passing || (!fstat(fd, &st) && S_ISREG(st.st_mode)) || fcntl(fd, F_GETFL) & O_NONBLOCK) return true;
+	wait_call(what);
+	return false;
+}
+
+/* This thread's own, which stands still while another program has its place */
+static unsigned busy_ms(void)
+{
+	struct timespec ts;
+
+	clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+	return (unsigned)(ts.tv_sec * 1000u + ts.tv_nsec / 1000000u);
+}
+
+static void no_wait(void)
+{
+	OK(!waited, "a pass waits: %s", waited);
+	OK(worst < 50, "a pass took %u ms of the processor", worst);
+}
+
 static void pass(void)
 {
-	unsigned t = plat_now_ms(), took;
+	unsigned t = busy_ms(), took;
 
-	meshd_tick(&facts, t);
-	took = plat_now_ms() - t;
+	passing = true;
+	meshd_tick(&facts, plat_now_ms());
+	passing = false;
+	took = busy_ms() - t;
 	if (took > worst) worst = took;
 }
 
@@ -353,12 +388,13 @@ static void deaf(void)
 	join('d');
 	pid = meshd_pid();
 	worst = 0;
+	waited = NULL;
 	meshd_refresh();
 	PASSES(20);
 	signal_it(pid, SIGSTOP);
 	for (int i = 0; i < 200; i++) { meshd_refresh(); pass(); }
 	signal_it(pid, SIGCONT);
-	OK(worst < 50, "a pass took %u ms", worst);
+	no_wait();
 	meshd_sign_out();
 	PASSES(20);
 	OK(meshd_pid() == pid, "not given its time to tell Nord");
@@ -369,7 +405,7 @@ static void deaf(void)
 	meshd_game_end();
 	PASSES(5);
 	OK(meshd_pid() == pid, "the game took its time");
-	OK(worst < 50, "a pass took %u ms", worst);
+	no_wait();
 	skip += 31000;
 	UNTIL(!meshd_pid());
 	OK(state_of(pid) == '?' && !on_card(), "a deaf one is not ended");
