@@ -353,7 +353,7 @@ def counted(tmp):
     shutil.copy(ROOT / 'tools/check-run.py', tree / 'tools/check-run.py')
     sh(tree, 'git', 'init', '-q')
     sh(tree, 'git', 'add', '-A')
-    sh(tree, 'git', 'commit', '-qm', 'one')
+    sh(tree, 'git', '-c', 'user.name=train', '-c', 'user.email=train@localhost', 'commit', '-qm', 'one')
     (here / 'tmp').mkdir()
     stand_ins = {'take_slot': lambda *a: None, 'gblink_core': lambda *a: ('Gambatte', True, 0.0, None),
                  'ubuntu_image': lambda *a: 'ubuntu', 'seccomp_profile': lambda *a: 'none',
