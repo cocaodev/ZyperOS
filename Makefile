@@ -3159,9 +3159,15 @@ check-devtools-shots:
 # The launcher's command channel (src/ctl.h), the one px2-open talks to: the
 # command lines, a game's path to its system and its shelf, everything not a
 # game under Roms turned away, and the socket in a folder in /tmp, never
-# refused to a client that connects the moment it is there.
-check-ctl: build-native/ctl-check
-	@./build-native/ctl-check
+# refused to a client that connects the moment it is there. And px2-open
+# itself, which gives up on a launcher that takes no connection.
+check-ctl: build-native/ctl-check build-native/px2-open
+	@./build-native/ctl-check build-native/px2-open
+
+build-native/px2-open: tools/px2-open.c src/ctl.c src/ctl.h FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g \
+	      -o $@ tools/px2-open.c src/ctl.c
 
 build-native/ctl-check: tools/ctl-check.c src/ctl.c src/ctl.h FORCE
 	@mkdir -p build-native
