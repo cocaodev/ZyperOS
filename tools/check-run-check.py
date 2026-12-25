@@ -104,7 +104,7 @@ def load():
     return m
 
 
-CALM = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-calm-'))
+CALM = Path(scratch.folder('zyperos-checkrun-calm-'))
 os.environ.pop('CHECK_TIMING_BOX', None)
 
 
@@ -773,7 +773,7 @@ sys.exit(cr.main(['-j', '3'] + sys.argv[3:]))
 def calm_said(cr):
     """When the lane runs, said to others' small jobs (tools/calm.py)"""
     calm = cr.calm
-    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-said-'))
+    tmp = Path(scratch.folder('zyperos-checkrun-said-'))
     (tmp / 'stand-in.py').write_text(STAND_IN)
     trace, timing, light = tmp / 'trace', tmp / 'timing', str(tmp / 'light.lock')
     old = (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR, calm.DIR, calm.LIGHT, calm.LEAD)
@@ -1008,7 +1008,7 @@ def calm_said(cr):
 
 def skips_said(cr):
     """A preflight tells whose check skips where its file does not say it may"""
-    tmp = Path(tempfile.mkdtemp(prefix='zyperos-checkrun-may-skip-'))
+    tmp = Path(scratch.folder('zyperos-checkrun-may-skip-'))
     old = cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR
     cr.DECL_DIR, cr.LOGS, cr.TIMES = tmp / 'mk', tmp / 'logs', tmp / 'logs' / 'times.tsv'
     cr.RECORD_FILE, cr.SLOTS_DIR, cr.MAKE = tmp / 'rec', tmp / 'slots', [sys.executable, '-c', 'print("skipped: no SDL2")']
