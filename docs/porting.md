@@ -457,7 +457,7 @@ never guesses, each with where it came from.
   `check-devices` prints it for every handheld and fails one under the GKD
   Pixel 2's, 48.8 mm over 1024 units (0.0477 mm), the smallest screen
   ZyperOS ships, and its lit height over its canvas's height over the
-  R36S's, 52.5 mm over 768 units (0.0684 mm); see Known gaps.
+  R36S's, 52.5 mm over 768 units (0.0684 mm); see [Known gaps](#known-gaps).
 - **Buttons as printed** (`dev_button`): every control once, its label as
   the case prints it ("FN" where the R36S's MENU says FN), its cap (round,
   pill, rocker, d-pad, shoulder, stick) and its mark (DESIGN.md 11.9). A
@@ -476,7 +476,7 @@ never guesses, each with where it came from.
   before.
 - **Power:** `thermal_zones` by the device tree's names, `batt_empty_mv`,
   `pwron`, the power chip that keeps how long POWER is held to turn the
-  handheld on (section 4), and `throttle`, the trip of those zones that the
+  handheld on (step 4), and `throttle`, the trip of those zones that the
   tree's cooling maps hang on, its degrees and Slow Down At's default
   (`DEV_THROTTLE_PX30(85)` on an RK3326, whose trees all take px30.dtsi's
   zones), which MENU > System > Slow Down At moves 5 or 10 C up; on a
@@ -560,8 +560,8 @@ surface too). A panel no handheld had before needs its own set, or the
 list shows a black picture: add its row to `DEV` in `tools/shaderdemo.c`
 (the 4:3 picture on the panel, the close-up at its pixels, Sharp-Shimmerless
 on the CPU or the GPU as its Diatom port draws it), set `.shaderdemo =
-"<W>x<H>"` in `src/device/<id>_build.c` (none carries 1024x768) and run
-`make device-files`, then `make shaderdemo`, look at them, and
+"<W>x<H>"` in `src/device/<id>_build.c` (a build with no such line carries
+1024x768) and run `make device-files`, then `make shaderdemo`, look at them, and
 `python3 tools/shaderdemo-check.py --write`. Look at the list on the
 computer:
 
@@ -934,10 +934,13 @@ file is stale), and the Rust tests (`cargo test --locked` in
 
     make -C plastron <id> DEV_KEYS=
 
-It writes `plastron/out/<id>-sdcard.img`. Testers get it in the handheld's
-Discord channel, with a short list of what changed, what to test and how
-to write it (ZyperOS Installer, Image file). The maintainer publishes it as
-a pre-release of its own; it is never a release. The card's log is in
+It writes `plastron/out/<id>-sdcard.img`. The maintainer publishes it with
+`tools/test-card.sh`, as a pre-release of its own with a short list of what
+changed, what to test and how to write it (ZyperOS Installer, Image file),
+and says so in the Discord channel of the handheld's family. It is never a
+release. A handheld that no release carries yet can also go out as a test
+kit, a pre-release with an installer of its own
+([releases/README.md](releases/README.md), "Test kits"). The card's log is in
 `zyperos-setup.txt` on the boot partition and in `.userdata/<id>/logs/` on
 the games partition; File Transfer's **Download logs** and **Report a Bug**
 get both.
