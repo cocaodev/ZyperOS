@@ -149,7 +149,7 @@ ZYPEROS_UPDATE_CMDLINE=/dev/null
 card 1.2.0; size 20000; echo 1.2.0 > "$CARD/ZyperOS/MIN-SYSTEM"
 version "$CARD/ZyperOS.prev" 1.1.4 600 1000; echo 1.1.3 > "$CARD/ZyperOS.prev/MIN-SYSTEM"
 start; started "a folder that needs a newer system, one before it" 1.1.4
-[ ! -e "$CARD/ZyperOS.prev" ] || fail "a folder that needs a newer system, one before it: it is left for Roll Back"
+[ "$(cat "$CARD/ZyperOS.prev/VERSION" 2> /dev/null)" = 1.2.0 ] || fail "a folder that needs a newer system, one before it: it is not kept"
 start; started "...and the start after it" 1.1.4
 card 1.2.1; size 20000; echo 1.2.0 > "$CARD/ZyperOS/MIN-SYSTEM"
 version "$CARD/ZyperOS.prev" 1.2.0 600 1000; echo 1.2.0 > "$CARD/ZyperOS.prev/MIN-SYSTEM"

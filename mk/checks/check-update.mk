@@ -11,7 +11,7 @@ CHECKS += check-update
 #| alone (the power cut on both sides of bootstate.txt, the slot given up by confirm and by
 #| U-Boot); a staged folder that needs a newer system than the one that runs is removed;
 #| a folder on trial goes back when another system than the one it came with starts, and one off
-#| trial when it needs a newer system than the one that starts from now on; the power cut before
+#| trial when it needs a newer system than the one that starts from now on (kept beside it, its logs with it); the power cut before
 #| each step of both switches, one at a time, and the next start finishes them; and a system's
 #| closed files fetched and checked before the switch, a wrong or missing one
 #| stopping it with nothing switched, or taken from the source folder's closed/; the folder

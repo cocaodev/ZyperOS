@@ -174,10 +174,10 @@ the other slot ran for one time. The system's own folder always goes in.
 
 A folder that is off trial can lose its system too: the slot it came with was
 kept, and is given up later. The system that runs from then on takes a folder
-whose `MIN-SYSTEM` is newer than itself out at its first start, and puts
-`ZyperOS.prev/` back when that one runs on it (`update/result` says `failed
-<version>`). When it does not, or there is none, the image's own folder goes
-in, as a new system's does.
+whose `MIN-SYSTEM` is newer than itself out at its first start: it changes
+places with `ZyperOS.prev/` when that one runs on it, as for a Roll Back, so
+nothing in it is lost (`update/result` says `failed <version>`). When it does
+not, or there is none, the image's own folder goes in, as a new system's does.
 
 **Roll Back** (one step) asks the next start to swap `ZyperOS/` and
 `ZyperOS.prev/`, so a step forward is the same again. Refused when the
@@ -190,7 +190,8 @@ the folder goes back with it only when it is that system's own (layer 2,
 <system version>`. When another system starts instead, `apply.sh` drops it
 and leaves the folder as it is: the system it was for was given up, or the
 power went before `bootstate.txt` named its slot. A request without a system
-is from an updater before 1.1.3 and is taken as it was. The request goes last:
+is from an updater before 1.1.3 and is taken as it was. One for a version that
+`ZyperOS.prev/` does not hold any more is dropped. The request goes last:
 with the power gone at any step of the swap, the next start finishes it.
 
 What it costs: the download is the changed files only (a launcher-only

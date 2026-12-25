@@ -162,6 +162,13 @@ fi
 # for, a staged version and a trial's count all wait for that start.
 if on_line zyperos.once=1; then exit 0; fi
 
+# LIVE and PREV change places, with what the launcher keeps in its folder. A cut
+# in it is finished by step 1
+swap() {
+	carry_state "$LIVE" "$PREV"
+	mv "$LIVE" "$SWAP" && mv "$PREV" "$LIVE" && mv "$SWAP" "$PREV"
+}
+
 # 2. A step back the player asked for (System Update > Roll Back): a swap,
 # so the version left is the one a step forward goes to. The request names the
 # folder's version and the system it is for: the one of the slot a Roll Back
@@ -182,9 +189,10 @@ if [ -f "$STATE/rollback" ]; then
 		# Swapped, by the start before or by step 1
 		from=$prev
 		swapped=1
+	elif [ -n "$to_folder" ] && [ -n "$prev" ] && [ "$prev" != "$to_folder" ]; then
+		say "a step back to $to_folder was asked for, and the version before is $prev: the folder stays"
 	elif [ -d "$LIVE" ] && [ -d "$PREV" ] && prev_ok; then
-		carry_state "$LIVE" "$PREV"
-		mv "$LIVE" "$SWAP" && mv "$PREV" "$LIVE" && mv "$SWAP" "$PREV"
+		swap
 		swapped=1
 	else
 		say "a step back was asked for, but there is no version to go back to"
@@ -231,24 +239,20 @@ if [ -f "$NEXT/.ready" ] && [ -d "$LIVE" ]; then
 	fi
 fi
 
-# back WHY: the version that runs goes, and the one before it comes back
-back() {
-	local bad
-	bad=$(cat "$LIVE/VERSION" 2>/dev/null)
-	mv "$LIVE" "$BAD" && mv "$PREV" "$LIVE"
-	rm -f "$LIVE/.trial"
-	rm -rf "$BAD"
-	sync
-	say "$bad $1: went back to $(cat "$LIVE/VERSION" 2>/dev/null)"
-	result "failed $bad"
-}
-
 # 4. A version that needs a newer system than this one. Its system was kept,
 # the folder with it, and is given up since (U-Boot's boot count, or three
-# starts that did not read its files): this one starts from now on.
+# starts that did not read its files): this one starts from now on. It ran, for
+# weeks maybe, so it is kept beside the other one with its logs.
 if needs_newer "$LIVE"; then
 	need=$min
-	if prev_ok && ! needs_newer "$PREV"; then back "needs system $need, and this is $SYS_VER"; fi
+	if prev_ok && ! needs_newer "$PREV"; then
+		bad=$(cat "$LIVE/VERSION" 2>/dev/null)
+		swap
+		rm -f "$LIVE/.trial" "$PREV/.trial"
+		sync
+		say "$bad needs system $need, and this is $SYS_VER: went back to $(cat "$LIVE/VERSION" 2>/dev/null)"
+		result "failed $bad"
+	fi
 fi
 
 # 5. A version on trial: one more start without the launcher's word. A start a
@@ -264,7 +268,13 @@ if [ -f "$LIVE/.trial" ] && ! on_line zycharge=1; then
 	[ -f "$LIVE/.system" ] && read -r came < "$LIVE/.system"
 	if [ -n "$came" ] && [ -n "$SYS_VER" ] && [ "$came" != "$SYS_VER" ] && [ -d "$PREV" ] && prev_ok; then n=2; fi
 	if [ "$n" -ge 2 ] && [ -d "$PREV" ] && prev_ok; then
-		back "did not start"
+		bad=$(cat "$LIVE/VERSION" 2>/dev/null)
+		mv "$LIVE" "$BAD" && mv "$PREV" "$LIVE"
+		rm -f "$LIVE/.trial"
+		rm -rf "$BAD"
+		sync
+		say "$bad did not start: went back to $(cat "$LIVE/VERSION" 2>/dev/null)"
+		result "failed $bad"
 	elif [ "$n" -ge 2 ]; then
 		# Nothing to go back to: keep trying it, and stop counting
 		rm -f "$LIVE/.trial"
