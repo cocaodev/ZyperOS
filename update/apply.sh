@@ -167,25 +167,35 @@ if on_line zyperos.once=1; then exit 0; fi
 # folder's version and the system it is for: the one of the slot a Roll Back
 # goes to. When another system starts, that one was given up (or the power went
 # before bootstate.txt named its slot), and its folder does not go in here. A
-# request with no system is from an updater before 1.1.3.
+# request with no system is from an updater before 1.1.3. It goes last: with the
+# power gone in the swap, or before it, the next start finds it and finishes.
 if [ -f "$STATE/rollback" ]; then
 	to_folder=
 	to_system=
 	read -r to_folder to_system < "$STATE/rollback"
-	rm -f "$STATE/rollback"
+	from=$(cat "$LIVE/VERSION" 2>/dev/null)
+	prev=$(cat "$PREV/VERSION" 2>/dev/null)
+	swapped=
 	if [ -n "$to_system" ] && [ -n "$SYS_VER" ] && [ "$to_system" != "$SYS_VER" ]; then
 		say "a step back to $to_folder was asked for with system $to_system, and this is $SYS_VER: the folder stays"
+	elif [ "$from" = "$to_folder" ] && [ -n "$prev" ] && [ "$prev" != "$from" ]; then
+		# Swapped, by the start before or by step 1
+		from=$prev
+		swapped=1
 	elif [ -d "$LIVE" ] && [ -d "$PREV" ] && prev_ok; then
-		from=$(cat "$LIVE/VERSION" 2>/dev/null)
 		carry_state "$LIVE" "$PREV"
 		mv "$LIVE" "$SWAP" && mv "$PREV" "$LIVE" && mv "$SWAP" "$PREV"
+		swapped=1
+	else
+		say "a step back was asked for, but there is no version to go back to"
+	fi
+	if [ -n "$swapped" ]; then
 		rm -f "$LIVE/.trial" "$PREV/.trial"
 		sync
 		say "went back from $from to $(cat "$LIVE/VERSION" 2>/dev/null)"
 		result "rolled-back $from"
-	else
-		say "a step back was asked for, but there is no version to go back to"
 	fi
+	rm -f "$STATE/rollback"
 fi
 
 # 3. A staged update, complete and checked: in it goes
@@ -221,7 +231,27 @@ if [ -f "$NEXT/.ready" ] && [ -d "$LIVE" ]; then
 	fi
 fi
 
-# 4. A version on trial: one more start without the launcher's word. A start a
+# back WHY: the version that runs goes, and the one before it comes back
+back() {
+	local bad
+	bad=$(cat "$LIVE/VERSION" 2>/dev/null)
+	mv "$LIVE" "$BAD" && mv "$PREV" "$LIVE"
+	rm -f "$LIVE/.trial"
+	rm -rf "$BAD"
+	sync
+	say "$bad $1: went back to $(cat "$LIVE/VERSION" 2>/dev/null)"
+	result "failed $bad"
+}
+
+# 4. A version that needs a newer system than this one. Its system was kept,
+# the folder with it, and is given up since (U-Boot's boot count, or three
+# starts that did not read its files): this one starts from now on.
+if needs_newer "$LIVE"; then
+	need=$min
+	if prev_ok && ! needs_newer "$PREV"; then back "needs system $need, and this is $SYS_VER"; fi
+fi
+
+# 5. A version on trial: one more start without the launcher's word. A start a
 # charger made (zycharge=1, ZyperOS's DESIGN.md 11.25) is none of its own:
 # ZyperOS shows only its charging screen then and says no word, and a charger
 # plugged in and out would otherwise turn into a step back.
@@ -234,13 +264,7 @@ if [ -f "$LIVE/.trial" ] && ! on_line zycharge=1; then
 	[ -f "$LIVE/.system" ] && read -r came < "$LIVE/.system"
 	if [ -n "$came" ] && [ -n "$SYS_VER" ] && [ "$came" != "$SYS_VER" ] && [ -d "$PREV" ] && prev_ok; then n=2; fi
 	if [ "$n" -ge 2 ] && [ -d "$PREV" ] && prev_ok; then
-		bad=$(cat "$LIVE/VERSION" 2>/dev/null)
-		mv "$LIVE" "$BAD" && mv "$PREV" "$LIVE"
-		rm -f "$LIVE/.trial"
-		rm -rf "$BAD"
-		sync
-		say "$bad did not start: went back to $(cat "$LIVE/VERSION" 2>/dev/null)"
-		result "failed $bad"
+		back "did not start"
 	elif [ "$n" -ge 2 ]; then
 		# Nothing to go back to: keep trying it, and stop counting
 		rm -f "$LIVE/.trial"

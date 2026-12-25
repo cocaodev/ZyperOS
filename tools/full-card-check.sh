@@ -143,6 +143,28 @@ echo "root=/dev/mmcblk0p4 zyperos.slot=b zyperos.once=1 zytheme=-" > "$D/cmdline
 started "for this start only, the card's launcher gone: its files again" 1.1.3
 ZYPEROS_UPDATE_CMDLINE=/dev/null
 
+# The other slot's 1.2.0 was kept and given up later, and this image starts
+# from now on: the card's folder needs that system. The one before it goes back
+# in, and with none that runs here, the image's own does.
+card 1.2.0; size 20000; echo 1.2.0 > "$CARD/ZyperOS/MIN-SYSTEM"
+version "$CARD/ZyperOS.prev" 1.1.4 600 1000; echo 1.1.3 > "$CARD/ZyperOS.prev/MIN-SYSTEM"
+start; started "a folder that needs a newer system, one before it" 1.1.4
+[ ! -e "$CARD/ZyperOS.prev" ] || fail "a folder that needs a newer system, one before it: it is left for Roll Back"
+start; started "...and the start after it" 1.1.4
+card 1.2.1; size 20000; echo 1.2.0 > "$CARD/ZyperOS/MIN-SYSTEM"
+version "$CARD/ZyperOS.prev" 1.2.0 600 1000; echo 1.2.0 > "$CARD/ZyperOS.prev/MIN-SYSTEM"
+start; started "a folder that needs a newer system, and so does the one before it" 1.1.3
+start; started "...and the start after it, too" 1.1.3
+card 1.2.1; size 20000; echo 1.2.0 > "$CARD/ZyperOS/MIN-SYSTEM"
+start; started "a folder that needs a newer system, and no other" 1.1.3
+card 1.2.1; size 20000; echo 1.1.2 > "$CARD/ZyperOS/MIN-SYSTEM"; was=$(sums ZyperOS)
+start; started "a newer folder that runs here" 1.2.1
+[ "$(sums ZyperOS)" = "$was" ] || fail "a newer folder that runs here: it changed"
+echo "root=/dev/mmcblk0p4 zyperos.slot=b zyperos.trial=0 zyperos.once=1" > "$D/cmdline"; ZYPEROS_UPDATE_CMDLINE=$D/cmdline
+card 1.2.1; size 20000; echo 1.2.0 > "$CARD/ZyperOS/MIN-SYSTEM"
+start; started "a folder that needs a newer system, for this start only" 1.2.1
+ZYPEROS_UPDATE_CMDLINE=/dev/null
+
 # The card full after all, half way: whatever is on it, launch.sh is, and the
 # next start does the rest
 card 1.1.2; size 900; echo 5700 > "$D/says"; start

@@ -2182,10 +2182,12 @@ static int do_cancel(void)
 
 /* rollback: the swap happens at the next start (update/apply.sh). Refused
  * when the previous version is older than the system image's own ZyperOS,
- * which /etc/init.d/zyperos would copy straight back over it. */
+ * which /etc/init.d/zyperos would copy straight back over it, and when it
+ * needs a newer system: it was the other slot's, and apply.sh would take it
+ * out again. */
 static int do_rollback(void)
 {
-	char p[PATH_MAX], v[32];
+	char p[PATH_MAX], v[32], min[32];
 
 	installed_version(S.installed, sizeof S.installed);
 	if (!read_system()) { say("unsupported", "this system image has no System Update"); return 2; }
@@ -2194,6 +2196,11 @@ static int do_rollback(void)
 	snprintf(S.version, sizeof S.version, "%s", v);
 	if (up_version_cmp(v, C.sys_version) < 0) {
 		say("error", "%s is older than this system image's %s", v, C.sys_version);
+		return 2;
+	}
+	snprintf(p, sizeof p, "%s/MIN-SYSTEM", C.prev);
+	if (strcmp(v, C.sys_version) && read_small(p, min, sizeof min) && up_version_cmp(min, C.sys_version) > 0) {
+		say("error", "%s needs system %s, and this is %s", v, min, C.sys_version);
 		return 2;
 	}
 	snprintf(p, sizeof p, "%s/rollback", C.state);

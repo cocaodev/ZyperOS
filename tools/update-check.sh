@@ -442,6 +442,13 @@ printf 'version 0.2.0\nupdate 1\n' > "$T/system"
 run rollback
 expect "never back past the system image's own version" "$?:$(state)" "2:error"
 printf 'version 0.1.0\nupdate 1\n' > "$T/system"
+run rollback; apply                    # 0.1.0 runs, 0.2.0 beside it
+echo 0.2.0 > "$CARD/ZyperOS.prev/MIN-SYSTEM"
+rm -f "$CARD/.userdata/pixel2/update/rollback"
+run rollback
+expect "never back to a version that needs a newer system" "$?:$(state):$(field message)" "2:error:0.2.0 needs system 0.2.0, and this is 0.1.0"
+[ -e "$CARD/.userdata/pixel2/update/rollback" ] && bad "  ...a step back waits" || ok "  ...and no step back waits"
+rm -f "$CARD/ZyperOS.prev/MIN-SYSTEM"
 
 # --- a switch cut between its renames --------------------------------------
 newcard
@@ -693,6 +700,82 @@ trial_of 1 0.2.0
 printf 'version 0.2.0\nupdate 1\n' > "$T/system"
 apply
 expect "  ...on its own system it is counted as ever" "$(cat "$CARD/ZyperOS/VERSION"):$(cat "$CARD/ZyperOS/.trial" 2>/dev/null)" "0.2.0:2"
+
+# Slot b's 0.2.0 and its folder were kept, so the folder is off trial, and slot
+# b is given up later. Slot a (0.1.0) runs from then on, and a folder that
+# needs a newer system than it goes back to the one before
+kept_b() { # kept_b [MIN-SYSTEM [PREV-VERSION [PREV-MIN-SYSTEM]]]
+	on_b
+	rm -f "$CARD/ZyperOS/.trial"; echo 0.2.0 > "$CARD/ZyperOS/.system"
+	folders 0.2.0 "${1-0.2.0}" "${2-0.1.0}"
+	[ -z "${3:-}" ] || echo "$3" > "$CARD/ZyperOS.prev/MIN-SYSTEM"
+	printf 'version 0.1.0\nupdate 1\n' > "$T/system"
+	echo "root=/dev/vda2 zyperos.slot=a zyperos.trial=0" > "$SL/cmdline"
+}
+ended() { echo "$(cat "$CARD/ZyperOS/VERSION" 2>/dev/null):$(cat "$CARD/ZyperOS.prev/VERSION" 2>/dev/null):$(cat "$RB" 2>/dev/null):$(cat "$CARD/ZyperOS/.trial" "$CARD/ZyperOS.prev/.trial" 2>/dev/null):$(ls -d "$CARD"/ZyperOS.[!p]* 2>/dev/null)"; }
+said() { cat "$CARD/.userdata/pixel2/update/result" 2>/dev/null; }
+kept_b
+export ZYPEROS_UPDATE_BOOT_ID=$SL/boot-id
+echo "root=/dev/vda2 zyperos.slot=a zyperos.trial=0 zyperos.once=1" > "$SL/cmdline"
+for n in one two three; do echo $n > "$SL/boot-id"; apply; run confirm; done
+unset ZYPEROS_UPDATE_BOOT_ID
+expect "slots: slot b kept, then not read in three starts: given up, its folder still there" "$(bootstate slot):$(bootstate b):$(ended)" "a:-:0.2.0:0.1.0:::"
+echo "root=/dev/vda2 zyperos.slot=a zyperos.trial=0" > "$SL/cmdline"
+apply
+expect "  ...slot a's own start: the folder before, which runs on it" "$(ended):$(said)" "0.1.0:::::failed 0.2.0"
+grep -q "0.2.0 needs system 0.2.0, and this is 0.1.0: went back to 0.1.0" "$CARD/.userdata/pixel2/update/log" && ok "  ...and the log says why" || bad "  ...the log says nothing"
+kept_b
+printf 'slot=a\ntrial=0\ntry=0\nfell=b\na=0.1.0\nb=0.2.0\n' > "$SL/boot/bootstate.txt"
+apply
+expect "slots: slot b kept, then given up by U-Boot: the same" "$(ended):$(said)" "0.1.0:::::failed 0.2.0"
+kept_b 0.1.0; apply
+expect "  ...a folder that runs on slot a's system stays" "$(ended):$(said)" "0.2.0:0.1.0::::"
+kept_b ""; apply
+expect "  ...and one that does not say" "$(ended):$(said)" "0.2.0:0.1.0::::"
+kept_b 0.2.0 0.1.9 0.1.9; apply
+expect "  ...the one before needs a newer system too: nothing moves" "$(ended):$(said)" "0.2.0:0.1.9::::"
+kept_b 0.2.0 0.0.9; apply
+expect "  ...the one before is older than the system's own: nothing moves" "$(ended):$(said)" "0.2.0:0.0.9::::"
+kept_b
+echo "root=/dev/vda2 zyperos.slot=a zyperos.trial=0 zycharge=1" > "$SL/cmdline"; apply
+expect "  ...a charger's start does it too" "$(ended)" "0.1.0::::"
+
+# The power goes at each place of a switch: before each rename, copy, removal
+# and sync in its turn. The start after it has to end where an uncut one does.
+mkdir -p "$T/cut"
+for t in mv cp rm sync; do
+	cat > "$T/cut/$t" <<EOF
+#!/bin/sh
+n=\$((\$(cat "\$CUT_N") + 1)); echo \$n > "\$CUT_N"
+[ \$n != "\$CUT" ] || { kill -9 \$PPID; exit 1; }
+exec $(command -v $t) "\$@"
+EOF
+	chmod +x "$T/cut/$t"
+done
+cuts() { # cuts WHAT SETUP LEAST WANTED: SETUP makes the card, LEAST places at the least
+	places=0; wrong=
+	while :; do
+		$2; echo 0 > "$T/cut.n"
+		(PATH=$T/cut:$PATH CUT=$((places + 1)) CUT_N=$T/cut.n SYNC_CARD=$CARD sh "$ROOT/update/apply.sh" "$CARD" pixel2; :) > /dev/null 2>&1
+		[ "$(cat "$T/cut.n")" -gt "$places" ] || break
+		places=$((places + 1))
+		apply
+		got=$(ended)
+		[ "$got" = "$4" ] || wrong="$wrong before step $places: $got;"
+	done
+	[ "$places" -ge "$3" ] || wrong="$wrong only $places places"
+	expect "$1" "${wrong:-$4}" "$4"
+}
+rolls_back() { kept_b; echo "0.1.0 0.1.0" > "$RB"; echo x > "$CARD/ZyperOS/.playing"; }
+cuts "a Roll Back, the power gone at any place: done at the next start" rolls_back 7 "0.1.0:0.2.0:::"
+expect "  ...and said" "$(rolls_back; apply; said)" "rolled-back 0.2.0"
+rolls_back_low() { rolls_back; echo 0.1.0 > "$CARD/ZyperOS/MIN-SYSTEM"; }
+cuts "  ...also of a folder that would run here" rolls_back_low 7 "0.1.0:0.2.0:::"
+cuts "a folder that goes back with slot b, the power gone at any place" kept_b 4 "0.1.0::::"
+rolls_back; echo 0.1.0 > "$CARD/ZyperOS/VERSION"; echo kept > "$CARD/ZyperOS.prev/mark"; apply
+expect "a Roll Back between two folders of one version still swaps them" "$(cat "$CARD/ZyperOS/mark" 2>/dev/null):$(ended)" "kept:0.1.0:0.1.0:::"
+rm -f "$CARD/ZyperOS/mark" "$CARD/ZyperOS/.playing" "$CARD/ZyperOS.prev/.playing"
+echo 0.1.0 | tee "$CARD/ZyperOS/VERSION" > "$CARD/ZyperOS/MIN-SYSTEM"
 rm -rf "$CARD/ZyperOS.prev" "$CARD/ZyperOS/.trial" "$CARD/ZyperOS/.system"
 
 # U-Boot gave up on slot b and started slot a: the next confirm says so
