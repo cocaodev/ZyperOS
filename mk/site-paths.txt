@@ -36,7 +36,10 @@ mk/board_art.py
 docs/index.md
 docs/nav.txt
 docs/contributing/*
+docs/porting.md
 docs/porting/*
+docs/qemu.md
+docs/simulator.md
 docs/system/*
 docs/reference/*
 CONTRIBUTING.md
