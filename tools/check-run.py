@@ -9,8 +9,9 @@ The Makefile's `check` builds what more than one check needs first (the host
 launcher, the ScreenScraper header: check-prep), then hands the list here.
 Each check runs as `make --no-print-directory CHECK`, its output in
 build-native/check-logs/CHECK.log; a line is printed as each one ends, the
-whole log of each that failed at the end, and the slowest few. Exit status 1
-when any failed.
+whole log of each that failed at the end, the slowest few, and those that
+wrote nothing to their log for the longest time. Exit status 1 when any
+failed.
 
 N is the number of cores unless -j or CHECK_JOBS says otherwise; -j 1 is the
 old one-after-another run. The longest checks start first (their usual
@@ -106,11 +107,13 @@ record (LIMIT_FLOOR s at least, NEW_LIMIT for a check no run has timed, "#@
 limit" over these), that has written nothing to its log for QUIET s; or one
 past HARD_TIMES its limit (HARD_FLOOR s at least) whatever it writes
 (PYTHONUNBUFFERED is set for each check, so a Python check's lines reach its
-log as it says them, not in one block at its end). A
-check that is only slow goes on: one that calls the computer's sync, which
-flushes every disk the Mac has mounted, the network ones too, took 56 s
-alone where it takes 3 s, its steps still said one after another
-(2026-12-13). A shot that waited forever for keys held check-i18n-shots for
+log as it says them, not in one block at its end). A check that is only slow
+goes on: one that calls the computer's sync, which flushes every disk the Mac
+has mounted, the network ones too, took 56 s alone where it takes 3 s, its
+steps still said one after another (2026-12-13). It has to say them, a line
+for each case as that ends: one silent from its start to its end is a hang to
+this rule at its limit, so the end of a run names the five with the longest
+time without a line. A shot that waited forever for keys held check-i18n-shots for
 95 minutes (2026-12-13); now a hang costs its limit and QUIET, and the run
 still says every other check's verdict.
 
@@ -664,22 +667,28 @@ def stop_tree(p):
     p.wait()
 
 
-def watch(p, log, t0, limit):
+def watch(p, log, t0, limit, silent=None):
     """p's exit status, None and None; or, for a hang, p stopped (stop_tree),
     what made it one (past its limit with nothing written to its log for
     QUIET s, or past HARD_TIMES its limit) and how long it had run by then:
     its snapshot and its stop come after, and call ps, which took 4.5 s a
-    call on a Mac at a load of 97 (0.1 s at 20)"""
+    call on a Mac at a load of 97 (0.1 s at 20). The longest time it wrote
+    nothing, to the second, goes into the list silent: from t0 to its first
+    line and from its last to its end too"""
     hard = max(HARD_FLOOR, HARD_TIMES * limit)
-    size, wrote = -1, time.monotonic()
+    size, wrote, still = 0, t0, 0.0
     while True:
         try:
-            return p.wait(timeout=1.0), None, None
+            rc = p.wait(timeout=1.0)
+            if silent is not None:
+                silent.append(max(still, time.monotonic() - wrote))
+            return rc, None, None
         except subprocess.TimeoutExpired:
             pass
         now = time.monotonic()
         grown = os.fstat(log.fileno()).st_size
         if grown != size:
+            still = max(still, now - wrote)
             size, wrote = grown, now
         if now - t0 >= hard:
             why = f'past its hard limit, {hard:.0f} s'
@@ -817,7 +826,7 @@ def main(argv=None):
               flush=True)
     limits = {c: known.limit(c, decl[c]) for c in checks}
     lock = threading.Condition()
-    took, failed, waited, said, timed_out = {}, [], {}, [-60.0], {}
+    took, still, failed, waited, said, timed_out = {}, {}, [], {}, [-60.0], {}
     running, stopping, active, why_not, crowded = {}, [False], [0], {}, {}
     width = max(len(c) for c in checks)
     start = time.monotonic()
@@ -883,9 +892,12 @@ def main(argv=None):
                                      start_new_session=True)
                 with lock:
                     running[check] = p
-                rc, late, ran = watch(p, log, t0, limits[check])
+                silent = []
+                rc, late, ran = watch(p, log, t0, limits[check], silent)
                 with lock:
                     running.pop(check, None)
+                    if silent:
+                        still[check] = silent[0]
             dt = time.monotonic() - t0
             if late:
                 usual = known.usual(check)
@@ -1006,6 +1018,9 @@ def main(argv=None):
     slow = sorted(took, key=took.get, reverse=True)[:5]
     print(f'\n{len(checks)} checks in {wall:.1f} s with {a.j} at a time; '
           f'slowest: ' + ', '.join(f'{c} {took[c]:.1f} s' for c in slow))
+    mute = sorted(still, key=still.get, reverse=True)[:5]
+    if mute:
+        print('longest with nothing written: ' + ', '.join(f'{c} {still[c]:.0f} s' for c in mute))
     # Read by the merge train, which holds both numbers to its own list
     print(f'ran: {sum(1 for c in checks if c not in why_not)} of {len(checks)} checks')
     skips = skipped(checks, failed)

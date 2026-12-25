@@ -198,6 +198,17 @@ if name.startswith('chat'):
         time.sleep(0.2)
     say('end')
     sys.exit(0)
+if name.startswith('mute'):
+    # Passing checks that write nothing for 4 s: one from its start to its
+    # one line at the end, one between two lines, one after its last line
+    said, still = {'mute-first': ('', 4), 'mute-middle': ('begun', 4), 'mute-last': ('done', 4)}[name]
+    if said:
+        print(said, flush=True)
+    time.sleep(still)
+    if name != 'mute-last':
+        print('the rest, done', flush=True)
+    say('end')
+    sys.exit(0)
 if name.startswith('hang'):
     # A child in its group and a grandchild in a session of its own, their
     # pids in the trace, then waiting forever, as the shot that waited for
@@ -599,6 +610,22 @@ def limits_and_preflight(cr):
         line = [l for l in said.splitlines() if l.startswith('FAIL chatter-1')]
         check(rc == 1 and line and 'past its hard limit, 6 s' in line[0],
               f'writing for ever: stopped at its hard limit ({line})')
+
+        # The longest silences, said at the end: a check that writes nothing
+        # is one the time limits may take for a hang. Wherever the silence
+        # is, its start and its end too; one that writes as it goes has none
+        trace.write_text('')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = cr.main(['-j', '6', 'mute-first', 'mute-middle', 'mute-last', 'chatty-1', 'light-1', 'light-2'])
+        said = out.getvalue()
+        line = [l for l in said.splitlines() if l.startswith('longest with nothing written: ')]
+        still = {n: float(s) for n, s in re.findall(r'(\S+) ([\d.]+) s', line[0].split(': ', 1)[1])} if line else {}
+        check(rc == 0 and len(line) == 1 and set(list(still)[:3]) == {'mute-first', 'mute-middle', 'mute-last'}
+              and all(3 <= still[m] <= 8 for m in ('mute-first', 'mute-middle', 'mute-last')),
+              f'silences: a check that writes nothing for 4 s, at its start, in its middle or at its end ({line})')
+        check(len(still) == 5 and still.get('chatty-1', 0) < 3,
+              f'silences: the five longest, one that writes as it goes far down ({still})')
 
         # The quiet lane: after every other check has ended, one at a time
         declare(cr, 'quiet-1', 'quiet')
