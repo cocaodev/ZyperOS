@@ -219,6 +219,10 @@
   // tap elsewhere takes back
   const frame = table.parentNode, tip = document.createElement('div'), band = document.createElement('i');
   const full = new Map([...picks[0].options].map(o => [o.value, o.textContent]));
+  // A phone's column has no room for "TrimUI Smart Pro S": its short name, as over the table of every handheld
+  const phone = matchMedia('(max-width: 640px)');
+  const name = () => { for (const s of picks) for (const o of s.options) if (o.dataset.short) o.textContent = phone.matches ? o.dataset.short : full.get(o.value); };
+  phone.addEventListener('change', name); name();
   tip.className = 'dv-say'; tip.id = 'dv-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
   tip.append(document.createElement('b'), document.createElement('span'), document.createElement('small'));
   band.className = 'dv-band'; band.hidden = true;

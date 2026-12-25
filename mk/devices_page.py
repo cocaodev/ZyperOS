@@ -442,7 +442,7 @@ def render(pages, feats, I, art, families, shelf):
                        % (state, p["own"], why, esc(I.tr(", ").join(sizes) if sizes else own if own == unit or re.fullmatch(r"[\d .]+", own) else I.tr(own))) if own else
                        '<td class="dv-%s" data-h="%s"><span class="dv-w">%s</span></td>' % (state, p["own"], esc(say[state])))
         body.append('<tr><th scope="row">%s</th>%s</tr>' % (esc(I.tr(r["name"])), "".join(tds)))
-    opts = "".join('<option value="%s">%s</option>' % (p["own"], esc(p["name"])) for p in cols)
+    opts = "".join('<option value="%s" data-short="%s">%s</option>' % (p["own"], esc(p["short"]), esc(p["name"])) for p in cols)
     picks = "".join('<select data-pick="%d" aria-label="%s" hidden>%s%s</select>'
                     % (i, esc(I.tr("Handheld {n}", n=i + 1)),
                        '<option value="">%s</option>' % esc(I.tr("Remove")) if i == 2 else "", opts) for i in range(3))
