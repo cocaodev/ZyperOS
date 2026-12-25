@@ -88,9 +88,12 @@ start() {
 	ran=$(cat "$D/ran" 2> /dev/null)
 }
 sums() { (cd "$CARD/$1" && find . -type f ! -name '.*' -exec cksum {} + | sort -k 3); }
+# Each case said as it ends: these are many starts, and on a busy computer a
+# check that writes nothing looks like one that hangs (tools/check-run.py)
 started() { # WHAT VERSION
 	[ "$ran" = "launch $2, launcher $2, systems $2" ] || fail "$1: starts $2, not '$ran'"
 	[ "$(cat "$CARD/Roms/GB/game.gb")" = "a game" ] || fail "$1: the player's game changed"
+	echo "  $1: ${ran:-nothing started}"
 }
 told() { [ -s "$D/tmp/zyperos-no-room" ]; }
 as_image() {
@@ -154,6 +157,7 @@ size 800; start; started "and once there is room" 1.1.3
 rm -rf "$CARD"; mkdir -p "$CARD"; size 20000; start
 [ "$ran" = "launch 1.1.3, launcher 1.1.3, systems 1.1.3" ] || fail "a new card: '$ran'"
 start; [ "$ran" = "launch 1.1.3, launcher 1.1.3, systems 1.1.3" ] || fail "a new card, its second start: '$ran'"
+echo "  a new card, both starts: ${ran:-nothing started}"
 
 [ $fails = 0 ] || { echo "check-full-card: $fails failed"; exit 1; }
 echo "ok: a card with no room for the image's ZyperOS keeps its own and starts it, and one with room gets the image's"
