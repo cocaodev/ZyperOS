@@ -133,6 +133,10 @@ typedef struct {
 	/* Where the cursor is, written on every pass, for a screen that keeps
 	 * it when the menu closes (MENU, by tab); NULL for none */
 	int     *sel_out;
+	/* Which row each is, by place, as the build made them (menu_bufs's id):
+	 * the cursor stays on its row when one comes or goes above it
+	 * (menu_sel_held). NULL: a list whose cursor keeps its place. */
+	const unsigned char *ids;
 	/* A mark drawn before a row's value, at the value's left with its
 	 * right edge at `right` and centered on `cy`: Theme's accent dot and
 	 * the themes' chips (DESIGN.md 11.42). `on_fill` is how much of the
@@ -825,6 +829,7 @@ bool wifi_join_saved(app *a);
 menu_result ra_signin_screen(app *a);
 void usb_power_ask(app *a, unsigned plug);
 void dev_screen(app *a);
+void dev_screen_at(app *a, int row);
 bool xs_row_cable(void);
 const char *xs_row_value(void);
 void xfer_screen(app *a);
