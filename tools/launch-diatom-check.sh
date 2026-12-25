@@ -27,7 +27,7 @@ done | sed -e "s#/proc/#$D/proc/#g" -e "s#/tmp/diatom.pid#$D/diatom.pid#g" > "$D
 mkdir -p "$D/ZyperOS"
 printf '#!/bin/sh\necho started >> "%s/starts"\n' "$D" > "$D/ZyperOS/diatom"
 chmod +x "$D/ZyperOS/diatom"
-ZYPEROS_DIR=$D/ZyperOS ZYPEROS_DIATOM_SOCKET=$D/diatom.sock USERDATA_PATH=$D LOG=$D/log
+ZYPEROS_DIR=$D/ZyperOS ZYPEROS_DIATOM_SOCKET=$D/diatom.sock ZYPEROS_DIATOM_PIDFILE=$D/diatom.pid USERDATA_PATH=$D LOG=$D/log
 CORES_PATH=$D SAVES_PATH=$D BIOS_PATH=$D
 . "$D/funcs.sh"
 
