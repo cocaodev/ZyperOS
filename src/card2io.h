@@ -41,6 +41,11 @@ int card2io_open(const char *path, int flags, mode_t mode);
 /* fopen(3) the same way, for "r", "w" and "a", each with "+" and "b" */
 FILE *card2io_fopen(const char *path, const char *mode);
 
+/* A new file to write, on either card: NULL (EEXIST) where anything has the
+ * name, a link or a FIFO too. For a temporary name, once card2io_drop has
+ * freed it. */
+FILE *card2io_fopen_new(const char *path);
+
 /* opendir(3); on the second card at_dir: no link on the way, the folder
  * itself none either */
 DIR *card2io_opendir(const char *path);

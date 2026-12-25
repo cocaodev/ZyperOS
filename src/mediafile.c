@@ -35,6 +35,7 @@ bool mf_before_path(const char *roms, const char *folder, const char *stem, char
 	return len > 0 && len < n;
 }
 
+/* `to` is a file made new: what has the name is never written into */
 static bool copy_file(const char *from, const char *to)
 {
 	FILE *in = card2io_fopen(from, "rb"), *out;
@@ -43,7 +44,7 @@ static bool copy_file(const char *from, const char *to)
 	bool ok = true;
 
 	if (!in) return false;
-	if (!(out = card2io_fopen(to, "wb"))) { fclose(in); return false; }
+	if (!(out = card2io_fopen_new(to))) { fclose(in); return false; }
 	while ((n = fread(buf, 1, sizeof buf, in)) > 0)
 		if (fwrite(buf, 1, n, out) != n) { ok = false; break; }
 	if (ferror(in)) ok = false;
@@ -377,11 +378,13 @@ bool mf_file_landing(const char *dest, const char *suffix, const char *ram, char
 	int len = over ? snprintf(out, n, "%s", ram) : snprintf(out, n, "%s%s", dest, suffix), r;
 
 	if (len <= 0 || (size_t)len >= n) return false;
-	if (over) return true;
 	/* What a cut-off run left there: curl's part, and the file it becomes.
-	 * Two names of one data are both kept aside, as removing either would
-	 * free the other's (src/leftover.h) */
+	 * curl opens its part by the name alone, so a link left at one goes
+	 * first: in RAM the names are known ahead, in a folder of every user's */
 	if (snprintf(part, sizeof part, "%s.part", out) >= (int)sizeof part) return false;
+	if (over) return (!unlink(part) || errno == ENOENT) && (!unlink(out) || errno == ENOENT);
+	/* Two names of one data are both kept aside, as removing either would
+	 * free the other's (src/leftover.h) */
 	if ((r = card2io_spare(part, out)) < 0) return false;
 	if (r) return !card2io_aside(out, aside, sizeof aside);
 	return !card2io_drop(part, out) && !card2io_drop(out, dest);

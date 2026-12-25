@@ -28,13 +28,16 @@
  * cover between the two. On a card that takes no more at any of those steps
  * the change is said not to have worked, and none is lost. What a run fetched
  * lands only where there is no cover (mf_file_landed), a video where there is
- * none, and a page a server answered with nowhere. A change beside another thread's transaction on the
- * library works, and leaves that one open.
+ * none, and a page a server answered with nowhere. A link or a FIFO at a name a
+ * fetch writes to goes first, in RAM too, and nothing is written through it. A
+ * change beside another thread's transaction on the library works, and leaves
+ * that one open.
  *
  * Links src/mediafile.c (by tools/media-cut.c), src/artsrc.c and src/db.c, and not SDL or the
  * network.
  */
 #include "../src/artsrc.h"
+#include "../src/card2io.h"
 #include "../src/db.h"
 #include "../src/mediafetch.h"
 
@@ -559,7 +562,7 @@ static void beside_another(void)
 /* What a run fetched, put in its place only where there is no cover */
 static void fetched(void)
 {
-	char dest[700], got[720], part[760], aside[760], video[700], name[64] = "";
+	char dest[700], got[720], part[760], aside[760], video[700], ram[700], name[64] = "";
 	struct stat st;
 
 	printf("a cover a run fetched:\n");
@@ -624,6 +627,26 @@ static void fetched(void)
 	CHECK(mf_file_landing(dest, ".new", "/ram.png", got, sizeof got) && stat(part, &st) != 0 && stat(got, &st) != 0,
 	      "two that may be one data leave their names");
 	CHECK(kept_away("\x89PNGtwin") == 2, "and both are kept, hidden");
+
+	/* What is no file at those names: gone, and nothing written through it */
+	snprintf(aside, sizeof aside, "%s/target", root);
+	put(aside, "not a cover's");
+	CHECK(!symlink(aside, part) && !mkfifo(got, 0600), "a link and a FIFO at those names");
+	CHECK(mf_file_landing(dest, ".new", "/ram.png", got, sizeof got) && lstat(part, &st) != 0 && lstat(got, &st) != 0,
+	      "both are gone before the next");
+	CHECK(!symlink(aside, got) && !card2io_fopen_new(got) && !unlink(got), "a new file is not made through a link");
+	CHECK(!mkfifo(got, 0600) && !card2io_fopen_new(got) && !unlink(got), "nor in a FIFO");
+	snprintf(video, sizeof video, "%s/card2", root);
+	card2io_mount(video);
+	snprintf(video, sizeof video, "%s/card2/Far.png", root);
+	snprintf(ram, sizeof ram, "%s/ram.png", root);
+	snprintf(part, sizeof part, "%s.part", ram);
+	CHECK(!symlink(aside, part) && !symlink(aside, ram), "links at the names in RAM");
+	CHECK(mf_file_landing(video, ".new", ram, got, sizeof got) && !strcmp(got, ram) && lstat(part, &st) != 0 &&
+	      lstat(ram, &st) != 0, "for a second card's cover they are gone before the next");
+	card2io_mount(NULL);
+	CHECK(holds(aside, "not a cover's"), "and what they name is as it was");
+	unlink(aside);
 
 	printf("a video a run fetched:\n");
 	snprintf(video, sizeof video, "%s/Fetched.mp4", root);

@@ -66,6 +66,20 @@ int card2io_open(const char *path, int flags, mode_t mode)
 	return done(root, at_open(root, rel, flags, mode));
 }
 
+FILE *card2io_fopen_new(const char *path)
+{
+	int fd = card2io_open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666), err;
+	FILE *f;
+
+	if (fd < 0) return NULL;
+	if (!(f = fdopen(fd, "wb"))) {
+		err = errno;
+		close(fd);
+		errno = err;
+	}
+	return f;
+}
+
 FILE *card2io_fopen(const char *path, const char *mode)
 {
 	int flags, fd;
