@@ -384,7 +384,7 @@ SDL_FRect panel_scaled(const SDL_Rect *q, float s);
  * clocks was never the two columns. It was the selected row against the rest,
  * and only one row is ever selected. */
 enum { MQ_SHELF, MQ_MENU, MQ_FIXED, MQ_NOTE0, MQ_NOTE1, MQ_VSCROLL,
-       MQ_HEAD, MQ_NP, MQ_SONG, MQ_SLOTS };
+       MQ_HEAD, MQ_NP, MQ_SONG, MQ_ROWS, MQ_SLOTS };
 unsigned mq_phase(int who, int key_a, int key_b);
 unsigned mq_row_phase(bool selected, const char *heading, int n, int sel);
 /* The last menu panel and its body (main.c) */
@@ -551,10 +551,18 @@ extern unsigned t_boot0;
  * until ten seconds after its last. Asked where such work begins, and again
  * between the steps of work that goes on; from any thread. */
 bool late_work_may(void);
+/* For a check on the host: ZYPEROS_LATE_WORK_MS in the environment names a
+ * shorter wait than the ten seconds (a whole number of ms, 0 for none), for
+ * both questions. It can only shorten, and the first frame and a game hold
+ * as ever. Never set on a handheld. */
 /* Is the start over? True from the first time late_work_may() is, and then
  * for as long as the launcher runs, also in a game: for what begins once the
  * start is over and then stays. The launcher's thread only. */
 bool late_work_start_over(void);
+/* A game's whole span, for late_work_may(): from its start to its end
+ * (launch_on). The launcher's thread. */
+void late_work_game_open(void);
+void late_work_game_close(void);
 /* A device's own work that can wait (launch.sh's device_late), started once,
  * the first time late_work_may() is true. From every screen's loop
  * (tick_theme); the launcher's thread. */
@@ -718,6 +726,7 @@ void anim_launch(app *a);
 bool up_read(const char *path, char *buf, size_t n);
 void up_first_line(const char *path, char *buf, size_t n);
 bool xs_before_game(app *a);
+bool xs_make_way(app *a);
 
 /* ---- what src/sysmenu_screen.c calls of the launcher's; each is described where it
  * is defined ---- */

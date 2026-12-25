@@ -97,7 +97,8 @@ device_log() {
 	device_jack_follow >> "$LOG" 2>&1 &
 }
 
-# Once the home has stood for ten seconds with no game running (launch.sh):
+# Once the home has stood for ten seconds with no game running, or as a
+# launcher ends that drew no home (launch.sh, late_no_home):
 # the board's own values and the picks tried (plastron's board/r36s
 # boardreport), in the log and in R36SBOOT's zyperos-board.txt, which is
 # written only when the pick is a new one. It reads the card, so not beside the
