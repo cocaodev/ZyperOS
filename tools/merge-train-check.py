@@ -1148,7 +1148,7 @@ def said(tmp):
     (tree / 'mk/checks/check-timed.mk').write_text('#@ quiet\n#| timed\n')
     sh(tree, 'git', 'init', '-q')
     sh(tree, 'git', 'add', '-A')
-    sh(tree, 'git', 'commit', '-qm', 'one')
+    sh(tree, 'git', '-c', 'user.name=train', '-c', 'user.email=train@localhost', 'commit', '-qm', 'one')
     env = {k: v for k, v in os.environ.items() if k not in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'CI')}
     env.update(HERE=str(here), PATH='%s:%s' % (bins, env['PATH']), CHECK_TIMING_DIR=str(timing),
                CHECK_LIGHT_LOCK=str(here / 'light.lock'), CHECK_HEAVY_DIR=str(here / 'slots'),
@@ -1230,7 +1230,7 @@ def counted(tmp):
         shutil.copy(ROOT / 'tools' / f, tree / 'tools' / f)
     sh(tree, 'git', 'init', '-q')
     sh(tree, 'git', 'add', '-A')
-    sh(tree, 'git', 'commit', '-qm', 'one')
+    sh(tree, 'git', '-c', 'user.name=train', '-c', 'user.email=train@localhost', 'commit', '-qm', 'one')
     (here / 'tmp').mkdir()
     stand_ins = {'take_slot': lambda *a: None, 'gblink_core': lambda *a: ('Gambatte', True, 0.0, None),
                  'ubuntu_image': lambda *a: 'ubuntu', 'seccomp_profile': lambda *a: 'none',
