@@ -144,13 +144,10 @@ class Tab:
             {'name': 'prefers-reduced-motion', 'value': 'reduce' if still else 'no-preference'}])
 
     def js(self, expr):
-        r = self.dt.call('Runtime.evaluate', expression=expr, returnByValue=True, awaitPromise=True)
-        if 'exceptionDetails' in r:
-            raise RuntimeError(f'{expr[:80]}...: {r["exceptionDetails"]}')
-        return r.get('result', {}).get('value')
+        return self.dt.js(expr)
 
     def until(self, expr, seconds=30):
-        return wait_for(lambda: self.js(expr), seconds, 0.05)
+        return self.dt.until(expr, seconds, 0.05)
 
     def open(self, url):
         self.dt.call('Page.navigate', url=url)
