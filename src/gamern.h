@@ -92,6 +92,9 @@ typedef struct {
 	 * file another game shares, which it keeps) */
 	char          from[GR_MAX][GD_PATH], to[GR_MAX][GD_PATH];
 	unsigned char copy[GR_MAX];
+	/* The step this one stays with: what is beside a save, and the older of
+	 * a game's two saves, never take the new name alone. 0 for none */
+	unsigned char after[GR_MAX];
 	int           n;
 	/* The game's new launch path and name */
 	char          new_file[LIB_PATH], new_name[LIB_NAME];
