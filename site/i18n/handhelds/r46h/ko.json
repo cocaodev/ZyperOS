@@ -24,7 +24,7 @@
  "Put the card in the TF1-OS slot, turn the R46H on, and press R3 for MENU.": "카드를 TF1-OS 슬롯에 꽂고 R46H를 켠 다음, R3를 눌러 MENU를 여세요.",
  "Questions": "자주 묻는 질문",
  "Does ZyperOS run on the R46H?": "ZyperOS는 R46H에서 돌아가나요?",
- "Not so that you can use it yet. ZyperOS 1.1.2 starts on it, but the screen stays dark. A repair is written, and nobody has seen it work on an R46H yet.": "아직 쓸 수 있는 상태는 아니에요. ZyperOS 1.1.2는 시작되지만 화면은 켜지지 않아요. 수정은 작성해 두었지만, R46H에서 작동하는 것을 본 사람은 아직 없어요.",
+ "Not in a way that you can use yet. ZyperOS 1.1.2 starts on it, but the screen stays dark. A repair is written, and nobody has seen it work on an R46H yet.": "아직 쓸 수 있는 상태는 아니에요. ZyperOS 1.1.2는 시작되지만 화면은 켜지지 않아요. 수정은 작성해 두었지만, R46H에서 작동하는 것을 본 사람은 아직 없어요.",
  "Which screen does my R46H have?": "내 R46H는 어떤 화면인가요?",
  "A V20 has the 1024x768 panel. A V22 can have either one: one owner's V22 has the 1024x768 panel.": "V20에는 1024x768 패널이 달려 있어요. V22는 둘 중 어느 쪽이든 달려 있을 수 있어요. 어떤 주인의 V22에는 1024x768 패널이 달려 있어요.",
  "The R46H is the R36S's board in a landscape case with a 4.0 in 4:3 screen and no FN key. <strong>ZyperOS 1.1.2 starts on it, but its screen stays dark.</strong> Three owners reported it, and two of them hear the menu when they press the d-pad. A repair is written, and it comes with a test version. If you have an R46H and can test it, see <a href=\"https://zyperos.com/board/229\">its post on the ZyperOS Board</a>.": "R46H는 4.0인치 4:3 화면에 FN 키가 없는 가로형 케이스에 R36S 보드를 넣은 게임기예요. <strong>ZyperOS 1.1.2는 이 기기에서 시작되지만 화면은 켜지지 않아요.</strong> 주인 세 명이 알려 주었고, 그중 두 명은 십자키를 누르면 메뉴 소리가 들려요. 수정은 작성해 두었고 테스트 버전으로 나와요. R46H가 있고 테스트할 수 있다면 <a href=\"https://zyperos.com/board/229\">ZyperOS Board의 게시물</a>을 봐 주세요.",
