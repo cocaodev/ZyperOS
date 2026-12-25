@@ -950,8 +950,8 @@ def render_hub(pages, assets, I):
                    "Brick, the TrimUI Smart Pro and the R36S. Pick yours for how to install it, what works on it and its "
                    "guides.", candidate=rel.get("candidate") or "", releases=RELEASES, latest=rel["latest"])
     intro = testing if rel.get("candidate") else I.tr(
-        "ZyperOS {latest}, the latest release, runs on every handheld below. Pick yours for how to install it, "
-        "what works on it and its guides.", latest=rel["latest"])
+        "Pick your handheld for how to install ZyperOS {latest}, the latest release, what works on it "
+        "and its guides.", latest=rel["latest"])
     out = head(I.tr(HUB_TITLE), I.tr(HUB_DESC), url, "website", graph, assets, I, "/handhelds/")
     out += nav("Handhelds")
     out += """<main class="in">

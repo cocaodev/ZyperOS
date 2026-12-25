@@ -62,7 +62,7 @@
  "Handhelds ZyperOS Runs On: TrimUI, R36S Family, GKD Pixel 2": "ZyperOS 対応機種：TrimUI、R36S ファミリー、GKD Pixel 2",
  "Every handheld ZyperOS runs on: TrimUI Brick and Smart Pro, the R36S, its clones, R36S Plus and R36H, GKD Pixel 2, BatleXP G350, RGB20S and RG35XX SP.": "ZyperOS が動く全機種：TrimUI Brick と Smart Pro、R36S とそのクローン機、R36S Plus、R36H、GKD Pixel 2、BatleXP G350、RGB20S、RG35XX SP。",
  "Each page is about ZyperOS {candidate}, in testing now: until it is out, its release candidate is on <a href=\"{releases}\">the releases page</a>. ZyperOS {latest}, the latest release, runs on the GKD Pixel 2, the TrimUI Brick, the TrimUI Smart Pro and the R36S. Pick yours for how to install it, what works on it and its guides.": "各ページは、現在テスト中の ZyperOS {candidate} について書いています。正式版が出るまでは、リリース候補版を<a href=\"{releases}\">リリースページ</a>で公開しています。最新リリースの ZyperOS {latest} は、GKD Pixel 2、TrimUI Brick、TrimUI Smart Pro、R36S で動きます。お持ちの機種を選ぶと、インストール方法、使える機能、ガイドが見られます。",
- "ZyperOS {latest}, the latest release, runs on every handheld below. Pick yours for how to install it, what works on it and its guides.": "最新リリースの ZyperOS {latest} は、下のすべての機種で動きます。お持ちの機種を選ぶと、インストール方法、使える機能、ガイドが見られます。",
+ "Pick your handheld for how to install ZyperOS {latest}, the latest release, what works on it and its guides.": "お持ちの機種を選ぶと、最新リリースの ZyperOS {latest} のインストール方法、使える機能、ガイドが見られます。",
  "The handhelds ZyperOS runs on": "ZyperOS が動く携帯ゲーム機",
  "Custom firmware for retro handhelds": "レトロ携帯ゲーム機向けカスタムファームウェア",
  "For ZyperOS {version}, released {date}": "{date} リリースの ZyperOS {version} 向け",
