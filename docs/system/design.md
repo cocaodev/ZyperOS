@@ -26,12 +26,13 @@ It writes the values to every part that draws:
 |---|---|
 | `src/design.h` and `src/ds/layout.h` | The launcher, in C |
 | `diatom/port/design.h` | Diatom, a copy of the launcher's |
-| `res/web/app.css` and `res/web/play/play.css` | The File Transfer page and the page of NES Player 2 |
+| `res/web/app.css` and `res/web/play/frame.css` | The File Transfer page and the page of NES Player 2 |
 | `portal/public/board/board.css` | The Board |
+| `installer/ui/style.css` | ZyperOS Installer for a computer |
 | `design/mock/tokens.js` | The mock kit |
 | The tables of `design/DESIGN.md` marked as generated | A person who reads the rules |
 
-It also writes the colors, sizes and motion of ZyperOS Installer for Android, and the sizes and motion of ZyperOS Installer in `installer/ui/style.css`. That installer's colors are a copy of the block in `res/web/app.css`, and `installer/tools/check-design.sh` compares the two.
+It also writes the colors, sizes and motion of ZyperOS Installer for Android. `make check-installer` compares the colors of the computer's installer with the block in `res/web/app.css`.
 
 `make check-design` fails when one of these files is behind the source. It also fails when a text color has less contrast than its ground needs, so a new color comes with the grounds it is read on.
 
@@ -85,7 +86,7 @@ How a thing looks is agreed before it is code. On the Board, an item with the ma
 
 ## For your change
 
-- **A color, a size or a duration:** change it in `design/tools/designdef.py`, run `make design`, and commit everything it wrote. Then run `make check-design`. If the block in `res/web/app.css` changed, copy it into `installer/ui/style.css`: `make check-installer` says when the two differ.
+- **A color, a size or a duration:** change it in `design/tools/designdef.py`, run `make design`, and commit everything it wrote. Then run `make check-design`.
 - **A new sprite:** add its text file to `design/pixel/`, run `make design`, and commit the pictures it wrote. Then run `make check-design-export`.
 - **A new screen:** build it from the tokens of `src/design.h`, the places of `src/ds/layout.h` and the parts in `src/ds/`. A part that is missing goes into `src/ds/` first. Section 13 of [design/DESIGN.md](../../design/DESIGN.md) is the list a new screen is checked against: both themes, no text cut to fit, every word from `res/strings/`.
 - **A new font file, model or sound:** it goes into `design/` and nowhere else. `make check-design-files` fails on a second copy.
