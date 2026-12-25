@@ -77,7 +77,7 @@ def load(path=DATA):
         fail("a channel or a video is there twice")
     date.fromisoformat(d["read"])
     for c in channels.values():
-        if not (ROOT / "site" / c["picture"]).is_file():
+        if c["picture"] and not (ROOT / "site" / c["picture"]).is_file():
             fail(f"{c['name']}: no site/{c['picture']}")
     for i, v in videos.items():
         date.fromisoformat(v["date"])
@@ -153,7 +153,7 @@ class Page:
         return self.say(clone, name=name) if v.get("clone") else name
 
     def picture(self, c):
-        return "/" + self.version(c["picture"])
+        return "/" + self.version(c["picture"] or "pixel/icons/youtube.png")
 
     def link(self, v, said=0):
         """The link's address, LEAD seconds before what is said at that second, and for the popup: the
@@ -173,7 +173,8 @@ class Page:
 
     def creator(self, v):
         c = self.channels[v["channel"]]
-        return (f'<div class="yt-by"><img src="{self.picture(c)}" width="176" height="176" alt="" loading="lazy" decoding="async"><div><b translate="no">{esc(c["name"])}</b>'
+        face = f'<img src="{self.picture(c)}" width="176" height="176" alt="" loading="lazy" decoding="async">' if c["picture"] else ""
+        return (f'<div class="yt-by">{face}<div><b translate="no">{esc(c["name"])}</b>'
                 f'<span>{self.subscribers(c["subscribers"])} · {self.handheld(v)}</span></div></div>')
 
     def watch(self, v):
