@@ -59,8 +59,8 @@ function page() {
 	const canvas = el({ width: 0, height: 0, getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }) });
 	const demo = { open: true, sent: 0, frame() { this.sent++; return true; } };
 	const blurs = [];
-	const inner = { gone: 0, Event: class { constructor(kind) { this.type = kind; } }, dispatchEvent(e) { if (e.type === 'blur') { inner.gone++; demo.onpad(0); } } };
-	const phonePage = el({ dataset: { p2Langs: 'en' }, contentWindow: Object.assign(inner, { P2DEMO: demo, document: el({ getElementById: () => null, hasFocus: () => true }), addEventListener() {} }) });
+	const inner = { gone: 0, mute: false, blurs: [], Event: class { constructor(kind) { this.type = kind; } }, dispatchEvent(e) { if (e.type !== 'blur') return; inner.gone++; if (!inner.mute) demo.onpad(0); for (const fn of inner.blurs) fn(e); } };
+	const phonePage = el({ dataset: { p2Langs: 'en' }, contentWindow: Object.assign(inner, { P2DEMO: demo, document: el({ getElementById: () => null, hasFocus: () => true }), addEventListener(kind, fn) { if (kind === 'blur') inner.blurs.push(fn); } }) });
 	phonePage.addEventListener = (kind, fn) => { if (kind === 'load') setTimeout(fn, 0); };
 	const parts = { '[data-p2-page]': phonePage, '[data-p2-screen="handheld"]': canvas };
 	const section = el({ querySelector: (q) => parts[q] || el(), querySelectorAll: () => [] });
@@ -77,6 +77,7 @@ function page() {
 	vm.runInContext(SOURCE, ctx);
 	return new Promise((done, fail) => {
 		const wait = (n) => (win.p2fetch ? done({ game: win.p2fetch, pad: (m) => demo.onpad && demo.onpad(m),
+			mute: () => { inner.mute = true; },
 			leave: () => { win.document.hasFocus = () => false; for (const fn of blurs) fn({ type: 'blur' }); return new Promise((then) => setTimeout(() => then(inner.gone), 20)); },
 			frame: (ms) => { const fn = win.next; win.next = null; if (fn) fn(ms); } })
 			: n ? setTimeout(wait, 5, n - 1) : fail(new Error('the game did not load')));
@@ -250,6 +251,16 @@ async function held() {
 	g.hold(SELECT); g.run(0.25);
 	const st = g.game.state;
 	if (st.started || st.running) out.push('SELECT held did not leave the game at its start');
+	g = await begin();
+	g.hold(DOWN); g.run(7); g.hold(0); g.run(0.2);
+	g.hold(START); g.run(0.05); g.hold(0); g.run(0.1);
+	g.hold(START); g.run(0.25); g.hold(0);
+	if (!g.game.state.running || g.game.state.players[1].mode !== 'nap') out.push(`START held to go on woke Zyper from his sleep (${g.game.state.players[1].mode})`);
+	/* A phone's page that cannot answer: told once, not for ever */
+	g = await begin();
+	g.hold(RIGHT); g.run(0.2); g.mute();
+	const told = await g.leave();
+	if (told !== 1) out.push(`a page that does not answer was told to let go ${told} times`);
 	g = await begin();
 	g.hold(RIGHT);
 	const x0 = g.game.state.players[1].x;

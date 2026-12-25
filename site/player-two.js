@@ -639,7 +639,7 @@
     if (!loaded) return;
     if (pressed & SELECT) { fresh(); return; }
     if (!running) { if (pressed) { start(); if (running) hit = pressed & (A | B); } return; }
-    pad = mask; hit |= pressed & ~START;
+    pad = mask & ~START; hit |= pressed & ~START;
     if (pressed & START) toggle();
   }
   function pageReady() {
@@ -678,7 +678,8 @@
       // The keys went on to the phone's page from here, so that page had no
       // focus to lose and holds them still: it is told to let go
       const inside = page.contentWindow;
-      if (down && demo && inside) inside.dispatchEvent(new inside.Event('blur'));
+      // (once: its answer, the empty pad, comes at once, if it can answer)
+      if (down && demo && inside) { down = 0; inside.dispatchEvent(new inside.Event('blur')); }
     }, 0);
   }
   // The keyboard: its keys go to the page in the phone, which knows them
