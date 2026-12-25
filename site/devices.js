@@ -4,6 +4,8 @@
  * hold the answer and the pair, so a link sent in a chat opens on them. */
 (() => {
   const $ = id => document.getElementById(id);
+  // The Board's form, with the handheld filled in where it knows it by its id
+  const fill = (box, h) => { const a = box.querySelector('a'); a.href = a.getAttribute('href').split('&')[0] + ($('dv-t-note').dataset.known.split(' ').includes(h) ? '&from=hh&hh=' + h : ''); };
   const names = JSON.parse($('dv-names').textContent);
   const q = $('dv-q'), box = $('dv-answer'), which = $('board');
   const url = new URL(location.href);
@@ -227,7 +229,8 @@
   const name = () => { for (const s of picks) for (const o of s.options) if (o.dataset.short) o.textContent = phone.matches ? o.dataset.short : full.get(o.value); };
   phone.addEventListener('change', name); name();
   tip.className = 'dv-say'; tip.id = 'dv-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
-  tip.append(document.createElement('b'), document.createElement('span'), document.createElement('small'));
+  tip.append(document.createElement('b'), document.createElement('span'), document.createElement('small'), document.createElement('p'));
+  tip.lastChild.append(make('note'));
   band.className = 'dv-band'; band.hidden = true;
   frame.append(band, tip);
   table.style.setProperty('--dv-n', known.length);
@@ -243,8 +246,9 @@
     const c = at.getBoundingClientRect(), f = frame.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
     const top = Math.max(0, heads.get(at.dataset.h).getBoundingClientRect().bottom);
     const x = Math.max(8, Math.min(c.left + c.width / 2 - w / 2 - f.left - frame.clientLeft, frame.clientWidth - w - 8));
-    tip.style.left = x + frame.scrollLeft + 'px';
-    tip.style.top = (c.top - h - 8 >= top ? c.top - h - 8 : c.bottom + 8) - f.top - frame.clientTop + 'px';
+    const over = c.top - h - 8 >= top;
+    tip.style.left = x + frame.scrollLeft + 'px'; tip.classList.toggle('dv-under', !over);
+    tip.style.top = (over ? c.top - h - 8 : c.bottom + 8) - f.top - frame.clientTop + 'px';
   }
   function hide() {
     if (!at) return;
@@ -258,6 +262,9 @@
     tip.firstChild.textContent = full.get(c.dataset.h) + frame.dataset.sep + row.cells[0].textContent;
     tip.children[1].className = c.className; tip.children[1].textContent = c.textContent;
     tip.children[2].textContent = c.dataset.why || ''; tip.children[2].hidden = !c.dataset.why;
+    // Not tested asks whoever has one, with a link: the pointer and Tab can go into that label, and it is no tooltip then
+    const asks = c.classList.contains('dv-untried');
+    fill(tip.lastChild, c.dataset.h); tip.lastChild.hidden = !asks; tip.classList.toggle('dv-asks', asks); tip.setAttribute('role', asks ? 'group' : 'tooltip');
     at = c; lit = [row, head, c];
     row.classList.add('dv-row'); head.classList.add('dv-col'); c.classList.add('dv-at');
     // The column's band is one piece from its name to the table's end, under the groups' titles too
@@ -265,9 +272,11 @@
     c.setAttribute('aria-describedby', 'dv-tip'); tip.hidden = band.hidden = false; place();
   }
   table.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') { const c = cellOf(e.target); if (c) show(c); else hide(); } });
-  table.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+  table.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !tip.contains(e.relatedTarget)) hide(); });
+  tip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !cellOf(e.relatedTarget)) hide(); });
   table.addEventListener('focusin', e => { const c = cellOf(e.target); if (c) { rove(c); show(c); } });
-  table.addEventListener('focusout', e => { if (cellOf(e.target) && !cellOf(e.relatedTarget)) hide(); });
+  frame.addEventListener('focusout', e => { if ((cellOf(e.target) || tip.contains(e.target)) && !cellOf(e.relatedTarget) && !tip.contains(e.relatedTarget)) hide(); });
+  tip.addEventListener('keydown', e => { if (e.key === 'Escape' && at) { at.focus(); hide(); } });
   table.addEventListener('keydown', e => {
     const c = cellOf(e.target), d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], Home: [-99, 0], End: [99, 0] }[e.key];
     if (!c || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -278,12 +287,42 @@
     e.preventDefault();
     to[Math.max(0, Math.min(line(c.parentNode).indexOf(c) + d[0], to.length - 1))].focus();
   });
-  addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; was = at; if (touch && !table.contains(e.target)) hide(); }, true);
+  addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; was = at; if (touch && !table.contains(e.target) && !tip.contains(e.target)) hide(); }, true);
   table.addEventListener('click', e => { if (!touch) return; const c = cellOf(e.target); if (c && c !== was) show(c); else hide(); });
   const stick = () => { frame.classList.toggle('dv-stuck', table.tHead.rows[0].cells[0].getBoundingClientRect().top > table.getBoundingClientRect().top + 1); place(); };
   addEventListener('scroll', stick, { passive: true });
   addEventListener('resize', () => { fit(); stick(); });
   frame.addEventListener('scroll', place, { passive: true });
   draw();
+
+  // ---- Not tested outside the table (the legend, a card, an answer) is a
+  // button with the same note: by the pointer, by Tab and by a tap. The note
+  // stands after its button, so Tab goes on to its link, and Escape closes it
+  const note = document.createElement('div');
+  let asked = null, open = false;
+  note.className = 'dv-say dv-asks dv-note'; note.popover = 'manual'; note.setAttribute('role', 'group'); note.append(make('note'));
+  const askOf = t => { const a = t && t.closest ? t.closest('[data-ask], .dv-does .dv-untried') : null; return a && (a.matches('[data-ask]') ? a : a.querySelector('[data-ask]')); };
+  function put() {
+    if (!asked) return;
+    const b = asked.getBoundingClientRect(), w = note.offsetWidth, h = note.offsetHeight, over = b.top - h - 8 >= 8;
+    note.classList.toggle('dv-under', !over);
+    note.style.left = Math.max(8, Math.min(b.left + b.width / 2 - w / 2, document.documentElement.clientWidth - w - 8)) + 'px';
+    note.style.top = (over ? b.top - h - 8 : b.bottom + 8) + 'px';
+  }
+  function shut() { if (!asked) return; asked.removeAttribute('aria-expanded'); asked = null; note.remove(); }
+  function tell(b) {
+    if (b === asked || !note.showPopover) return;
+    shut(); asked = b; fill(note, b.dataset.ask); b.after(note); b.setAttribute('aria-expanded', 'true'); note.showPopover(); put();
+  }
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const b = askOf(e.target);
+    if (b) tell(b); else if (asked && !note.contains(e.target) && !note.contains(document.activeElement) && asked !== document.activeElement) shut();
+  });
+  document.addEventListener('focusin', e => { const b = askOf(e.target); if (b && e.target === b) tell(b); else if (!note.contains(e.target)) shut(); });
+  document.addEventListener('pointerdown', e => { open = !!asked && askOf(e.target) === asked && e.pointerType !== 'mouse'; if (!askOf(e.target) && !note.contains(e.target)) shut(); }, true);
+  document.addEventListener('click', e => { const b = askOf(e.target); if (note.contains(e.target) || !b) return; if (open) shut(); else tell(b); open = false; });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !asked) return; if (note.contains(document.activeElement)) asked.focus(); shut(); });
+  addEventListener('scroll', put, { passive: true }); addEventListener('resize', put);
   if (url.searchParams.get('q')) { q.value = url.searchParams.get('q').slice(0, 60); find(q.value, true); }
 })();
