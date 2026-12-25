@@ -3223,16 +3223,24 @@ still turn the page. The last, headed **Thanks**, is one page walked by hand
 as The name is (**Up**/**Down** a line at a time, held they repeat, stopping
 at the top and the bottom, the same soft edges): the README's Credits as
 rows, who on the left and what of theirs on the right, short enough that no
-row scrolls sideways, Eric Reinsmidt first; then, under a rule and the
-heading **Help with other handhelds**, the people who help with the other
-handhelds ZyperOS runs on, a name and the handheld each (src/about_screen.c's
-`ABOUT_HANDHELD_THANKS`, shown only while it has a row), names and handhelds
-written as they are in every language; a helper's handhelds too long to sit
-beside the name with a row's height of air go on under it, right-aligned on
-a row of their own, broken after a comma (`TrimUI Brick,` then `Smart Pro,
-R36S`), never cut; and held at the foot, under the footer's rule, the note
-"All licenses are in Licenses/". The last two have a QR code each, one a
-page so a phone's scanner never picks the wrong one, since a handheld cannot
+row scrolls sideways, Eric Reinsmidt first; then everyone who wrote code for
+ZyperOS, translated it or tested it, each group under a rule and a heading of
+its own, **Code**, **Translations** and **Testing**. Under Code a row is a
+name and the part: a part with a name in ZyperOS is that name in its language
+(**Core Settings**), a handheld is written as it is in every language, and a
+person's next part is a row under the first with no name. Under Translations
+it is a name and the language in its own words (`한국어`). Under Testing it is
+a handheld and its testers' names. A text too long to sit beside its label
+with a row's height of air goes on under it, right-aligned on rows of their
+own, broken after a comma (`moroboshi69, Sylver,` then `trevorcdzrpg`), never
+cut; the testers' lists go as far as the page's other rows, so a long one
+does not widen the panel. The page is as long as its lists, so no name is left out: the tables are
+src/about_thanks.c's, the only place a name is written, and
+`check-about-thanks` reads every one of them back from the page. After them,
+under a rule, **Thank you for every tip** over the row **The list**,
+`zyperos.com/tip`, with no name of theirs here; and held at the foot,
+under the footer's rule, the note "All licenses are in Licenses/". The last
+two have a QR code each, one a page so a phone's scanner never picks the wrong one, since a handheld cannot
 open a link. The fifth, headed **Thank You**, says "Thank you for playing,
 testing and sharing ZyperOS." beside the Discord's code, named **Join the
 Discord** over `discord.gg/Ust8sE22Tm`. The sixth, headed **Support
