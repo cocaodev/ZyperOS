@@ -272,6 +272,12 @@
   .dv-table thead th { padding: 14px 5px 14px; } .dv-table thead img { height: 92px; margin-bottom: 10px; } .dv-table table { --dv-lift: 108px; }
   .dv-table table:not(.dv-every) tbody th { width: 34%; } .dv-table table:not(.dv-every) .dv-corner { width: 34%; }
   .dv-table select { height: 44px; padding: 0 17px 0 7px; border-radius: 12px; font-size: 13px; letter-spacing: -.02em; background-position: right 5px center; background-size: 9px auto; }
+  /* Three side by side leave a picker 72 px, and its one line cuts "Smart Pro S": the handheld's name stands
+   * there in two lines, with the picker over it, its own words clear */
+  .dv-table .dv-three thead th:has(select:not([hidden])) a { position: static; display: flex; align-items: center; width: auto; height: 50px; padding: 0 14px 0 6px; clip-path: none; border-radius: 12px; background: var(--ground); font-size: 13px; line-height: 1.2; letter-spacing: -.02em; }
+  .dv-table .dv-three thead .dv-col a { background: var(--surface); }
+  .dv-table table.dv-three thead th select { position: relative; display: block; height: 50px; margin-top: -50px; padding-right: 14px; background-color: transparent; color: transparent; }
+  .dv-table .dv-three select[hidden] { display: none; } .dv-three select option { color: var(--text); background: var(--surface); }
   .dv-table td::before { margin-right: 7px; } .dv-table td.dv-cant::before { margin: 0 10px 0 3px; }
   .dv-table table.dv-every { min-width: calc(136px + var(--dv-n, 12) * 66px); } .dv-every th[scope="row"], .dv-every .dv-corner { width: 136px; }
 }

@@ -83,9 +83,12 @@
         const put = (t, v) => { t.textContent = v; t.setAttribute('textLength', Math.min(+t.dataset.max, +t.dataset.per * v.length).toFixed(1)); };
         for (const t of stage.querySelectorAll('[data-line]')) { const at = +t.dataset.line; if (at === 0) put(t, words[0]); else if (at === 1 && rest) put(t, rest); else t.remove(); }
       }
-    } else if (card) {
+    } else if (cardOf(e.s)) {
       const i = card.querySelector('.dv-pic > *').cloneNode(true); i.loading = 'eager'; stage.append(i);
-      if (!cardOf(e.s)) { const tag = document.createElement('b'); tag.textContent = whole(said || e.n); stage.append(tag); }
+    } else {
+      // A clone board nobody has drawn: its tile's words, never the R36S's body
+      const none = document.createElement('span'), tile = document.querySelector(`.dv-pcbs a[href$="/handhelds/${e.s}/"] .dv-pcb-art`);
+      none.className = 'dv-nopic'; if (tile) none.append(...tile.cloneNode(true).childNodes); stage.append(none);
     }
     if (card) {
       // What it does, as its card says it
@@ -179,7 +182,7 @@
   if (chosen.length < 2) chosen = [...new Set([...chosen, 'brick', 'r36s'].filter(h => known.includes(h)))].slice(0, 2);
   const labels = [entire.textContent, entire.dataset.few], under = $('dv-cmp'), lines = [under.textContent, under.dataset.all];
   function draw() {
-    entire.textContent = labels[+every]; under.textContent = lines[+every]; table.classList.toggle('dv-every', every);
+    entire.textContent = labels[+every]; under.textContent = lines[+every]; table.classList.toggle('dv-every', every); table.classList.toggle('dv-three', !every && chosen.length > 2);
     diff.parentNode.hidden = every; plus.hidden = every || chosen.length > 2;
     document.querySelector('.dv-legend-table').hidden = !every;
     picks.forEach((s, i) => { s.value = chosen[i] || ''; s.hidden = every || !chosen[i]; if (chosen[i] && !every) heads.get(chosen[i]).append(s); });
