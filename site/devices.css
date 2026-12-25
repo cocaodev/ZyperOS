@@ -173,7 +173,7 @@
 .dv-table table.dv-every { min-width: calc(220px + var(--dv-n, 12) * 62px); font-size: 15px; }
 .dv-every th[scope="row"], .dv-every .dv-corner { position: sticky; left: 0; z-index: 1; width: 220px; background: var(--surface); }
 .dv-table .dv-every td, .dv-table .dv-every thead [data-h] { padding-inline: 2px; text-align: center; }
-.dv-every td.dv-val { font-size: 12.5px; line-height: 1.25; }
+.dv-every td.dv-val { font-size: 12.5px; line-height: 1.25; hyphens: auto; }
 .dv-every td::before, .dv-every td.dv-cant::before { margin-right: 0; margin-left: 0; }
 .dv-every .dv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dv-every thead th { font-size: 14px; line-height: 1.2; }
@@ -269,9 +269,9 @@
   .dv-picks { gap: 4px 18px; }
   .dv-table { margin-inline: -8px; }
   .dv-table table { font-size: 15px; } .dv-table th, .dv-table td { padding: 11px 10px; }
-  .dv-table thead th { padding: 14px 8px 14px; } .dv-table thead img { height: 92px; margin-bottom: 10px; } .dv-table table { --dv-lift: 108px; }
+  .dv-table thead th { padding: 14px 5px 14px; } .dv-table thead img { height: 92px; margin-bottom: 10px; } .dv-table table { --dv-lift: 108px; }
   .dv-table table:not(.dv-every) tbody th { width: 34%; } .dv-table table:not(.dv-every) .dv-corner { width: 34%; }
-  .dv-table select { height: 44px; padding: 0 21px 0 8px; font-size: 13px; background-position: right 7px center; }
+  .dv-table select { height: 44px; padding: 0 17px 0 7px; border-radius: 12px; font-size: 13px; letter-spacing: -.02em; background-position: right 5px center; background-size: 9px auto; }
   .dv-table td::before { margin-right: 7px; } .dv-table td.dv-cant::before { margin: 0 10px 0 3px; }
   .dv-table table.dv-every { min-width: calc(136px + var(--dv-n, 12) * 66px); } .dv-every th[scope="row"], .dv-every .dv-corner { width: 136px; }
 }
