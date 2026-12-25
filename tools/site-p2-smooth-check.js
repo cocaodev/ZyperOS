@@ -37,7 +37,8 @@
  * held for a quarter of a second pauses, and stays paused; SELECT begins
  * again once; a side still held as the game ends leaves the end on the
  * screen; and a window left with a side held stays paused and has the
- * phone's page let go. One long frame moves nobody by more than 3 steps.
+ * phone's page let go. The section out of view and back in one report of the
+ * browser's plays on. One long frame moves nobody by more than 3 steps.
  *
  * --why prints each fault with its time. SITE: another copy of the site's
  * folder (a check of this check). */
@@ -53,7 +54,7 @@ const STEP = 1 / 60, GROUND = 188, GAMES = 64;
 
 /* The page the game wants, with nothing drawn: its section, the phone's page
  * with the play page's pad to hand over, and a canvas that keeps nothing */
-function page() {
+function page(observed = null) {
 	const el = (more = {}) => Object.assign({ dataset: {}, style: {}, hidden: false, addEventListener() {}, setAttribute() {}, removeAttribute() {},
 		replaceChildren() {}, append() {}, focus() {}, querySelector: () => el(), querySelectorAll: () => [], contains: () => false, closest: () => null, textContent: '' }, more);
 	const canvas = el({ width: 0, height: 0, getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }) });
@@ -68,6 +69,12 @@ function page() {
 		requestAnimationFrame: (fn) => { win.next = fn; return 1; }, cancelAnimationFrame() { win.next = null; }, setTimeout, atob: (s) => Buffer.from(s, 'base64').toString('binary'), URL, console };
 	win.window = win;
 	win.MutationObserver = class { observe() {} };
+	/* The browser's reports of what is in view: the stage's go into `observed`, and the section is near at once */
+	if (observed) win.IntersectionObserver = class {
+		constructor(fn, options) { this.fn = fn; this.near = Boolean(options.rootMargin); if (!this.near) observed.push(fn); }
+		observe() { if (this.near) setTimeout(() => this.fn([{ isIntersecting: true }]), 0); }
+		disconnect() {}
+	};
 	let ctx = null;
 	win.document = { querySelector: (q) => (q === '.player-two' ? section : null), getElementById: () => null,
 		documentElement: { classList: { contains: () => false }, dataset: {}, lang: 'en' }, hidden: false, baseURI: 'http://site/', addEventListener() {},
@@ -230,8 +237,8 @@ async function slow(fps) {
 /* Buttons that stay down, with the play page's beat: a line for each fault */
 async function held() {
 	const out = [];
-	const begin = async () => {
-		const g = await page();
+	const begin = async (observed) => {
+		const g = await page(observed);
 		let now = 1000, mask = 0, beat = 0;
 		g.hold = (m) => { mask = m; g.pad(m); };
 		g.run = (seconds) => { for (const end = now + seconds * 1000; now < end - 1e-6;) {
@@ -273,6 +280,14 @@ async function held() {
 	g.run(0.25);
 	if (g.game.state.running) out.push('the window left with Right held: the game went on again behind the other window');
 	if (!gone) out.push('the window left with Right held: the phone\'s page was not told to let go');
+	/* Out of view and back between two of the browser's reports: both come at once, the oldest first, and the last is how it is */
+	const views = [];
+	g = await begin(views);
+	views[0]([{ isIntersecting: false }, { isIntersecting: true }]);
+	g.run(0.1);
+	if (!g.game.state.running || !g.game.state.visible) out.push(`out of view and back in one report: the game took the first for how it is (running ${g.game.state.running}, visible ${g.game.state.visible})`);
+	views[0]([{ isIntersecting: true }, { isIntersecting: false }]);
+	if (g.game.state.running) out.push('and back and out again in one report did not pause it');
 	/* The end: played by the check's own steps, the last seconds with Right held */
 	g = await begin();
 	const { game, pad } = g;

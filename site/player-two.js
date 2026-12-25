@@ -777,7 +777,9 @@
   status.textContent = t('The demo loads when you reach it.');
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting;
+      // Out of view and back between two reports comes as two entries, the oldest
+      // first: the last one is how it is now
+      visible = entries[entries.length - 1].isIntersecting;
       if (!visible && running) stop(t('Paused while the demo is out of view.'));
       else if (visible) idle();
     }, { threshold: 0 }).observe(section.querySelector('.p2-stage'));
