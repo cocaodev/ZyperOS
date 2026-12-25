@@ -228,6 +228,13 @@ def pace(tab):
     print(f"  {fps:.1f} frames a second here, the handheld's model: {model}", flush=True)
 
 
+def said(tab):
+    """For a red row: what the game was at then, in its own words"""
+    s = game(tab) or {}
+    text = tab.js(f"{SECTION}.querySelector('[data-p2-status]').textContent")
+    return f"running {s.get('running')}, visible {s.get('visible')}, score {s.get('score')}, pad {s.get('pad')}, at {s.get('elapsed', 0):.1f} s: {text}"
+
+
 def clip_of(tab, selector, pad=0):
     r = tab.js(f"""(() => {{ const r = document.querySelector({json.dumps(selector)}).getBoundingClientRect();
         return {{ x: r.left + scrollX - {pad}, y: r.top + scrollY - {pad}, width: r.width + {2 * pad}, height: r.height + {2 * pad} }}; }})()""")
@@ -358,7 +365,8 @@ def keyboard(tab, base):
     check(game(tab)['party'], 'the end begins')
     time.sleep(2.2)
     tab.shot('party', clip_of(tab, '.p2-stage', 10))
-    check(tab.until('window.p2fetch.state.complete', 15), 'and the game is complete')
+    done = tab.until('window.p2fetch.state.complete', 15)
+    check(done, 'and the game is complete' + ('' if done else f' ({said(tab)})'))
     check(tab.js(f"{SECTION}.dataset.p2State") == 'complete', 'the section says so')
     tab.key('x', True)
     tab.key('x', False)
