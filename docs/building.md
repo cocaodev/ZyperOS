@@ -46,9 +46,10 @@ refuses the card rather than shipping one whose Game Boy, Game Boy Color and
 Game Boy Advance shelves open onto nothing. Restore the fetch and delete the
 script the day that fork syncs.
 
-`make check` runs before every commit, and GitHub runs it on every pull
-request (`.github/workflows/check.yml`, on Linux, and on macOS the two checks that
-need a Mac: `check-simulator` and `check-qemu-image`). It builds the host launcher
+`make check` runs before every commit, and GitHub runs it on `main`, on every
+pull request from a fork and by hand (`.github/workflows/check.yml`, on Linux,
+and on macOS the checks that need a Mac; "The suite on GitHub" below says what
+this repository's own pull requests get). It builds the host launcher
 once, then runs every check at once, as many at a time as there are cores
 (`CHECK_JOBS=1 make check` for one after another): a line as each ends, each
 one's output in `build-native/check-logs/CHECK.log`, and the whole log of any
@@ -142,13 +143,42 @@ recipe, what it builds and its own files (`tools/handheld-checks.py scan`
 says what it found in each) and fails on one that goes over the handhelds and
 does not say `#@ handhelds`.
 
-On CI the suite is ten jobs on Ubuntu 24.04, `check 1/10` to `check 10/10`, one
+**The suite on GitHub.** The account runs 20 jobs at once, and the ten Linux
+parts are 214 of the 235 minutes a push would cost, so they run on `main`, on
+a pull request from a fork, and by hand. This repository's own pull requests
+get `devices`, `x86_64` (Diatom's checks and every check built with a
+sanitizer, about 8 minutes), `check-macos`, CodeQL and what their paths ask
+for, and a
+skipped line, "Linux suite (if skipped: see the merge train, or run it by
+hand)". Green beside it says nothing of the rest of the suite on Linux. The merge
+train runs the suite in Ubuntu before it moves `main`, on arm64 when it runs
+on an Apple silicon Mac, where GitHub's runners are x86_64: what differs
+between the two outside the `x86_64` checks shows on `main`. For a change that goes in without a
+train, ask for the ten parts by hand, on the branch's newest commit:
+
+    gh workflow run check.yml --ref BRANCH
+    gh run list --workflow check.yml --branch BRANCH --event workflow_dispatch
+
+The pull request does not list that run: read it there, or on the Actions
+page, before the merge. For the docs and the
+site alone, the checks that read them are enough, and quick, in Ubuntu in
+Docker:
+
+    python3 tools/linux-run.py make check-docs check-blog check-site-paths check-site-videos
+
+What Linux finds there and a Mac does not is a link or a file name in the
+wrong case. A new push, and closing the pull request, stop its older runs,
+but not while it has a merge conflict: GitHub starts no workflow for it then,
+so what runs or waits goes on. On `main` a run goes to its end, and of the
+merges meanwhile the newest waits; a run by hand is in nobody's way.
+
+On CI the suite is ten jobs on Ubuntu 24.04, `check-linux (1)` to `(10)`, one
 runner each (`make check` with `CHECK_SHARD=I/10`), beside `check-macos`
-(`make check-simulator check-qemu-image check-libco`: the simulator's Swift
+(`check-macos.yml`, `make check-simulator check-qemu-image check-libco`: the simulator's Swift
 tests draw with CoreGraphics, `tools/qemu-run.sh start` is a Mac's, and
-`check-libco` runs aarch64 code on its Apple silicon), and `check` is
-green when all ten Linux parts are. `check-macos` shows its own result and is
-not in `check`: GitHub can go hours with no Mac to give, which is no fault of
+`check-libco` runs aarch64 code on its Apple silicon), and `Linux suite`
+is green when all ten Linux parts are. `check-macos` shows its own result and is
+not in it: GitHub can go hours with no Mac to give, which is no fault of
 the pull request's. The merge train runs those three on a Mac before it moves
 `main`. Until 2026-12-03 the parts ran on macOS, whose
 runners often waited longer in GitHub's queue than the suite takes.
