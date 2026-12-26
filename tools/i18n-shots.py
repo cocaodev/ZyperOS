@@ -54,6 +54,7 @@ language on one handheld at a time, the longest first; what each says is read
 in the handhelds' and languages' order, whichever ended first. English is
 judged first, in the first minutes, and a run it fails stops there. A frame nothing
 reads (no --keep, and not one room_check measures) is drawn and not written.
+Each run says on stderr that it goes on, a minute apart at most (Going).
 Stopped (Ctrl-C, SIGTERM, a closed terminal), each language ends after
 its shot and every scratch card goes. A pass is kept by the launcher's bytes and the
 inputs its verdict is made of, and the same again prints it and passes at
@@ -2916,6 +2917,37 @@ def room_check(runs):
     return bad
 
 
+# How often a run says that it goes on, in seconds
+GOING_EVERY = 60.0
+
+
+class Going:
+    """A run's line on stderr, GOING_EVERY s apart at most, that it goes on
+    and how far it is: "shots: going: pixel2/de, 300 of 841". make check's
+    runner takes a check past its limit that wrote nothing for two minutes
+    for one that hangs (tools/check-run.py), and this check wrote nothing
+    from its start to its end: a half of the pictures that took over an hour
+    on a slower computer was stopped at 3600 s with no wrong picture (train
+    7c, 2026-12-26). A shot that hangs still stops its own run's lines; the
+    other runs end, and the silence after them is the hang's. On stderr: a
+    pass kept for the same launcher (main) keeps what stdout said, and these
+    are no part of a verdict"""
+
+    def __init__(self, who, of, every=None, clock=time.monotonic, out=None):
+        self.who, self.of, self.clock, self.out = who, of, clock, out
+        self.every = GOING_EVERY if every is None else every
+        self.said = clock()
+
+    def at(self, n):
+        """Said if it is time: whether it was"""
+        now = self.clock()
+        if now - self.said < self.every:
+            return False
+        self.said = now
+        print("shots: going: %s, %d of %d" % (self.who, n, self.of), file=self.out or sys.stderr, flush=True)
+        return True
+
+
 def run_language(code, shots, binary, keep, theme="light", device="pixel2", first=True, template=None):
     """One language's shots as one handheld: (device, code, notes, failures,
     data, drawn, said, room, taken), said the lines to print (a flaky shot,
@@ -2933,9 +2965,11 @@ def run_language(code, shots, binary, keep, theme="light", device="pixel2", firs
             cards = clone_cards(template, tmp)
         out = keep if keep else Path(tmp) / "out"
         out.mkdir(parents=True, exist_ok=True)
+        going = Going("%s/%s" % (device, code), len(shots))
         for name, (card_name, tag, flags) in shots.items():
             if STOP.is_set():
                 break
+            going.at(len(taken))
             card = cards[card_name]
             reset_state(template if template is not None else Path(tmp) / "template", card)
             focus = PORT_FOCUS.get(name) or CTL_FOCUS.get(name) or R.SHOT_FOCUS.get(name) or \

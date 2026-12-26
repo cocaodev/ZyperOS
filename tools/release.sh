@@ -478,6 +478,11 @@ publish() {
 	fi
 }
 
+# A release rests on whole gates only: with this set, no gate goes on from
+# one that stopped, and no kept gate that went on counts (tools/merge-train.py,
+# tools/check-run.py), in whatever this script or a program under it runs
+export CHECK_RELEASE_GATE=1
+
 say "Checks"
 sh tools/check-version.sh
 # A version with a hyphen (0.2.0-beta.1) is a pre-release, which the
