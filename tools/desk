@@ -63,10 +63,15 @@ without a window on the desktop of whoever is using the computer.
                                          pages the library database has read (lib_reads)
     tools/desk zoom N | frame 0|1 | hints 0|1 | help [0|1] | quit
     tools/desk power-clock 0|1           POWER's hold stands still at 0, goes on at 1
+    tools/desk type TEXT                 TEXT as a keyboard plugged into the handheld
+                                         types it, while the on-screen keyboard is open
+                                         (refused otherwise): printable ASCII alone,
+                                         spaces too; the computer's keys stay the buttons
     tools/desk stick l|r X Y             a stick of the handheld's where it has one
                                          (the R36S's, the Smart Pro's), at X, Y of
                                          -1800..1800: as the kernel reports it
                                          (0 0 lets it go)
+    tools/desk afresh                    the strings drawn from here on said again in its log
     tools/desk open GAME [--fresh] [--core NAME]
                                          a game by its path under Roms/ (NES/ZyperOS
                                          Test.nes), as A on it in its shelf opens it
@@ -106,7 +111,7 @@ for _d, _p in PANEL.items():
     if not _p:
         sys.exit(f'desk: src/device/{_d}_profile.c says no .panel_w, .panel_h and .turn to read its panel from')
 CLIENT = ('state', 'press', 'release', 'tap', 'latency', 'shot', 'wait-frames', 'stats',
-          'zoom', 'frame', 'bar', 'hints', 'help', 'stick', 'power-clock', 'quit')
+          'zoom', 'frame', 'bar', 'hints', 'help', 'stick', 'afresh', 'power-clock', 'type', 'quit')
 CORES = DESK / 'cores'
 # Cores for desk mode, built here for this computer from the source the
 # handheld's own build is from (mk/fetch-vendor.sh names each one's commit):
