@@ -185,6 +185,9 @@ def main():
             js("document.querySelector('.dv-legend [data-ask]').focus()")
             if not js("!!document.querySelector('.dv-note:popover-open')"):
                 problems.append("Not tested in the legend: its note does not open on the focus")
+            line = "(() => { const n = document.querySelector('.dv-note'), a = n && n.querySelector('a'); return !!a && getComputedStyle(n).display === 'block' && getComputedStyle(a).display === 'inline' && getComputedStyle(a).textDecorationLine === 'underline'; })()"
+            if not js(line):
+                problems.append("Not tested in the legend: its note's link is not in the line of its sentence, underlined")
             tab()
             if not js("document.activeElement === document.querySelector('.dv-note a')"):
                 problems.append("Not tested in the legend: Tab does not go to its note's link")
@@ -260,6 +263,8 @@ def main():
             tap(x, y)
             if not js("(() => { const n = document.querySelector('.dv-note:popover-open'); if (!n) return false; const r = n.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; })()"):
                 problems.append("Not tested outside the table, tapped: its note is not open, or leaves the screen")
+            if not js(line):
+                problems.append("Not tested outside the table, tapped: its note's link is not in the line of its sentence, underlined")
             tap(x, y)
             if js("!!document.querySelector('.dv-note')"):
                 problems.append("Not tested outside the table: a second tap leaves its note open")
