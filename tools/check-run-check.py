@@ -12,6 +12,9 @@
   language on every handheld; what the parts shoot together (--parts) every
   shot of every language on every handheld, a shot left out of them named,
   and each part's line another's never
+- check-i18n-shots says that it goes on: each run's line a minute apart at
+  most, sooner than the runner's silence for a hang, none read as a half's
+  line of what it shot
 - the heavy slots: never more heavy checks at once than slots, in one run or
   across two; the rest go on while the heavy ones wait for one; a slot held
   by another process is waited for and taken once it ends, however it ends
@@ -1335,6 +1338,26 @@ def i18n_parts():
     lone = min(t for t in takes[0] if t[1] == 'en')
     check('%s:%s/%s is not in the first part' % lone in s.parts_problems(names, pairs, [takes[0] - {lone}, whole]),
           'i18n, halves: English missing in the first part is named')
+
+    # A run says that it goes on, so the runner's rule for a hang (past its
+    # limit, and nothing written for QUIET s) does not take a slow run for one
+    now, said = [0.0], io.StringIO()
+    going = s.Going('pixel2/de', 841, clock=lambda: now[0], out=said)
+    first = going.at(0)
+    now[0] = s.GOING_EVERY - 1
+    early = going.at(10)
+    now[0] = s.GOING_EVERY
+    due = going.at(300)
+    again = going.at(301)
+    now[0] = 2 * s.GOING_EVERY
+    later = going.at(841)
+    check((first, early, due, again, later) == (False, False, True, False, True) and
+          said.getvalue() == 'shots: going: pixel2/de, 300 of 841\nshots: going: pixel2/de, 841 of 841\n',
+          f'i18n, a run says that it goes on: a line every {s.GOING_EVERY:g} s, none sooner ({said.getvalue()!r})')
+    cr = load()
+    check(s.GOING_EVERY < cr.QUIET and not any(l.startswith('shots: part ') for l in said.getvalue().splitlines()),
+          f'i18n, those lines come sooner than the runner calls silence a hang ({s.GOING_EVERY:g} s, {cr.QUIET:g} s), '
+          'and none reads as a half\'s own line of what it shot')
 
 
 def skips(cr):

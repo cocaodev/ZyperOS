@@ -28,4 +28,5 @@ CHECKS += check-checkrun
 #| how many ran of how many; and every check headless (SDL's dummy driver) whatever the run's own
 #| environment, `ZYPEROS_HEADLESS` and `SDL_RENDER_DRIVER` left as the run had them, one that says
 #| `#@ headless: no` without it, and `make check-checkrun`'s own environment headless from the
-#| Makefile
+#| Makefile; and `check-i18n-shots` says that it goes on, each run's line a minute apart at most, so
+#| a slow run is not taken for one that hangs
