@@ -3063,7 +3063,7 @@ library takes a while: seven albums took a minute on the Brick.
 
 ## The shelf
 
-Systems use ZyperOS's own animated pixel console art on an open background. Each system is its own console, drawn for ZyperOS, and it moves: a handheld plays its startup, a console takes its cartridge or its disc, and Favorites' heart beats. Games use a
+Systems use ZyperOS's own animated pixel console art on an open background. Each system is its own console, drawn for ZyperOS, and it moves: a handheld plays its startup, a console takes its cartridge or its disc while its keys and lights work, and Favorites' heart beats. Games use a
 straight row of box art. The selected item grows and the others stay quiet,
 with no perspective or reflection on these pages.
 

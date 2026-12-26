@@ -1146,7 +1146,9 @@ The home uses pixel console sprites on **ground**, without slabs,
 perspective cards, reflections, decorative frames, or overlays. The sprites
 are ZyperOS's own system art (`design/systems/original`, 2026-11-12): every
 console and handheld drawn for ZyperOS, 256 units square, with a motion of
-its own. *(2026-11-13: no trace of the old art left behind.)*
+its own; all but the Game Boy, Game Boy Color and Game Boy Advance are cells
+on one grid of 256, written as text in `pixel/`. *(2026-11-13: no
+trace of the old art left behind.)*
 
 MENU > Home Screen offers **Spotlight** (default), **Gallery** and **Grid**
 (below); Right steps on, Left back, and A opens the three as a list (11.3's option rows). Old `cards` and `cards_dir` settings have no effect. Fancy Pants,
@@ -1273,14 +1275,15 @@ while MP4 plays behind the shelf, MP4's track before and the next instead
 (11.14). *(2026-11-06.)*
 
 Only the focused sprite animates, in the motion drawn for it: a handheld its
-startup, a console its cartridge going in or its lid or tray, a symbol its two
-poses of 400 ms each (Favorites' heart beats, MP4's note moves beside its
-video). Each frame keeps its timing, colors and transparency. The asset
+startup, a console its cartridge or its lid or tray, with its keys, lights and
+pad, a symbol a loop of its own (Favorites' heart beats twice, MP4's film runs
+while its note hops). Ports, Doom, PICO-8 and TIC-80 have two poses.
+Each frame keeps its timing, colors and transparency. The asset
 compiler (design/tools/systemart.py) writes, for each design, its first pose whole
 and the moving region of every pose packed under it, and a still 128 units
 square; the renderer keeps the focused design's first pose as a texture and
 writes the region of the pose due into it, and only the focus's atlas and its
-two neighbors' are decoded, at most 2.1 MiB each. The row and every other
+two neighbors' are decoded, at most 4 MiB each. The row and every other
 place draw the stills. Movement uses **ms.move** and **out**, including
 interrupted reversals.
 

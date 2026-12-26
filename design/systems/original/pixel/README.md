@@ -4,9 +4,9 @@ A design here is pixel art on one grid, in one palette: the case, and every
 part that moves. No part is a bitmap that is scaled, turned or blended, no
 pixel is half transparent, and no color is outside the design's palette.
 
-The grid is 128 or 256 cells square; it is the one `case.txt` has. On the 128
-grid a cell is two pixels in the 256-pixel atlas. On the 256 grid a cell is
-one pixel, which holds the small print a case has: a mark, the words on a
+The grid is 128 or 256 cells square; it is the one `case.txt` has. Every
+design here is on 256 now. On the 128 grid a cell is two pixels in the
+256-pixel atlas. On the 256 grid a cell is one pixel, which holds the small print a case has: a mark, the words on a
 key, a port.
 
 `design/tools/systemart-pixel.py` builds a design into `../animations/`, as the

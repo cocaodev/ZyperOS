@@ -28,8 +28,8 @@ The GBA startup uses original wordmark geometry and a measured 3900 ms sequence.
 Other handhelds show their own startup where one exists.
 Game Gear, Lynx, and Java ME have documented startup exceptions.
 The selected hardware uses its real display or power behavior in those cases.
-The symbolic icons use two distinct object poses, with 400 ms per pose.
-The heart beats, the Arcade button presses, and MP4 moves its music note beside a video symbol.
+Each symbol has a loop of its own: the heart beats twice, the Arcade stick, buttons and coin move, and MP4's film runs while its note hops.
+Ports, Doom, PICO-8 and TIC-80 use two poses, with 400 ms per pose.
 The old moving reflection sweeps are removed.
 
 Home consoles now load their real cartridges or discs.
@@ -38,7 +38,7 @@ Virtual Boy uses its underside slot. MSX2 opens its cartridge cover.
 The AES cartridge fully clears its slot before insertion.
 The 3DO tray moves along the case depth direction without changing shape.
 The SNES cartridge enters behind the slot edge.
-Cases, controllers, and cables remain fixed.
+Cases and cables remain fixed. The keys, lights and pads of a console move with its loop.
 
 The renderer separates raster size from physical screen shape.
 For example, Game Gear retains its 160 × 144 raster on a 4:3 display.
@@ -47,12 +47,12 @@ Each animated layer stays inside its declared region.
 
 ## Designs drawn as cells
 
-The PlayStation and the NES are pixel art on one grid of 128 cells, written as text in `pixel/`; its README says how.
-A cell is two pixels in the atlas and one in the 128-pixel still, so every edge is whole at both sizes.
+62 of the 65 designs are pixel art on one grid of 256 cells, written as text in `pixel/`; its README says how.
+A cell is one pixel in the atlas, so the small print of a case holds.
 The case's cells come from its drawing in `source/` and are repaired by hand.
 Each moving part is drawn from a small 3D model in the case's own camera: the lid has a rim and an underside, the Game Pak is a box that keeps its shape.
 Nothing is scaled, turned or blended, and nothing fades: the disc is on its spindle, and the Game Pak lives in its chamber.
-The other designs move to cells in groups; until then they are as the sections around this one say.
+The Game Boy, Game Boy Color and Game Boy Advance keep their drawings, as the sections around this one say.
 
 ## Sources and records
 
@@ -115,7 +115,7 @@ No placeholder is left.
 
 `utility/portmaster-icon.png` is the transparent PortMaster icon.
 The two `portmaster-cover-*.png` files are 512 × 656 covers for the light and dark themes.
-PortMaster also has a two-frame crane animation in `animations/`.
+PortMaster also has a crane animation of seven poses in `animations/`.
 
 `utility/folder-large.png` is the 256-pixel folder with a blank count label.
 The small folder uses its own simple drawing.
@@ -148,7 +148,7 @@ The File Transfer page and the Storage page show each card folder's still under 
 This is the launcher's system art. `design/tools/systemart.py` compiles it into `design/systems/system-icons` and `src/systemart_data.h`.
 Each design keeps its 256-pixel first pose whole, with the moving region of every pose packed under it.
 The launcher writes the region of the pose due into the first pose's texture.
-This keeps each decoded atlas under 4 MiB; the largest is 2.1 MiB.
+This keeps each decoded atlas under 4 MiB; the largest is 3.94 MiB (Neo Geo).
 The 128-pixel stills serve the home's row, the Storage page and the File Transfer page.
 The small folder is the launcher's `FOLDER`: a folder of no system.
 The eight card folders keep their keys.
