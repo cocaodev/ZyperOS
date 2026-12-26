@@ -292,7 +292,10 @@ TAKEN = 'check-run: passed there, not run again: '
 
 def tree_now():
     """The tree's name in git, and '' when it has changes that are not
-    committed or is no repository: such a tree has no name to hold a run to"""
+    committed or is no repository: such a tree has no name to hold a run to.
+    git status reads a file again when it is as new as git's own index (it
+    cannot trust the times then), so in a tree made and committed this
+    second the run's start reads files; a gate's tree is minutes old"""
     def git(*args):
         try:
             r = subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True, timeout=120)
