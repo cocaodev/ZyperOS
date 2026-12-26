@@ -203,8 +203,9 @@ AFTER = [(("python3", "tools/building-doc.py", "--write"), ("docs/building.md",)
 # them: the merges on a main that moved go by it (merge_on_github), the
 # Linux half proves it (reads_script), check-mergetrain holds its names
 RECHECKED = {
-    "portal/": ("check-design", "check-design-files", "check-writer-names", "check-db-close"),
-    "tools/board-report.py": ("check-writer-names", "check-db-close"),
+    "portal/": ("check-design", "check-design-files", "check-writer-names", "check-db-close",
+                "check-scratch"),
+    "tools/board-report.py": ("check-writer-names", "check-db-close", "check-scratch"),
     ".github/workflows/pr-board.yml": ("check-writer-names",),
 }
 # The gate's part that says no other check read them
