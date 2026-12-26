@@ -15,6 +15,7 @@
         "thumb": "models/brick-thumb.png",
         "music": "models/brick-music.png",
         "poster_px": [800, 1100],
+        "screen_px": [[102, 107], [662, 86], [662, 534], [103, 535]],
         "frame_mm": 124.9,
         "video_tall": 1.45,
         "label": "Purple TrimUI Brick",
@@ -47,6 +48,7 @@
         "thumb": "models/brickpro-thumb.png",
         "music": "models/brickpro-music.png",
         "poster_px": [880, 1280],
+        "screen_px": [[80, 103], [770, 78], [770, 628], [81, 629]],
         "frame_mm": 145.33,
         "label": "Light grey TrimUI Brick Pro",
         "studio": { "env": 0.96, "tone": 0.58, "softbox": 0.35, "coat": 0.2 }
@@ -78,6 +80,7 @@
         "thumb": "models/smartpro-thumb.png",
         "music": "models/smartpro-music.png",
         "poster_px": [1720, 880],
+        "screen_px": [[366, 160], [1334, 147], [1334, 726], [366, 713]],
         "frame_mm": 99.92,
         "label": "Black TrimUI Smart Pro",
         "studio": { "env": 0.98, "tone": 0.48, "softbox": 0.35, "coat": 0.2 }
@@ -107,6 +110,7 @@
         "thumb": "models/smartpros-thumb.png",
         "music": "models/smartpros-music.png",
         "poster_px": [1720, 880],
+        "screen_px": [[366, 160], [1334, 148], [1334, 726], [366, 713]],
         "frame_mm": 99.92,
         "label": "Yellow TrimUI Smart Pro S",
         "studio": { "env": 0.5, "tone": 0.8, "softbox": 0.2, "coat": 0.05 }
@@ -127,7 +131,7 @@
       "page": "r36s",
       "name": "R36S",
       "short": "R36S",
-      "home": {"title": "R36S and its family", "line": "R36S Plus, R36XX, R36H, R46H and the clone boards", "order": 1},
+      "home": {"title": "R36S and its family", "line": "R36XX, R36 Ultra and the clone boards", "order": 1},
       "size_mm": [80, 119],
       "color": { "hex": "#ecece8", "of": "white", "source": "the white R36S of the maker's product photos (tools/build-r36s-model.py)" },
       "model": {
@@ -136,6 +140,7 @@
         "thumb": "models/r36s-thumb.png",
         "music": "models/r36s-music.png",
         "poster_px": [880, 1200],
+        "screen_px": [[106, 89], [714, 65], [715, 551], [106, 554]],
         "frame_mm": 136.25,
         "video_tall": 1.4,
         "label": "White R36S",
@@ -149,7 +154,67 @@
       "missing": {},
       "lines": {
         "p2-adapter": "Phone play needs a USB Wi-Fi adapter. A computer can use a USB cable and keyboard: open Player 2, then plug it in.",
-        "wifi-faq": "For Wi-Fi, yes: most R36S boards have none built in, and take a USB Wi-Fi adapter in the OTG port, which gives Wi-Fi and its own hotspot. File Transfer also works over the USB cable, and USB tethering from an Android phone gives it the internet with no adapter."
+        "wifi-faq": "For Wi-Fi, yes: most R36S boards have none built in, and take a USB Wi-Fi adapter in the OTG port, which gives Wi-Fi and its own hotspot. File Transfer also works over the USB cable, and USB tethering from an Android phone gives it the internet too, with a USB-C to USB-A adapter in that port and the phone's own USB-A cable."
+      }
+    },
+    {
+      "id": "r36splus",
+      "page": "r36s-plus",
+      "name": "R36S Plus",
+      "short": "R36S Plus",
+      "home": {"title": "R36S Plus", "line": "A square 4.0 in screen · Wi-Fi built in", "order": 13},
+      "size_mm": [84, 137],
+      "color": { "hex": "#f0a21e", "of": "yellow", "source": "a tester's yellow R36S Plus with red stick caps (tools/build-r36splus-model.py)" },
+      "model": {
+        "glb": "models/r36splus.glb",
+        "poster": "models/r36splus-poster.webp",
+        "thumb": "models/r36splus-thumb.png",
+        "music": "models/r36splus-music.png",
+        "poster_px": [960, 1370],
+        "screen_px": [[148, 140], [766, 118], [767, 775], [148, 771]],
+        "frame_mm": 155.55,
+        "label": "Yellow R36S Plus",
+        "studio": { "env": 0.96, "tone": 0.8, "softbox": 0.35, "coat": 0.2 }
+      },
+      "captures": "r36splus",
+      "alts": {
+        "controls-tab": "The in-game Controls tab with button remapping and an R36S Plus drawing that highlights the selected buttons."
+      },
+      "hidden_systems": [],
+      "missing": {},
+      "lines": {
+        "p2-adapter": "Phone play uses the R36S Plus's own Wi-Fi.",
+        "wifi-faq": "No: the R36S Plus has Wi-Fi built in. File Transfer works over the USB cable too."
+      }
+    },
+    {
+      "id": "r36h",
+      "page": "r36h",
+      "name": "R36H",
+      "short": "R36H",
+      "home": {"title": "R36H", "line": "The R36S's board, landscape · MENU on R3", "order": 11},
+      "size_mm": [145, 72],
+      "color": { "hex": "#3aa88c", "of": "green", "source": "a tester's clear green R36H, drawn solid (tools/build-r36h-model.py)" },
+      "model": {
+        "glb": "models/r36h.glb",
+        "poster": "models/r36h-poster.webp",
+        "thumb": "models/r36h-thumb.png",
+        "music": "models/r36h-music.png",
+        "poster_px": [1480, 800],
+        "screen_px": [[426, 177], [1025, 169], [1026, 645], [426, 637]],
+        "frame_mm": 90.83,
+        "label": "Green R36H",
+        "studio": { "env": 0.96, "tone": 0.58, "softbox": 0.35, "coat": 0.2 }
+      },
+      "captures": "r36h",
+      "alts": {
+        "controls-tab": "The in-game Controls tab with button remapping and an R36H drawing that highlights the selected buttons."
+      },
+      "hidden_systems": [],
+      "missing": {},
+      "lines": {
+        "p2-adapter": "Phone play needs a USB Wi-Fi adapter that can make a hotspot.",
+        "wifi-faq": "For Wi-Fi, yes: the R36H takes a USB Wi-Fi adapter in its OTG port, which gives it Wi-Fi and its own hotspot. File Transfer works over the USB cable too."
       }
     },
     {
@@ -166,6 +231,7 @@
         "thumb": "models/pixel2-thumb.png",
         "music": "models/pixel2-music.png",
         "poster_px": [800, 960],
+        "screen_px": [[179, 184], [599, 169], [599, 503], [179, 503]],
         "frame_mm": 109,
         "video_tall": 1.2,
         "label": "Green GKD Pixel 2",
@@ -190,6 +256,7 @@
         "thumb": "models/rgb20s-thumb.png",
         "music": "models/rgb20s-music.png",
         "poster_px": [880, 1200],
+        "screen_px": [[117, 130], [721, 109], [721, 591], [117, 591]],
         "frame_mm": 136.25,
         "label": "Black Powkiddy RGB20S",
         "studio": { "env": 0.98, "tone": 0.48, "softbox": 0.35, "coat": 0.2 }
@@ -219,6 +286,7 @@
         "thumb": "models/g350-thumb.png",
         "music": "models/g350-music.png",
         "poster_px": [880, 1280],
+        "screen_px": [[116, 126], [719, 104], [719, 586], [116, 588]],
         "frame_mm": 145.33,
         "label": "Retro grey BatleXP G350",
         "studio": { "env": 0.96, "tone": 0.62, "softbox": 0.35, "coat": 0.2 }
@@ -228,12 +296,41 @@
         "controls-tab": "The in-game Controls tab with button remapping and a BatleXP G350 drawing that highlights the selected buttons."
       },
       "hidden_systems": [],
-      "missing": {
-        "player2": "not tried on one yet"
-      },
+      "missing": {},
       "lines": {
         "p2-adapter": "Phone play needs a USB Wi-Fi adapter on its USB-C port, turned on in MENU > Connections > USB Accessories.",
         "wifi-faq": "For Wi-Fi, yes: the BatleXP G350 has none built in, and takes a USB Wi-Fi adapter on its USB-C port (MENU > Connections > USB Accessories). File Transfer also works over a USB-A to USB-C cable from your computer."
+      }
+    },
+    {
+      "id": "r36hpromax",
+      "page": "r36h-pro-max",
+      "name": "R36H Pro Max",
+      "short": "R36H Pro Max",
+      "test": true,
+      "home": {"title": "R36H Pro Max", "line": "A 4.2 in screen · Wi-Fi built in", "order": 10},
+      "size_mm": [172, 80],
+      "color": { "hex": "#ececf0", "of": "white", "source": "the white R36H Pro Max with red keys of the maker's six straight views (tools/build-r36hpromax-model.py)" },
+      "model": {
+        "glb": "models/r36hpromax.glb",
+        "poster": "models/r36hpromax-poster.webp",
+        "thumb": "models/r36hpromax-thumb.png",
+        "music": "models/r36hpromax-music.png",
+        "poster_px": [1720, 880],
+        "screen_px": [[475, 147], [1206, 136], [1207, 718], [475, 708]],
+        "frame_mm": 99.92,
+        "label": "White R36H Pro Max",
+        "studio": { "env": 0.97, "tone": 0.58, "softbox": 0.35, "coat": 0.2 }
+      },
+      "captures": "r36hpromax",
+      "alts": {
+        "controls-tab": "The in-game Controls tab with button remapping and an R36H Pro Max drawing that highlights the selected buttons."
+      },
+      "hidden_systems": [],
+      "missing": {},
+      "lines": {
+        "p2-adapter": "Phone play uses the R36H Pro Max's own Wi-Fi.",
+        "wifi-faq": "No: the R36H Pro Max has Wi-Fi built in."
       }
     },
     {
@@ -250,6 +347,7 @@
         "thumb": "models/rg35xxsp-thumb.png",
         "music": "models/rg35xxsp-music.png",
         "poster_px": [1040, 1500],
+        "screen_px": [[291, 224], [862, 207], [854, 655], [279, 659]],
         "frame_mm": 170.31,
         "label": "Silver Anbernic RG35XX SP",
         "studio": { "env": 0.96, "tone": 0.58, "softbox": 0.35, "coat": 0.2 }

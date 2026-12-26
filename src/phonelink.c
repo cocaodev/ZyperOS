@@ -30,6 +30,18 @@ int phonelink_pick(const char *const *names, const char *const *drivers, int n)
 
 /* The length of s with its trailing white space (sysfs ends each file in a
  * newline) left out */
+bool phonelink_left(const char *resolv)
+{
+	static const char mark[] = " # " PHONELINK_IF;
+	const char *p = resolv;
+
+	while (p && (p = strstr(p, mark))) {
+		p += sizeof mark - 1;
+		if (!*p || *p == '\n') return true;
+	}
+	return false;
+}
+
 static size_t trimmed_len(const char *s)
 {
 	size_t n = strlen(s);
@@ -81,7 +93,7 @@ bool phonelink_new(char last[64], const char *ifname, const char *ip)
 	return true;
 }
 
-bool phonelink_way_out(bool wifi, const char *route, bool *metered)
+bool phonelink_way_out(bool wifi, const char *route, bool phone_linked, bool *metered)
 {
 	const char *line = route;
 	char best[32] = "";
@@ -103,6 +115,7 @@ bool phonelink_way_out(bool wifi, const char *route, bool *metered)
 		if (sscanf(row, "%31s %lx %lx %lx %d %d %ld", ifc, &dest, &gw, &flags, &refs, &use, &metric) != 7)
 			continue;
 		if (dest != 0 || !(flags & 1ul) || !strcmp(ifc, "lo")) continue;   /* RTF_UP */
+		if (!phone_linked && !strcmp(ifc, PHONELINK_IF)) continue;
 		if (best_metric < 0 || metric < best_metric) {
 			best_metric = metric;
 			snprintf(best, sizeof best, "%s", ifc);

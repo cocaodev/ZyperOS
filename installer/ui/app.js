@@ -59,7 +59,9 @@ const PANELS = Object.fromEntries(DEVICES.map((d) => [d.id, d.panels]));
 const IMAGE_OF = Object.fromEntries(DEVICES.map((d) => [d.id, d.image]));
 // A card with ZyperOS for `has` is one for handheld `d`: the same, or the one
 // whose image carries `d` (a Brick Pro's card is the Brick's system with a
-// line naming it)
+// line naming it, so a Brick card can be made one). A card whose line names
+// the Brick Pro reads as the Brick Pro's (cards.rs's named_on_boot), so it is
+// never one for the Brick: its update would drop the line
 const cardFor = (has, d) => has === d || has === IMAGE_OF[d];
 // An image file is one for handheld `d`: its own, or one that carries it
 // (its files for it are there: image.rs's carries)
@@ -76,7 +78,7 @@ const CARRIED = /* carried-devices */["pixel2", "brick", "r36s", "smartpro", "g3
 const BOARD_GROUPS = { common: "Most common", other: "Other boards", clone: "Clone boards", panel: "By panel" };
 // Under the clone boards' heading: how to tell one, and what has run on them
 const CLONE_HINT = "A board with one RAM chip at the top left, beside the Rockchip chip, is a clone, even one printed "
-	+ "R36S-V12 (a genuine V12 has two). The names are dArkOS's. None has run ZyperOS yet.";
+	+ "R36S-V12 (a genuine V12 has two). The names are dArkOS's.";
 // The card's own panel, when no board is picked (r36s.rs's DEFAULT_PANEL)
 const DEFAULT_PANEL = "4";
 // A card this big is likely a drive, not a card: said on its row
@@ -318,10 +320,10 @@ function cardDevice(c) {
 const channel = (h) => (h.test ? "Test" : "Stable");
 const driveKey = (h) => h.device + " " + channel(h);
 
-// A card that can be chosen: not locked, and no handheld's Flash Drive but
-// one that can take an update
+// A card that can be chosen: not locked, not a fixed disk, and no handheld's
+// Flash Drive but one that can take an update
 function choosable(c) {
-	return !c.locked && (!c.flash_drive || updatable(c));
+	return !c.locked && !c.fixed && (!c.flash_drive || updatable(c));
 }
 
 // One line for a card's row: what is on it, and the reader it is in
@@ -332,6 +334,7 @@ function describe(c) {
 	if (c.flash_drive)
 		return ["ZyperOS " + c.handheld.version + " for " + DEVICE[c.handheld.device] + " · its Flash Drive · "
 			+ channel(c.handheld) + " channel", false];
+	if (c.fixed) return ["Looks like a fixed disk, as a hard drive is, so it is never written. If it is your card, try another card reader.", true];
 	if (c.locked) return ["Locked: slide the switch on its side up", true];
 	if (c.device) {
 		const os = c.os || "ZyperOS";
@@ -584,13 +587,14 @@ function problem(step, card) {
 		return state.device ? null : { text: "Choose the handheld." };
 	case "card":
 		if (!card && state.cardId) return { text: "The card isn't there anymore. Put it back in, or choose another.", warn: true };
-		if (!state.cards.length) return { text: state.listed ? "Put a card in this computer." : "Looking for cards." };
+		if (state.cards.every((c) => c.fixed)) return { text: state.listed ? "Put a card in this computer." : "Looking for cards." };
 		// A handheld's Flash Drive and no card that can be chosen: the card
 		// itself has to go in a reader
 		if (!card && !state.cards.some(choosable) && state.cards.some((c) => c.flash_drive))
 			return { text: "Put the card in a card reader." };
 		if (!card) return { text: "Choose the card." };
 		if (card.flash_drive && !updatable(card)) return { text: card.handheld ? card.handheld.off : FLASH_DRIVE, warn: true };
+		if (card.fixed) return { text: "This looks like a fixed disk, not a card. Choose another.", warn: true };
 		if (card.locked) return { text: "This card is locked: slide the switch on its side up.", warn: true };
 		return null;
 	case "action":
@@ -1000,11 +1004,6 @@ function renderBoards() {
 				line.textContent = b.what;
 				text.append(line);
 			}
-			if (b.clone) {
-				const line = document.createElement("span");
-				line.textContent = b.tested ? "dArkOS runs on it. Not tried with ZyperOS yet." : "Not tried with ZyperOS or dArkOS yet.";
-				text.append(line);
-			}
 			const value = document.createElement("span");
 			value.className = "value";
 			value.textContent = /panel/i.test(b.name) || b.id === "not-sure" ? "" : "panel " + (b.panel || DEFAULT_PANEL);
@@ -1349,11 +1348,13 @@ async function refresh() {
 	if (state.screen !== "main") return;
 	const before = state.cardId;
 	state.cards = cards;
-	// Up to the Card step, the only card is chosen; with several, none until
-	// one is clicked. Past it, the card chosen stays chosen while it is out,
+	const [only, more] = cards.filter((c) => !c.fixed);
+	// Up to the Card step, the only card is chosen, unless it is a large disk
+	// with no ZyperOS on it, which may be no card; with several, none until one
+	// is clicked. Past it, the card chosen stays chosen while it is out,
 	// and nothing else is chosen in its place
-	if (!cards.some((c) => c.id === state.cardId) && FLOW.indexOf(state.step) <= FLOW.indexOf("card"))
-		state.cardId = cards.length === 1 && choosable(cards[0]) ? cards[0].id : null;
+	if (!cards.some((c) => c.id === state.cardId && !c.fixed) && FLOW.indexOf(state.step) <= FLOW.indexOf("card"))
+		state.cardId = only && choosable(only) && (cardDevice(only) || only.size_bytes <= LARGE) && !more ? only.id : null;
 	if (state.cardId !== before) cardChanged(); else render();
 }
 
@@ -1715,6 +1716,7 @@ function finish(f) {
 			$("finished-what").textContent = "Put it in " + where + " and turn it on."
 				+ (job.action === "fresh"
 					? " Its first start makes the ZYPEROS partition for your games, so it takes a little longer."
+						+ " Then it shows you how to add games. Or put the card back here after that start, and copy them into Roms."
 						+ (job.pico8 ? " It moves your PICO-8 there too." : "")
 					: " The games, music and saves are as they were."
 						+ (!job.pico8 ? "" : job.rides ? " Its first start moves " + yours + " to Bios/PICO-8."
@@ -2224,7 +2226,7 @@ function demo() {
 		{"id": "rgb20s", "name": "Powkiddy RGB20S", "group": "common", "panel": "rgb20s", "parts": "rgb20s"},
 		{"id": "hl-r36h-v20", "name": "HL-R36H-V20", "group": "common", "panel": "4", "handheld": "r36h"},
 		{"id": "hl-r36h-v21", "name": "HL-R36H-V21", "group": "common", "panel": "4v22", "handheld": "r36h"},
-		{"id": "hl-r45h-v22", "name": "HL-R45H-V22 (R36H Pro Max)", "group": "common", "panel": "r45hv22", "handheld": "r46h", "parts": "r45hv22"},
+		{"id": "hl-r45h-v22", "name": "HL-R45H-V22 (R36H Pro Max)", "group": "common", "panel": "r45hv22", "handheld": "r36hpromax", "parts": "r45hv22"},
 		{"id": "hl-r46h-v20", "name": "HL-R46H-V20", "group": "common", "panel": "r46h", "handheld": "r46h", "parts": "r46h"},
 		{"id": "hl-r46h-v22", "name": "HL-R46H-V22", "group": "common", "panel": "r46hv22", "handheld": "r46h", "parts": "r46hv22"},
 		{"id": "y02", "name": "R36S-Y02", "group": "other", "panel": "0"},
@@ -2240,15 +2242,18 @@ function demo() {
 		{"id": "g80p9", "name": "G80C-MB or G80CA-MB · Panel 9", "group": "clone", "panel": null, "clone": "g80p9"},
 		{"id": "eep1", "name": "R36S-V12 EE clone · Panel 1", "group": "clone", "panel": null, "clone": "eep1"},
 		{"id": "k36p1", "name": "K36 · Panel 1", "group": "clone", "panel": null, "clone": "k36p1"},
+		{"id": "eep4", "name": "R36S EE clone · Panel 4", "group": "clone", "panel": null, "clone": "eep4"},
 		{"id": "k36p4", "name": "K36 · Panel 4", "group": "clone", "panel": null, "clone": "k36p4"},
 		{"id": "ultrav1", "name": "R36 Ultra · V1", "group": "clone", "panel": null, "clone": "ultrav1"},
 		{"id": "ultrav2", "name": "R36 Ultra · V2", "group": "clone", "panel": null, "clone": "ultrav2"},
+		{"id": "ultrax", "name": "R36 Ultra X", "group": "clone", "panel": null, "clone": "ultrax"},
 		{"id": "ss2551", "name": "Y3506_V05_20251215 · 2551 (Panel 3)", "group": "clone", "panel": null, "clone": "ss2551"},
 		{"id": "ss2601", "name": "Y3506_V05_20251215 · 2601 (Panel 5)", "group": "clone", "panel": null, "clone": "ss2601"},
 		{"id": "ssp1", "name": "Y3506 · Panel 1", "group": "clone", "panel": null, "clone": "ssp1"},
 		{"id": "ssp2", "name": "Y3506 · Panel 2", "group": "clone", "panel": null, "clone": "ssp2"},
 		{"id": "ssp4", "name": "Y3506 · Panel 4", "group": "clone", "panel": null, "clone": "ssp4"},
 		{"id": "ss2548", "name": "Y3506_V04_20250529 · 2548 (Panel 2)", "group": "clone", "panel": null, "clone": "ss2548"},
+		{"id": "ssv06", "name": "Y3506_V06_20260120 (Panel 2)", "group": "clone", "panel": null, "clone": "ssv06"},
 		{"id": "panel-0", "name": "Panel 0", "group": "panel", "panel": "0"},
 		{"id": "panel-1", "name": "Panel 1", "group": "panel", "panel": "1"},
 		{"id": "panel-2", "name": "Panel 2", "group": "panel", "panel": "2"},

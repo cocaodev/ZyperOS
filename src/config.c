@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "config.h"
+#include "textadd.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -204,7 +205,7 @@ bool cfg_load_systems(const char *path, systems_cfg *out)
 		}
 		if (n == 3 && (!strcmp(fld[0], "power") || !strcmp(fld[0], "map") || !strcmp(fld[0], "pace") ||
 		               !strcmp(fld[0], "controller") || !strcmp(fld[0], "stick") ||
-		               !strcmp(fld[0], "lstick") ||
+		               !strcmp(fld[0], "lstick") || !strcmp(fld[0], "dpadgames") ||
 		               !strcmp(fld[0], "rumble") || !strcmp(fld[0], "needs") ||
 		               !strcmp(fld[0], "frameskip") ||
 	               !strcmp(fld[0], "bios") || !strcmp(fld[0], "es"))) {
@@ -249,6 +250,8 @@ bool cfg_load_systems(const char *path, systems_cfg *out)
 				snprintf(s->stick, sizeof s->stick, "%s", extra[i].value);
 			else if (!strcmp(extra[i].kind, "stickoff"))
 				s->stick_off = true;
+			else if (!strcmp(extra[i].kind, "dpadgames"))
+				snprintf(s->dpad_games, sizeof s->dpad_games, "%s", extra[i].value);
 			else if (!strcmp(extra[i].kind, "lstick"))
 				s->lstick_dpad = !strcmp(extra[i].value, "dpad");
 			else if (!strcmp(extra[i].kind, "bios")) {
@@ -328,21 +331,22 @@ void cfg_run_keys(const system_cfg *s, bool dual, const char *pace, char *out, i
 void cfg_run_keys_at(const system_cfg *s, bool dual, const char *pace, int rumble,
                      char *out, int cap)
 {
-	int n = 0;
+	const size_t room = (size_t)cap;
+	size_t n = 0;
 
 	out[0] = '\0';
-	if (dual) n += snprintf(out + n, (size_t)(cap - n), "screens=2\tframeskip=late");
-	else if (s->late_skip) n += snprintf(out + n, (size_t)(cap - n), "frameskip=late");
-	if (s->power[0] && n < cap)
-		n += snprintf(out + n, (size_t)(cap - n), "%spower=%s", n ? "\t" : "", s->power);
-	if (s->controller && n < cap)
-		n += snprintf(out + n, (size_t)(cap - n), "%scontroller=%u", n ? "\t" : "", s->controller);
+	if (dual) text_addf(out, room, &n, "screens=2\tframeskip=late");
+	else if (s->late_skip) text_addf(out, room, &n, "frameskip=late");
+	if (s->power[0])
+		text_addf(out, room, &n, "%spower=%s", n ? "\t" : "", s->power);
+	if (s->controller)
+		text_addf(out, room, &n, "%scontroller=%u", n ? "\t" : "", s->controller);
 	/* The motor's share in percent, 0 (Off) to 99; all of it says nothing */
-	if (rumble >= 0 && rumble < 100 && n < cap)
-		n += snprintf(out + n, (size_t)(cap - n), "%srumble=%d", n ? "\t" : "", rumble);
-	if (s->pace[0] && n < cap) {
+	if (rumble >= 0 && rumble < 100)
+		text_addf(out, room, &n, "%srumble=%d", n ? "\t" : "", rumble);
+	if (s->pace[0]) {
 		if (!pace || (strcmp(pace, "smooth") && strcmp(pace, "exact"))) pace = s->pace;
-		n += snprintf(out + n, (size_t)(cap - n), "%space=%s", n ? "\t" : "", pace);
+		text_addf(out, room, &n, "%space=%s", n ? "\t" : "", pace);
 	}
 	/* The stick is not here: whether a game has it on is its own
 	 * (rms_run_stick), added by the launch */

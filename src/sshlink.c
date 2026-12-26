@@ -8,7 +8,9 @@
 #include <string.h>
 
 #include "sshlink.h"
+#include "phonelink.h"
 #include "rmtree.h"
+#include "wipe.h"
 
 #include "i18n.h"
 
@@ -234,8 +236,20 @@ int sshlink_keys(const char *keydir)
 #define RUN_HOME     RUN_DIR "/home"
 #define RUN_SSH      RUN_HOME "/.ssh"
 #define HOST_KEY     "dropbear_ed25519_host_key"
-#define RUN_NS       "/tmp/zyperos-ssh.ns"   /* outside RUN_DIR: see learn_ns */
+#define RUN_NS       run_ns()               /* outside RUN_DIR: see learn_ns */
 #define SHADOW_MAX   8192
+
+/* A check's launchers have a file of their own (tools/cli-check.py), as every
+ * launcher on a computer shares its /tmp */
+static const char *run_ns(void)
+{
+#ifdef ZYPEROS_DESK
+	const char *at = getenv("ZYPEROS_DESK_SSH_NS");
+
+	if (at && at[0]) return at;
+#endif
+	return "/tmp/zyperos-ssh.ns";
+}
 
 typedef enum { ST_OFF, ST_ON, ST_DEV, ST_LOCKED, ST_FAILED, ST_RADIO, ST_NOKEY } ssh_state;
 
@@ -427,8 +441,8 @@ static bool prepare(const char *pin, const char *keydir, char *key, size_t kn)
 	ok = write(fd, built, strlen(built)) == (ssize_t)strlen(built);
 	close(fd);
 out:
-	if (built) memset(built, 0, SHADOW_MAX + sizeof hash);
-	memset(hash, 0, sizeof hash);
+	if (built) wipe(built, SHADOW_MAX + sizeof hash);
+	wipe(hash, sizeof hash);
 	free(shadow);
 	free(built);
 	if (!ok) fprintf(stderr, "ssh: could not write %s\n", RUN_SHADOW);
@@ -525,7 +539,12 @@ static bool radio_named(char *ifname, size_t in)
 	return up;
 }
 
-static bool radio_up(void) { return radio_named(NULL, 0); }
+/* The guard for the cable's SSH: a radio, or a phone's network (phonelink.h),
+ * from which a packet for the cable's address is answered just the same */
+static bool radio_up(void)
+{
+	return radio_named(NULL, 0) || access("/sys/class/net/" PHONELINK_IF, F_OK) == 0;
+}
 
 bool sshlink_radio(char *ifname, size_t in, char *addr, size_t an)
 {
@@ -655,7 +674,7 @@ static void lock_pin(void)
 		    write(fd, out, strlen(out)) < 0) { /* halt follows anyway */ }
 	}
 	if (fd >= 0) close(fd);
-	if (sh) memset(sh, 0, SHADOW_MAX);
+	if (sh) wipe(sh, SHADOW_MAX);
 	free(sh);
 	free(out);
 }
@@ -748,11 +767,11 @@ bool sshlink_repin(const char *addr, const char *pin)
 		     lseek(fd, 0, SEEK_SET) == 0 && write(fd, out, strlen(out)) == (ssize_t)strlen(out);
 	}
 	if (fd >= 0) close(fd);
-	if (sh) memset(sh, 0, SHADOW_MAX);
-	if (out) memset(out, 0, SHADOW_MAX + sizeof hash);
+	if (sh) wipe(sh, SHADOW_MAX);
+	if (out) wipe(out, SHADOW_MAX + sizeof hash);
 	free(sh);
 	free(out);
-	memset(hash, 0, sizeof hash);
+	wipe(hash, sizeof hash);
 	if (!ok) return false;
 	/* A fresh count of wrong PINs, as a start has */
 	g_c.bad = 0;

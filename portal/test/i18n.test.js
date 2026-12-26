@@ -38,7 +38,7 @@ describe("the visitor's language", () => {
     // the menu button's words for site/header.js
     expect(t).toContain('data-site-link="Support">Unterstützen</a>');
     expect(t).toContain('aria-label="ZyperOS auf GitHub"');
-    expect(t).toContain('<script type="application/json" id="page-words">{"Menu":"Menü","Close":"Schließen"}</script>');
+    expect(t).toContain('<script type="application/json" id="page-words">{"Menu":"Menü","Close":"Schließen","Your tip arrived. Show your name?":"Deine Unterstützung ist da. Deinen Namen zeigen?"}</script>');
     // A cookie that is not one of the ten is passed over
     expect(await (await call("/board", { headers: { "Accept-Language": "it" }, cookie: "zy_lang=xx" })).text()).toContain('<html lang="it">');
     expect(await (await call("/board")).text()).toContain('<html lang="en">');
@@ -134,6 +134,13 @@ describe("each language's file", () => {
     }
     expect(bad).toEqual([]);
   });
+  it("keeps the line a person copies into a pull request in English", () => {
+    const lines = s => String(s).match(/(?:Fixes|Part of) zyperos\.com\/board\/(?:\d+|\{\w+\})/g) || [];
+    for (const [code, catalog] of Object.entries(CATALOGS))
+      for (const [key, value] of Object.entries(catalog))
+        if (lines(key).length) expect(lines(JSON.stringify(value)), `${code}: ${key}`).toEqual(lines(key));
+  });
+
   it("gives a count its forms where English has two", () => {
     const bad = [];
     for (const [k, v] of Object.entries(CATALOGS.en)) {

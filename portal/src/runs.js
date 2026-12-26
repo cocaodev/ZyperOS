@@ -10,7 +10,7 @@ import { currentPerson, randomToken } from "./auth/session.js";
 import { page, notFound } from "./pages/layout.js";
 import { HANDHELD_IDS } from "./gen/devices.js";
 import { BOARD_IDS } from "./gen/boards.js";
-import { TICKET } from "./tickets.js";
+import { TICKET, takeHeld, askTicket } from "./tickets.js";
 import { handhelds, cutTitle, similar, TEST_VERSION, BOARD_HANDHELDS } from "./requests.js";
 import { award, release, giveToy, takeBack } from "./bones.js";
 import { zyper } from "./pages/zyper.js";
@@ -36,14 +36,17 @@ function guessHandhelds(title) {
   // In the order the title names them
   return out.length ? out.sort((a, b) => a[0] - b[0]).map(x => x[1]).join(", ") : "all";
 }
+// The notes' "Please test" part, from its heading to the next: all that a run needs of them
+export function testsPart(body) {
+  const lines = String(body || "").split(/\r?\n/), start = lines.findIndex(l => /^#{1,4}\s*please test\b/i.test(l.trim()));
+  if (start < 0) return "";
+  const end = lines.findIndex((l, i) => i > start && /^#{1,4}\s/.test(l.trim()));
+  return lines.slice(start, end < 0 ? undefined : end).join("\n");
+}
 // The numbered list under a "Please test" heading: "N. **Title.** text"
 export function parseTests(body) {
-  const lines = String(body || "").split(/\r?\n/);
-  const start = lines.findIndex(l => /^#{1,4}\s*please test\b/i.test(l.trim()));
-  if (start < 0) return [];
   const out = [];
-  for (const l of lines.slice(start + 1)) {
-    if (/^#{1,4}\s/.test(l.trim())) break;
+  for (const l of testsPart(body).split("\n").slice(1)) {
     const m = l.trim().match(/^(\d{1,3})\.\s+\*\*(.+?)\*\*\s*(.*)$/);
     if (!m) continue;
     const title = m[2].trim().replace(/[.:]$/, "").trim().slice(0, 120);
@@ -110,9 +113,10 @@ const hhLink = (v, hh, board, path = "") => `/board/t/${v}${path}?` + new URLSea
 // The logs a handheld sent: claimed once, within the hour, into the report
 async function claimForReport(env, ctx, ticket, rep) {
   // At most LOGS_A_DAY reports a day get logs from one person, in the same statement
-  const row = await env.DB.prepare(`UPDATE tickets SET report_id = ? WHERE id = ? AND request_id IS NULL AND report_id IS NULL AND created_at > ?
+  const take = () => env.DB.prepare(`UPDATE tickets SET report_id = ? WHERE id = ? AND request_id IS NULL AND report_id IS NULL AND created_at > ?
       AND (SELECT COUNT(*) FROM reports WHERE person_id = ? AND logs_at > ?) < ? RETURNING key, size`)
     .bind(rep.id, ticket, now() - HOUR, rep.person_id, now() - 24 * HOUR, LOGS_A_DAY).first();
+  const row = await take() || (await takeHeld(env, ticket) ? await take() : null);
   if (!row) return false;
   const o = await env.MEDIA.get(row.key);
   if (!o) { await env.DB.prepare("UPDATE tickets SET report_id = NULL WHERE id = ?").bind(ticket).run(); return false; }
@@ -138,6 +142,7 @@ export async function link(req, env, ctx, url) {
   const t = String(q.get("t") || "");
   if (!hh || !TEST_VERSION.test(v)) return redirect("/board");
   if (t && TICKET.test(t)) {
+    await askTicket(env, t);
     const p = await currentPerson(req, env);
     if (!p) return redirect("/board/signin?return=" + encodeURIComponent(url.pathname + url.search));
     if (!p.blocked && await runOf(env.DB, v)) {

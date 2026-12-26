@@ -118,7 +118,7 @@ SYSTEM_START_MIB=16
 # Root A's entry in an MBR (the second): "start sectors", from a file's
 # first sector
 root_a() {
-	od -A n -t u4 -j 470 -N 8 "$1" | awk '{ print $1, $2 }'
+	od -A n -t u4 -j 470 -N 8 "$1" | awk 'NF { print $1, $2 }'
 }
 
 die() { echo "qemu-run: $*" >&2; exit 1; }
@@ -135,12 +135,24 @@ default_image() {
 
 vm_dir() { echo "$STATE_HOME/$NAME"; }
 
+# The number in qemu.pid outlives a VM that ended with the computer or by
+# itself, and may be any other program's by now: it counts while it is this
+# VM's QEMU, or this script about to become it
 running() {
 	pid=$(cat "$(vm_dir)/qemu.pid" 2> /dev/null) || return 1
-	kill -0 "$pid" 2> /dev/null
+	case $(ps -ww -o command= -p "$pid" 2> /dev/null) in
+	*"ZyperOS ($NAME)"*|*qemu-run*) return 0 ;;
+	esac
+	return 1
 }
 
 port() { cat "$(vm_dir)/ssh.port" 2> /dev/null || die "no VM named $NAME (start it first)"; }
+
+# The launcher started again (launch.sh does it): the zyperos.elf with no
+# argument alone. The kernel's follower (--kernel-follow) has the name too,
+# and launch.sh starts it once a session, so a kill by name left the VM's log
+# with no kernel lines from then on
+LAUNCHER_RESTART='sync; for p in $(pidof zyperos.elf); do case $(tr "\0" " " < /proc/$p/cmdline) in *zyperos.elf\ ) kill $p ;; esac; done; true'
 
 vm_ssh() {
 	p=$(port)
@@ -385,7 +397,7 @@ cmd_start() {
 		python3 "$HERE/qemu/make-test-nes.py" "$dir/test.nes"
 		vm_ssh 'mkdir -p /mnt/SDCARD/Roms/NES && cat > "/mnt/SDCARD/Roms/NES/ZyperOS Test.nes"' \
 			< "$dir/test.nes"
-		vm_ssh 'sync; kill $(pidof zyperos.elf) 2> /dev/null; true'
+		vm_ssh "$LAUNCHER_RESTART"
 	fi
 	echo "qemu-run: $NAME is up: tools/qemu-run.sh ssh -n $NAME"
 }
@@ -418,7 +430,7 @@ cmd_roms() {
 		echo "  $sys"
 	done
 	# The launcher reads the shelves when it starts
-	vm_ssh 'sync; kill $(pidof zyperos.elf) 2> /dev/null; true'
+	vm_ssh "$LAUNCHER_RESTART"
 }
 
 # px2-open in the VM, its arguments quoted for the VM's shell, so a path with

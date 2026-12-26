@@ -427,6 +427,9 @@ fn find(card_id: &str, size: u64) -> Result<cards::Card, String> {
     if card.flash_drive {
         return Err(cards::flash_drive_refused());
     }
+    if card.fixed {
+        return Err(cards::FIXED_REFUSED.into());
+    }
     if card.locked {
         return Err("This card is locked: slide the lock switch on its side up, put it back in, and try again.".into());
     }
@@ -583,8 +586,13 @@ fn write(
     cancel: &AtomicBool,
 ) -> Result<(), String> {
     let card = find(card_id, card_size)?;
-    // A carried handheld's card is its image's handheld's system
-    if action == install::Action::Update && card.device != Some(device.image()) {
+    // A carried handheld's card is its image's handheld's system, or names
+    // it (cards.rs's named_on_boot): a Brick card can be made a Brick Pro's,
+    // and a card that names the Brick Pro is never updated as a Brick's
+    if action == install::Action::Update && card.device != Some(device) && card.device != Some(device.image()) {
+        if let Some(d) = card.device.filter(|d| d.image() == device.image()) {
+            return Err(format!("This card is for {}: go back to Handheld to choose it. Nothing was written.", d.spec().the));
+        }
         return Err(format!("This card doesn't have ZyperOS for {} on it to update.", device_name(device)));
     }
     let p8 = zip.as_deref().map(pico8::load).transpose()?;
@@ -941,9 +949,9 @@ fn main() {
     if args.get(1).map(String::as_str) == Some("--write") {
         std::process::exit(install::helper(&args[2..]));
     }
-    // The cards the window would offer, as JSON, and nothing else: reads
-    // only. For checking on a new system (and in CI) that no fixed or system
-    // disk is ever listed.
+    // The disks the window would show, as JSON, and nothing else: reads only.
+    // For checking on a new system (and in CI) that no fixed or system disk
+    // is ever offered; on Linux one that looks fixed may be there as "fixed".
     if args.get(1).map(String::as_str) == Some("--list") {
         println!("{}", serde_json::to_string_pretty(&cards::list()).unwrap_or_default());
         return;
