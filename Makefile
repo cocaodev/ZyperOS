@@ -2474,10 +2474,13 @@ check-strings:
 # has not (Strength, with no GPU shaders) is said, not failed.
 # CHECK_SHARD=I/N (CI's parts, tools/check-run.py) shoots the I-th of N
 # parts of the screens; so does SHOTS_PART=I/N, which leaves the other
-# checks whole (a merge train's halves, tools/merge-train.py)
+# checks whole (a merge train's halves, tools/merge-train.py).
+# SHOTS_ENGLISH=1 shoots every screen in English alone, a tenth of it: what
+# does not fit in English, and the strings no shot draws
 SHOTS_PART ?=
+SHOTS_ENGLISH ?=
 check-i18n-shots:
-	@python3 tools/i18n-shots.py $(addprefix --part ,$(or $(CHECK_SHARD),$(SHOTS_PART)))
+	@python3 tools/i18n-shots.py $(if $(SHOTS_ENGLISH),--english,$(addprefix --part ,$(or $(CHECK_SHARD),$(SHOTS_PART))))
 
 # Border's two lists, a system's menu's and a game's, on every handheld
 # (config/handhelds, i18n-shots' DEVICES) and in both themes: each held by
@@ -3190,9 +3193,15 @@ check-devtools-shots:
 # The launcher's command channel (src/ctl.h), the one px2-open talks to: the
 # command lines, a game's path to its system and its shelf, everything not a
 # game under Roms turned away, and the socket in a folder in /tmp, never
-# refused to a client that connects the moment it is there.
-check-ctl: build-native/ctl-check
-	@./build-native/ctl-check
+# refused to a client that connects the moment it is there. And px2-open
+# itself, which gives up on a launcher that takes no connection.
+check-ctl: build-native/ctl-check build-native/px2-open
+	@./build-native/ctl-check build-native/px2-open
+
+build-native/px2-open: tools/px2-open.c src/ctl.c src/ctl.h FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g \
+	      -o $@ tools/px2-open.c src/ctl.c
 
 build-native/ctl-check: tools/ctl-check.c src/ctl.c src/ctl.h FORCE
 	@mkdir -p build-native
