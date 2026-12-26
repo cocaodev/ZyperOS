@@ -1411,6 +1411,15 @@ def kept_parts(rec):
     return parts
 
 
+def release_sets(script):
+    """Whether a release's script (tools/release.sh's text) sets RELEASE for
+    all it runs: an export of its own, outside every function and condition,
+    before its first check"""
+    lines = script.splitlines()
+    first = next((i for i, line in enumerate(lines) if re.match(r"(sh|bash|python3|make) ", line)), len(lines))
+    return any(line == "export %s=1" % RELEASE for line in lines[:first])
+
+
 def short_gate(rec):
     """Whether a kept gate went on from another:
     a release does not rest on it"""

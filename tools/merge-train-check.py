@@ -1445,6 +1445,14 @@ def went_on(tree, here):
     (here / 'one' / mt.WENT_ON_MADE).unlink()
     got, ok, _, stop = gate('r-release', 'one', CHECK_RELEASE_GATE='1')
     check(not ok and stop and "a release's gate does not go on" in stop, f"goes on, refused: a release's gate ({stop})")
+    script = (ROOT / 'tools/release.sh').read_text()
+    line = 'export %s=1\n' % mt.RELEASE
+    check(mt.release_sets(script), "a release's script sets %s for all it runs, before its first check" % mt.RELEASE)
+    for what, text in (('without the line', script.replace(line, '')),
+                       ('the line after its first check', script.replace(line, '').rstrip('\n') + '\n' + line),
+                       ('the line inside a function or a condition', script.replace(line, '\t' + line)),
+                       ('set to nothing', script.replace(line, 'export %s=\n' % mt.RELEASE))):
+        check(script.count(line) == 1 and not mt.release_sets(text), f"a release's script, {what}: not taken as set")
     got, ok, _, stop = gate('one', 'one')
     check(not ok and stop and "this gate's own folder" in stop and log_of('one') == first,
           f'goes on, refused: the first gate\'s own folder, its logs left ({stop})')

@@ -33,4 +33,5 @@ CHECKS += check-mergetrain
 #| passed; and the Linux half's jobs, the devices job first; and a gate that goes on, once, from one of
 #| the same tree that stopped with no verdict (`--go-on DIR`): the checks with no verdict there run, the
 #| rest taken from its logs, the two held together to the list; one that went on already, a check or the
-#| devices job that failed there of itself, and a release's gate refused
+#| devices job that failed there of itself, and a release's gate refused; and `tools/release.sh` sets
+#| `CHECK_RELEASE_GATE` for all it runs, before its first check
