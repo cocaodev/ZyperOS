@@ -1786,8 +1786,17 @@ download over it as over Wi-Fi. The one thing held back, since the phone may
 be on mobile data, is System Update's download: one cut short waits for **A**
 rather than starting again by itself. A phone's or a handheld's Wi-Fi
 hotspot, joined with a USB Wi-Fi adapter, is Wi-Fi like any other and holds
-nothing back. An iPhone shares its network over USB only with a
-computer it trusts, which the handheld cannot be, so use Wi-Fi File Transfer
+nothing back.
+
+With Wi-Fi joined as well, the phone goes first: you plugged it in for its
+internet. **USB File Transfer** in MENU then says **Online**, and the Wi-Fi
+page **Online through your phone**, as this may be mobile data. A download
+that began on Wi-Fi ends on Wi-Fi, and Wi-Fi takes over when the phone goes.
+If the phone and your Wi-Fi use the same addresses (both `192.168.1.x`, for
+example), the handheld cannot tell their devices apart: Sync may then not
+reach your other device until you unplug the phone.
+
+An iPhone shares its network over USB only with a computer it trusts, which the handheld cannot be, so use Wi-Fi File Transfer
 with an iPhone. Some Android devices have no USB tethering at all (the AYN
 Thor, an Android gaming handheld, offers it neither in Settings nor in its
 USB notification): with one of those, use Wi-Fi File Transfer too, or
