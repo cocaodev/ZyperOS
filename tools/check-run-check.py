@@ -69,6 +69,15 @@
 - a check that failed: its memory and load, as it began and as it ended, on
   the line under its own, and none for one that passed; numbers that cannot be
   read are said and turn no check red
+- a run that goes on from one that stopped (--go-on LOG, CHECK_GO_ON): only
+  the checks with no verdict there run, the ones that passed named and
+  their logs left; refused before anything runs for another tree or one with
+  changes not committed, another computer or one not said, another image,
+  another runner, a run that went on already, a log with no record or one that
+  cannot be read, a check that failed there of itself, and in a release's
+  gate; another list or another word to make takes nothing as passed; a last
+  line cut in half, a check with no line, one stopped at its limit and a
+  line of a failed check's own log are no verdict
 - headless: every check's environment has SDL_VIDEODRIVER=dummy, whatever
   the run's own said, and ZYPEROS_HEADLESS and SDL_RENDER_DRIVER as the run
   had them (set or not: each check's own); one that says "#@ headless: no"
@@ -1290,6 +1299,220 @@ def verdicts(cr):
         subprocess.call(['rm', '-rf', str(tmp)])
 
 
+def goes_on(cr):
+    """A run that goes on from one that stopped: what it takes as passed, and
+    each thing that must refuse it, planted"""
+    tmp = Path(scratch.folder('zyperos-checkrun-goon-'))
+    (tmp / 'stand-in.py').write_text(STAND_IN)
+    trace = tmp / 'trace'
+    names = ('DECL_DIR', 'LOGS', 'TIMES', 'RECORD_FILE', 'MAKE', 'SLOTS_DIR', 'tree_now', 'computer_now', 'image_now',
+             'tool_now', 'ROOT')
+    old, env = {k: getattr(cr, k) for k in names}, dict(os.environ)
+    cr.DECL_DIR, cr.LOGS, cr.TIMES = tmp / 'mk', tmp / 'logs', tmp / 'logs' / 'times.tsv'
+    cr.RECORD_FILE, cr.SLOTS_DIR = tmp / 'record.tsv', tmp / 'slots'
+    cr.MAKE = [sys.executable, str(tmp / 'stand-in.py')]
+    os.environ['CHECKRUN_TRACE'] = str(trace)
+    for k in ('MAKEFLAGS', 'CHECK_SHARD', 'SHOTS_PART', cr.GO_ON, cr.RELEASE, cr.COMPUTER, cr.IMAGE,
+              'CHECKRUN_LIGHT_WAIT', 'CHECKRUN_HEAVY_WAIT'):
+        os.environ.pop(k, None)
+    popen = cr.subprocess.Popen
+    now = {'tree': 'tree-1', 'computer': 'computer-1', 'image': 'image-1', 'tool': 'tool-1'}
+    cr.tree_now, cr.computer_now = lambda: now['tree'], lambda: now['computer']
+    cr.image_now, cr.tool_now = lambda: now['image'], lambda: now['tool']
+    lost, envs = set(), []
+
+    def planted(cmd, *a, **kw):
+        envs.append(kw.get('env') or {})
+        if cmd[-1] in lost:
+            raise BlockingIOError(35, 'Resource temporarily unavailable')
+        return popen(cmd, *a, **kw)
+
+    def run(*args):
+        """Its exit status, what it said, what it said on stderr, and the checks that began"""
+        trace.write_text('')
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = cr.main(['-j', '2', *args])
+        return rc, out.getvalue(), err.getvalue(), {n for k, n in events(trace) if k == 'start'}
+
+    def kept(name, text):
+        (tmp / name).write_text(text)
+        return str(tmp / name)
+
+    three = ('light-1', 'light-2', 'light-3')
+    try:
+        # A run that lost one check (no process for it): the other two passed
+        cr.subprocess.Popen = planted
+        lost.add('light-2')
+        rc, first, _, ran = run(*three)
+        lost.clear()
+        head = [l for l in first.splitlines() if l.startswith(cr.THIS_RUN)]
+        check(rc == 1 and ran == {'light-1', 'light-3'} and len(head) == 1 and first.startswith(cr.THIS_RUN) and
+              all(v in head[0] for v in now.values()) and '"went_on": false' in head[0],
+              f'goes on: a run says what it is, first, on one line: its tree, computer, image and runner ({head})')
+        log = kept('one.log', first)
+        logs = {f.name: f.read_bytes() for f in cr.LOGS.glob('*.log')}
+
+        rc, said, err, ran = run('--go-on', log, *three)
+        sha = cr.hashlib.sha256(Path(log).read_bytes()).hexdigest()
+        check(rc == 0 and ran == {'light-2'} and f'(sha256 {sha}): 2 of 3 checks passed there; 1 run now' in said and
+              f'\n{cr.TAKEN}light-1 light-3\n' in said and '\nran: 1 of 1 checks\n' in said and
+              '"went_on": true' in said,
+              f'goes on: only the check with no verdict runs, the two that passed are named and not run ({rc}, '
+              f'{sorted(ran)}, {err.strip()[-200:]})')
+        check(all((cr.LOGS / n).read_bytes() == logs[n] for n in ('light-1.log', 'light-3.log')),
+              'goes on: the logs of the checks that passed there are left as they were')
+        second = kept('two.log', said)
+
+        # The same through the environment, as make check has it; and no check has it in its own
+        os.environ[cr.GO_ON] = log
+        del envs[:]
+        rc, said, err, ran = run(*three)
+        os.environ.pop(cr.GO_ON)
+        check(rc == 0 and ran == {'light-2'} and envs and not any(cr.GO_ON in e for e in envs),
+              f'goes on: asked through {cr.GO_ON} too, which no check finds in its own environment ({rc}, {sorted(ran)})')
+
+        def refused(what, word, *args, log=log, **change):
+            was = dict(now)
+            now.update(change)
+            try:
+                rc, said, err, ran = run('--go-on', log, *(args or three))
+            finally:
+                now.clear()
+                now.update(was)
+            check(rc == 2 and not ran and word in err and cr.THIS_RUN not in said,
+                  f'goes on, refused before anything runs: {what} ({rc}, {sorted(ran)}, {err.strip()[-160:]!r})')
+
+        refused('another tree', 'the tree is another one', tree='tree-2')
+        refused('a tree with changes that are not committed', 'changes that are not committed', tree='')
+        refused('another computer', 'the computer is another one', computer='computer-2')
+        refused('a container that was not told its computer', 'does not know which computer', computer='')
+        refused('another image or compiler', 'compiler or its Python is another one', image='image-2')
+        refused('another runner', 'tools/check-run.py is another one', tool='tool-2')
+        refused('a run that went on once already', 'went on once already', log=second)
+        refused('a log with no line that says what the run was', 'no line of it says what the run was',
+                log=kept('old.log', ''.join(l + '\n' for l in first.splitlines() if not l.startswith(cr.THIS_RUN))))
+        refused('a line that says what a run is, and cannot be read', 'cannot be read',
+                log=kept('bad.log', first.replace(cr.THIS_RUN + '{', cr.THIS_RUN + '{{', 1)))
+        refused('a log that is not there', 'it cannot be read', log=str(tmp / 'none.log'))
+        refused('the same list run twice in the log', 'ran more than once', log=kept('twice.log', first + first))
+
+        # A check that failed of itself: its cause first, no second try
+        rc, red, _, _ = run('light-1', 'light-fails', 'light-3')
+        refused('a check that failed there of itself, named', 'its cause comes first: light-fails',
+                'light-1', 'light-fails', 'light-3', log=kept('red.log', red))
+
+        # A release's gate never goes on
+        os.environ[cr.RELEASE] = '1'
+        refused("a release's gate", "a release's gate")
+        os.environ.pop(cr.RELEASE)
+
+        # Another list, or another word to make: no run of it is in the log, so nothing counts as passed
+        rc, said, err, ran = run('--go-on', log, 'light-1', 'light-3')
+        check(rc == 0 and ran == {'light-1', 'light-3'} and ': 0 of 2 checks passed there; 2 run now' in said,
+              f'goes on: a list that is not the log\'s own takes nothing as passed, every check of it runs ({rc}, {sorted(ran)})')
+        os.environ['MAKEFLAGS'] = 'w -- SHOTS_PART=1/2'
+        rc, said, err, ran = run('--go-on', log, *three)
+        os.environ.pop('MAKEFLAGS')
+        check(rc == 0 and ran == set(three) and ': 0 of 3 checks passed there; 3 run now' in said,
+              f'goes on: another part of the pictures asked of make is another run, every check runs ({rc}, {sorted(ran)})')
+
+        # The record as a killed run leaves it: its last line cut in half, or whole and with no end
+        lines = first.splitlines()
+        last = max(i for i, l in enumerate(lines) if l.startswith('ok   light-'))
+        cut_name = lines[last].split()[1]
+        whole = '\n'.join(lines[:last + 1])
+        for what, text in (('cut in half', whole[:-4]), ('whole, with no end of line', whole)):
+            rc, said, err, ran = run('--go-on', kept('cut.log', text), *three)
+            check(rc == 0 and ran == {'light-2', cut_name} and ': 1 of 3 checks passed there; 2 run now' in said,
+                  f'goes on: a last line {what} is no verdict, its check runs and the lines before it count '
+                  f'({rc}, {sorted(ran)})')
+        # A killed run whose checks' logs are not here (another folder, a new container): nobody could
+        # say whether a passed check skipped, so every check runs; one that ended says its skips itself
+        for f in cr.LOGS.glob('*.log'):
+            f.unlink()
+        rc, said, err, ran = run('--go-on', kept('cut.log', whole), *three)
+        check(rc == 0 and ran == set(three) and ': 0 of 3 checks passed there; 3 run now' in said,
+              f'goes on: a killed run with its checks\' logs gone takes nothing as passed ({rc}, {sorted(ran)})')
+        for f in cr.LOGS.glob('*.log'):
+            f.unlink()
+        ended = (lines[0] + '\nok   light-1    0.1 s\nok   light-3    0.1 s\nFAIL light-2    0.0 s  (never ran, and '
+                 'nothing said why)\n\n3 checks in 0.2 s with 2 at a time; slowest: light-1 0.1 s\nran: 2 of 3 checks\n'
+                 '1 passed but said they skipped (all or a part), so checked less here:\nskip light-3  light-3: skipped, '
+                 'no core\n')
+        rc, said, err, ran = run('--go-on', kept('ended.log', ended), *three)
+        check(rc == 0 and ran == {'light-2'} and re.search(r'^skip light-3 +light-3: skipped, no core$', said, re.M),
+              f'goes on: a run that came to its end is gone on from without its logs, and a skip it said is said '
+              f'again ({rc}, {sorted(ran)})')
+        rc, first2, _, _ = run(*three)      # the logs here again, for the cases below
+        # A check whose line is not in the record runs
+        rc, said, err, ran = run('--go-on', kept('less.log', ''.join(
+            l + '\n' for l in lines if not l.startswith('ok   light-1 '))), *three)
+        check(rc == 0 and ran == {'light-1', 'light-2'},
+              f'goes on: a check with no line in the record runs ({rc}, {sorted(ran)})')
+        # One stopped at its time limit runs; and a line in a failed check's own log is no verdict
+        limit = (lines[0] + '\nok   light-1    0.1 s\nFAIL light-2 3601.0 s  (timed out after 3601 s, nothing written for '
+                 '3601 s past its limit (usual 2120 s))\nFAIL light-3    0.0 s  (never ran, and nothing said why)\n'
+                 '\n=== light-2 (/x/light-2.log) ===\nok   light-3    0.1 s\n\n3 checks in 3601.0 s with 2 at a time; '
+                 'slowest: light-1 0.1 s\nran: 1 of 3 checks\n')
+        rc, said, err, ran = run('--go-on', kept('limit.log', limit), *three)
+        check(rc == 0 and ran == {'light-2', 'light-3'} and f'\n{cr.TAKEN}light-1\n' in said,
+              f'goes on: a check stopped at its time limit runs, and so does one whose only "ok" is a line of '
+              f'another\'s log ({rc}, {sorted(ran)}, {err.strip()[-160:]!r})')
+        # Nothing left to run
+        rc, said, err, ran = run('--go-on', kept('all.log', lines[0] + '\n' + ''.join(
+            'ok   %s    0.1 s\n' % c for c in three)), *three)
+        check(rc == 0 and not ran and '\nran: 0 of 0 checks\n' in said,
+              f'goes on: with every check passed there, none runs ({rc}, {sorted(ran)})')
+
+        # What a run is, asked of the computer: the tree's name, none with a change not committed
+        cr.subprocess.Popen = popen
+        for k in ('tree_now', 'computer_now', 'image_now', 'tool_now'):
+            setattr(cr, k, old[k])
+        repo = tmp / 'repo'
+        repo.mkdir()
+        (repo / 'a').write_text('one\n')
+        git = ['git', '-c', 'user.name=check', '-c', 'user.email=check@localhost']
+        for cmd in (['init', '-q'], ['add', '-A'], ['commit', '-qm', 'one']):
+            subprocess.run(git + cmd, cwd=repo, check=True, capture_output=True)
+        cr.ROOT = repo
+        name = subprocess.run(['git', 'rev-parse', 'HEAD^{tree}'], cwd=repo, capture_output=True, text=True).stdout.strip()
+        clean = cr.tree_now()
+        (repo / 'a').write_text('two\n')
+        changed = cr.tree_now()
+        cr.ROOT = tmp / 'logs'
+        os.environ['GIT_CEILING_DIRECTORIES'] = str(tmp)
+        nowhere = cr.tree_now()
+        os.environ.pop('GIT_CEILING_DIRECTORIES')
+        check(len(name) >= 40 and clean == name and changed == '' and nowhere == '',
+              f'goes on: the tree is named by git, and has no name with a change not committed or outside a '
+              f'repository ({clean!r}, {changed!r}, {nowhere!r})')
+        os.environ[cr.COMPUTER] = 'one'
+        one = cr.computer_now()
+        os.environ[cr.COMPUTER] = 'two'
+        two = cr.computer_now()
+        os.environ.pop(cr.COMPUTER)
+        os.environ[cr.IMAGE] = 'an-image:tag'
+        image = cr.image_now()
+        os.environ.pop(cr.IMAGE)
+        check(re.fullmatch(r'[0-9a-f]{16}', one) and re.fullmatch(r'[0-9a-f]{16}', two) and one != two and
+              image.startswith('an-image:tag | ') and 'Python ' in image and image != cr.image_now(),
+              f'goes on: the computer is a sum of what its launcher says, the image its tag with the system, the '
+              f'compiler and Python ({one}, {two}, {image!r})')
+        os.environ['MAKEFLAGS'] = 'w --jobserver-auth=fifo:/tmp/x -- SHOTS_PART=2/2 CHECKS_SKIP=a\\ b'
+        told = cr.make_said(os.environ)
+        os.environ.pop('MAKEFLAGS')
+        check(told == ['CHECKS_SKIP=a\\', 'SHOTS_PART=2/2'] and cr.make_said({}) == [],
+              f'goes on: what make was told is read from its flags, not the job server\'s own words ({told})')
+    finally:
+        cr.subprocess.Popen = popen
+        for k, v in old.items():
+            setattr(cr, k, v)
+        os.environ.clear()
+        os.environ.update(env)
+        subprocess.call(['rm', '-rf', str(tmp)])
+
+
 def made_headless():
     """Run by make, this check's own environment is a check's: the
     Makefile exports the dummy driver to every check run alone"""
@@ -1397,6 +1620,7 @@ def main():
     limits_and_preflight(cr)
     calm_said(cr)
     verdicts(cr)
+    goes_on(cr)
     made_headless()
     subprocess.call(['rm', '-rf', str(CALM)])
     print(f'check-checkrun: {"all passed" if not fails else f"{len(fails)} FAILED"}')

@@ -29,4 +29,7 @@ CHECKS += check-checkrun
 #| environment, `ZYPEROS_HEADLESS` and `SDL_RENDER_DRIVER` left as the run had them, one that says
 #| `#@ headless: no` without it, and `make check-checkrun`'s own environment headless from the
 #| Makefile; and `check-i18n-shots` says that it goes on, each run's line a minute apart at most, so
-#| a slow run is not taken for one that hangs
+#| a slow run is not taken for one that hangs; and a run that goes on from one that stopped
+#| (`CHECK_GO_ON=LOG`): only the checks with no verdict there run; another tree or one with changes not
+#| committed, another computer, image or runner, a run that went on already, a check that failed there of
+#| itself and a release's gate refused before anything runs; a last line cut in half is no verdict

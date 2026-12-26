@@ -58,6 +58,17 @@ GitHub, no network):
 - two runs of the same PRs started together: a name and refs each
 - the Linux half's jobs: the devices job first (four minutes that fail a
   gate, known before the checks' hour), both run
+- a gate that goes on, once, from one of the same tree that stopped: the
+  checks with no verdict there run, the rest is taken from its logs, the
+  preflight not run again, RECHECKED's checks run again for the look at who
+  reads their files; from a half that was killed, with its checks' logs in
+  the tree and with none in a new container; refused: a gate that went on
+  itself, a check or the devices job that failed there of itself, a
+  release's gate, the first gate's own folder, a folder with no gate; a
+  Linux half with no end to its look at the listed files made whole again;
+  and the two logs held together: the log named by its sum, a taken check
+  with its "ok" line there, no FAIL line there and no line here, on the
+  list, none in neither log, the count of what was left
 - the language pictures shared between the two halves: the real list's two
   parts, asked of the tree before the gate; a gate played with stand-ins for
   make and Docker gives each half its own part, through make and the runner
@@ -80,6 +91,7 @@ GitHub, no network):
 make check-mergetrain.
 """
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -1008,7 +1020,7 @@ def shared(tmp):
     (bins / 'docker').write_text('#!/bin/sh\nexit 0\n')
     (bins / 'docker').chmod(0o755)
 
-    def linux_half(tree, tmp, log):
+    def linux_half(tree, tmp, log, before=None):
         # The container's copy of the tree, its line run as the train has it
         box = tmp / 'box'
         subprocess.run(['cp', '-R', str(tree), str(box)], check=True)
@@ -1096,6 +1108,8 @@ env['CHECK_TIMING_DIR'] = env['HERE'] + '/inside'
 if 'CHECK_TIMING_BOX' in env:
     env['CHECK_TIMING_BOX'] = at[env['CHECK_TIMING_BOX']]
 env['CHECK_TIMES_FILE'] = env['CHECK_TIMES_FILE'].replace('/times', at['/times'], 1)
+if 'CHECK_GO_ON' in env:
+    env['CHECK_GO_ON'] = env['CHECK_GO_ON'].replace('/before', at['/before'], 1)
 work = tempfile.mkdtemp(dir=env['HERE'])
 line = a[-1].replace('/home/ci/work', work).replace('/in/', at['/in'] + '/')
 sys.exit(subprocess.run(['bash', '-c', line], env=dict(env, WHERE='Linux')).returncode)
@@ -1298,12 +1312,14 @@ def counted(tmp):
             check(not ok and [fine for _, fine in got].count(False) == 1, f'counted: {where} says nothing, with 0: it fails')
         got, ok, _ = gate(CUT='macOS', CUTS='check-a ')
         check(not ok and 'no line for check-a' in got[0][0], f'counted: check-ab\'s line is not check-a\'s ({got[0][0]})')
-        got, ok, said = gate(CHECKS_SKIP="check-a", CHECK_SHARD="1/2", SHOTS_PART="1/2")
+        got, ok, said = gate(CHECKS_SKIP="check-a", CHECK_SHARD="1/2", SHOTS_PART="1/2", CHECK_GO_ON=str(here / 'none.log'))
         check(ok and '4 of 4' in got[0][0] and '3 of 3' in got[1][0] and
+              'CHECK_GO_ON=%s in the environment is not the gate\'s: taken out' % (here / 'none.log') in said and
               'CHECKS_SKIP=check-a in the environment is not the gate\'s: taken out' in said and
               'CHECK_SHARD=1/2 in the environment is not the gate\'s: taken out' in said and
               'SHOTS_PART=1/2 in the environment is not the gate\'s: taken out' in said,
               f'counted: what makes a gate smaller, left in the shell, taken out, and said ({got})')
+        went_on(tree, here)
         log = here / 'short.log'
         log.write_text('ok   check-a  0.1 s\nok   check-ab  0.1 s\nran: 2 of 2 checks\n')
         with contextlib.redirect_stdout(io.StringIO()):
@@ -1336,6 +1352,135 @@ def counted(tmp):
         os.environ.update(env)
         for k, v in old.items():
             setattr(mt, k, v)
+
+
+def went_on(tree, here):
+    """A gate that goes on from one that stopped, with counted's stand-ins
+    (the real runner, a stand-in for Docker): what it takes from the first,
+    and each thing that refuses it"""
+    def gate(tmp, before=None, **more):
+        """Its counts, whether it passed, what it said, and why it stopped"""
+        (here / tmp).mkdir(exist_ok=True)
+        os.environ.update(more)
+        out, parts, stop = io.StringIO(), [], None
+        try:
+            with contextlib.redirect_stdout(out):
+                parts = mt.gate(tree, here / tmp, 'train-counted', True, before=before and here / before)
+        except mt.Stop as e:
+            stop = str(e)
+        finally:
+            for k in more:
+                os.environ.pop(k, None)
+        return ([p[0] for p in parts if 'on the list ran' in p[0]], bool(parts) and all(p[1] for p in parts),
+                out.getvalue(), stop)
+
+    def log_of(tmp, name='make-check.log'):
+        return (here / tmp / name).read_text()
+
+    def folder(name, **logs):
+        (here / name).mkdir()
+        for f, text in logs.items():
+            (here / name / {'mac': 'make-check.log', 'linux': 'linux.log'}[f]).write_text(text)
+        return name
+
+    # The Mac half stopped with no verdict for one check; the Linux half was whole
+    got, ok, _, _ = gate('one', CUT='macOS', CUTS='check-c ')
+    check(not ok and 'merge train: devices ended with 0\n' in log_of('one', 'linux.log') and
+          'merge train: check-linux ended with 0\n' in log_of('one', 'linux.log'),
+          f'goes on: a gate that stopped fails, and its Linux log says how each job ended ({got})')
+    got, ok, said, _ = gate('two', 'one')
+    check(ok and got == ['every check on the list ran (macOS): 4 of 4; 3 of them in the gate this one goes on from, 1 now',
+                         'every check on the list ran (Ubuntu): 3 of 3; 1 of them in the gate this one goes on from, 2 now']
+          and 'make preflight passed there, not run again' in said,
+          f'goes on: the check with no verdict runs, the rest is taken from the first; the checks RECHECKED '
+          f'lists run again, for the look at who reads their files ({got})')
+    got, ok, _, _ = gate('three', 'two')
+    check(not ok and 'went on once already' in log_of('three') and 'went on once already' in log_of('three', 'linux.log'),
+          f'goes on: not from a gate that went on itself: both halves refused ({got})')
+
+    # Killed: no count at its end. Here its checks' logs are still in the tree; in a new container none is
+    old = mt.ci_commands
+    mt.ci_commands = lambda tree: [('check-linux', 'make check'), ('devices', 'make preflight')]
+    try:
+        gate('k1', CUT='macOS', CUTS='check-c \\|^ran:')
+        got, ok, _, _ = gate('k2', 'k1')
+        check(ok and got[0].endswith('(macOS): 4 of 4; 3 of them in the gate this one goes on from, 1 now'),
+              f'goes on: from a half that was killed, its checks\' logs still there ({got})')
+        gate('l1', CUT='Linux', CUTS='check-c ')
+        got, ok, _, _ = gate('l2', 'l1')
+        check(ok and got == ['every check on the list ran (macOS): 4 of 4; 4 of them in the gate this one goes on from, 0 now',
+                             'every check on the list ran (Ubuntu): 4 of 4; 1 of them in the gate this one goes on from, 3 now'],
+              f'goes on: the Linux half from one that came to its end, a Mac half that was whole not run again ({got})')
+        gate('m1', CUT='Linux', CUTS='check-c \\|^ran:')
+        got, ok, _, _ = gate('m2', 'm1')
+        check(ok and got[1].endswith('(Ubuntu): 4 of 4; 0 of them in the gate this one goes on from, 4 now'),
+              f'goes on: a Linux half that was killed leaves no log of a check in a new container: all of it runs ({got})')
+    finally:
+        mt.ci_commands = old
+
+    # What refuses it before a check runs
+    first = log_of('one')
+    head = first.splitlines()[0]
+    for what, word, kind, text in (
+            ('a check that failed there of itself', 'check-c failed there of itself', 'mac',
+             head + '\nFAIL check-c    0.1 s\n' + first.split('\n', 1)[1]),
+            ('the devices job failed there', 'the devices job failed there of itself', 'linux',
+             log_of('one', 'linux.log').replace('merge train: devices ended with 0', 'merge train: devices ended with 2'))):
+        got, ok, _, stop = gate('r-' + kind, folder('red-' + kind, **{kind: text}))
+        check(not ok and not got and stop and word in stop, f'goes on, refused: {what} ({stop})')
+    got, ok, _, stop = gate('r-limit', folder('limit', mac=head + '\nok   check-a  0.1 s\nok   check-ab  0.1 s\n'
+                                              'ok   check-mac  0.1 s\nFAIL check-c 3601.0 s  (timed out after 3601 s, nothing '
+                                              'written for 3601 s past its limit (usual 2120 s))\n\n=== check-c (/x/check-c.log) '
+                                              '===\nFAIL check-a    0.1 s\n\n4 checks in 3601.0 s with 2 at a time; slowest: '
+                                              'check-c\nran: 4 of 4 checks\n'))
+    check(ok and stop is None and '3 of them in the gate this one goes on from, 1 now' in got[0],
+          f'goes on: a check stopped at its time limit runs now, and a line of its own log is no verdict ({got}, {stop})')
+    got, ok, _, stop = gate('r-release', 'one', CHECK_RELEASE_GATE='1')
+    check(not ok and stop and "a release's gate does not go on" in stop, f"goes on, refused: a release's gate ({stop})")
+    got, ok, _, stop = gate('one', 'one')
+    check(not ok and stop and "this gate's own folder" in stop and log_of('one') == first,
+          f'goes on, refused: the first gate\'s own folder, its logs left ({stop})')
+    got, ok, _, stop = gate('r-none', folder('empty'))
+    check(not ok and stop and 'no make-check.log or linux.log' in stop, f'goes on, refused: a folder with no gate ({stop})')
+    # A Linux half whose look at who read the listed files has no end: made whole again
+    got, ok, said, stop = gate('r-reads', folder('noreads', linux=''.join(
+        l + '\n' for l in log_of('one', 'linux.log').splitlines() if l != mt.READS_END)))
+    check(ok and 'the Linux half is made whole again' in said and got[1] == 'every check on the list ran (Ubuntu): 3 of 3',
+          f'goes on: a Linux half with no end to its look at who reads the listed files is made whole again ({got}, {stop})')
+
+    # The two logs held together
+    one, two = here / 'j1.log', here / 'j2.log'
+    one.write_text('ok   check-a  0.1 s\nFAIL check-c  9.0 s  (timed out after 9 s, nothing written)\n')
+    sha = hashlib.sha256(one.read_bytes()).hexdigest()
+
+    def judged(second, first='ok   check-a  0.1 s\nFAIL check-c  9.0 s  (timed out after 9 s, nothing written)\n'):
+        one.write_text(first)
+        two.write_text(second)
+        with contextlib.redirect_stdout(io.StringIO()):
+            what, ok, _, _ = mt.ran_all(tree, 'macOS', ['check-a', 'check-c'], two, before=one)
+        return ok, str(what), what.more.get('went_on')
+
+    went = 'check-run: going on from /x (sha256 %s): 1 of 2 checks passed there; 1 run now\n'
+    took, ran = 'check-run: passed there, not run again: check-a\n', 'ok   check-c  0.1 s\nran: 1 of 1 checks\n'
+    check(judged(went % sha + took + ran)[::2] == (True, 1), 'goes on, judged: each check passed in one of the two logs')
+    for what, word, second, more in (
+            ('the run names another log', 'went on from another log', went % ('0' * 64) + took + ran, {}),
+            ('the run does not say what it went on from', 'does not say which run', took + ran, {}),
+            ('a check taken as passed has no "ok" line there', 'with no "ok" line there: check-a', went % sha + took + ran,
+             {'first': 'FAIL check-c  9.0 s  (timed out after 9 s)\n'}),
+            ('a check taken as passed failed there', 'failed there: check-a', went % sha + took + ran,
+             {'first': 'ok   check-a  0.1 s\nFAIL check-a  0.1 s\n'}),
+            ('a check taken as passed ran here too', 'run here too: check-a',
+             went % sha + took + 'ok   check-a  0.1 s\n' + ran, {}),
+            ('a check taken as passed is not on the list', 'not on the list: check-x',
+             went % sha + took.replace('check-a', 'check-a check-x') + ran, {}),
+            ('a check in neither log', 'no line for check-c', went % sha + took + 'ran: 0 of 0 checks\n', {}),
+            ('the count is not of what was left', 'the run said 2 of 2',
+             went % sha + took + 'ok   check-c  0.1 s\nran: 2 of 2 checks\n', {})):
+        if 'first' in more:
+            second = second.replace(sha, hashlib.sha256(more['first'].encode()).hexdigest())
+        ok, said, _ = judged(second, **more)
+        check(not ok and word in said, f'goes on, judged red: {what} ({said})')
 
 
 def jobs_order():
