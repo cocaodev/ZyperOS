@@ -50,6 +50,8 @@ const about_person ABOUT_CODE[] = {
 	{ "", NULL, S_SYSMENU_XFER_WIFI },                       /* #952 */
 	{ "", NULL, S_CARD2_SECOND_CARD },                       /* #953 */
 	{ "gustavost3", "R36H Pro Max", 0 },                     /* #1027 */
+	{ "moroboshi69", NULL, S_GAMEMENU_RENAME },              /* #1433 */
+	{ "", NULL, S_GAMEMENU_DELETE },                         /* #1433 */
 	{ NULL, NULL, 0 }
 };
 
