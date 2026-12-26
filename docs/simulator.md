@@ -157,7 +157,7 @@ millimetres).
 
 `--device ID` (or `$ZYPEROS_SIM_DEVICE`) draws another handheld round the
 screen, any of `Handhelds.swift`'s (`pixel2`, `brick`, `r36s`, `rg35xxsp`,
-`g350`, `r36splus`, `r36h`, `rgb20s`, `brickpro`, `r46h`, `r36hpromax`):
+`g350`, `r36splus`, `r36h`, `rgb20s`, `brickpro`, `r46h`):
 
 ```sh
 "simulator/build/ZyperOS Simulator.app/Contents/MacOS/ZyperSimulator" --device brick
