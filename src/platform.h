@@ -386,8 +386,9 @@ bool plat_resident_ready(void);   /* shared: resident.c */
  * the shelf; not while a game is in plat_resident_wait. */
 void plat_resident_restart(void);   /* shared: resident.c */
 /* plat_resident_ready, waiting up to max_ms for a Diatom that is running but
- * not answering yet, and for one this process started as long as its start
- * may take; false at once when none is running. */
+ * not answering yet, and for one that is still starting, this process's or
+ * launch.sh's, as long as its start may take; false at once when none is
+ * running. */
 bool plat_resident_await(unsigned max_ms, unsigned *waited_ms);   /* shared: resident.c */
 /* plat_resident_restart, and the new one waited for: true when a game can be
  * sent to it; false at once when it did not stay up. */
