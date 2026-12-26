@@ -766,7 +766,7 @@ def post_card(post, I):
     if post.get("share"):
         I.tr(post["share_headline"])
         return (og_file(post["slug"], I.dir), post["title"])
-    if post["slug"] in site_share.POSTS:
+    if site_share.post_ready(post["slug"]):
         return (og_file(post["slug"], I.dir), post["title"])
     return og_card(post.get("device"), I)
 
@@ -1396,14 +1396,16 @@ def check(out, posts):
         address = "/" + rel.as_posix().removesuffix("index.html")
         if not folder:
             addresses.add(address)
-        for url in re.findall(r'<meta (?:property="og|name="twitter):image" content="([^"]*)"', f.read_text(encoding="utf-8")):
+        text = f.read_text(encoding="utf-8")
+        hidden = '<meta name="robots" content="noindex' in text
+        for url in re.findall(r'<meta (?:property="og|name="twitter):image" content="([^"]*)"', text):
             path = url.partition("?")[0][len(SITE):]
             if not path.startswith(og_file("", folder)[:-4]):
                 problems.append("%s: shared with %s, not a picture in its language" % (rel, path))
             elif path not in drawn and not (out / path[1:]).is_file():
                 problems.append("%s: no site%s (python3 tools/site-og.py)" % (rel, path))
             drawn.add(path)
-            if not folder:
+            if not folder and not hidden:
                 wears[address] = Path(path).stem
     problems += site_share.problems(wears, addresses, {p["slug"] for p in posts})
     full = (out / "llms-full.txt").read_text(encoding="utf-8")

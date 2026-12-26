@@ -109,6 +109,7 @@ def lineup(show):
 
 def stand(shows, show):
     """A row's handhelds in their places, and where its words must end"""
+    shows = shows.partition("@")[0].strip()  # the release its screens wait for
     if shows == "all":
         return dict(edge=LEFT - 14, devices=lineup(show))
     each = [s.split(":") for s in shows.split()]

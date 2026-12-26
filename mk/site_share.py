@@ -19,11 +19,20 @@ site/devices.json and what tools/i18n-shots.py calls the screen; "off" is a
 dark screen, and "all" every handheld the release runs on, at one scale.
 A post with a share: line of its own (mk/blog.py) needs no row.
 
+A picture whose screens are a coming release's ends its `shows` with that
+release, "@1.1.3": the page keeps the home's picture until site/release.json
+says that release is out, and then wears its own. So a picture never shows
+what nobody can download yet.
+
     python3 mk/site_share.py          every row and its picture's name
 """
 import html
+import json
 import re
 from collections import namedtuple
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 # words: the folder of site/i18n/ whose tables have the headline ("pages",
 # "download"...). label: the small line over it, in label_words' tables
@@ -41,53 +50,75 @@ def docs(name, headline, shows, words="docs/frame"):
 # An address that ends in * is every page under it; the longest one wins
 PAGES = {
     "/handhelds/": row("handhelds", "pages", "Does ZyperOS run on mine?", "all", "Devices"),
-    "/download/": row("download", "download", "Download ZyperOS.", "brick:tour-welcome r36s:systems",
+    "/download/": row("download", "download", "Download ZyperOS.", "brick:systems r36s:systems",
                       art=("apple", "windows", "debian", "fedora", "ubuntu", "android")),
     "/fix/": row("fix", "fix", "Your handheld didn’t start?", "r36s:off"),
-    "/tip/": row("tip", "tip", "ZyperOS is free.<br>Enjoy it.", "pixel2:nowplaying-cassette", art=("zyper",)),
-    "/blog/": row("blog", "pages", "ZyperOS Blog", "brick:downloads pixel2:nowplaying-cassette r36s:controls-hotkeys"),
-    "/docs/": docs("docs", "Build for ZyperOS", "pixel2:dev-page brick:systems", "docs/home"),
-    "/docs/system/*": docs("docs-system", "How ZyperOS works", "pixel2:dev-page"),
+    "/tip/": row("tip", "tip", "ZyperOS is free.<br>Enjoy it.", "pixel2:systems", art=("zyper",)),
+    "/blog/": row("blog", "pages", "ZyperOS Blog", "brick:systems pixel2:systems r36s:systems"),
+    "/docs/": docs("docs", "Build for ZyperOS", "pixel2:systems brick:systems", "docs/home"),
+    "/docs/system/*": docs("docs-system", "How ZyperOS works", "pixel2:systems"),
     "/docs/porting/*": docs("docs-porting", "Port to a handheld", "all"),
-    "/docs/contributing/*": docs("docs-contributing", "Contribute", "pixel2:devtools"),
-    "/docs/reference/*": docs("docs-reference", "Reference", "r36s:devtools"),
+    "/docs/contributing/*": docs("docs-contributing", "Contribute", "brick:systems"),
+    "/docs/reference/*": docs("docs-reference", "Reference", "r36s:systems"),
 }
 
 # A post's file name in site/blog/ -> what its picture shows
 POSTS = {
-    "about-zyperos": "pixel2:about-0",
-    "customize-zyperos": "pixel2:theme",
-    "thanks-eric": "pixel2:tour-welcome",
+    "about-zyperos": "brick:systems",
+    "customize-zyperos": "pixel2:theme @1.1.3",
+    "thanks-eric": "pixel2:systems",
     "try-zyperos-on-mac": "pixel2:systems",
-    "zyperos-1-1-2": "brick:sync pixel2:nowplaying-cassette r36s:systems",
-    "zyperos-add-games": "brick:hare",
-    "zyperos-battery-care": "pixel2:charging",
-    "zyperos-bios-files": "r36s:storage-bios",
-    "zyperos-board": "pixel2:report-what",
-    "zyperos-borders-and-overlays": "pixel2:border",
-    "zyperos-box-art": "brick:downloads",
-    "zyperos-controls-and-saves": "r36s:controls-hotkeys",
-    "zyperos-developer-mode": "pixel2:dev-page",
-    "zyperos-guide": "pixel2:menu",
-    "zyperos-license-record": "pixel2:systems",
-    "zyperos-manage-storage": "r36s:storage",
-    "zyperos-music-video": "pixel2:nowplaying-cassette",
-    "zyperos-nintendo-ds": "brick:shelf",
-    "zyperos-player-2": "brick:player2-hotspot",
-    "zyperos-portmaster": "r36s:ports",
-    "zyperos-retroachievements": "brick:cheevos",
-    "zyperos-sync": "brick:sync r36s:sync",
+    "zyperos-1-1-2": "brick:systems g350:systems rg35xxsp:systems",
+    "zyperos-add-games": "brick:hare @1.1.3",
+    "zyperos-battery-care": "pixel2:charging @1.1.3",
+    "zyperos-bios-files": "r36s:storage-bios @1.1.3",
+    "zyperos-board": "pixel2:report-what @1.1.3",
+    "zyperos-borders-and-overlays": "pixel2:border @1.1.3",
+    "zyperos-box-art": "brick:downloads @1.1.3",
+    "zyperos-controls-and-saves": "r36s:controls-hotkeys @1.1.3",
+    "zyperos-developer-mode": "pixel2:dev-page @1.1.3",
+    "zyperos-guide": "r36s:systems pixel2:systems",
+    "zyperos-license-record": "r36s:systems",
+    "zyperos-manage-storage": "r36s:storage @1.1.3",
+    "zyperos-music-video": "pixel2:nowplaying-cassette @1.1.3",
+    "zyperos-nintendo-ds": "brick:shelf @1.1.3",
+    "zyperos-player-2": "brick:player2-hotspot @1.1.3",
+    "zyperos-portmaster": "r36s:ports @1.1.3",
+    "zyperos-retroachievements": "brick:cheevos @1.1.3",
+    "zyperos-sync": "brick:sync r36s:sync @1.1.3",
     "zyperos-systems-and-folders": "r36s:systems",
-    "zyperos-wifi-adapter": "g350:hotspot",
+    "zyperos-wifi-adapter": "g350:hotspot @1.1.3",
 }
 
 
-def page_row(address):
-    """The row of an English address of the site (/docs/system/card/), or None"""
+def numbers(version):
+    return [int(n) for n in version.split(".")]
+
+
+def waits(shows):
+    """The release a picture waits for, or None when it can be shown"""
+    release = shows.partition("@")[2].strip()
+    latest = json.loads((ROOT / "site" / "release.json").read_text(encoding="utf-8"))["latest"]
+    return release if release and numbers(release) > numbers(latest) else None
+
+
+def row_of(address):
     if address in PAGES:
         return PAGES[address]
     under = [a for a in PAGES if a.endswith("*") and address.startswith(a[:-1])]
     return PAGES[max(under, key=len)] if under else None
+
+
+def page_row(address):
+    """The row of an English address of the site (/docs/system/card/), or None
+    when it has none or its picture waits for a release"""
+    r = row_of(address)
+    return None if r and waits(r.shows) else r
+
+
+def post_ready(slug):
+    """A post has a row, and its picture can be shown"""
+    return slug in POSTS and not waits(POSTS[slug])
 
 
 def plain(headline):
@@ -115,6 +146,9 @@ def problems(pictures, addresses, posts):
     for address, name in sorted(pictures.items()):
         if name == "home" and address != "/":
             post = re.fullmatch(r"/blog/([^/]+)/", address)
+            r = row_of(address)
+            if waits(POSTS.get(post[1], "") if post else r.shows if r else ""):
+                continue
             out.append("%s is shared with the home's picture: give it a row in %s of mk/site_share.py, then run tools/site-og.py"
                        % (address, "POSTS" if post else "PAGES"))
     for a in PAGES:
