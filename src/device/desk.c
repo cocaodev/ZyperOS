@@ -6,6 +6,7 @@
 #include "../device.h"
 #include "../db.h"         /* db_reads: `stats`' lib_reads */
 #include "../texload.h"    /* texload_idle: `state`'s art */
+#include "../ui.h"         /* ui_fit_afresh */
 #include "../kbtype.h"     /* `type`: its text, kept for the on-screen keyboard */
 #include "deskface.h"
 #include "keymap.h"
@@ -32,6 +33,10 @@
 #include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
+
+/* ui.h's: a screen cleared is a new frame to the host's check. What desk mode
+ * clears is the window */
+#undef SDL_RenderClear
 
 static SDL_Window   *g_win;
 static SDL_Renderer *g_ren;
@@ -1324,6 +1329,11 @@ static void ctl_event(const SDL_Event *e, in_state *st)
 		ok = ok && stick_put(st, i, 0, x) && stick_put(st, i, 1, y);
 		g_dirty = true;
 		reply(fd, ok ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"stick l|r X Y (-1800..1800), on a handheld with that stick\"}");
+	} else if (!strcmp(verb, "afresh")) {
+		/* Drawn again, so what is on the screen now is said too */
+		ui_fit_afresh();
+		g_dirty = true;
+		reply(fd, "{\"ok\":true}");
 	} else if (!strcmp(verb, "power-clock") && (*a1 == '0' || *a1 == '1')) {
 		/* POWER's hold stands still at 0 and goes on at 1 (plat_power_clock) */
 		plat_power_clock(*a1 == '1');
@@ -1338,7 +1348,7 @@ static void ctl_event(const SDL_Event *e, in_state *st)
 	} else {
 		reply(fd, "{\"ok\":false,\"error\":\"state | press|release|tap BUTTON[+BUTTON] [MS] | latency BUTTON | "
 		          "shot FILE.png [window] | wait-frames N | stats | zoom N | frame 0|1 | hints [0|1] | help [0|1] | "
-		          "stick l|r X Y | power-clock 0|1 | quit\"}");
+		          "stick l|r X Y | afresh | power-clock 0|1 | quit\"}");
 	}
 	free(line);
 }
