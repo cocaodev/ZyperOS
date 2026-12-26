@@ -516,9 +516,7 @@ def render_post(post, posts, assets, used, I):
         extra += '<script src="/downloads.js?v=%s" defer></script>\n' % version(ROOT / 'site/downloads.js')
     path = "/blog/%s/" % post["slug"]
     page = head(post["title"], post["description"], post["url"], "article", graph, assets, I, path, extra, post_card(post, I))
-    active = "Guide" if post["topic"] == "guide" else "Blog"
-    exact_page = post["slug"] == "zyperos-guide"
-    page += nav(active, "page" if exact_page else "true")
+    page += nav("Blog", "true")
     page += """<main class="in post">
 <article>
   <nav class="crumbs" aria-label="{crumbs}"><ol><li><a href="/">ZyperOS</a></li><li><a href="/blog/">{blog}</a></li><li aria-current="page">{crumb}</li></ol></nav>
