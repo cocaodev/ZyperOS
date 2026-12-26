@@ -23,6 +23,8 @@ static char root[] = "/tmp/zyperos-title-XXXXXX", libpath[600], devpath[600];
 static const char *reply, *retry;
 static char pending[1200], last_url[2048];
 static uint32_t crc;
+/* What comes as a cover starts as a PNG does: nothing else takes the name */
+#define COVER "\x89PNG cover"
 static bool image, cover_ok;
 static int requests;
 
@@ -47,7 +49,7 @@ bool net_get_async(const char *url, const char *path, int wait)
 }
 int net_async_poll(void)
 {
-	const char *body = image ? (cover_ok ? "cover" : NULL) : (requests > 1 && retry ? retry : reply);
+	const char *body = image ? (cover_ok ? COVER : NULL) : (requests > 1 && retry ? retry : reply);
 	FILE *f;
 	if (!body) return -1;
 	f = fopen(pending, "wb");
@@ -302,7 +304,7 @@ static void second_card(void)
 	while (r == 1 && steps++ < 8) r = ss_run_step();
 	CHECK(!strcmp(held(real), "system"));    /* the system card's cover as it was */
 	snprintf(at, sizeof at, "%s/.media/Hold 2.png", b);
-	CHECK(!strcmp(held(at), "cover"));       /* the second card's its own file now */
+	CHECK(!strcmp(held(at), COVER));         /* the second card's its own file now */
 	ss_run_cancel();
 	card2io_mount(NULL);
 	(void)sys;

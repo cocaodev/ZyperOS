@@ -218,6 +218,7 @@ static void whats_missing(void)
 	 * game of the same name in the first is not the same game */
 	snprintf(p, sizeof p, "%s/c2", root);
 	card2io_mount(p);
+	lib_folder_also("SNES", "snes");         /* as src/card2_shelf.c says it */
 	write_at("c2/snes/.media/Own 2.png", "\x89PNGtheirs");
 	CHECK(one(c2, "snes", "Own 2") == 0 && images == 1);
 	CHECK(matches("c2/snes/.media/Own 2.png", "\x89PNGtheirs") && matches("c2/snes/.media/Own 2.mp4", "XXXXftypisom-snap"));
@@ -229,6 +230,7 @@ static void whats_missing(void)
 	snprintf(cap, sizeof cap, "%s/.media/Video 2.mp4.part", c2);
 	CHECK(access(cap, F_OK) != 0);
 	CHECK(matches("c2/snes/.media/Webp 2.png", "\x89PNGnew-cover") && matches("SNES/.media/Webp 2.png", "RIFF0000WEBPVP8 "));
+	lib_folder_also(NULL, NULL);
 	card2io_mount(NULL);
 
 	ss_run_videos(NULL);

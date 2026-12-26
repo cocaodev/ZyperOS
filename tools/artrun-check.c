@@ -333,6 +333,8 @@ static void set_cover(const char *text)
 {
 	char p[512];
 
+	/* A run takes an empty .media away as it ends */
+	mkdir(g_media, 0755);
 	snprintf(p, sizeof p, "%s/Hit Game.png", g_media);
 	write_cover(p, text);
 }
