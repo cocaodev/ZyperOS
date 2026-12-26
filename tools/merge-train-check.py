@@ -1205,6 +1205,12 @@ mt.ubuntu_image, mt.seccomp_profile = lambda tree: 'ubuntu', lambda tree, tmp: '
 mt.shots_plan = lambda tree: {'Linux': 'x', 'macOS': 'x'}
 mt.ci_commands = lambda tree: [('check-linux', 'make check')]
 mt.reads_script = lambda tree, line, after='': line
+# Every screen in English, shot first (run_checks): this stand-in tree has no
+# language pictures to shoot, and what is said is held here, not the pictures.
+# Every other call is run_checks itself
+run_checks = mt.run_checks
+mt.run_checks = lambda tree, tmp, checks, where, prep=True, english=False: ({c: False for c in checks}, None) \
+    if english else run_checks(tree, tmp, checks, where, prep)
 mt.LINUX_TIMES = here / 'times'
 mt.SAY.off()
 try:
@@ -1323,6 +1329,11 @@ def counted(tmp):
                  'LINUX_TIMES': here / 'times', 'RECHECKED': {'portal/': ('check-a', 'check-ab')},
                  'shots_plan': lambda tree: {'Linux': 'x', 'macOS': 'x'}, 'shots_said': lambda log: 'x',
                  'SAY': mt.calm.Calm('a test', silent=True)}
+    # The gate's look at every screen in English shoots nothing here: this
+    # tree has no language pictures. Every other call is run_checks itself
+    alone = mt.run_checks
+    stand_ins['run_checks'] = lambda tree, tmp, checks, where, prep=True, english=False: (
+        ({c: False for c in checks}, None) if english else alone(tree, tmp, checks, where, prep))
     old, env = {k: getattr(mt, k) for k in stand_ins}, dict(os.environ)
     for k, v in stand_ins.items():
         setattr(mt, k, v)
