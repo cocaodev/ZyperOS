@@ -1361,7 +1361,7 @@ def goes_on(cr):
     cr.RECORD_FILE, cr.SLOTS_DIR = tmp / 'record.tsv', tmp / 'slots'
     cr.MAKE = [sys.executable, str(tmp / 'stand-in.py')]
     os.environ['CHECKRUN_TRACE'] = str(trace)
-    for k in ('MAKEFLAGS', 'CHECK_SHARD', 'SHOTS_PART', cr.GO_ON, cr.RELEASE, cr.COMPUTER, cr.IMAGE,
+    for k in ('MAKEFLAGS', 'CHECK_SHARD', 'SHOTS_PART', 'SHOTS_ENGLISH', cr.GO_ON, cr.RELEASE, cr.COMPUTER, cr.IMAGE,
               'CHECKRUN_LIGHT_WAIT', 'CHECKRUN_HEAVY_WAIT'):
         os.environ.pop(k, None)
     popen = cr.subprocess.Popen
@@ -1465,6 +1465,13 @@ def goes_on(cr):
         os.environ.pop('MAKEFLAGS')
         check(rc == 0 and ran == set(three) and ': 0 of 3 checks passed there; 3 run now' in said,
               f'goes on: another part of the pictures asked of make is another run, every check runs ({rc}, {sorted(ran)})')
+        # The merge train's English look is a run of the pictures in English alone: a run that goes on
+        # from it shoots them all again
+        os.environ['SHOTS_ENGLISH'] = '1'
+        rc, said, err, ran = run('--go-on', log, *three)
+        os.environ.pop('SHOTS_ENGLISH')
+        check(rc == 0 and ran == set(three) and ': 0 of 3 checks passed there; 3 run now' in said,
+              f'goes on: the pictures in English alone are another run, every check runs ({rc}, {sorted(ran)})')
 
         # The record as a killed run leaves it: its last line cut in half, or whole and with no end
         lines = first.splitlines()
