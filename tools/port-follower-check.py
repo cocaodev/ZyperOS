@@ -107,14 +107,15 @@ def run_ports(tmp, tag):
     put(bin_ / 'pidof', '#!/bin/sh\nexit 1\n')
     put(bin_ / 'dmesg', '#!/bin/sh\n:\n')
     # busybox's killall: the signal to every process whose name (comm) is
-    # one of the names
+    # one of the names, of those started here (bin_ is on their PATH): other
+    # checks run beside this one, with stand-ins of the same names
     put(bin_ / 'killall', f'''#!/bin/sh
 echo "killall $*" >> "{calls}"
 sig=TERM
 case $1 in -[A-Z0-9]*) sig=${{1#-}}; shift ;; esac
 for n in "$@"; do
 	for p in /proc/[0-9]*; do
-		[ "$(cat "$p/comm" 2> /dev/null)" = "$n" ] && kill -"$sig" "${{p#/proc/}}" 2> /dev/null
+		[ "$(cat "$p/comm" 2> /dev/null)" = "$n" ] && grep -qF "{bin_}:" "$p/environ" 2> /dev/null && kill -"$sig" "${{p#/proc/}}" 2> /dev/null
 	done
 done
 exit 0
