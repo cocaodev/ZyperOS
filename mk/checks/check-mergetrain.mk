@@ -30,4 +30,8 @@ CHECKS += check-mergetrain
 #| a half that ends early with 0 fails it with the missing checks' names, a `CHECKS_SKIP` or
 #| `CHECK_SHARD` left in the shell is taken out, a check that skips where its `#@ skips` does not say
 #| so fails it, a record that did not count what ran is no gate that
-#| passed
+#| passed; and the Linux half's jobs, the devices job first; and a gate that goes on, once, from one of
+#| the same tree that stopped with no verdict (`--go-on DIR`): the checks with no verdict there run, the
+#| rest taken from its logs, the two held together to the list; one that went on already, a check or the
+#| devices job that failed there of itself, and a release's gate refused; and `tools/release.sh` sets
+#| `CHECK_RELEASE_GATE` for all it runs, before its first check
