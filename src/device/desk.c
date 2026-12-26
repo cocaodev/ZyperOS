@@ -6,6 +6,7 @@
 #include "../device.h"
 #include "../db.h"         /* db_reads: `stats`' lib_reads */
 #include "../texload.h"    /* texload_idle: `state`'s art */
+#include "../kbtype.h"     /* `type`: its text, kept for the on-screen keyboard */
 #include "deskface.h"
 #include "keymap.h"
 #include "profile.h"
@@ -303,6 +304,24 @@ static bool g_dirty;    /* desk mode's own picture changed: help, lights, zoom *
 static char g_wshot[512];
 static int  g_wshot_fd = -1;
 static void reply(int fd, const char *fmt, ...);
+
+/* tools/desk's `type`: its text, while the on-screen keyboard is open
+ * (desk_text), until src/keyboard.c takes it (src/kbtype.h) */
+static bool g_text_on;
+static char g_typed[256];
+static int g_typed_n;
+
+void desk_text(bool on)
+{
+	g_text_on = on;
+	g_typed_n = 0;
+	kbtype_wipe(g_typed, sizeof g_typed);
+}
+
+int desk_text_take(char *out, int cap)
+{
+	return kbtype_take(g_typed, &g_typed_n, out, cap);
+}
 
 static void window_shot(SDL_Renderer *r)
 {
@@ -1223,6 +1242,18 @@ static void ctl_event(const SDL_Event *e, in_state *st)
 		      g_libpop_up ? "true" : "false", g_libpop_ms, g_libpop_head, g_libpop_body, g_arrivals, g_came,
 		      gains, osd_kind, osd_level, plat_osd_is_done() ? "true" : "false",
 		      (unsigned)st->repeat_every[IN_UP], (unsigned)st->repeat_every[IN_DOWN]);
+	} else if (!strcmp(verb, "type")) {
+		/* The rest of the line as typed on a keyboard, spaces and all */
+		const char *text = line + strlen(verb);
+
+		if (*text == ' ') text++;
+		if (!g_text_on) {
+			reply(fd, "{\"ok\":false,\"error\":\"no on-screen keyboard is open\"}");
+		} else {
+			int n = kbtype_add(g_typed, (int)sizeof g_typed, &g_typed_n, text);
+
+			reply(fd, "{\"ok\":true,\"typed\":%d}", n);
+		}
 	} else if (!strcmp(verb, "press") || !strcmp(verb, "release") || !strcmp(verb, "tap") ||
 	           !strcmp(verb, "latency")) {
 		Uint32 m = chord(a1);
