@@ -69,6 +69,15 @@ this user's cache has none for the pinned commit and patches
 check-gblink and check-link-core run in the gate and do not skip; the
 report names each check that said it skipped (check-run's "skip" lines).
 
+Each half is held to the tree's own list of checks, asked of its Makefile
+before the gate (CHECKS, without what the Linux job's command leaves out): a
+check with no line of its own in the half's log, or a count at the run's end
+that is not the list's, fails the gate, whatever status the run ended with.
+The record keeps the numbers of both halves; one from before they were counted
+is not taken for a gate that passed.
+CHECKS_SKIP and CHECK_SHARD in the train's own environment are taken out, and
+that is said.
+
 A failed preflight stops the train there, every failure of it said at
 once with its check's log: five of seven failed trains of one night were
 checks that fail in under three seconds, each found only at the end of a
@@ -547,6 +556,67 @@ def seccomp_profile(tree, tmp):
     return path
 
 
+def to_run(tree, line="make check"):
+    """The checks this make line has to run in the tree: make's own CHECKS
+    without the line's CHECKS_SKIP. Asked of the tree, not of the run"""
+    m = re.search(r'\bCHECKS_SKIP=(?:"([^"]*)"|(\S*))', line)
+    env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL") + SMALLER}
+    r = subprocess.run(["make", "-s", "--no-print-directory", "-f", "Makefile", "-f", "-", "say-the-checks"] +
+                       (["CHECKS_SKIP=" + (m.group(1) or m.group(2) or "")] if m else []), cwd=tree, env=env, text=True,
+                       input="say-the-checks:\n\t@echo $(filter-out $(CHECKS_SKIP),$(CHECKS))\n", capture_output=True)
+    if r.returncode or not r.stdout.split():
+        raise Stop("could not read the tree's list of checks from its Makefile: %s" %
+                   ((r.stderr.strip().splitlines() or ["it is empty"])[-1]))
+    return r.stdout.split()
+
+
+class Counted(str):
+    """A part's words, with the numbers its record keeps beside them"""
+    more = {}
+
+
+def ran_all(where, want, log, whole_list=None):
+    """A gate's part: every check that had to run has its own line in the
+    log, passed or failed, and the run's own count ("ran: N of M checks", one
+    for each run in the log) is the list's. A run that ends with 0 is not
+    believed without: a check that never started has failed nothing. Its record
+    says, for the half: listed (the tree's whole list, whole_list, before what
+    the half's command leaves out), ran, left_out (by that command), skipped
+    (the checks that said they skipped) and missing, 20 names of each at most"""
+    text = Path(log).read_text(errors="replace") if Path(log).is_file() else ""
+    seen = set(re.findall(r"^(?:ok  |FAIL) (\S+) +[\d.]+ s", text, re.M))
+    # The devices job, in the same log, runs no check through the runner: it
+    # adds no count to the sum
+    counts = [(int(a), int(b)) for a, b in re.findall(r"^ran: (\d+) of (\d+) checks$", text, re.M)]
+    ran, of = sum(a for a, _ in counts), sum(b for _, b in counts)
+    never = [c for c in want if c not in seen]
+    ok = not never and ran == of == len(want)
+    what = "every check on the list ran (%s): %d of %d" % (where, ran, len(want)) if ok else \
+        "NOT every check on the list ran (%s): the list has %d, the run said %s; %s" % (
+            where, len(want), "%d of %d" % (ran, of) if counts else "no count",
+            "no line for " + ", ".join(never[:5]) + (" and %d more" % (len(never) - 5) if len(never) > 5 else "")
+            if never else "each has its line")
+    print("merge train: " + ("" if ok else "FAILED: ") + what, flush=True)
+    what = Counted(what)
+    listed = whole_list or want
+    what.more = {"half": where, "listed": len(listed), "ran": len(want) - len(never),
+                 "left_out": [c for c in listed if c not in set(want)][:20],
+                 "skipped": [l.split()[0] for l in skips(log)][:20], "missing": never[:20]}
+    return (what, ok, 0.0, log)
+
+
+# What makes a make check smaller, from the environment of whoever starts the
+# train: a gate's own command sets what it leaves out, nothing else does
+SMALLER = ("CHECKS_SKIP", "CHECK_SHARD")
+
+
+def whole():
+    for k in SMALLER:
+        if k in os.environ:
+            print("merge train: %s=%s in the environment is not the gate's: taken out" % (k, os.environ.pop(k)),
+                  flush=True)
+
+
 def linux_half(tree, tmp, log):
     """The Linux jobs' commands in Ubuntu 24.04, on a copy of the tree
     (Docker Desktop's mounts are no place to build: the tree goes in
@@ -724,6 +794,12 @@ def gate(tree, tmp, name, docker):
     """make check here, then the Linux half; each part's (what, ok, s,
     log)"""
     parts = []
+    whole()
+    # What each half has to run, asked of the tree before either starts
+    every = to_run(tree)
+    want = {"macOS": every}
+    if docker:
+        want["Ubuntu"] = to_run(tree, next(line for job, line in ci_commands(tree) if job == "check-linux"))
     slot = take_slot(name, "make check" + (", the Linux job and check-device-compile in Docker" if docker else ""))
     try:
         parts.append(gblink_core(tree, tmp))
@@ -761,6 +837,7 @@ def gate(tree, tmp, name, docker):
                                                        time.time() - t0), flush=True)
         for l in skipped:
             print("merge train:   skipped  %s" % l, flush=True)
+        parts.append(ran_all("macOS", want["macOS"], log))
         if docker:
             if not shutil.which("docker") or subprocess.run(["docker", "info"], capture_output=True).returncode:
                 parts.append(("the Linux job in Docker: Docker is not running (--no-docker leaves it out)",
@@ -773,6 +850,7 @@ def gate(tree, tmp, name, docker):
                                       rc == 0, took, log))
                         print("merge train: %s %s in %.0f s" % (job, "passed" if rc == 0 else "FAILED", took),
                               flush=True)
+                parts.append(ran_all("Ubuntu", want["Ubuntu"], log, every))
     finally:
         give_slot(slot)
     return parts
@@ -808,18 +886,22 @@ def run_checks(tree, tmp, checks, where):
                   "commit -qm train && " + line)
         LINUX_TIMES.mkdir(parents=True, exist_ok=True)
         with open(log, "w") as f:
-            subprocess.run(["docker", "run", "--rm", "--init", "-u", "ci",
+            r = subprocess.run(["docker", "run", "--rm", "--init", "-u", "ci",
                             "-e", "CHECK_JOBS=" + (os.environ.get("CHECK_JOBS") or "4"),
                             "-e", "CHECK_TIMES_FILE=/times/check-times.tsv",
                             "--security-opt", "seccomp=%s" % seccomp,
                             "-v", "%s:/in:ro" % box, "-v", "%s:/times" % LINUX_TIMES,
                             image, "bash", "-c", script], stdout=f, stderr=subprocess.STDOUT)
+        rc = r.returncode
     else:
-        run_group(["sh", "-c", line], tree, log)
+        rc = run_group(["sh", "-c", line], tree, log)
     failed = failures(log)
     text = Path(log).read_text(errors="replace")
-    # A check that never ran (its build failed) counts as failed
-    return {c: c in failed or ("ok   " + c) not in text for c in checks}, log
+    # A check with no line of its own, whole name, never ran and counts as
+    # failed (its build failed, the run died); so do all of a run that failed
+    # and names none
+    passed = set(re.findall(r"^ok   (\S+) +[\d.]+ s", text, re.M))
+    return {c: c in failed or c not in passed or (rc != 0 and not failed) for c in checks}, log
 
 
 def culprits(base, prs, name, tmp, parts):
@@ -878,28 +960,36 @@ def record_path(base, prs):
     return KEPT / ("%s-%s" % (base[:12], "-".join(str(p["number"]) for p in prs)))
 
 
-def passed_before(base, prs):
-    """The kept record of a gate that passed on this main with these heads"""
+def passed_before(base, prs, docker=True):
+    """The kept record of a gate that passed on this main with these heads, and
+    counted what ran (ran_all) in each half this run asks for: with docker, a
+    gate of this Mac's half alone is none, nor is one from before the count"""
     p = record_path(base, prs).with_suffix(".json")
     try:
         rec = json.loads(p.read_text())
     except (OSError, ValueError):
         return None
     heads = {str(pr["number"]): pr["headRefOid"] for pr in prs}
-    if rec.get("base") == base and rec.get("heads") == heads and rec.get("verdict") == "pass":
+    if rec.get("base") == base and rec.get("heads") == heads and rec.get("verdict") == "pass" and \
+            {"macOS"} | ({"Ubuntu"} if docker else set()) <= \
+            {part.get("half") for part in rec.get("parts") or [] if part.get("ok") and "listed" in part}:
         return rec
     return None
 
 
-def keep(base, prs, name, tree_sha, notes, parts, verdict, merged=()):
+def keep(base, prs, name, tree_sha, notes, parts, verdict, merged=(), kind="full"):
     """The report (and, for a gate, its record: an integration alone never
-    stands for a gate)"""
+    stands for a gate). kind: "full", "no-docker" (this Mac's half alone), or
+    "kept" for a merge that rests on the gate already in this very record,
+    which then stays as that gate wrote it"""
     KEPT.mkdir(parents=True, exist_ok=True)
-    rec = {"base": base, "heads": {str(p["number"]): p["headRefOid"] for p in prs}, "name": name,
+    rec = {"base": base, "heads": {str(p["number"]): p["headRefOid"] for p in prs}, "name": name, "kind": kind,
            "tree": tree_sha, "verdict": verdict, "when": time.strftime("%Y-%m-%d %H:%M"),
-           "parts": [{"what": w, "ok": ok, "s": round(s)} for w, ok, s, _ in parts]}
+           "parts": [{"what": w, "ok": ok, "s": round(s), **getattr(w, "more", {})} for w, ok, s, _ in parts]}
     path = record_path(base, prs)
-    if parts:
+    if kind == "kept":
+        pass
+    elif parts:
         path.with_suffix(".json").write_text(json.dumps(rec, indent=1))
     else:
         path = path.with_name(path.name + "-integration")
@@ -1108,19 +1198,20 @@ def main():
               flush=True)
 
         parts, verdict = [], "not checked (--no-check)"
+        kind = "no-docker" if args.no_docker else "full"
         if not args.no_check:
-            before = None if args.recheck else passed_before(base, prs)
+            before = None if args.recheck else passed_before(base, prs, not args.no_docker)
             if before and before.get("tree") == tree_sha:
                 print("merge train: these heads on this main passed the gate at %s; not run again "
                       "(--recheck runs it)" % before["when"], flush=True)
                 parts = [(p["what"] + " (kept from %s)" % before["when"], p["ok"], p["s"], None)
                          for p in before["parts"]]
-                verdict = "pass"
+                verdict, kind = "pass", "kept"
             else:
                 parts = gate(tree, tmp, name, not args.no_docker)
                 verdict = "pass" if all(ok for _, ok, _, _ in parts) else "FAIL"
         seen = register(name, parts) if verdict == "FAIL" else []
-        report = keep(base, prs, name, tree_sha, notes + seen, parts, verdict)
+        report = keep(base, prs, name, tree_sha, notes + seen, parts, verdict, kind=kind)
         if verdict == "FAIL":
             args.keep = True
             for w, ok, _, log in parts:
@@ -1136,7 +1227,7 @@ def main():
                 said, bad = culprits(base, prs, name, tmp, parts)
                 for line in said:
                     print("merge train:   " + line, flush=True)
-                keep(base, prs, name, tree_sha, notes + seen + said, parts, verdict)
+                keep(base, prs, name, tree_sha, notes + seen + said, parts, verdict, kind=kind)
                 rest = [p["number"] for p in prs if p["number"] not in bad]
                 if args.merge and bad and rest:
                     print("merge train: left out %s; a train of the rest: %s" % (
@@ -1149,7 +1240,7 @@ def main():
 
         if args.merge:
             merged = merge_on_github(prs, after, git("rev-parse", base + "^{tree}").stdout.strip(), repo)
-            report = keep(base, prs, name, tree_sha, notes, parts, verdict, merged)
+            report = keep(base, prs, name, tree_sha, notes, parts, verdict, merged, kind=kind)
             print("merge train: all %d merged; report %s" % (len(prs), report))
         elif args.push:
             git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",

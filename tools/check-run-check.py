@@ -49,6 +49,10 @@
 - --declared: the checks that say "#@ handhelds", no other
 - the quiet lane: the checks that say "#@ quiet" start once every other
   check of the run has ended, one at a time
+- every check it was given has a verdict, or the run is red: one that cannot
+  be started (no process free), or whose log cannot be written, is a failed one
+  with the reason, the rest go on, the quiet lane too; one whose thread died is
+  named; and the end says how many ran of how many
 - headless: every check's environment has SDL_VIDEODRIVER=dummy, whatever
   the run's own said, and ZYPEROS_HEADLESS and SDL_RENDER_DRIVER as the run
   had them (set or not: each check's own); one that says "#@ headless: no"
@@ -700,6 +704,116 @@ def limits_and_preflight(cr):
         subprocess.call(['rm', '-rf', str(tmp)])
 
 
+def verdicts(cr):
+    """No check without a verdict: each way to lose one, planted"""
+    import contextlib
+    import io
+    tmp = Path(scratch.folder('zyperos-checkrun-verdict-'))
+    (tmp / 'stand-in.py').write_text(STAND_IN)
+    trace = tmp / 'trace'
+    old = (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR)
+    cr.DECL_DIR, cr.LOGS, cr.TIMES = tmp / 'mk', tmp / 'logs', tmp / 'logs' / 'times.tsv'
+    cr.RECORD_FILE, cr.SLOTS_DIR = tmp / 'record.tsv', tmp / 'slots'
+    cr.MAKE = [sys.executable, str(tmp / 'stand-in.py')]
+    os.environ['CHECKRUN_TRACE'] = str(trace)
+    for c in ('quiet-1', 'quiet-2'):
+        declare(cr, c, 'quiet')
+    popen, watch, take = cr.subprocess.Popen, cr.watch, cr.Slots.take
+
+    def run(*checks):
+        """Its exit status, what it said, and the checks that began"""
+        trace.write_text('')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            rc = cr.main(['-j', '2', *checks])
+        return rc, out.getvalue(), {n for k, n in events(trace) if k == 'start'}
+
+    lost = {'light-2'}
+
+    def no_process(cmd, *a, **kw):
+        if cmd[-1] in lost:
+            raise BlockingIOError(35, 'Resource temporarily unavailable')
+        return popen(cmd, *a, **kw)
+
+    def no_thread(p, *a):
+        if p.args[-1] == 'light-2':
+            sys.exit()
+        return watch(p, *a)
+
+    def no_slot(self, check, n):
+        if check == 'heavy-1':
+            raise RuntimeError('planted')
+        return take(self, check, n)
+
+    try:
+        rc, said, ran = run('light-1', 'quiet-1')
+        check(rc == 0 and '\nran: 2 of 2 checks\n' in said, 'verdicts: a run says how many ran of how many')
+
+        # Alone it was green; with a timing check still to come, the run hung
+        cr.subprocess.Popen = no_process
+        for rest in ((), ('quiet-1',)):
+            rc, said, ran = run('light-1', 'light-2', *rest)
+            check(rc == 1 and ran == {'light-1', *rest} and
+                  re.search(r'^FAIL light-2 .*Resource temporarily unavailable', said, re.M) and
+                  f'\nran: {1 + len(rest)} of {2 + len(rest)} checks\n' in said,
+                  f'verdicts: no process free for one check, {len(rest)} timing checks to come: red ({rc}, {sorted(ran)})')
+        lost.add('quiet-1')
+        rc, said, ran = run('light-1', 'light-2', 'quiet-1', 'quiet-2')
+        cr.subprocess.Popen = popen
+        lines = [l for l in said.splitlines() if l.startswith('FAIL ')]
+        check(rc == 1 and ran == {'light-1', 'quiet-2'} and len(lines) == 2 and
+              all('Resource temporarily unavailable' in l for l in lines) and '\nran: 2 of 4 checks\n' in said and
+              'every check passed' not in said,
+              f'verdicts: no process free for two of four, one a timing check: both failed, said why, and the rest ran, '
+              f'the lane too ({rc}, {sorted(ran)}, {lines})')
+
+        cr.watch = no_thread
+        rc, said, ran = run('light-1', 'light-2', 'quiet-1')
+        cr.watch = watch
+        check(rc == 1 and 'FAIL light-2' in said and 'ok   quiet-1' in said and '\nran: 2 of 3 checks\n' in said,
+              f'verdicts: a thread of the run killed in a check: that check failed, the rest ran ({rc})')
+
+        start, begun = cr.threading.Thread.start, []
+
+        def no_room(t):
+            begun.append(t)
+            if len(begun) > room:
+                raise RuntimeError("can't start new thread")
+            start(t)
+        for room, want in ((1, 'ok: every check passed'), (0, 'never ran')):
+            del begun[:]
+            cr.threading.Thread.start = no_room
+            try:
+                rc, said, ran = run('light-1', 'light-2', 'quiet-1')
+            finally:
+                cr.threading.Thread.start = start
+            check(rc == (0 if room else 1) and len(ran) == 3 * room and f'check-run: {room} at a time, not 2' in said and
+                  want in said and f'\nran: {3 * room} of 3 checks\n' in said,
+                  f'verdicts: room for {room} of the run\'s two threads: {"it does all of it" if room else "red, each named"} '
+                  f'({rc}, {sorted(ran)})')
+
+        cr.Slots.take = no_slot
+        declare(cr, 'heavy-1', 'slots: 1')
+        rc, said, ran = run('heavy-1', 'light-1')
+        cr.Slots.take = take
+        check(rc == 1 and len(re.findall(r'FAIL (?:heavy|light)-1 .*never ran', said)) == 2 and
+              '\nran: 0 of 2 checks\n' in said,
+              f'verdicts: every thread of the run dead before its checks: each is named, and the run red ({rc})')
+
+        if os.geteuid():
+            subprocess.call(['rm', '-rf', str(tmp / 'logs')])
+            (tmp / 'logs').mkdir()
+            (tmp / 'logs').chmod(0o555)
+            rc, said, ran = run('light-1', 'quiet-1')
+            (tmp / 'logs').chmod(0o755)
+            check(rc == 1 and not ran and said.count('Permission denied') >= 2 and '\nran: 0 of 2 checks\n' in said,
+                  f'verdicts: a log folder that cannot be written: every check failed, said why ({rc}, {sorted(ran)})')
+    finally:
+        cr.subprocess.Popen, cr.watch, cr.Slots.take = popen, watch, take
+        (cr.DECL_DIR, cr.LOGS, cr.TIMES, cr.RECORD_FILE, cr.MAKE, cr.SLOTS_DIR) = old
+        subprocess.call(['rm', '-rf', str(tmp)])
+
+
 def made_headless():
     """Run by make, this check's own environment is a check's: the
     Makefile exports the dummy driver to every check run alone"""
@@ -769,6 +883,7 @@ def main():
     declarations(cr)
     slots(cr)
     limits_and_preflight(cr)
+    verdicts(cr)
     made_headless()
     print(f'check-checkrun: {"all passed" if not fails else f"{len(fails)} FAILED"}')
     return 1 if fails else 0
