@@ -589,6 +589,14 @@ def ci_commands(tree):
     return got
 
 
+def linux_jobs(tree):
+    """The Linux jobs in the order the gate runs them: the devices job
+    first. It takes four minutes, and its failure fails the gate: known
+    before the hour of checks, not after it (train 6c's was said at the
+    very end, 2026-12-25). Both still run, whichever failed"""
+    return sorted(ci_commands(tree), key=lambda job: job[0] != "devices")
+
+
 def leave_out(line, checks):
     """A make line with these checks in its CHECKS_SKIP too"""
     m = re.search(r'\bCHECKS_SKIP=(?:"([^"]*)"|(\S*))', line)
@@ -829,7 +837,7 @@ def linux_half(tree, tmp, log):
         subprocess.run(["git", "archive", "--format=tar", "HEAD"], cwd=tree, stdout=f, check=True)
     jobs = os.environ.get("CHECK_JOBS") or "4"
     results = []
-    for job, line in ci_commands(tree):
+    for job, line in linux_jobs(tree):
         script = ("set -e; mkdir -p /home/ci/work && cd /home/ci/work && tar -xf /in/train.tar && "
                   "git init -q && git add -A && git -c user.name=train -c user.email=train@localhost "
                   "commit -qm train && " +

@@ -56,6 +56,8 @@ GitHub, no network):
   alone, none with these heads once a gate with them failed after it, and one
   git dropped objects of is passed over
 - two runs of the same PRs started together: a name and refs each
+- the Linux half's jobs: the devices job first (four minutes that fail a
+  gate, known before the checks' hour), both run
 - the language pictures shared between the two halves: the real list's two
   parts, asked of the tree before the gate; a gate played with stand-ins for
   make and Docker gives each half its own part, through make and the runner
@@ -1336,9 +1338,24 @@ def counted(tmp):
             setattr(mt, k, v)
 
 
+def jobs_order():
+    """The Linux half's jobs: the devices job first, both whichever the workflow names first"""
+    old = mt.ci_commands
+    try:
+        for named in ([('check-linux', 'make check'), ('devices', 'make check-device-compile')],
+                      [('devices', 'make check-device-compile'), ('check-linux', 'make check')]):
+            mt.ci_commands = lambda tree, named=named: list(named)
+            got = mt.linux_jobs(None)
+            check([j for j, _ in got] == ['devices', 'check-linux'] and sorted(got) == sorted(named),
+                  f'the Linux half: the devices job first, then the checks, each with its own line ({got})')
+    finally:
+        mt.ci_commands = old
+
+
 def main():
     tmp = Path(tempfile.mkdtemp(prefix='zyperos-mergetrain-'))
     try:
+        jobs_order()
         said(tmp)
         counted(tmp)
         flakes(tmp)
