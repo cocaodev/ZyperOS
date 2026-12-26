@@ -87,7 +87,9 @@ Thanks.
    in parts: the notes are written before the build, which tells the
    sizes), and the cores release
    (`https://github.com/tarikbc/ZyperOS/releases/tag/<CORES_TAG>`, the tag in
-   `mk/fetch-vendor.sh`) for the libretro cores' sources.
+   `mk/fetch-vendor.sh`) for the libretro cores' sources. Everyone
+   who wrote code, translated or tested for the release is named in it, and
+   on About's Thanks page too (`src/about_thanks.c`).
    They are final before the build: the first 12 points under "What's new",
    up to its first smaller heading, are signed into System Update's lists
    (`tools/update-pack.py --notes`), so a word changed after the build is a
