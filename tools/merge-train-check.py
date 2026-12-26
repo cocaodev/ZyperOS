@@ -1336,7 +1336,11 @@ def counted(tmp):
         shutil.copy(ROOT / 'tools' / f, tree / 'tools' / f)
     sh(tree, 'git', 'init', '-q')
     sh(tree, 'git', 'add', '-A')
-    sh(tree, 'git', '-c', 'user.name=train', '-c', 'user.email=train@localhost', 'commit', '-qm', 'one')
+    # A gate's tree is minutes old when its Linux half unpacks it, and git archive gives each file its commit's
+    # time. This one is as old: a file as new as git's index is read again by git status (the runner asks for the
+    # tree as it starts), and the look at who reads RECHECKED's files would name that read
+    sh(tree, 'env', 'GIT_AUTHOR_DATE=2026-01-01T00:00:00Z', 'GIT_COMMITTER_DATE=2026-01-01T00:00:00Z',
+       'git', '-c', 'user.name=train', '-c', 'user.email=train@localhost', 'commit', '-qm', 'one')
     (here / 'tmp').mkdir()
     stand_ins = {'take_slot': lambda *a: None, 'gblink_core': lambda *a: ('Gambatte', True, 0.0, None),
                  'ubuntu_image': lambda *a: 'ubuntu', 'seccomp_profile': lambda *a: 'none',
@@ -1359,6 +1363,8 @@ def counted(tmp):
     os.environ.update(HERE=str(here), PATH='%s:%s' % (bins, env['PATH']), CHECK_HEAVY_DIR=str(here / 'slots'),
                       CHECK_TIMES_FILE=str(here / 'times.tsv'), CHECK_RUN_COMPUTER='a test')
 
+    no = []     # the last gate's parts that are not ok, for a case's words
+
     def gate(**more):
         os.environ.update(more)
         out = io.StringIO()
@@ -1368,12 +1374,14 @@ def counted(tmp):
         finally:
             for k in more:
                 os.environ.pop(k, None)
+        no[:] = [str(p[0])[:200] for p in parts if not p[1]]
         return [p[:2] for p in parts if 'on the list ran' in p[0]], all(p[1] for p in parts), out.getvalue()
 
     try:
         got, ok, _ = gate()
         check(ok and got == [('every check on the list ran (macOS): 4 of 4', True),
-                             ('every check on the list ran (Ubuntu): 3 of 3', True)], f'counted: both halves whole ({got})')
+                             ('every check on the list ran (Ubuntu): 3 of 3', True)],
+              f'counted: both halves whole ({got}; not ok: {no})')
         prs = [pr(7, 'a' * 40)]
         kept, mt.KEPT = mt.KEPT, here / 'kept'
         try:
