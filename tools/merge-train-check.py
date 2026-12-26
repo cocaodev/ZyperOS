@@ -691,7 +691,7 @@ def moved_go_on(tmp):
     m = Moved(tmp, 'go-on')
     ran, passes = [], [True]
 
-    def gate(tree, tmp_, name, docker):
+    def gate(tree, tmp_, name, docker, before=None):
         ran.append(sh(tree, 'git', 'rev-parse', 'HEAD^{tree}'))
         return half('macOS', passes[0]) + half('Ubuntu') + [mt.proof(True)]
     rc, out = m.run('1', '2', gate=gate)
@@ -720,7 +720,7 @@ def moved_kept_counts(tmp):
     m = Moved(tmp, 'kept-counts')
     ran, passes = [], [True]
 
-    def gate(tree, tmp_, name, docker):
+    def gate(tree, tmp_, name, docker, before=None):
         ran.append(docker)
         # Failed, it stopped at the preflight, before its Linux half
         return half('macOS', passes[0]) + (half('Ubuntu') + [mt.proof(True)] if docker and passes[0] else [])
@@ -881,7 +881,7 @@ def moved_crossed_theirs(tmp):
     """Theirs has no push from here: said before the gate, nothing merged"""
     gates = []
 
-    def gate(*a):
+    def gate(*a, **k):
         gates.append(a)
         return half('macOS')
     for what, mode in (('theirs', ['--merge']), ('theirs-look', [])):
