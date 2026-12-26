@@ -2087,7 +2087,7 @@ SHOT_SETTINGS["hud-pick-corner-bottom-right"] = {"hud": "1"}
 # files (with the device that made it, and without); "Battery almost empty",
 # which portkeys shows over a port (DESIGN.md 11.78); and NES Player 2's, a
 # friend's browser joining and leaving
-for _kind in ("saved", "loaded", "save_failed", "load_failed", "slot_empty", "no_states", "dslang",
+for _kind in ("saved", "loaded", "save_failed", "srm_failed", "load_failed", "slot_empty", "no_states", "dslang",
               "corestate", "savechanged", "bios", "bios_from", "battsave", "stick_on", "stick_off", "player2_joined", "player2_left",
               "player2_stopped", "player2_same", "player2_off", "player2_same_off",
               "player2_waiting", "player2_cable", "shot", "shader", "display", "cheats", "cheats_one",

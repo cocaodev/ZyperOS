@@ -141,6 +141,18 @@ static void heard_stick(bool on)
  * and a shot written (its path), in the order they came */
 static char hotkeys_heard[256];
 
+/* And the on_quick callback: the game's own save, which nobody asked for */
+static char quick_heard[256];
+
+static void heard_quick(int what, const char *path)
+{
+	size_t n = strlen(quick_heard);
+
+	snprintf(quick_heard + n, sizeof quick_heard - n, "%s%s:%s", n ? " " : "",
+	         what == PLAT_QUICK_SRM_FAILED ? "srm" : what == PLAT_QUICK_SRM_LOST ? "lost" :
+	         what == PLAT_QUICK_SAVE_FAILED ? "state" : "other", path ? path : "");
+}
+
 static void heard_hotkey(const char *key, const char *path)
 {
 	size_t n = strlen(hotkeys_heard);
@@ -218,6 +230,13 @@ static const char *const GAME_ANSWERS[] = {
 	 * file once written, between them; then MENU */
 	"HOTKEY\tkey=shot\nSHOT\tpath=/tmp/Screenshots/SNES/Game 2026-11-20 21.40.05.png\n"
 	"HOTKEY\tkey=shot\nPAUSED\n",
+	/* the game's own save, which the card did not take: in play, a state's
+	 * failure after it, and as a game ends; then MENU. RUNNING first, as a
+	 * game says it: an ERROR before it is a game that did not start */
+	"RUNNING\n"
+	"ERROR\tcode=srm_failed\tended=0\tmsg=/tmp/Saves/GB/Game One.srm\n"
+	"ERROR\tcode=save_failed\tmsg=/tmp/Game One.2.state\n"
+	"ERROR\tcode=srm_failed\tended=1\tmsg=/tmp/Saves/GB/Game One.srm\nPAUSED\n",
 	/* each pause Diatom says what it is for (PAUSE_FOR below), one a RESUME */
 	"PAUSED\tfor=quit\n", "PAUSED\tfor=reset\n", "PAUSED\tfor=lock\n", "PAUSED\tfor=link\n",
 	"PAUSED\tfor=linklost\n", "PAUSED\tfor=abcdefghijklmno\trumble=1\n",
@@ -817,6 +836,14 @@ int main(int argc, char **argv)
 	      "each shot is heard as it is taken (its shutter, once), and the first again as its file is said");
 	if (strcmp(hotkeys_heard, "shot:taken shot:file shot:taken")) printf("         heard: %s\n", hotkeys_heard);
 	plat_resident_on_hotkey(NULL);
+	printf("the game's own save, which the card did not take:\n");
+	plat_resident_on_quick(heard_quick);
+	CHECK(plat_resident_line("RESUME") && plat_resident_wait() == RES_PAUSED, "the game goes on, then MENU pauses it");
+	CHECK(!strcmp(quick_heard, "srm:/tmp/Saves/GB/Game One.srm state:/tmp/Game One.2.state "
+	                           "lost:/tmp/Saves/GB/Game One.srm"),
+	      "heard as it is in play and as the game ends, and apart from a state's");
+	if (!quick_heard[0]) printf("         heard nothing\n");
+	plat_resident_on_quick(NULL);
 	/* What a pause is for decides what the launcher opens over it
 	 * (launch_screen.c): "linklost" read as "linklos" opened the in-game
 	 * menu on a pulled cable, not the Link Lost question (DESIGN.md 11.72) */

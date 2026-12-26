@@ -1550,7 +1550,9 @@ static int diatom_wait(void)
 				if (d_on_quick && d_got_running) {
 					const char *m = strstr(l, "\tmsg=");
 
-					if (strstr(l, "code=save_failed") && m)
+					if (strstr(l, "\tcode=srm_failed\t") && m)
+						d_on_quick(strstr(l, "\tended=1\t") ? PLAT_QUICK_SRM_LOST : PLAT_QUICK_SRM_FAILED, m + 5);
+					else if (strstr(l, "code=save_failed") && m)
 						d_on_quick(PLAT_QUICK_SAVE_FAILED, m + 5);
 					else if (strstr(l, "code=state_rejected") && m)
 						d_on_quick(PLAT_QUICK_LOAD_FAILED, m + 5);

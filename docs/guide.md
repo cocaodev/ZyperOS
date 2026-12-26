@@ -2569,7 +2569,10 @@ play: both, newer first, with where and how long each was played. The other
 one is kept for 30 days.
 
 **Older copies.** A save that is replaced or deleted on one device is kept
-on the others for 30 days, in the folder's `.stversions`.
+on the others for 30 days, in the folder's `.stversions`. Look there too when
+a game starts with **The game's save failed**: the file the game had stays
+on that card beside the save, its name ending in `.srm.unread`, and what you
+save from then on is sent as always.
 
 **Where the files are**, as your computer sees them: a folder for each
 system's saves (**Game Boy Advance**, on the card `Saves/Game Boy

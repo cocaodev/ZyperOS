@@ -135,7 +135,7 @@ bool game_delete_now(app *a, int owner, const game_entry *g, bool wait,
 	for (i = 0; i < plan->n; i++)
 		if (done.went[i] != GD_NOT_THERE)
 			fprintf(stderr, "delete: %s %s %s\n", done.went[i] == GD_WENT ? "deleted" : "KEPT, would not go:",
-			        plan->kind[i] == GD_FILE ? "file" : "folder", plan->path[i]);
+			        plan->kind[i] == GD_FILE || plan->kind[i] == GD_BESIDE ? "file" : "folder", plan->path[i]);
 	fprintf(stderr, "delete: %s %s: %d files and %d folders, %llu bytes, %d still there, "
 	        "%d shared and kept\n", tag, file, done.files, done.folders, done.bytes,
 	        done.failed, plan->kept);
