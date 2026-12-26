@@ -44,18 +44,36 @@ CEILING = 30
 DEAF = int(re.search(r'^#define DEAF_MS +(\d+)', (ROOT / 'src/tour.c').read_text(), re.M)[1]) / 1000 + 0.01
 
 
-def ask(sock, line, timeout=10):
+def send(sock, line, timeout=10):
+    """`line` sent; the socket its answer comes on"""
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     s.settimeout(timeout)
     s.connect(str(sock))
     s.sendall((line + '\n').encode())
+    return s
+
+
+def answer(s):
     out = b''
     while True:
         b = s.recv(4096)
         if not b:
             break
         out += b
+    s.close()
     return json.loads(out.decode() or '{}')
+
+
+def ask(sock, line, timeout=10):
+    return answer(send(sock, line, timeout))
+
+
+def ask_all(sock, *lines):
+    """`lines` sent one behind the other, and only then their answers read:
+    the launcher takes them in this order, with no frame of it spent on an
+    answer between two of them"""
+    for s in [send(sock, line) for line in lines]:
+        answer(s)
 
 
 def until(get, ok, secs=CEILING):
@@ -76,6 +94,16 @@ def acted(sock):
 
 def tap(sock, key):
     ask(sock, f'tap {key} 40')
+    acted(sock)
+
+
+def leave_game(sock, *menu):
+    """Leave a Game: MENU, then X. MENU counts as it is let go, and its menu
+    closes by itself 3 s later (TOUR_QUIT_WAIT_MS), so X goes right behind the
+    let-go. With questions between the two, each a frame of the launcher, a
+    busy computer spent those 3 s, X was a wrong press and the lesson stayed.
+    `menu` is what lets MENU go where another button is MENU."""
+    ask_all(sock, *(menu or ('press menu', 'release menu')), 'tap x 40')
     acted(sock)
 
 
@@ -150,15 +178,13 @@ def no_menu_key(check, sock, said, now, to, base, stick):
     # Said as the frame begins: two on, the other button is MENU
     ask(sock, 'wait-frames 2', CEILING)
 
-    def menu():
-        if stick:
-            tap(sock, 'r3')
-        else:
+    button = 'r3' if stick else 'select'
+
+    def hold():
+        ask(sock, f'press {button}')
+        if not stick:
             # Held until the pill says it is MENU, as a player does
-            ask(sock, 'press select')
             until(lambda: ask(sock, 'state').get('osd_done'), bool)
-            ask(sock, 'release select')
-            acted(sock)
 
     if not stick:
         tap(sock, 'select')
@@ -167,19 +193,20 @@ def no_menu_key(check, sock, said, now, to, base, stick):
         check(now() == 'menu' and kept(base, 'menubutton') is None and
               said('menu: SELECT held as MENU, its pill up'),
               'SELECT let go too soon: its pill, and Settings still waiting')
-    menu()
+    hold()
+    ask(sock, f'release {button}')
+    acted(sock)
     how = 'R3' if stick else 'SELECT held'
-    word = 'r3' if stick else 'select'
     check(to('quit') == 'quit', f'{how} lands Settings')
-    check(until(lambda: kept(base, 'menubutton'), lambda v: v == word) == word and
+    check(until(lambda: kept(base, 'menubutton'), lambda v: v == button) == button and
           kept(base, 'menubutton.nokey') == '1', f'and is kept as the MENU Button of a unit with no MENU key '
           f'({kept(base, "menubutton")}, {kept(base, "menubutton.nokey")})')
-    menu()
-    tap(sock, 'x')
+    hold()
+    leave_game(sock, f'release {button}')
     check(to('shot') == 'shot', f'Leave a Game: {how}, then X')
     tap(sock, 'menu')
     check(until(lambda: kept(base, 'menubutton.nokey'), lambda v: v is None) is None and
-          kept(base, 'menubutton') == word, f'its MENU key pressed after all: the fact goes, {how} stays')
+          kept(base, 'menubutton') == button, f'its MENU key pressed after all: the fact goes, {how} stays')
 
 
 def run(device, tmp, how):
@@ -241,8 +268,7 @@ def run(device, tmp, how):
             # on to the lock's lesson all the same, to see it
             tap(sock, 'menu')
             to('quit')
-        tap(sock, 'menu')
-        tap(sock, 'x')
+        leave_game(sock)
         check(to('shot') == 'shot', f'Leave a Game, MENU and X, then Take a Screenshot ({step()})')
         chord(sock, 'l1')
         check(to('lock') == 'lock', f'MENU+L1 is its press, then Lock the Screen ({step()})')
