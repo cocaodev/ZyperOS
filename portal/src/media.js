@@ -425,7 +425,9 @@ export async function addLog(req, env, ctx, id) {
 // Where each handheld keeps its logs on the card
 // Each handheld's folder on the card (.userdata/<it>/logs), for the item
 // page's steps and ZyperBot's asks
-export const LOG_DIR = { "GKD Pixel 2": "pixel2", "TrimUI Brick": "brick", "TrimUI Smart Pro": "smartpro", "R36S": "r36s" };
+// (config/device/*.mk's ZYDEV_ID; the Brick Pro runs the Brick's image, the RGB20S the R36S's)
+export const LOG_DIR = { "GKD Pixel 2": "pixel2", "TrimUI Brick": "brick", "TrimUI Brick Pro": "brick", "TrimUI Smart Pro": "smartpro",
+  "TrimUI Smart Pro S": "smartpros", "R36S": "r36s", "Powkiddy RGB20S": "r36s", "BatleXP G350": "g350", "Anbernic RG35XX SP": "rg35xxsp" };
 const HOW = hh => html`<details class="how"><summary>${tr("How to get your logs")}</summary><ol>
 <li>${tr("On the handheld, open {path} (or {usb} with the cable in).", { path: html`<b>MENU &gt; ${fw("sysmenu.xfer_wifi")}</b>`, usb: html`<b>${fw("sysmenu.xfer_cable")}</b>` })}</li>
 <li>${tr("Open the address it shows in a browser on your computer or phone.")}</li>
