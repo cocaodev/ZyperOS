@@ -27,7 +27,8 @@ make design     # write the design tokens (design/tools/designdef.py) into DESIG
 `PYART=/path/to/python` selects a suitable environment. The art is ZyperOS's
 own, in `design/systems/original` (its README says how it was made and
 exported); it covers every configured system, the synthetic shelves and the
-folder. The compiler (`design/tools/systemart.py`) keeps each design's frame colors,
+folder. `design/tools/systemart-pixel.py` builds the designs drawn as cells first.
+The compiler (`design/tools/systemart.py`) keeps each design's frame colors,
 alpha and delays, and writes for each one its first pose whole with the moving
 region of every pose packed under it, a 128-pixel still, and the C frame
 tables with each region. The check rebuilds every pose of every design from
