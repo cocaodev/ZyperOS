@@ -3194,6 +3194,9 @@ save a `.gb` and a `.gbc` of one name share, is copied, so the other game
 keeps it. A name cannot be empty, start or end with a dot, or have
 `/ \ : * ? " < > |`, and it cannot be another game's name on the shelf: the
 message says why, and the keyboard opens again.
+With [Sync](#sync) on, its saves and save states also stay under the old name,
+for your other devices that still have the game under it. A new name
+that has another save there already is taken, like another game's name.
 
 Arcade sets (on FinalBurn Neo, MAME, and NAOMI and Atomiswave zips), BIOS
 sets and ports keep their file's name, because the core or PortMaster finds
