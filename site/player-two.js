@@ -51,7 +51,12 @@
 
   /* ---- the pad: RetroPad bits, as the play page sends them ---- */
   const B = 1, SELECT = 4, START = 8, UP = 16, DOWN = 32, LEFT = 64, RIGHT = 128, A = 256;
-  let pad = 0;
+  // `hit`: the ones pressed since the last step, held still or let go already.
+  // A slow phone draws a frame in more time than a tap takes, and a tap counts.
+  // `down`: what the play page said last. It says so again every tenth of a
+  // second while a button is held, so a press is new against `down`, never
+  // against `pad`, which a pause empties under a thumb that is still there
+  let pad = 0, hit = 0, down = 0;
 
   /* ---- the game's state ---- */
   const W = 288, H = 216, GROUND = 188, STEP = 1 / 60;
@@ -76,7 +81,7 @@
   let players, bubbles, fx, score, elapsed, ai, partyAt, hint;
   let running = false, started = false, complete = false, visible = true, loaded = false;
   let motionBlocked = document.documentElement.classList.contains('motion-paused') && !reduce.matches;
-  let raf = 0, previous = 0, accumulator = 0, idleTimer = 0, demo = null;
+  let raf = 0, previous = 0, accumulator = 0, slow = false, leaving = 0, awayAtEnd = false, idleTimer = 0, demo = null;
 
   /* ---- words ---- */
   const HINTS = [
@@ -132,8 +137,10 @@
     cape1[ix.cape] = ix.cape1; cape1[ix.capein] = ix.cape1in;
     setColors();
   }
+  let isNight = false;       // what the colors are now
   function setColors() {
-    const hex = night.matches ? art.night : art.day, n = hex.length / 6;
+    isNight = night.matches;
+    const hex = isNight ? art.night : art.day, n = hex.length / 6;
     colors = new Uint8Array(n * 3); pal32 = new Uint32Array(256);
     for (let i = 0; i < n; i++) {
       const v = parseInt(hex.substr(i * 6, 6), 16);
@@ -381,16 +388,15 @@
   let lastPad = 0;
   function update(dt) {
     elapsed += dt;
-    const you = players[1];
+    const you = players[1], held = pad | hit, pressed = hit | (pad & ~lastPad);
+    hit = 0; lastPad = pad;
     const mine = {
-      x: (pad & RIGHT ? 1 : 0) - (pad & LEFT ? 1 : 0), y: (pad & DOWN ? 1 : 0) - (pad & UP ? 1 : 0),
-      a: Boolean(pad & A), aPress: Boolean(pad & A & ~lastPad), bPress: Boolean(pad & B & ~lastPad), pace: 1,
+      x: (held & RIGHT ? 1 : 0) - (held & LEFT ? 1 : 0), y: (held & DOWN ? 1 : 0) - (held & UP ? 1 : 0),
+      a: Boolean(held & A), aPress: Boolean(pressed & A), bPress: Boolean(pressed & B), pace: 1,
     };
     // Zyper's secret, as in Try It: Down held for hold-egg and he falls
     // asleep where he is. The push that put him to sleep does not wake him;
     // any new one does, and he stretches over zyper-stretch before he plays on
-    const pressed = pad & ~lastPad;
-    lastPad = pad;
     if (you.mode === 'nap') {
       you.sleep += dt;
       if (pressed && !partyAt) { you.mode = 'ground'; you.woke = STRETCH; you.down = 0; }
@@ -463,7 +469,10 @@
   }
   function draw() {
     if (!loaded) return;
-    const now = elapsed, dark = night.matches;
+    // Asked at each picture, not only when the browser says that it changed:
+    // to ask can take the change in before it is told, and it is never told then
+    if (night.matches !== isNight) setColors();
+    const now = elapsed, dark = isNight;
     fb.set(S.valley.d);
     if (dark) for (const [x, y, i] of STARS) { if (sky[fb[y * W + x]] && (now * 1.7 + i * 0.37) % 3 > 0.2) fb[y * W + x] = ix.star; }
     for (const [name, x0, y, speed] of CLOUDS) blit(S[name], (x0 + now * speed) % (W + 60) - 50, y, false, null, sky);
@@ -528,7 +537,7 @@
   }
 
   /* ---- start, pause, again ---- */
-  function releaseAll() { pad = 0; lastPad = 0; }
+  function releaseAll() { pad = 0; lastPad = 0; hit = 0; }
   function stop(message) {
     running = false;
     cancelAnimationFrame(raf); raf = 0; previous = 0; accumulator = 0;
@@ -538,7 +547,7 @@
     idle();
   }
   function fresh() {
-    running = false; started = false; complete = false;
+    running = false; started = false; complete = false; awayAtEnd = false;
     cancelAnimationFrame(raf); raf = 0; previous = 0; accumulator = 0;
     releaseAll(); score = 0; elapsed = 0; partyAt = 0; hint = -1;
     players = [newPlayer(0, 98, 1), newPlayer(1, 170, -1)];
@@ -554,7 +563,8 @@
     if (motionBlocked || document.hidden || !loaded) return;
     if (complete) fresh();
     clearInterval(idleTimer); idleTimer = 0;
-    running = true; started = true; previous = 0; accumulator = 0;
+    running = true; started = true; previous = 0; accumulator = 0; slow = false;
+    pad = down & ~START; lastPad = pad;
     showControls();
     if (partyAt) status.textContent = t('All eight toys. You did it together.'); else { hint = -1; showHint(); }
     raf = requestAnimationFrame(tick);
@@ -563,8 +573,13 @@
   function tick(time) {
     raf = 0;
     if (!running) return;
-    // A stalled frame never jumps the players across the valley.
-    const delta = previous ? Math.min((time - previous) / 1000, .05) : 0;
+    // One stalled frame never jumps the players across the valley. Frames that
+    // are slow one after another are a slow phone's: the game keeps the clock's
+    // time there, down to four frames a second, in steps of the same length, so
+    // it is the same game with fewer pictures.
+    const past = previous ? (time - previous) / 1000 : 0;
+    const delta = Math.min(past, slow ? .25 : .05);
+    slow = past > .05;
     previous = time; accumulator += delta;
     while (accumulator >= STEP && running) { update(STEP); accumulator -= STEP; }
     if (running) { draw(); raf = requestAnimationFrame(tick); }
@@ -604,7 +619,7 @@
       const d = deviceList.find(item => item.id === id) || {};
       const { mount } = await import('./pixel2.js');
       const view = await mount(canvas, {
-        glb: d.glb, studio: d.studio, screenSource: handheldScreen, turntable: false, interactive: false,
+        glb: d.glb, studio: d.studio, screenSource: handheldScreen, turntable: false, interactive: false, needsGpu: true,
         pose: { pitch: 0.035, yaw: -0.28, roll: -0.015 }
       });
       if (views.get(id) === 'failed') return;
@@ -624,11 +639,12 @@
    * begins again, and while the game waits any button starts it: a thumb
    * that lands on the pad plays. */
   function onPad(mask) {
-    const pressed = mask & ~pad;
-    pad = mask;
+    const pressed = mask & ~down;
+    down = mask;
     if (!loaded) return;
     if (pressed & SELECT) { fresh(); return; }
-    if (!running) { if (pressed) { start(); lastPad = running ? pad & ~(A | B) : 0; } return; }
+    if (!running) { if (pressed) { start(); if (running) hit = pressed & (A | B); } return; }
+    pad = mask & ~START; hit |= pressed & ~START;
     if (pressed & START) toggle();
   }
   function pageReady() {
@@ -664,6 +680,11 @@
     setTimeout(() => {
       if (document.hasFocus()) return;
       if (running) stop(t('Paused when you left the page.')); else releaseAll();
+      // The keys went on to the phone's page from here, so that page had no
+      // focus to lose and holds them still: it is told to let go
+      const inside = page.contentWindow;
+      // (once: its answer, the empty pad, comes at once, if it can answer)
+      if (down && demo && inside) { down = 0; inside.dispatchEvent(new inside.Event('blur')); }
     }, 0);
   }
   // The keyboard: its keys go to the page in the phone, which knows them
@@ -761,9 +782,21 @@
   status.textContent = t('The demo loads when you reach it.');
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting;
-      if (!visible && running) stop(t('Paused while the demo is out of view.'));
-      else if (visible) idle();
+      // Out of view and back between two reports comes as two entries, the oldest
+      // first: the last one is how it is now
+      visible = entries[entries.length - 1].isIntersecting;
+      clearTimeout(leaving); leaving = 0;
+      if (visible) {
+        // At the end there is nothing to press: it goes on where it was
+        if (awayAtEnd) { awayAtEnd = false; start(); } else if (!running) idle();
+      } else if (running) {
+        // Not for a moment's: a phone turned round, or its address bar
+        leaving = setTimeout(() => {
+          if (visible || !running) return;
+          awayAtEnd = Boolean(partyAt);
+          stop(t('Paused while the demo is out of view.'));
+        }, 300);
+      }
     }, { threshold: 0 }).observe(section.querySelector('.p2-stage'));
     const near = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;

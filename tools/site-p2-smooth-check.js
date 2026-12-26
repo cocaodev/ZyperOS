@@ -26,6 +26,22 @@
  *     with a push (he stretches); and the wandering visitor crawls
  *   - and every game ends with all eight toys
  *
+ * And a slow phone, one that draws 30, 12 or 5 frames a second: the game
+ * keeps the clock's time (it went at a quarter of it at 5 frames once), and
+ * a press that comes and goes between two frames still counts (it was lost
+ * once, so a tap on A did not jump): a tap that starts the game, a tap on A
+ * from the ground, A let go and pressed again in the air, and a tap on B.
+ *
+ * And a button that stays down. The play page sends the pad again every 100
+ * ms while anything is held (play.js), so a press must count once: START
+ * held for a quarter of a second pauses, and stays paused; SELECT begins
+ * again once; a side still held as the game ends leaves the end on the
+ * screen; and a window left with a side held stays paused and has the
+ * phone's page let go. The section out of view and back in one report of the
+ * browser's plays on, and so does one out of view for a moment; the end goes
+ * on by itself when it is back in view. A page that turns dark or light takes
+ * the valley with it, told by the browser or not. One long frame moves nobody by more than 3 steps.
+ *
  * --why prints each fault with its time. SITE: another copy of the site's
  * folder (a check of this check). */
 'use strict';
@@ -35,24 +51,32 @@ const args = process.argv.slice(2), why = args.includes('--why');
 const SITE = args.find((a) => !a.startsWith('--')) || path.join(__dirname, '..', 'site');
 const SOURCE = fs.readFileSync(path.join(SITE, 'player-two.js'), 'utf8');
 const ART = fs.readFileSync(path.join(SITE, 'player-two-art.js'), 'utf8');
-const B = 1, UP = 16, DOWN = 32, LEFT = 64, RIGHT = 128, A = 256;
+const B = 1, SELECT = 4, START = 8, UP = 16, DOWN = 32, LEFT = 64, RIGHT = 128, A = 256;
 const STEP = 1 / 60, GROUND = 188, GAMES = 64;
 
 /* The page the game wants, with nothing drawn: its section, the phone's page
  * with the play page's pad to hand over, and a canvas that keeps nothing */
-function page() {
+function page(observed = null) {
 	const el = (more = {}) => Object.assign({ dataset: {}, style: {}, hidden: false, addEventListener() {}, setAttribute() {}, removeAttribute() {},
 		replaceChildren() {}, append() {}, focus() {}, querySelector: () => el(), querySelectorAll: () => [], contains: () => false, closest: () => null, textContent: '' }, more);
 	const canvas = el({ width: 0, height: 0, getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }) });
-	const demo = { open: true, sent: 0, frame() { this.sent++; return true; } };
-	const phonePage = el({ dataset: { p2Langs: 'en' }, contentWindow: { P2DEMO: demo, document: el({ getElementById: () => null, hasFocus: () => true }), addEventListener() {} } });
+	const demo = { open: true, sent: 0, sky: null, frame(idx, w, h, rgb) { this.sent++; if (rgb) this.sky = rgb.slice(0, 96).join(); return true; } };
+	const blurs = [], dark = { matches: false, addEventListener() {} };
+	const inner = { gone: 0, mute: false, blurs: [], Event: class { constructor(kind) { this.type = kind; } }, dispatchEvent(e) { if (e.type !== 'blur') return; inner.gone++; if (!inner.mute) demo.onpad(0); for (const fn of inner.blurs) fn(e); } };
+	const phonePage = el({ dataset: { p2Langs: 'en' }, contentWindow: Object.assign(inner, { P2DEMO: demo, document: el({ getElementById: () => null, hasFocus: () => true }), addEventListener(kind, fn) { if (kind === 'blur') inner.blurs.push(fn); } }) });
 	phonePage.addEventListener = (kind, fn) => { if (kind === 'load') setTimeout(fn, 0); };
 	const parts = { '[data-p2-page]': phonePage, '[data-p2-screen="handheld"]': canvas };
 	const section = el({ querySelector: (q) => parts[q] || el(), querySelectorAll: () => [] });
-	const win = { matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, setInterval: () => 0, clearInterval() {},
-		requestAnimationFrame: () => 0, cancelAnimationFrame() {}, setTimeout, atob: (s) => Buffer.from(s, 'base64').toString('binary'), URL, console };
+	const win = { matchMedia: (q) => (/dark/.test(q) ? dark : { matches: false, addEventListener() {} }), addEventListener(kind, fn) { if (kind === 'blur') blurs.push(fn); }, setInterval: () => 0, clearInterval() {},
+		requestAnimationFrame: (fn) => { win.next = fn; return 1; }, cancelAnimationFrame() { win.next = null; }, setTimeout, clearTimeout, atob: (s) => Buffer.from(s, 'base64').toString('binary'), URL, console };
 	win.window = win;
 	win.MutationObserver = class { observe() {} };
+	/* The browser's reports of what is in view: the stage's go into `observed`, and the section is near at once */
+	if (observed) win.IntersectionObserver = class {
+		constructor(fn, options) { this.fn = fn; this.near = Boolean(options.rootMargin); if (!this.near) observed.push(fn); }
+		observe() { if (this.near) setTimeout(() => this.fn([{ isIntersecting: true }]), 0); }
+		disconnect() {}
+	};
 	let ctx = null;
 	win.document = { querySelector: (q) => (q === '.player-two' ? section : null), getElementById: () => null,
 		documentElement: { classList: { contains: () => false }, dataset: {}, lang: 'en' }, hidden: false, baseURI: 'http://site/', addEventListener() {},
@@ -61,7 +85,11 @@ function page() {
 	ctx = vm.createContext(win);
 	vm.runInContext(SOURCE, ctx);
 	return new Promise((done, fail) => {
-		const wait = (n) => (win.p2fetch ? done({ game: win.p2fetch, pad: (m) => demo.onpad && demo.onpad(m) })
+		const wait = (n) => (win.p2fetch ? done({ game: win.p2fetch, pad: (m) => demo.onpad && demo.onpad(m),
+			night: (on) => { dark.matches = on; }, sky: () => demo.sky,
+			mute: () => { inner.mute = true; },
+			leave: () => { win.document.hasFocus = () => false; for (const fn of blurs) fn({ type: 'blur' }); return new Promise((then) => setTimeout(() => then(inner.gone), 20)); },
+			frame: (ms) => { const fn = win.next; win.next = null; if (fn) fn(ms); } })
 			: n ? setTimeout(wait, 5, n - 1) : fail(new Error('the game did not load')));
 		wait(200);
 	});
@@ -172,6 +200,144 @@ function faults(seed, { log, score }) {
 	return out.map((line) => `game ${seed}: ${line}`);
 }
 
+/* The same game drawn `fps` times a second, by the page's own frames: what is
+ * wrong with it, a line each */
+async function slow(fps) {
+	const { game, pad, frame } = await page(), out = [];
+	let now = 1000;
+	const run = (seconds) => { for (const end = now + seconds * 1000; now < end - 1e-6;) { now += 1000 / fps; frame(now); } };
+	const you = () => game.state.players[1];
+	const tap = (mask, held = 0) => { pad(held | mask); pad(held); };
+	tap(A);                                        /* both between two frames, as every tap here */
+	if (!game.state.running) out.push('a tap did not start the game');
+	run(2);
+	const t0 = game.state.elapsed, w0 = now;
+	pad(LEFT);
+	const x0 = you().x;
+	run(1);
+	pad(0);
+	const ran = game.state.elapsed - t0, wall = (now - w0) / 1000;
+	if (Math.abs(ran - wall) > 0.1) out.push(`${wall.toFixed(2)} s of the clock were ${ran.toFixed(2)} s of the game`);
+	if (x0 - you().x < 40) out.push(`Left held for a second took him ${(x0 - you().x).toFixed(0)} px`);
+	run(1);
+	tap(A);
+	run(1 / fps);
+	if (you().mode === 'ground') out.push('a tap on A did not jump');
+	run(2);
+	pad(A);
+	run(1 / fps);
+	pad(0); pad(A);
+	run(1 / fps);
+	if (you().mode !== 'fly') out.push(`A let go and pressed again within a frame did not open the cape (${you().mode})`);
+	pad(0);
+	run(3);
+	tap(B);
+	run(1 / fps);
+	if (!/bark/.test(you().pose)) out.push(`a tap on B did not bark (${you().pose})`);
+	return out.map((line) => `at ${fps} frames a second: ${line}`);
+}
+
+/* Buttons that stay down, with the play page's beat: a line for each fault */
+async function held() {
+	const out = [];
+	const begin = async (observed) => {
+		const g = await page(observed);
+		let now = 1000, mask = 0, beat = 0;
+		g.hold = (m) => { mask = m; g.pad(m); };
+		g.run = (seconds) => { for (const end = now + seconds * 1000; now < end - 1e-6;) {
+			now += 1000 / 60;
+			if (now - beat >= 100) { beat = now; if (mask) g.pad(mask); }
+			g.frame(now);
+		} };
+		g.hitch = (ms) => { now += ms; g.frame(now); };
+		g.hold(RIGHT); g.run(0.2); g.hold(0); g.run(0.5);
+		return g;
+	};
+	let g = await begin();
+	g.hold(START); g.run(0.25);
+	if (g.game.state.running) out.push('START held for a quarter of a second did not leave the game paused');
+	g.hold(0); g.run(0.1); g.hold(START); g.run(0.25); g.hold(0);
+	if (!g.game.state.running) out.push('and pressed again it did not go on');
+	g.hold(SELECT); g.run(0.25);
+	const st = g.game.state;
+	if (st.started || st.running) out.push('SELECT held did not leave the game at its start');
+	g = await begin();
+	g.hold(DOWN); g.run(7); g.hold(0); g.run(0.2);
+	g.hold(START); g.run(0.05); g.hold(0); g.run(0.1);
+	g.hold(START); g.run(0.25); g.hold(0);
+	if (!g.game.state.running || g.game.state.players[1].mode !== 'nap') out.push(`START held to go on woke Zyper from his sleep (${g.game.state.players[1].mode})`);
+	/* A phone's page that cannot answer: told once, not for ever */
+	g = await begin();
+	g.hold(RIGHT); g.run(0.2); g.mute();
+	const told = await g.leave();
+	if (told !== 1) out.push(`a page that does not answer was told to let go ${told} times`);
+	g = await begin();
+	g.hold(RIGHT);
+	const x0 = g.game.state.players[1].x;
+	g.hitch(400);
+	const jump = Math.abs(g.game.state.players[1].x - x0);
+	if (jump > 96 * 3 / 60 + 0.01) out.push(`one frame of 0.4 s took him ${jump.toFixed(1)} px at once`);
+	g.run(0.3);
+	const gone = await g.leave();
+	if (gone) g.hold(0);                           /* play.js forgets its keys then (letGo) */
+	g.run(0.25);
+	if (g.game.state.running) out.push('the window left with Right held: the game went on again behind the other window');
+	if (!gone) out.push('the window left with Right held: the phone\'s page was not told to let go');
+	/* Out of view and back between two of the browser's reports: both come at once, the oldest first, and the last is how it is */
+	const views = [];
+	g = await begin(views);
+	views[0]([{ isIntersecting: false }, { isIntersecting: true }]);
+	g.run(0.1);
+	if (!g.game.state.running || !g.game.state.visible) out.push(`out of view and back in one report: the game took the first for how it is (running ${g.game.state.running}, visible ${g.game.state.visible})`);
+	views[0]([{ isIntersecting: true }, { isIntersecting: false }]); await new Promise((then) => setTimeout(then, 600));
+	if (g.game.state.running) out.push('and back and out again in one report did not pause it');
+	/* Dark, then light, with no word from the browser: Chrome sends none when the page has asked in between, and it asks at each picture */
+	g = await begin();
+	const day = g.sky();
+	g.night(true); g.run(0.1);
+	const night = g.sky();
+	g.night(false); g.run(0.1);
+	if (night === day) out.push('the page went dark and the valley stayed in the day');
+	if (g.sky() !== day) out.push('the page went light again and the valley did not');
+	/* Out of view for a moment, and for longer; and the end goes on by itself when it is back */
+	const at = [];
+	g = await begin(at);
+	const wait = (ms) => new Promise((then) => setTimeout(then, ms));
+	at[0]([{ isIntersecting: false }]); await wait(60); at[0]([{ isIntersecting: true }]); await wait(500); g.run(0.1);
+	if (!g.game.state.running) out.push('out of view for 60 ms paused the game');
+	at[0]([{ isIntersecting: false }]); await wait(600);
+	if (g.game.state.running) out.push('out of view for 600 ms did not pause it');
+	at[0]([{ isIntersecting: true }]); await wait(20);
+	if (g.game.state.running) out.push('back in view, a game in play went on with no press');
+	/* The end: played by the check's own steps, the last seconds with Right held */
+	g = await begin(at);
+	const { game, pad } = g;
+	for (let t = 0; t < 300 && !game.state.party; t += STEP) {
+		const s = game.state, you = s.players[1], b = s.bubbles[1];
+		let m = 0;
+		if (b) {
+			const dx = b.x - you.x, dy = b.y - (you.y - 17), height = GROUND - b.y;
+			if (Math.abs(dx) > 5) m |= dx > 0 ? RIGHT : LEFT;
+			if (height >= 26 && (height >= 58 || Math.abs(dx) <= 8)) m |= A;
+			if (you.mode !== 'ground' && Math.abs(dy) > 5) m |= dy > 0 ? DOWN : UP;
+			if (you.mode === 'ground' && game.state.pad & A) m &= ~A;
+		}
+		pad(m);
+		game.step(STEP, true);
+	}
+	if (!game.state.party) out.push('the game did not come to its end');
+	const stage = at[at.length - 1];
+	g.run(1); stage([{ isIntersecting: false }]); await wait(600);
+	if (g.game.state.running) out.push('the end out of view did not pause');
+	stage([{ isIntersecting: true }]); await wait(20);
+	if (!g.game.state.running) out.push('the end, back in view, did not go on by itself');
+	g.hold(RIGHT); g.run(8);
+	if (!game.state.complete) out.push('a side held as the game ended took the end away for a new game');
+	g.hold(0); g.run(0.1); g.hold(A); g.run(0.1); g.hold(0);
+	if (!game.state.running || game.state.score) out.push('and a new press after the end did not begin a new game');
+	return out;
+}
+
 (async () => {
 	let bad = 0, steps = 0, crawls = 0;
 	for (let seed = 0; seed < GAMES; seed++) {
@@ -181,6 +347,8 @@ function faults(seed, { log, score }) {
 		bad += found.length;
 		if (why || found.length) for (const line of found.slice(0, why ? found.length : 4)) console.log('FAIL ' + line);
 	}
+	for (const line of await held()) { bad++; console.log('FAIL ' + line); }
+	for (const fps of [30, 12, 5]) for (const line of await slow(fps)) { bad++; console.log('FAIL ' + line); }
 	if (!crawls) { bad++; console.log('FAIL Zyper never crawled in any game'); }
 	console.log(`check-site-p2-smooth: ${GAMES} games, ${steps} steps, ${bad} faults`);
 	process.exit(bad ? 1 : 0);

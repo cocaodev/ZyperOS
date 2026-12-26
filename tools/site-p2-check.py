@@ -123,7 +123,7 @@ class Browser:
 
 class Tab:
     def __init__(self, browser, target, width, height, scale, phone):
-        self.browser, self.id = browser, target['id']
+        self.browser, self.id, self.size = browser, target['id'], (width, height, scale)
         self.dt = rs.DevTools(target['webSocketDebuggerUrl'])
         self.dt.call('Page.enable')
         self.dt.call('Runtime.enable')
@@ -144,13 +144,10 @@ class Tab:
             {'name': 'prefers-reduced-motion', 'value': 'reduce' if still else 'no-preference'}])
 
     def js(self, expr):
-        r = self.dt.call('Runtime.evaluate', expression=expr, returnByValue=True, awaitPromise=True)
-        if 'exceptionDetails' in r:
-            raise RuntimeError(f'{expr[:80]}...: {r["exceptionDetails"]}')
-        return r.get('result', {}).get('value')
+        return self.dt.js(expr)
 
     def until(self, expr, seconds=30):
-        return wait_for(lambda: self.js(expr), seconds, 0.05)
+        return self.dt.until(expr, seconds, 0.05)
 
     def open(self, url):
         self.dt.call('Page.navigate', url=url)
@@ -199,20 +196,40 @@ def game(tab):
 def to_section(tab):
     """The section in view, the demo loaded and the phone's page playing. The
     page above it grows as its pictures come (they load as the scroll passes
-    them), so the phone is brought to the middle until it stays there."""
-    middle = f"{SECTION}.querySelector('.p2-phone').scrollIntoView({{ block: 'center' }})"
+    them), so the phone is brought to the middle until it stays there: at
+    once, not by the site's smooth scroll, which goes on for some frames after
+    the call and moved the page under the next test on a slow machine; and it
+    stays there once two frames are drawn with it in one place, however long
+    those take."""
+    middle = f"{SECTION}.querySelector('.p2-phone').scrollIntoView({{ block: 'center', behavior: 'instant' }})"
     tab.js(middle)
     ok = tab.until(f"{SECTION}.dataset.p2Demo === 'ready' && window.p2fetch && {INSIDE}.P2DEMO.open"
                    f" && {INSIDE}.p2.frame > 0", 30)
     top = None
     for _ in range(40):
         tab.js(middle)
-        time.sleep(0.1)
-        now = tab.js(f"Math.round({SECTION}.querySelector('.p2-phone').getBoundingClientRect().top)")
+        now = tab.js(f"""new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() =>
+            done(Math.round({SECTION}.querySelector('.p2-phone').getBoundingClientRect().top)), 50))))""")
         if now == top:
             break
         top = now
     return ok and tab.until('window.p2fetch.state.visible', 5)
+
+
+def pace(tab):
+    """Said, not held: how fast this machine draws the page, and what the
+    handheld is drawn as, for whoever reads a red run"""
+    fps = tab.js("""new Promise(done => { let n = 0; const from = performance.now();
+        const next = now => { n++; if (now - from < 1000) requestAnimationFrame(next); else done(n * 1000 / (now - from)); }; requestAnimationFrame(next); })""")
+    model = tab.js(f"{SECTION}.querySelector('.p2-handheld').dataset.p2Model")
+    print(f"  {fps:.1f} frames a second here, the handheld's model: {model}", flush=True)
+
+
+def said(tab):
+    """For a red row: what the game was at then, in its own words"""
+    s = game(tab) or {}
+    text = tab.js(f"{SECTION}.querySelector('[data-p2-status]').textContent")
+    return f"running {s.get('running')}, visible {s.get('visible')}, score {s.get('score')}, pad {s.get('pad')}, at {s.get('elapsed', 0):.1f} s: {text}"
 
 
 def clip_of(tab, selector, pad=0):
@@ -280,8 +297,11 @@ def fetch_next(tab, seconds=25):
                 keys.add('ArrowRight' if dx > 0 else 'ArrowLeft')
             if you['mode'] != 'ground' and abs(dy) > 5:
                 keys.add('ArrowDown' if dy > 0 else 'ArrowUp')
-        if you['mode'] == 'ground' and 'x' in tab.held and 'x' in keys and height < 58:
-            keys.discard('x')              # a tap: let go, then press again
+        if you['mode'] == 'ground' and 'x' in tab.held:
+            # Only a new press leaves the ground: let go, then press again. At
+            # any height: A pressed as he comes down from the last toy is
+            # still held when he lands, and he stood there until the time was up
+            keys.discard('x')
         hold(tab, keys)
         time.sleep(0.02)
     hold(tab, ())
@@ -326,9 +346,10 @@ def keyboard(tab, base):
     tab.held = set()
     tab.js(f"{SECTION}.querySelector('.p2-phone').focus()")
     check(game(tab)['running'] is False, 'the game waits')
+    pace(tab)
     tab.key('ArrowRight', True)
     check(tab.until('window.p2fetch.state.running', 5), 'the first key starts it')
-    check(tab.until(f"{INSIDE}.document.querySelector('#dpad').dataset.held !== undefined || true", 1), 'the key is the play page\'s')
+    check(tab.until('(window.p2fetch.state.pad & 128) !== 0', 5), 'the key came through the play page, as Right on its pad')
     x0 = game(tab)['players'][1]['x']
     check(tab.until(f'window.p2fetch.state.players[1].x > {x0 + 6}', 5), 'Right walks Player 2 to the right')
     tab.held = {'ArrowRight'}
@@ -339,9 +360,23 @@ def keyboard(tab, base):
     check(tab.until('window.p2fetch.state.score === 8', 40), 'Player 1 fetches his four: eight toys')
     check(tab.js(f"{SECTION}.querySelector('[data-p2-progress]').textContent").startswith('8 / 8'), 'the page says 8 / 8')
     check(game(tab)['party'], 'the end begins')
-    time.sleep(2.2)
+    time.sleep(1.2)
     tab.shot('party', clip_of(tab, '.p2-stage', 10))
-    check(tab.until('window.p2fetch.state.complete', 15), 'and the game is complete')
+    # A phone turned round, or its address bar: the page has another size for a
+    # moment, with the demo out of it, and the end goes on; out of view for
+    # longer it waits, and goes on by itself when it is back
+    w, h, scale = tab.size
+    tab.dt.call('Emulation.setDeviceMetricsOverride', width=w, height=120, deviceScaleFactor=scale, mobile=False)
+    tab.js('scrollBy({ top: -1500, behavior: "instant" })')
+    time.sleep(0.1)
+    tab.dt.call('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=scale, mobile=False)
+    to_section(tab)
+    check(tab.until('window.p2fetch.state.running', 5), 'the end goes on after another size for a moment')
+    tab.js('scrollTo({ top: 0, behavior: "instant" })')
+    check(tab.until('!window.p2fetch.state.running && !window.p2fetch.state.complete', 5), 'out of view, the end waits')
+    to_section(tab)
+    done = tab.until('window.p2fetch.state.complete', 15)
+    check(done, 'and the game is complete' + ('' if done else f' ({said(tab)})'))
     check(tab.js(f"{SECTION}.dataset.p2State") == 'complete', 'the section says so')
     tab.key('x', True)
     tab.key('x', False)
@@ -406,9 +441,13 @@ def pause(tab, base):
         tab.key('ArrowLeft', True)
         tab.key('ArrowLeft', False)
         tab.until('window.p2fetch.state.running', 5)
+    # Down as long as a thumb is: the play page says it again meanwhile
     tab.key('Enter', True)
+    time.sleep(0.35)
     tab.key('Enter', False)
     check(tab.until('!window.p2fetch.state.running && window.p2fetch.state.started', 5), 'START pauses')
+    time.sleep(0.25)
+    check(game(tab)['running'] is False, 'and it stays paused')
     check(tab.js(f"{SECTION}.dataset.p2State") == 'paused', 'the section says paused')
     tab.key('Enter', True)
     tab.key('Enter', False)
@@ -426,6 +465,7 @@ def touches(tab, base):
     print('touch: a phone\'s thumbs on the pad, and a thumb on the picture', flush=True)
     tab.open(base + '/index.html')
     check(to_section(tab), 'the demo loads on a phone')
+    pace(tab)
     tab.shot('phone', clip_of(tab, '.p2-phone', 8))
     x, y, w, h = in_phone(tab, '#dpad')
     right = (x + w * 0.33, y)
@@ -446,7 +486,12 @@ def touches(tab, base):
     # A thumb on the picture scrolls the site's page
     px, py, _, _ = in_phone(tab, '#view')
     top = tab.js('scrollY')
-    tab.dt.call('Input.synthesizeScrollGesture', x=px, y=py, yDistance=-160, speed=800, gestureSourceType='touch')
+    # By the touches themselves: Chromium's own scroll gesture moves nothing in its Linux build
+    tab.touch('touchStart', {1: (px, py)})
+    for i in range(1, 17):
+        tab.touch('touchMove', {1: (px, py - i * 10)})
+        time.sleep(0.016)
+    tab.touch('touchEnd', {})
     check(tab.until(f'Math.abs(scrollY - {top}) > 100', 5), 'a drag on the picture scrolls the page')
     check(game(tab)['pad'] == 0, 'and presses nothing')
 
@@ -471,6 +516,7 @@ def dark(tab, base):
     tab.media('dark')
     tab.open(base + '/index.html')
     check(to_section(tab), 'the demo loads')
+    pace(tab)
     sky = tab.js(f"""(() => {{ const c = {SECTION}.querySelector('[data-p2-screen="handheld"]');
         return [...c.getContext('2d').getImageData(150, 3, 1, 1).data]; }})()""")
     check(sky[2] < 100, f'the handheld\'s sky is the night\'s ({sky[:3]})')
@@ -554,6 +600,9 @@ def main():
                 if a.only and name not in a.only:
                     continue
                 tab = laptop if where == 'laptop' else phone
+                # A tab behind another one is drawn once or twice a second in
+                # Chromium on Linux, and at 60 in front, as a visitor's is
+                tab.dt.call('Page.bringToFront')
                 case(tab, base)
                 errors = tab.js('window.__errors || []')
                 check(not errors, f'{name}: no script error' + (f' ({errors[:3]})' if errors else ''))
