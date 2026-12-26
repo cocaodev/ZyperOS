@@ -897,7 +897,8 @@ def render_handheld(page, pages, posts, assets, used, I):
     if page["model"]:
         pw, ph = page["model"]["poster_px"]
         poster = ('<img class="handheld-poster" src="/%s" width="%d" height="%d" alt="%s" fetchpriority="high">'
-                  % (page["model"]["poster"], pw, ph, esc(I.tr("{name} running ZyperOS", name=page["model"]["label"]))))
+                  % (page["model"]["poster"], pw, ph,
+                     esc(page["model"]["label"] if page.get("work") else I.tr("{name} running ZyperOS", name=page["model"]["label"]))))
     head_class = "post-head handheld-head"
     path = "/handhelds/%s/" % page["slug"]
     out = head(page["title"], page["description"], page["url"], "website", graph, assets, I, path, og=card)
