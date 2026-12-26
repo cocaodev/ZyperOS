@@ -70,13 +70,13 @@ radios_after_splash() {
 device_radios() { [ "$WIFI" = 1 ] && radios_after_splash; }
 
 # The mini-HDMI port (src/device/rg35xxsp_hdmi.h). SDL in the launcher and
-# Diatom each take the first connected display, so there is only ever one:
+# Diatom each take the first connected display with a mode, so there is only one usable output:
 # the TV with the panel forced off, or the panel. The panel has no hotplug
 # pin: once forced off, "detect" leaves it disconnected, and "on" is what
 # gives it back. Its light goes with it.
 BL_POWER=/sys/class/backlight/backlight/bl_power
 device_display() {
-	local c hdmi= card panel= st= was= want=on light=0
+	local c hdmi= card panel= st= was= mode= want=on light=0 power=
 	for c in /sys/class/drm/card[0-9]*-HDMI-A-[0-9]*; do
 		[ -e "$c/status" ] && { hdmi=$c; break; }
 	done
@@ -88,21 +88,50 @@ device_display() {
 		[ -e "$c/status" ] && { panel=$c; break; }
 	done
 	[ -n "$panel" ] || return 0
-	echo detect > "$hdmi/status" 2>> "$LOG" || return 1
-	read -r st < "$hdmi/status" || return 1
+	if ! echo detect > "$hdmi/status" 2>> "$LOG" || ! read -r st < "$hdmi/status"; then
+		st=unknown
+	fi
 	read -r was < "$panel/status" || return 1
-	[ "$st" = connected ] && { want=off; light=4; }
+	# A connected TV may have no modes. Leave the only usable display on.
+	if [ "$st" = connected ]; then
+		if IFS= read -r mode 2>/dev/null < "$hdmi/modes"; then
+			case $mode in *[![:space:]]*) ;; *) mode= ;; esac
+		else
+			mode=
+		fi
+		if [ -n "$mode" ]; then
+			want=off
+			light=4
+		else
+			echo "display: HDMI connected with no modes, keeping the panel" >> "$LOG"
+		fi
+	fi
 	case $want:$was in
 	on:connected|off:disconnected) ;;
 	*)
 		echo "$want" > "$panel/status" 2>> "$LOG" || return 1
-		echo "$light" > "$BL_POWER" 2>> "$LOG"
 		;;
 	esac
 	read -r was < "$panel/status" || return 1
-	echo "display: HDMI $st, the panel ${panel##*/} $was" >> "$LOG"
 	case $want:$was in
-	on:connected|off:disconnected) DISPLAY_ROUTE=$want ;;
+	on:connected|off:disconnected) ;;
 	*) echo "display: the panel did not take the requested state ($want)" >> "$LOG"; return 1 ;;
 	esac
+	# The light may be out of step even if the connector is already right.
+	if ! read -r power 2>> "$LOG" < "$BL_POWER"; then
+		echo "display: could not read the panel's light" >> "$LOG"
+		return 1
+	fi
+	if [ "$power" != "$light" ]; then
+		if ! echo "$light" > "$BL_POWER" 2>> "$LOG"; then
+			echo "display: could not set the panel's light ($light)" >> "$LOG"
+			return 1
+		fi
+		if ! read -r power 2>> "$LOG" < "$BL_POWER" || [ "$power" != "$light" ]; then
+			echo "display: the panel's light did not take the requested state ($light)" >> "$LOG"
+			return 1
+		fi
+	fi
+	echo "display: HDMI $st, the panel ${panel##*/} $was" >> "$LOG"
+	DISPLAY_ROUTE=$want
 }

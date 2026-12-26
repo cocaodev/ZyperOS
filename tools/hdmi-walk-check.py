@@ -18,6 +18,7 @@ import deskwalk as dw
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / 'build-native/zyperos'
+LYRIC = 'Handover line'
 
 
 def module(name, path):
@@ -60,6 +61,7 @@ def main():
                    ZYPEROS_DESK_SOCK=str(sock), ZYPEROS_FLAG_DIR=str(flags),
                    ZYPEROS_CTL_DIR=str(tmp / (name + '-ctl')),
                    ZYPEROS_DIATOM_SOCKET=str(tmp / (name + '-diatom.sock')),
+                   ZYPEROS_DIATOM_PIDFILE=str(tmp / (name + '-diatom.pid')),
                    ZYPEROS_MP4_SOCKET=str(tmp / (name + '-mp4.sock')),
                    ZYPEROS_DESK_DISPLAY_CHANGE=str(changed))
         env.pop('ZYPEROS_HEADLESS', None)
@@ -77,6 +79,10 @@ def main():
                 w = dw.Walk(sock, p, log)
                 try:
                     ready = w.up() and (enter(w) if enter else w.at('systems'))
+                    if repeat and turn:
+                        # A restart consumed the old marker before charging drew again,
+                        # even when the boot's charging flag has been taken.
+                        ready = ready and not (flags / 'zyperos_charge_display').exists()
                     if ready:
                         changed.touch()
                     ended = ready and dw.until(lambda: p.poll() is not None, 15)
@@ -111,8 +117,21 @@ def main():
     def playing(w):
         return dw.until(lambda: 'Paused' in w.drawn(), 10)
 
+    def library(w):
+        # B from Now Playing goes back to MP4's Library, under it
+        return playing(w) and w.press('b') and dw.until(lambda: 'MP4 / Library' in w.drawn(), 10)
+
+    def lyrics(w):
+        # Up on the tape: the song's lyrics, its words beside it on the card
+        return playing(w) and w.press('up') and dw.until(lambda: LYRIC in w.drawn(), 10)
+
+    def words(card, flags, env):
+        (card / resume.SONG).with_suffix('.lrc').write_text(f'[00:00.00]{LYRIC}\n[09:00.00]end\n')
+        mp4(resume.SONG)(card, flags, env)
+
     def charging(card, flags, env):
         (flags / 'zyperos_charge_boot').touch()
+        (flags / 'zyperos_charge_taken').touch()
 
     def charge_view(w):
         return dw.until(lambda: 'charging: the charging screen' in w.text(), 5)
@@ -144,6 +163,8 @@ def main():
         run('home')
         run('lock', enter=lock)
         run('now-playing', setup=mp4(resume.SONG), enter=playing)
+        run('mp4-library', setup=mp4(resume.SONG), enter=library)
+        run('lyrics', setup=words, enter=lyrics)
         run('video', setup=mp4(resume.VIDEO), enter=playing)
         run('charging', setup=charging, enter=charge_view, repeat=True)
         run('update', setup=updater, enter=update_view)

@@ -188,10 +188,12 @@ written from; "chosen" means a value ZyperOS's tree or code sets, not a reading.
 
 ### The HDMI port
 
-The launcher and Diatom each draw on the first connected display, so there is
-only ever one. `device_display` (`sd/rg35xxsp/device.sh`) runs before both
-start and before each launcher restart: with a TV on the port it forces the panel's connector off and turns its
-backlight off, and without one it forces the panel on again. The panel has no
+The launcher and Diatom each draw on the first connected display with a mode,
+so there is only one usable output. `device_display` (`sd/rg35xxsp/device.sh`) runs before both
+start and before each launcher restart: only a connected TV reporting a mode
+turns the panel and its backlight off. Otherwise it keeps or restores the panel.
+An empty mode list does not count as a usable TV, even if the connector says
+connected; an empty EDID alone does not disqualify a reported mode. The panel has no
 hotplug pin, so `detect` leaves it disconnected once it has been off. The
 launcher also checks for a cable change before SDL finds its connector.
 

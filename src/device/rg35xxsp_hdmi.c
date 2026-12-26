@@ -120,7 +120,20 @@ static bool status_is(const char *dir, const char *want)
 	return !strcmp(s, want);
 }
 
-bool rg35xxsp_hdmi_tv_plugged(const rg35xxsp_hdmi *h) { return status_is(h->hdmi, "connected"); }
+bool rg35xxsp_hdmi_tv_ready(const rg35xxsp_hdmi *h)
+{
+	char path[352], mode[64];
+	FILE *f;
+	bool ready;
+
+	if (!status_is(h->hdmi, "connected")) return false;
+	snprintf(path, sizeof path, "%s/modes", h->hdmi);
+	if (!(f = fopen(path, "r"))) return false;
+	ready = fgets(mode, sizeof mode, f) && strchr(mode, '\n') &&
+	        mode[strspn(mode, " \t\r\n")] != '\0';
+	fclose(f);
+	return ready;
+}
 bool rg35xxsp_hdmi_panel_off(const rg35xxsp_hdmi *h) { return status_is(h->panel, "disconnected"); }
 
 bool rg35xxsp_hdmi_hotplug_seen(rg35xxsp_hdmi *h)

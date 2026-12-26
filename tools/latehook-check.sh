@@ -14,14 +14,15 @@ for f in late_wait late_home late_no_home; do
 	printf '%s\n' "$LINES" | grep -q "^$f() {"; ck $? 0 "launch.sh has $f"
 done
 grep -q '^device_late() { :; }' sd/zyperos/launch.sh; ck $? 0 "launch.sh has device_late's default, nothing"
-# Where the loop uses them: the home asked right after the launcher ended; the word of the script only on the way
+# Where the loop uses them: the home asked right after the launcher ended, its status kept first; the word of the script only on the way
 # of a launcher that ended on its own, after the ways of a power-off, a restart, USB Drive and a port
 n_run=$(grep -n '^	\./zyperos\.elf >> "\$LOG" 2>&1$' sd/zyperos/launch.sh | cut -d: -f1)
 n_home=$(grep -n '^	if late_home; then DREW=1; else DREW=0; fi$' sd/zyperos/launch.sh | cut -d: -f1)
 n_port=$(grep -n '^		run_port "\$PORT"' sd/zyperos/launch.sh | cut -d: -f1)
 n_word=$(grep -n '^	\[ "\$DREW" = 1 \] || late_no_home$' sd/zyperos/launch.sh | cut -d: -f1)
 n_end=$(grep -n '^	now_s; END=\$NOW$' sd/zyperos/launch.sh | cut -d: -f1)
-ck "$((n_home - n_run))" 1 "the loop asks for the home's mark right after the launcher ended"
+sed -n "$((n_run + 1))p" sd/zyperos/launch.sh | grep -q '^	launcher_rc=\$?$'; ck $? 0 "the launcher's status kept as it ends"
+ck "$((n_home - n_run))" 2 "the loop asks for the home's mark right after that"
 [ "${n_port:-0}" -lt "${n_word:-0}" ] && [ "${n_word:-0}" -lt "${n_end:-0}" ]; ck $? 0 "the script's word is only on the way of a launcher that ended on its own"
 ck "$(grep -c 'late_no_home$' sd/zyperos/launch.sh)" 1 "and nowhere else"
 

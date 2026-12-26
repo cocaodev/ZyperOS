@@ -345,6 +345,7 @@ static mp4_exit page_run(app *a, mpage *p)
 		if (state != drawn_state) { drawn_state = state; dirty = true; }
 
 		mp4_input(a);
+		if (!a->running || mp4_display_changed(a)) { how = MP4_CLOSE; break; }
 		if (a->in.quit_requested) { a->running = false; break; }
 		if (usb_questions(a)) {
 			plat_input_flush();
@@ -2019,6 +2020,7 @@ mp4_exit music_lyrics(app *a)
 		if (lyrics_step()) { dirty = true; sung = -2; }
 		mn = mp4c_now();
 		mp4_input(a);
+		if (!a->running || mp4_display_changed(a)) { how = MP4_CLOSE; break; }
 		if (a->in.quit_requested) { a->running = false; break; }
 		if (usb_questions(a)) {
 			plat_input_flush();
@@ -2272,6 +2274,7 @@ static void lyrics_get(app *a)
 
 		plat_input_poll(&a->in);
 		ui_sounds_follow();
+		if (mp4_display_changed(a)) break;   /* the run is stopped below */
 		if (a->in.quit_requested) { a->running = false; break; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) {
 			lyrrun_cancel();

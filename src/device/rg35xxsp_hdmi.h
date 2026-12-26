@@ -12,7 +12,7 @@
  *
  * Every program that draws here - SDL's KMSDRM in the launcher, Diatom
  * (diatom/port/pixel2.c, kms_find), the launcher's displayback - takes the
- * FIRST CONNECTED connector. So the picture is moved between the panel and a
+ * FIRST CONNECTED connector with a mode. So the picture is moved between the panel and a
  * TV in one place, the kernel: with a TV on the port the panel's connector is
  * forced off through its sysfs status, and the TV is the only connected
  * display there is; without one the panel's is forced on again, as it has no
@@ -31,6 +31,22 @@
  * rg35xxsp_hdmi_uevent_is_hotplug is pure, for tools/outmode-check.c. */
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
+#include <limits.h>
+
+/* A display's returned raster, not the mode asked of SDL. On a failed size
+ * query leave the old geometry alone; an unverified raster cannot be saved. */
+typedef struct {
+	int w, h, turn;
+} rg35xxsp_raster;
+
+static inline bool rg35xxsp_raster_read(int status, int w, int h, rg35xxsp_raster *out)
+{
+	if (status != 0 || w <= 0 || h <= 0 || w > INT_MAX / 4 ||
+	    (size_t)w > SIZE_MAX / 4 / (size_t)h) return false;
+	*out = (rg35xxsp_raster){ w, h, h > w ? -90 : 0 };
+	return true;
+}
 
 /* A kobject uevent, as the kernel sends it on NETLINK_KOBJECT_UEVENT:
  * "ACTION@DEVPATH" and then KEY=VALUE strings, each ending in a NUL. True
@@ -52,9 +68,9 @@ typedef struct {
  * False when the card has no HDMI connector (a kernel without the HDMI
  * half): then nothing here ever says a TV came. */
 bool rg35xxsp_hdmi_open(rg35xxsp_hdmi *h);
-/* The HDMI port's status as the kernel last detected it: true for
- * "connected" */
-bool rg35xxsp_hdmi_tv_plugged(const rg35xxsp_hdmi *h);
+/* True only for a connected TV with at least one mode reported by DRM.
+ * A missing/unreadable/empty list is not usable, even with status connected. */
+bool rg35xxsp_hdmi_tv_ready(const rg35xxsp_hdmi *h);
 /* The panel forced off (its status reads "disconnected"): the picture of
  * this start is on the TV */
 bool rg35xxsp_hdmi_panel_off(const rg35xxsp_hdmi *h);

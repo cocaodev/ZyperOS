@@ -47,6 +47,8 @@
 #include "rg35xxsp_usb.c"
 /* The HDMI port, the same way (check-outmode) */
 #include "rg35xxsp_hdmi.c"
+#include "rg35xxsp_still.h"
+#include "rg35xxsp_still_write.h"
 #include "outmode.h"
 
 /* What usblink set (plat_usb_link's answer), as on the Brick: the link's
@@ -524,25 +526,25 @@ SDL_Texture *plat_shown(void) { return screen_tex; }
 bool plat_save_screen_hidden(const char *path)
 {
 	SDL_Rect dest = pic;
-	size_t n = (size_t)panel_w * (size_t)panel_h * 4;
-	SDL_Texture *t = SDL_CreateTexture(ren, PLAT_TARGET_FORMAT, SDL_TEXTUREACCESS_TARGET, panel_w, panel_h);
-	void *px = malloc(n);
-	FILE *f;
-	bool ok = false;
+	size_t n;
+	SDL_Texture *t;
+	void *px;
+	bool captured = false, restored, ok;
 
-	if (t && px && SDL_SetRenderTarget(ren, t) == 0) {
+	if (!ren || !screen_tex || !rg35xxsp_still_bytes(panel_w, panel_h, &n)) return false;
+	t = SDL_CreateTexture(ren, PLAT_TARGET_FORMAT, SDL_TEXTUREACCESS_TARGET, panel_w, panel_h);
+	px = calloc(1, n);
+	if (t && px && SDL_SetRenderTarget(ren, t) == 0 &&
+	    rg35xxsp_still_matches(ren, t, panel_w, panel_h)) {
 		SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 		SDL_RenderClear(ren);
 		draw_picture(&dest, true);
-		if (SDL_RenderReadPixels(ren, NULL, SDL_PIXELFORMAT_XRGB8888, px, panel_w * 4) == 0 &&
-		    (f = fopen(path, "wb"))) {
-			ok = fwrite(px, 1, n, f) == n;
-			if (fclose(f) != 0) ok = false;
-		}
+		captured = rg35xxsp_still_read(ren, t, panel_w, panel_h, px, n);
 	}
-	free(px);
-	SDL_SetRenderTarget(ren, screen_tex);
+	restored = SDL_SetRenderTarget(ren, screen_tex) == 0;
 	if (t) SDL_DestroyTexture(t);
+	ok = rg35xxsp_still_publish(path, px, n, captured, restored);
+	free(px);
 	return ok;
 }
 
@@ -552,29 +554,30 @@ bool plat_save_screen_hidden(const char *path)
 bool plat_save_screen(const char *path)
 {
 	SDL_Rect dest = pic;
-	size_t n = (size_t)panel_w * (size_t)panel_h * 4;
-	void *px = malloc(n);
-	FILE *f;
-	bool ok = false;
+	size_t n;
+	void *px;
+	bool captured = false, restored, ok;
 
-	SDL_SetRenderTarget(ren, NULL);
-	SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
-	SDL_RenderClear(ren);
-	draw_picture(&dest, true);
-	if (px && SDL_RenderReadPixels(ren, NULL, SDL_PIXELFORMAT_XRGB8888, px, panel_w * 4) == 0 &&
-	    (f = fopen(path, "wb"))) {
-		ok = fwrite(px, 1, n, f) == n;
-		if (fclose(f) != 0) ok = false;
+	if (!ren || !screen_tex || !rg35xxsp_still_bytes(panel_w, panel_h, &n)) return false;
+	if (!(px = calloc(1, n))) return false;
+	/* The window may have lost its mode or the full viewport since init. */
+	if (SDL_SetRenderTarget(ren, NULL) == 0 &&
+	    rg35xxsp_still_matches(ren, NULL, panel_w, panel_h)) {
+		SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+		SDL_RenderClear(ren);
+		draw_picture(&dest, true);
+		captured = rg35xxsp_still_read(ren, NULL, panel_w, panel_h, px, n);
+		SDL_RenderPresent(ren);
 	}
+	restored = SDL_SetRenderTarget(ren, screen_tex) == 0;
+	ok = rg35xxsp_still_publish(path, px, n, captured, restored);
 	free(px);
-	SDL_RenderPresent(ren);
-	SDL_SetRenderTarget(ren, screen_tex);
 	return ok;
 }
 
 bool plat_still_size(SDL_Point *size)
 {
-	if (panel_w <= 0 || panel_h <= 0) return false;
+	if (!ren || panel_w <= 0 || panel_h <= 0) return false;
 	*size = panel_turn ? (SDL_Point){ panel_h, panel_w } : (SDL_Point){ panel_w, panel_h };
 	return true;
 }
@@ -637,7 +640,7 @@ static bool      video_thread_known;
 static rg35xxsp_hdmi hdmi = { .uevent_fd = -1 };
 static bool out_tv;             /* this start's picture is on the TV: the panel forced off */
 static bool display_pending;    /* an observed change, until this launcher ends */
-static bool tv_plugged;         /* and as of the last hotplug */
+static bool tv_ready;         /* a connected TV with a mode, as of the last hotplug */
 
 static void hdmi_start(void)
 {
@@ -646,12 +649,12 @@ static void hdmi_start(void)
 	if (looked) return;
 	looked = true;
 	if (!rg35xxsp_hdmi_open(&hdmi)) return;
-	tv_plugged = rg35xxsp_hdmi_tv_plugged(&hdmi);
+	tv_ready = rg35xxsp_hdmi_tv_ready(&hdmi);
 	out_tv = rg35xxsp_hdmi_panel_off(&hdmi);
 	/* A TV may change between device_display and SDL's start. Compare
 	 * with the output actually selected, not with the first cable read. */
 	fprintf(stderr, "hdmi: %s, the picture on the %s\n",
-	        tv_plugged ? "a TV on the port" : "nothing on the port", out_tv ? "TV" : "panel");
+	        tv_ready ? "a usable TV on the port" : "no usable TV on the port", out_tv ? "TV" : "panel");
 }
 
 /* The kernel's uevents read, and the port's status again after a hotplug.
@@ -662,16 +665,16 @@ static void hdmi_poll(void)
 	bool now;
 
 	if (!rg35xxsp_hdmi_hotplug_seen(&hdmi)) return;
-	now = rg35xxsp_hdmi_tv_plugged(&hdmi);
-	if (now != tv_plugged)
-		fprintf(stderr, "hdmi: a TV %s\n", now ? "plugged in" : "taken off the port");
-	tv_plugged = now;
+	now = rg35xxsp_hdmi_tv_ready(&hdmi);
+	if (now != tv_ready)
+		fprintf(stderr, "hdmi: a TV %s\n", now ? "ready for video" : "no longer ready for video");
+	tv_ready = now;
 }
 
 bool plat_display_changed(void)
 {
 	hdmi_poll();
-	if (hdmi.hdmi[0] && hdmi.panel[0] && tv_plugged != out_tv) display_pending = true;
+	if (hdmi.hdmi[0] && hdmi.panel[0] && tv_ready != out_tv) display_pending = true;
 	return display_pending;
 }
 
@@ -709,7 +712,7 @@ static void pick_mode(SDL_DisplayMode *mode)
  * display. Request the normal handover, before there is an app to save. */
 static bool video_route_changed(void)
 {
-	if (hdmi.hdmi[0] && hdmi.panel[0]) tv_plugged = rg35xxsp_hdmi_tv_plugged(&hdmi);
+	if (hdmi.hdmi[0] && hdmi.panel[0]) tv_ready = rg35xxsp_hdmi_tv_ready(&hdmi);
 	if (!plat_display_changed()) return false;
 	plat_request_display();
 	return true;
@@ -717,12 +720,15 @@ static bool video_route_changed(void)
 
 bool plat_video_init(void)
 {
-	SDL_DisplayMode mode;
+	SDL_DisplayMode mode, active;
 	SDL_SysWMinfo info;
 	SDL_RendererInfo ri;
+	rg35xxsp_raster output;
+	int w = 0, h = 0, status, display;
 
 	video_thread = pthread_self();
 	video_thread_known = true;
+	panel_w = panel_h = panel_turn = 0;
 	hdmi_start();
 	if (video_route_changed()) return false;
 
@@ -761,9 +767,41 @@ bool plat_video_init(void)
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
 	pick_mode(&mode);
-	panel_w = mode.w;
-	panel_h = mode.h;
-	panel_turn = panel_h > panel_w ? -90 : 0;
+	win = SDL_CreateWindow("ZyperOS", 0, 0, mode.w, mode.h,
+	                       SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_SHOWN);
+	if (!win) {
+		fprintf(stderr, "window: %s\n", SDL_GetError());
+		video_route_changed();
+		return false;
+	}
+	/* The rate too, which the window's size does not say */
+	if (SDL_SetWindowDisplayMode(win, &mode) != 0)
+		fprintf(stderr, "requested display mode %dx%d@%d: %s\n", mode.w, mode.h, mode.refresh_rate,
+		        SDL_GetError());
+	/* KMS draws a pointer unless told not to. */
+	SDL_ShowCursor(SDL_DISABLE);
+	ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+	if (!ren) {
+		fprintf(stderr, "renderer: %s\n", SDL_GetError());
+		video_route_changed();
+		return false;
+	}
+	/* SDL may have kept a different mode. Geometry and stills belong to the
+	 * real default renderer target, not the requested display mode. */
+	status = SDL_GetRendererOutputSize(ren, &w, &h);
+	if (!rg35xxsp_raster_read(status, w, h, &output)) {
+		fprintf(stderr, "renderer output size: %dx%d (%s)\n", w, h,
+		        status == 0 ? "invalid size" : SDL_GetError());
+		SDL_DestroyRenderer(ren);
+		ren = NULL;
+		SDL_DestroyWindow(win);
+		win = NULL;
+		video_route_changed();
+		return false;
+	}
+	panel_w = output.w;
+	panel_h = output.h;
+	panel_turn = output.turn;
 	{
 		/* The panel as it is seen, landscape, and the canvas on it */
 		const int sw = panel_turn ? panel_h : panel_w, sh = panel_turn ? panel_w : panel_h;
@@ -773,25 +811,6 @@ bool plat_video_init(void)
 		pic = (SDL_Rect){ (panel_w - b.w) / 2, (panel_h - b.h) / 2, b.w, b.h };
 		fprintf(stderr, "video: the %dx%d canvas on the %dx%d panel at %dx%d\n", ZYPEROS_SCREEN_W,
 		        ZYPEROS_SCREEN_H, sw, sh, b.w, b.h);
-	}
-	win = SDL_CreateWindow("ZyperOS", 0, 0, panel_w, panel_h,
-	                       SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_SHOWN);
-	if (!win) {
-		fprintf(stderr, "window: %s\n", SDL_GetError());
-		video_route_changed();
-		return false;
-	}
-	/* The rate too, which the window's size does not say */
-	if (SDL_SetWindowDisplayMode(win, &mode) != 0)
-		fprintf(stderr, "display mode %dx%d@%d: %s\n", mode.w, mode.h, mode.refresh_rate,
-		        SDL_GetError());
-	/* KMS draws a pointer unless told not to. */
-	SDL_ShowCursor(SDL_DISABLE);
-	ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-	if (!ren) {
-		fprintf(stderr, "renderer: %s\n", SDL_GetError());
-		video_route_changed();
-		return false;
 	}
 	screen_tex = SDL_CreateTexture(ren, PLAT_TARGET_FORMAT, SDL_TEXTUREACCESS_TARGET,
 	                               ZYPEROS_SCREEN_W, ZYPEROS_SCREEN_H);
@@ -821,11 +840,17 @@ bool plat_video_init(void)
 	if (video_shown && drm_fd >= 0 && ioctl(drm_fd, PX_DRM_IOCTL_SET_MASTER, 0) == 0)
 		display_held = true;
 
-	if (SDL_GetRendererInfo(ren, &ri) == 0)
-		fprintf(stderr, "renderer: %s, driver: %s, vsync %s, %s %dx%d@%d\n",
+	if (SDL_GetRendererInfo(ren, &ri) == 0) {
+		fprintf(stderr, "renderer: %s, driver: %s, vsync %s, %s %dx%d",
 		        ri.name, SDL_GetCurrentVideoDriver(),
 		        (ri.flags & SDL_RENDERER_PRESENTVSYNC) ? "granted" : "DECLINED (requested)",
-		        out_tv ? "TV" : "panel", panel_w, panel_h, mode.refresh_rate);
+		        out_tv ? "TV" : "panel", panel_w, panel_h);
+		display = SDL_GetWindowDisplayIndex(win);
+		if (display >= 0 && SDL_GetCurrentDisplayMode(display, &active) == 0 &&
+		    active.w == panel_w && active.h == panel_h && active.refresh_rate > 0)
+			fprintf(stderr, "@%d", active.refresh_rate);
+		fputc('\n', stderr);
+	}
 	return true;
 }
 
@@ -842,6 +867,7 @@ void plat_video_quit(void)
 	 * takes it with it */
 	memset(&px_panel, 0, sizeof px_panel);
 	display_lost = false;
+	panel_w = panel_h = panel_turn = 0;
 	SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 

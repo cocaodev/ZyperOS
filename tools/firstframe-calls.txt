@@ -74,6 +74,7 @@ db_write_boot_env
 dev_ssh_tick
 devmode_unlocked
 devmode_usb
+display_handoff a TV that came or went before the first frame: this start would draw on the display that is gone
 display_load
 dl_news_watch
 dlq_on_step
@@ -177,6 +178,7 @@ plat_card_slots
 plat_clock_zone
 plat_coreopt
 plat_coreopt_count
+plat_display_changed the same: asked in every pass, as POWER is
 plat_flag
 plat_input_flush
 plat_input_init

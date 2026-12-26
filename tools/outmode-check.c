@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 static int fails;
 
@@ -96,20 +97,48 @@ static void connectors(void)
 	mkdir(SYS "/renderD128", 0755);
 	put(SYS "/card1-DSI-1/status", "connected\n");
 	put(SYS "/card1-HDMI-A-1/status", "disconnected\n");
+	unlink(SYS "/card1-HDMI-A-1/modes");
 
 	ok(rg35xxsp_hdmi_open(&h), "the HDMI connector is found");
 	ok(!strcmp(h.hdmi, SYS "/card1-HDMI-A-1"), "  it is card1-HDMI-A-1");
 	ok(!strcmp(h.panel, SYS "/card1-DSI-1"), "  and the panel card1-DSI-1, on its card");
 	ok(!strcmp(h.card, "/dev/dri/card1"), "the primary DRM card, not the GPU");
-	ok(!rg35xxsp_hdmi_tv_plugged(&h) && !rg35xxsp_hdmi_panel_off(&h), "nothing on the port: the panel");
+	ok(!rg35xxsp_hdmi_tv_ready(&h) && !rg35xxsp_hdmi_panel_off(&h), "nothing on the port: the panel");
 	put(SYS "/card1-HDMI-A-1/status", "connected\n");
+	put(SYS "/card1-DSI-1/status", "connected\n");
+	ok(!rg35xxsp_hdmi_tv_ready(&h), "a connected TV with no modes file: stay on the panel");
+	put(SYS "/card1-HDMI-A-1/modes", "");
+	ok(!rg35xxsp_hdmi_tv_ready(&h), "a connected TV listing no modes: stay on the panel");
+	put(SYS "/card1-HDMI-A-1/modes", "\n");
+	ok(!rg35xxsp_hdmi_tv_ready(&h), "an empty mode line is not a mode");
+	put(SYS "/card1-HDMI-A-1/modes", " \t\r\n");
+	ok(!rg35xxsp_hdmi_tv_ready(&h), "whitespace alone is not a mode");
+	put(SYS "/card1-HDMI-A-1/modes", "1024x768");
+	ok(!rg35xxsp_hdmi_tv_ready(&h), "an incomplete mode line is not a mode");
+	put(SYS "/card1-HDMI-A-1/modes", "1024x768\n");
+	ok(rg35xxsp_hdmi_tv_ready(&h), "a TV with a mode but no EDID: available");
 	put(SYS "/card1-DSI-1/status", "disconnected\n");
-	ok(rg35xxsp_hdmi_tv_plugged(&h) && rg35xxsp_hdmi_panel_off(&h), "a TV, the panel forced off: the TV");
+	ok(rg35xxsp_hdmi_tv_ready(&h) && rg35xxsp_hdmi_panel_off(&h), "a TV, the panel forced off: the TV");
 	put(SYS "/card1-HDMI-A-1/status", "disconnected\n");
-	ok(!rg35xxsp_hdmi_tv_plugged(&h) && rg35xxsp_hdmi_panel_off(&h),
+	ok(!rg35xxsp_hdmi_tv_ready(&h) && rg35xxsp_hdmi_panel_off(&h),
 	   "TV gone before the launcher starts: cable and selected output disagree");
 	put(SYS "/card1-HDMI-A-1/status", "unknown\n");
-	ok(!rg35xxsp_hdmi_tv_plugged(&h), "\"unknown\" is not a TV");
+	ok(!rg35xxsp_hdmi_tv_ready(&h), "\"unknown\" is not a TV");
+}
+
+static void rasters(void)
+{
+	rg35xxsp_raster r = { 1920, 1080, 0 };
+
+	ok(!rg35xxsp_raster_read(-1, 640, 480, &r) && r.w == 1920 && r.h == 1080,
+	   "failed output size query does not invent a size");
+	ok(!rg35xxsp_raster_read(0, 0, 480, &r) && !rg35xxsp_raster_read(0, 640, -1, &r),
+	   "empty/negative raster refused");
+	ok(!rg35xxsp_raster_read(0, INT_MAX, 480, &r), "raster with overflowing byte pitch refused");
+	ok(rg35xxsp_raster_read(0, 640, 480, &r) && r.w == 640 && r.h == 480 && r.turn == 0,
+	   "actual smaller landscape raster replaces the requested one");
+	ok(rg35xxsp_raster_read(0, 480, 640, &r) && r.w == 480 && r.h == 640 && r.turn == -90,
+	   "actual portrait raster supplies the turn for a landscape still");
 }
 
 int main(void)
@@ -120,6 +149,8 @@ int main(void)
 	uevents();
 	puts("rg35xxsp hdmi: the connectors in sysfs");
 	connectors();
+	puts("rg35xxsp: effective renderer raster");
+	rasters();
 	if (fails) { printf("outmode: %d failed\n", fails); return 1; }
 	puts("ok: the picture's display and its mode");
 	return 0;
