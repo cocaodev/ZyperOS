@@ -63,6 +63,9 @@
   be started (no process free), or whose log cannot be written, is a failed one
   with the reason, the rest go on, the quiet lane too; one whose thread died is
   named; and the end says how many ran of how many
+- a check that failed: its memory and load, as it began and as it ended, on
+  the line under its own, and none for one that passed; numbers that cannot be
+  read are said and turn no check red
 - headless: every check's environment has SDL_VIDEODRIVER=dummy, whatever
   the run's own said, and ZYPEROS_HEADLESS and SDL_RENDER_DRIVER as the run
   had them (set or not: each check's own); one that says "#@ headless: no"
@@ -193,6 +196,17 @@ if name.startswith('chat'):
     while time.monotonic() < until:
         print('a step done', flush=True)
         time.sleep(0.2)
+    say('end')
+    sys.exit(0)
+if name.startswith('mute'):
+    # Passing checks that write nothing for 4 s: one from its start to its
+    # one line at the end, one between two lines, one after its last line
+    said, still = {'mute-first': ('', 4), 'mute-middle': ('begun', 4), 'mute-last': ('done', 4)}[name]
+    if said:
+        print(said, flush=True)
+    time.sleep(still)
+    if name != 'mute-last':
+        print('the rest, done', flush=True)
     say('end')
     sys.exit(0)
 if name.startswith('hang'):
@@ -596,6 +610,22 @@ def limits_and_preflight(cr):
         line = [l for l in said.splitlines() if l.startswith('FAIL chatter-1')]
         check(rc == 1 and line and 'past its hard limit, 6 s' in line[0],
               f'writing for ever: stopped at its hard limit ({line})')
+
+        # The longest silences, said at the end: a check that writes nothing
+        # is one the time limits may take for a hang. Wherever the silence
+        # is, its start and its end too; one that writes as it goes has none
+        trace.write_text('')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = cr.main(['-j', '6', 'mute-first', 'mute-middle', 'mute-last', 'chatty-1', 'light-1', 'light-2'])
+        said = out.getvalue()
+        line = [l for l in said.splitlines() if l.startswith('longest with nothing written: ')]
+        still = {n: float(s) for n, s in re.findall(r'(\S+) ([\d.]+) s', line[0].split(': ', 1)[1])} if line else {}
+        check(rc == 0 and len(line) == 1 and set(list(still)[:3]) == {'mute-first', 'mute-middle', 'mute-last'}
+              and all(3 <= still[m] <= 8 for m in ('mute-first', 'mute-middle', 'mute-last')),
+              f'silences: a check that writes nothing for 4 s, at its start, in its middle or at its end ({line})')
+        check(len(still) == 5 and still.get('chatty-1', 0) < 3,
+              f'silences: the five longest, one that writes as it goes far down ({still})')
 
         # The quiet lane: after every other check has ended, one at a time
         declare(cr, 'quiet-1', 'quiet')
@@ -1170,6 +1200,27 @@ def verdicts(cr):
     try:
         rc, said, ran = run('light-1', 'quiet-1')
         check(rc == 0 and '\nran: 2 of 2 checks\n' in said, 'verdicts: a run says how many ran of how many')
+
+        full = r'[\d.]+ of \d+ GB free(?:, [\d.]+ GB compressed)?, [\d.]+ of [\d.]+ GB of swap used, load \d+'
+        kept = cr.watch
+        cr.watch = lambda p, *a: (1, None, None) if kept(p, *a) and p.args[-1] == 'light-2' else (0, None, None)
+        rc, said, ran = run('light-1', 'light-2')
+        check(rc == 1 and re.search(r'^FAIL light-2 .*\n     light-2: the computer as it began: ' + full +
+                                    '; as it ended: ' + full + '$', said, re.M) and 'light-1: the computer' not in said,
+              f'verdicts: a failed check: how full the computer was under its line, none for one that passed '
+              f'({[l for l in said.splitlines() if "the computer" in l]})')
+        load_of = cr.os.getloadavg
+
+        def no_load():
+            raise OSError('planted')
+        cr.os.getloadavg = no_load
+        try:
+            rc, said, ran = run('light-1', 'light-2')
+        finally:
+            cr.os.getloadavg, cr.watch = load_of, kept
+        check(rc == 1 and 'as it began: not known (OSError: planted)' in said and 'ok   light-1' in said and
+              '\nran: 2 of 2 checks\n' in said,
+              f'verdicts: numbers that cannot be read: said, and no check red for them ({rc})')
 
         # Alone it was green; with a timing check still to come, the run hung
         cr.subprocess.Popen = no_process

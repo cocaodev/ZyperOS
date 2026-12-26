@@ -14,7 +14,8 @@ CHECKS += check-checkrun
 #| check that hangs, silent past its time limit, stopped with its child and a grandchild in a session
 #| of its own, failed "timed out after N s, ... (usual M s)", its log kept, the rest of the run going
 #| on; one past its limit that still writes going on and passing, one that writes for ever stopped at
-#| its hard limit; the
+#| its hard limit; the end of a run naming the five that wrote nothing for the longest time, at their
+#| start, in their middle or at their end; the
 #| limits (three times the longest on record, the floor, one for a check no run has timed, its own)
 #| and the record (the last five passing times); the preflight (the checks under the line and the
 #| new ones, a planted fast failure found and named with its log, the slow one never started);
