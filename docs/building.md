@@ -1062,8 +1062,8 @@ that went on is not gone on from again. The checks `RECHECKED` lists run
 again, for the look at who reads their files, and a Linux half whose look
 had no end is made whole again. The gate then holds the two logs together to
 the tree's list: each check passed in one of them, none in both, the first
-log named by its sum. Not for a release: with `CHECK_RELEASE_GATE` set, as a
-release's gate sets it, both refuse, and the whole gate is made again.
+log named by its sum. Not for a release: a release's gate sets `CHECK_RELEASE_GATE=1`. Then
+both refuse, no kept gate that went on counts, and the whole gate is made.
 
 What it found is kept in `~/Library/Caches/ZyperOS/merge-train/` (the base,
 each head, the train's tree, each part's verdict and time), and the report's

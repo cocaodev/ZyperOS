@@ -269,6 +269,9 @@ SAME = (('tree', 'the tree'), ('computer', 'the computer'), ('image', 'the syste
         ('tool', 'tools/check-run.py'))
 # The log to go on from, and what a release's gate sets: there no run goes on
 GO_ON = 'CHECK_GO_ON'
+# Where that run's checks' logs are, when not in this folder (a gate that
+# goes on in a worktree of its own)
+GO_ON_LOGS = 'CHECK_GO_ON_LOGS'
 RELEASE = 'CHECK_RELEASE_GATE'
 # What a launcher of a container says of the computer and the image it runs
 # in: the container's own name is another one every run
@@ -296,7 +299,7 @@ def tree_now():
         except (OSError, subprocess.TimeoutExpired):
             return None
         return r.stdout.strip() if r.returncode == 0 else None
-    tree, changed = git('rev-parse', 'HEAD^{tree}'), git('status', '--porcelain', '--untracked-files=no')
+    tree, changed = git('rev-parse', 'HEAD^{tree}'), git('--no-optional-locks', 'status', '--porcelain', '--untracked-files=no')
     return tree if tree and changed == '' else ''
 
 
@@ -339,8 +342,9 @@ def make_said(env):
     """What make was told on its command line (SHOTS_PART=2/2), from
     MAKEFLAGS, in order of name: a run with another part of the pictures, or
     another flag, is another run"""
+    # An older make gives the variables alone, with no "--" before them
     words = re.split(r'(?:^|\s)--(?:\s|$)', env.get('MAKEFLAGS') or '', maxsplit=1)
-    return sorted(w for w in (words[1].split() if len(words) == 2 else []) if re.match(r'[A-Za-z_][A-Za-z0-9_]*=', w))
+    return sorted(w for w in words[-1].split() if re.match(r'[A-Za-z_][A-Za-z0-9_]*=', w))
 
 
 def this_run(checks, env):
@@ -956,6 +960,7 @@ def main(argv=None):
     # This run's own too: a check that runs the runner itself goes on from nothing
     go_on = a.go_on or env.pop(GO_ON, None) or None
     env.pop(GO_ON, None)
+    env.pop(GO_ON_LOGS, None)
     if a.declared:
         checks = [c for c in checks if decl[c].get(a.declared) is True]
         print(f'check-run: the {len(checks)} checks that say "#@ {a.declared}"', flush=True)
@@ -1011,10 +1016,19 @@ def main(argv=None):
         # neither (the run was killed, and its logs are not here: another
         # folder, a new container) nobody could say whether it skipped, so
         # it runs now
-        if not ended:
-            before_ok = {c for c in before_ok if (LOGS / f'{c}.log').is_file()}
-        before_skips = {c: said for c, said in before_skips.items()
-                        if c in before_ok and not (LOGS / f'{c}.log').is_file()}
+        # A log counts as that run's own only when it is no newer than
+        # what the run printed: another run wrote it since otherwise
+        if ended:
+            before_skips = {c: said for c, said in before_skips.items() if c in before_ok}
+        else:
+            there, at = Path(os.environ.get(GO_ON_LOGS) or LOGS), Path(go_on).stat().st_mtime
+            own = {}
+            for c in before_ok:
+                with contextlib.suppress(OSError):
+                    if (there / f'{c}.log').stat().st_mtime <= at:
+                        own[c] = SKIPPED.search((there / f'{c}.log').read_text(errors='replace'))
+            before_ok = set(own)
+            before_skips = {c: m.group(0).strip() for c, m in own.items() if m}
         mine['went_on'] = True
     print(THIS_RUN + json.dumps(mine, sort_keys=True), flush=True)
     if go_on:
@@ -1026,7 +1040,7 @@ def main(argv=None):
         if not checks:
             print('\n0 checks in 0.0 s: every check of the list passed there')
             print('ran: 0 of 0 checks')
-            for c, said_it in sorted(skipped(whole, set()) + list(before_skips.items()), key=lambda s: whole.index(s[0])):
+            for c, said_it in sorted(before_skips.items(), key=lambda s: whole.index(s[0])):
                 print(f'skip {c}  {said_it}')
             print('ok: every check passed')
             return 0
@@ -1256,7 +1270,7 @@ def main(argv=None):
     print(f'ran: {sum(1 for c in checks if c not in why_not)} of {len(checks)} checks')
     # Of the whole list: a check that passed in the run this one goes on
     # from said its skip there, in a log that is still here
-    skips = sorted(skipped(whole, failed) + list(before_skips.items()), key=lambda s: whole.index(s[0]))
+    skips = sorted(skipped(checks, failed) + list(before_skips.items()), key=lambda s: whole.index(s[0]))
     if skips:
         print(f'{len(skips)} passed but said they skipped (all or a part), so checked less here:')
         for c, said_it in skips:

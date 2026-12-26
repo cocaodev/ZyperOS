@@ -1258,10 +1258,11 @@ def counted(tmp):
     old, env = {k: getattr(mt, k) for k in stand_ins}, dict(os.environ)
     for k, v in stand_ins.items():
         setattr(mt, k, v)
-    for k in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'CI'):
+    for k in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'CI', 'CHECK_JOBS', 'CHECK_GO_ON', 'CHECK_GO_ON_LOGS', 'CHECK_RELEASE_GATE'):
         os.environ.pop(k, None)
+    # CHECK_RUN_COMPUTER: this check runs in a container too (the preflight's Linux half), which is told no computer
     os.environ.update(HERE=str(here), PATH='%s:%s' % (bins, env['PATH']), CHECK_HEAVY_DIR=str(here / 'slots'),
-                      CHECK_TIMES_FILE=str(here / 'times.tsv'))
+                      CHECK_TIMES_FILE=str(here / 'times.tsv'), CHECK_RUN_COMPUTER='a test')
 
     def gate(**more):
         os.environ.update(more)
@@ -1384,7 +1385,7 @@ def went_on(tree, here):
         return name
 
     # The Mac half stopped with no verdict for one check; the Linux half was whole
-    got, ok, _, _ = gate('one', CUT='macOS', CUTS='check-c ')
+    got, ok, _, _ = gate('one', CUT='macOS', CUTS='^ok   check-c ')
     check(not ok and 'merge train: devices ended with 0\n' in log_of('one', 'linux.log') and
           'merge train: check-linux ended with 0\n' in log_of('one', 'linux.log'),
           f'goes on: a gate that stopped fails, and its Linux log says how each job ended ({got})')
@@ -1397,21 +1398,27 @@ def went_on(tree, here):
     got, ok, _, _ = gate('three', 'two')
     check(not ok and 'went on once already' in log_of('three') and 'went on once already' in log_of('three', 'linux.log'),
           f'goes on: not from a gate that went on itself: both halves refused ({got})')
+    got, ok, _, stop = gate('four', 'one')
+    check(not ok and not got and stop and 'went on from the one in' in stop and 'already' in stop,
+          f'goes on, refused: a second time from the same gate, whatever became of the first ({stop})')
+    rec = {'parts': [{'what': 'x', 'ok': True, 'half': 'macOS', 'went_on': 3}]}
+    check(mt.short_gate(rec) and not mt.short_gate({'parts': [{'what': 'x', 'half': 'macOS'}]}),
+          'goes on: a kept gate that went on is known as one, for a release that rests on none')
 
     # Killed: no count at its end. Here its checks' logs are still in the tree; in a new container none is
     old = mt.ci_commands
     mt.ci_commands = lambda tree: [('check-linux', 'make check'), ('devices', 'make preflight')]
     try:
-        gate('k1', CUT='macOS', CUTS='check-c \\|^ran:')
+        gate('k1', CUT='macOS', CUTS='^ok   check-c \\|^ran:')
         got, ok, _, _ = gate('k2', 'k1')
         check(ok and got[0].endswith('(macOS): 4 of 4; 3 of them in the gate this one goes on from, 1 now'),
               f'goes on: from a half that was killed, its checks\' logs still there ({got})')
-        gate('l1', CUT='Linux', CUTS='check-c ')
+        gate('l1', CUT='Linux', CUTS='^ok   check-c ')
         got, ok, _, _ = gate('l2', 'l1')
         check(ok and got == ['every check on the list ran (macOS): 4 of 4; 4 of them in the gate this one goes on from, 0 now',
                              'every check on the list ran (Ubuntu): 4 of 4; 1 of them in the gate this one goes on from, 3 now'],
               f'goes on: the Linux half from one that came to its end, a Mac half that was whole not run again ({got})')
-        gate('m1', CUT='Linux', CUTS='check-c \\|^ran:')
+        gate('m1', CUT='Linux', CUTS='^ok   check-c \\|^ran:')
         got, ok, _, _ = gate('m2', 'm1')
         check(ok and got[1].endswith('(Ubuntu): 4 of 4; 0 of them in the gate this one goes on from, 4 now'),
               f'goes on: a Linux half that was killed leaves no log of a check in a new container: all of it runs ({got})')
@@ -1435,6 +1442,7 @@ def went_on(tree, here):
                                               'check-c\nran: 4 of 4 checks\n'))
     check(ok and stop is None and '3 of them in the gate this one goes on from, 1 now' in got[0],
           f'goes on: a check stopped at its time limit runs now, and a line of its own log is no verdict ({got}, {stop})')
+    (here / 'one' / mt.WENT_ON_MADE).unlink()
     got, ok, _, stop = gate('r-release', 'one', CHECK_RELEASE_GATE='1')
     check(not ok and stop and "a release's gate does not go on" in stop, f"goes on, refused: a release's gate ({stop})")
     got, ok, _, stop = gate('one', 'one')
