@@ -47,9 +47,11 @@ writes it; a conflict anywhere else, or in a list's prose or rules, stops
 the train at that PR, which then needs main merged in by hand.
 
 The gate is the CI the PRs would have had, here and once for all: a fresh
-worktree, so a fresh build-native/ (no object of another tree's), make
-preflight on this Mac first (every check whose usual time is under a minute,
-on every core: a few minutes), then make check on this Mac, and the Linux
+worktree, so a fresh build-native/ (no object of another tree's), every
+screen in English on every handheld first (tools/i18n-shots.py --english),
+make preflight on this Mac (every check whose usual time is under a minute,
+on every core: a few minutes), either of which ends it at a failure, then
+make check on this Mac, and the Linux
 job's own commands (read from
 .github/workflows/check.yml: check-linux's make check with its CHECKS_SKIP,
 and the devices job's make check-device-compile) in ubuntu:24.04 set up by
@@ -141,7 +143,10 @@ rest in trains of their own after it, one after the other. A failed gate
 is looked into PR by PR (--no-bisect leaves it): each failed check runs
 again where it failed (here, or in Ubuntu) on main alone and on main with
 each PR alone; a PR whose tree fails it, where main's does not, is its
-cause, said in the report and left out, and with --merge a train of the
+cause, said in the report and left out (check-i18n-shots in English alone,
+a tenth of its pictures, when all it failed was English's own: a string no
+shot draws, or an English shot; whole, its look took five to seven hours on
+2026-12-20 and 2026-12-24), and with --merge a train of the
 rest runs from the start, the whole gate again. A check main fails too, or
 one no PR fails alone (a flake, or two PRs together), leaves out nothing:
 its cause is a root fix, never a run again until it passes. Each tree runs
@@ -967,16 +972,15 @@ def linux_half(tree, tmp, log, before=None):
         go_on = ["-e", "%s=/before/%s" % (GO_ON, Path(before).name), "-v", "%s:/before:ro" % Path(before).parent] \
             if before and job == "check-linux" else []
         with SAY.in_box(tree) as said:
-            r = subprocess.run(["docker", "run", "--rm", "--init", "-u", "ci", "-e", "CHECK_JOBS=" + jobs,
-                                "-e", "CHECK_TIMES_FILE=/times/check-times.tsv",
-                                "-e", "%s=%s" % (COMPUTER, platform.node()), "-e", "%s=%s" % (IMAGE_SAID, tag)] + go_on +
-                               ["--security-opt", "seccomp=%s" % seccomp,
-                                "-v", "%s:/in:ro" % tar.parent, "-v", "%s:/times" % LINUX_TIMES] + said +
-                               [tag, "bash", "-c", script],
-                               stdout=log, stderr=subprocess.STDOUT)
-        results.append((job, line, r.returncode, time.time() - t0))
+            rc = run_group(["docker", "run", "--rm", "--init", "-u", "ci", "-e", "CHECK_JOBS=" + jobs,
+                            "-e", "CHECK_TIMES_FILE=/times/check-times.tsv",
+                            "-e", "%s=%s" % (COMPUTER, platform.node()), "-e", "%s=%s" % (IMAGE_SAID, tag)] + go_on +
+                           ["--security-opt", "seccomp=%s" % seccomp,
+                            "-v", "%s:/in:ro" % tar.parent, "-v", "%s:/times" % LINUX_TIMES] + said +
+                           [tag, "bash", "-c", script], None, log)
+        results.append((job, line, rc, time.time() - t0))
         # Said in the log too: a gate that goes on from this one reads it there
-        log.write("\n" + JOB_ENDED % (job, r.returncode) + "\n")
+        log.write("\n" + JOB_ENDED % (job, rc) + "\n")
         log.flush()
     tar.unlink()
     return results
@@ -1002,33 +1006,52 @@ def gblink_core(tree, tmp):
     return ("Gambatte for check-gblink (tools/gblink-core.sh)", r.returncode == 0, time.time() - t0, log)
 
 
+# A check's failure as tools/check-run.py says it, and the line under it, why
+FAILED_NOW = re.compile(r"^(?:FAIL check-\S+ +[\d.]+ s.*|     check-\S+: .*)$")
+
+
 def run_group(cmd, cwd, log):
-    """cmd's exit status, its output in log, run in a process group of its
-    own: a train stopped (TERM, ^C) stops it with TERM to the group, so
-    make check's runner stops every check it started (tools/check-run.py)"""
-    with open(log, "w") as f:
+    """cmd's exit status, its output in log (a path, or a file open for it
+    already), run in a process group of its own: a train stopped (TERM, ^C)
+    stops it with TERM to the group, so make check's runner stops every
+    check it started (tools/check-run.py).
+
+    What check-run says as it goes is said here too, a few seconds after: a
+    check that failed and why, at once, as a repair can start then and not
+    when the gate ends; and a heavy check waiting on a slot (with who holds
+    it), every SAY_EVERY s at most. In the log alone both are silence"""
+    f = open(log, "w") if isinstance(log, (str, Path)) else log
+    seen, said = os.path.getsize(f.name), [0.0]
+
+    def say_new(seen, last=False):
+        try:
+            with open(f.name, "rb") as r:
+                r.seek(seen)
+                new = r.read()
+        except OSError:
+            return seen
+        # Whole lines alone: the rest of one comes with the next look
+        new = new if last else new[:new.rfind(b"\n") + 1]
+        lines = new.decode(errors="replace").splitlines()
+        for l in lines:
+            if FAILED_NOW.match(l):
+                print("merge train:   %s (%s)" % (l.strip(), Path(f.name).name) if l.startswith("FAIL") else
+                      "merge train:     " + l.strip(), flush=True)
+        waits = [l for l in lines if "waiting for a heavy slot" in l]
+        if waits and time.time() - said[0] >= SAY_EVERY:
+            print("merge train: " + waits[-1], flush=True)
+            said[0] = time.time()
+        return seen + len(new)
+    try:
         p = subprocess.Popen(cmd, cwd=cwd, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
         try:
-            # check-run's line for a heavy check waiting on a slot (with who
-            # holds it) said here too, every SAY_EVERY s at most: in the log
-            # alone, a wait is silence
-            seen, said = 0, 0.0
             while True:
                 try:
-                    return p.wait(timeout=5)
+                    rc = p.wait(timeout=5)
+                    say_new(seen, last=True)
+                    return rc
                 except subprocess.TimeoutExpired:
-                    pass
-                try:
-                    with open(log, errors="replace") as r:
-                        r.seek(seen)
-                        new = r.read()
-                        seen = r.tell()
-                except OSError:
-                    new = ""
-                waits = [l for l in new.splitlines() if "waiting for a heavy slot" in l]
-                if waits and time.time() - said >= SAY_EVERY:
-                    print("merge train: " + waits[-1], flush=True)
-                    said = time.time()
+                    seen = say_new(seen)
         except BaseException:
             try:
                 os.killpg(p.pid, signal.SIGTERM)
@@ -1039,6 +1062,31 @@ def run_group(cmd, cwd, log):
                 except OSError:
                     pass
             raise
+    finally:
+        if f is not log:
+            f.close()
+
+
+def check_logs(text):
+    """Each failed check's own log in a check-run's output, by its name"""
+    got = {}
+    for m in re.finditer(r"^=== (\S+) \(.*\) ===$", text, re.M):
+        got[m.group(1)] = re.split(r"^=== \S+ \(.*\) ===$|^\d+ checks in [\d.]+ s", text[m.end():], maxsplit=1,
+                                   flags=re.M)[0]
+    return got
+
+
+# A failure of SHOTS that English alone shows: one of an English shot, or a
+# string no shot draws, which is read from the English shots
+ENGLISHS = re.compile(r"^FAIL (?:(?:[\w-]+:)?en/|\S+: drawn in no shot )")
+
+
+def shots_english(log):
+    """Whether all SHOTS failed for in a log is English's own, so English
+    alone (SHOTS_ENGLISH=1) asks the same of another tree"""
+    text = Path(log).read_text(errors="replace") if log and Path(log).is_file() else ""
+    bad = [l for l in check_logs(text).get(SHOTS, "").splitlines() if l.startswith("FAIL ")]
+    return bool(bad) and all(ENGLISHS.match(l) for l in bad)
 
 
 def failures(log):
@@ -1050,12 +1098,11 @@ def failures(log):
     got = {}
     for m in re.finditer(r"^FAIL (\S+)\s+[\d.]+ s(?:  \(waited [^)]*\))?(?:  \((.*)\))?\s*$", text, re.M):
         got.setdefault(m.group(1), m.group(2) or "")
-    sections = {m.group(1): m.end() for m in re.finditer(r"^=== (\S+) \(.*\) ===$", text, re.M)}
+    logs = check_logs(text)
     for name, said in got.items():
         if said.startswith("timed out") or said.startswith(calm.BESIDE) and not said.endswith(calm.ALSO):
             continue
-        body = text[sections[name]:] if name in sections else ""
-        body = re.split(r"^=== \S+ \(.*\) ===$|^\d+ checks in [\d.]+ s", body, maxsplit=1, flags=re.M)[0]
+        body = logs.get(name, "")
         line = next((l.strip() for l in body.splitlines() if "FAIL" in l), None)
         if said.startswith(calm.BESIDE):
             got[name] = said + (": " + line if line else "")
@@ -1078,6 +1125,7 @@ def register(name, parts, when=None):
         if ok or not log:
             continue
         where = ("macOS preflight" if what.startswith("make preflight") else
+                 "macOS English first" if what.startswith("make " + SHOTS) else
                  "macOS" if what.startswith("make check") else
                  "Linux" if what.startswith("check-linux") else
                  "Linux devices" if what.startswith("devices") else None)
@@ -1180,7 +1228,29 @@ def gate(tree, tmp, name, docker, before=None):
     slot = take_slot(name, "make check" + (", the Linux job and check-device-compile in Docker" if docker else ""))
     try:
         parts.append(gblink_core(tree, tmp))
-        # The preflight first: every quick check, on every core, in a few
+        # Every screen in English on every handheld first, a tenth of the
+        # language pictures: most of the trains they failed since 2026-12-15
+        # failed for a string no shot draws, which this half's part does not
+        # look for and the Linux half's would say an hour later
+        if "macOS" in first:
+            # The checks' logs of the gate it goes on from stay as they are
+            print("merge train: going on from the gate in %s: every screen in English passed there, not shot again"
+                  % before, flush=True)
+            parts.append(("make %s (macOS), in English first: passed in the gate this one goes on from" % SHOTS,
+                          True, 0.0, None))
+        else:
+            print("merge train: every screen in English, before the rest", flush=True)
+            t0 = time.time()
+            failed, log = run_checks(tree, tmp, [SHOTS], "macOS", english=True)
+            ok = not failed[SHOTS]
+            parts.append(("make %s (macOS), in English first" % SHOTS, ok, time.time() - t0, log))
+            print("merge train: every screen in English %s in %.0f s" % ("passed" if ok else "FAILED", time.time() - t0),
+                  flush=True)
+            if not ok:
+                print("merge train: English failed: %s (log %s): nothing else run" % (
+                    failures(log).get(SHOTS, "it did not run"), log), flush=True)
+                return parts
+        # Then the preflight: every quick check, on every core, in a few
         # minutes; its failures stop the train before the slow checks, all
         # of them said at once
         log = tmp / "preflight.log"
@@ -1278,16 +1348,17 @@ def alone_tree(tmp, base, pr, name):
     return tree
 
 
-def run_checks(tree, tmp, checks, where, prep=True):
+def run_checks(tree, tmp, checks, where, prep=True, english=False):
     """The checks alone in tree, here (macOS) or in Ubuntu (Linux): whether
     each failed, {check: bool}, and the log. prep: what more than one check
     builds, built first (RECHECKED's need none of it). The language pictures
     are shot whole: another tree has another list, whose parts are dealt
-    otherwise, so the picture that failed may be in the other part of it"""
+    otherwise, so the picture that failed may be in the other part of it;
+    or, english, every one of them in English alone"""
     tag = tree.name
     log = tmp / ("%s-%s.log" % (tag, "linux" if where == "Linux" else "mac"))
-    line = ("make --no-print-directory check-prep && " if prep else "") + "python3 tools/check-run.py " + \
-        " ".join(checks)
+    line = ("make --no-print-directory check-prep && " if prep else "") + ("SHOTS_ENGLISH=1 " if english else "") + \
+        "python3 tools/check-run.py " + " ".join(checks)
     if where == "Linux":
         image = ubuntu_image(tree)
         seccomp = seccomp_profile(tree, tmp)
@@ -1327,7 +1398,7 @@ def culprits(base, prs, name, tmp, parts):
     numbers. Nothing is run twice to see it pass: each tree runs each
     check once, and a check main fails too, or no PR fails alone (a flake,
     or two PRs together), drops nothing"""
-    asked = {}
+    asked, english = {}, {}
     for what, ok, _, log in parts:
         if ok or not log:
             continue
@@ -1336,6 +1407,8 @@ def culprits(base, prs, name, tmp, parts):
             for c, line in failures(log).items():
                 if not line.startswith(calm.BESIDE):
                     asked.setdefault(where, []).append(c)
+                    if c == SHOTS:
+                        english[where] = english.get(where, True) and shots_english(log)
     if not asked:
         return ["no check of its own failed (a build, Docker, a small job beside a timing check): "
                 "nothing to look for"], []
@@ -1346,7 +1419,10 @@ def culprits(base, prs, name, tmp, parts):
             trees[p["number"] if p else 0] = alone_tree(tmp, base, p, name)
         for where, checks in asked.items():
             checks = list(dict.fromkeys(checks))
-            on_main, _ = run_checks(trees[0], tmp, checks, where)
+            en = english.get(where, False)
+            on_main, _ = run_checks(trees[0], tmp, checks, where, english=en)
+            if en:
+                said.append("%s (%s): only English's own failures, so asked in English alone" % (SHOTS, where))
             for c in [c for c in checks if on_main[c]]:
                 said.append("%s fails on main alone too (%s): no PR is its cause" % (c, where))
             checks = [c for c in checks if not on_main[c]]
@@ -1354,7 +1430,7 @@ def culprits(base, prs, name, tmp, parts):
                 continue
             found = {c: [] for c in checks}
             for p in prs:
-                got, log = run_checks(trees[p["number"]], tmp, checks, where)
+                got, log = run_checks(trees[p["number"]], tmp, checks, where, english=en and SHOTS in checks)
                 for c in checks:
                     if got[c]:
                         found[c].append(p["number"])

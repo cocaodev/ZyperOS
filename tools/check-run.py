@@ -122,7 +122,12 @@ times.tsv), and this user's record of the last RECORD passing runs of each
 check on this computer, in any worktree (check-times.tsv in the same cache
 folder as the slots; CHECK_TIMES_FILE moves it); on CI, CI's table. A check's
 usual time is the middle of its record, else its last run's, else CI's.
-tools/merge-train.py gives its Docker half a record of its own, as a check
+A check that says "#@ short: FLAG" does a part of its work with that make
+variable set (check-i18n-shots with SHOTS_ENGLISH, a tenth of it). The other
+checks of the run do not see that variable: it is not theirs, and a check that
+tries the tool behind it (check-mergetrain) would fail of it. Such a run's time
+is kept nowhere, or five of them would put the limit of a whole
+run under what it takes. tools/merge-train.py gives its Docker half a record of its own, as a check
 in Ubuntu on this Mac's Docker takes longer than here.
 
 --preflight [S] (make preflight) runs only the checks whose usual time is
@@ -355,7 +360,8 @@ def this_run(checks, env):
     return {'v': 1, 'tree': tree_now(), 'computer': computer_now(), 'image': image_now(),
             'tool': tool_now(),
             'list': hashlib.sha256('\n'.join(checks).encode()).hexdigest()[:16], 'n': len(checks),
-            'flags': make_said(env) + sorted(f'{k}={env[k]}' for k in ('CHECK_SHARD', 'SHOTS_PART') if env.get(k)),
+            'flags': make_said(env) + sorted(f'{k}={env[k]}' for k in ('CHECK_SHARD', 'SHOTS_PART', 'SHOTS_ENGLISH')
+                                             if env.get(k)),
             'went_on': False}
 
 
@@ -509,6 +515,14 @@ def flag_set(name):
     return bool(re.search(r'(^|\s)%s=\S' % name, os.environ.get('MAKEFLAGS', '')))
 
 
+def without(env, flag):
+    """The environment with that make variable in neither place flag_set looks"""
+    env = {k: v for k, v in env.items() if k != flag}
+    if 'MAKEFLAGS' in env:
+        env['MAKEFLAGS'] = re.sub(r'(^|\s)%s=(\\.|\S)*' % flag, '', env['MAKEFLAGS'])
+    return env
+
+
 def declared(check):
     """What mk/checks/CHECK.mk says of CHECK: {word: value}, a word with no
     value True"""
@@ -539,6 +553,9 @@ def declaration_problems(check, decl):
                     raise ValueError
             except ValueError:
                 bad.append(f'{where}: "#@ limit: {value}" is not a number of seconds')
+        elif word == 'short':
+            if value is True or not re.fullmatch(r'[A-Z][A-Z0-9_]*', value):
+                bad.append(f'{where}: "#@ short: {value}" is not a make variable')
         elif word == 'handhelds':
             if value is not True:
                 bad.append(f'{where}: "#@ handhelds" takes no value')
@@ -553,7 +570,7 @@ def declaration_problems(check, decl):
                 bad.append(f'{where}: "#@ skips: {value}" is not "mac", "linux" or "mac linux"')
         else:
             bad.append(f'{where}: "#@ {word}" is not something a check says of itself '
-                       f'(slots, limit, handhelds, headless, quiet, skips)')
+                       f'(slots, limit, short, handhelds, headless, quiet, skips)')
     return bad
 
 
@@ -911,6 +928,18 @@ def skipped(checks, failed):
     return got
 
 
+def first_said(check):
+    """Why a check failed, a line: its log's first with FAIL in it, else its
+    last that is not make's own"""
+    try:
+        lines = [l.strip() for l in (LOGS / f'{check}.log').read_text(errors='replace').splitlines() if l.strip()]
+    except OSError:
+        return ''
+    line = next((l for l in lines if 'FAIL' in l), None) or \
+        next((l for l in reversed(lines) if not re.match(r'make(\[\d+\])?: ', l)), '')
+    return line[:300]
+
+
 def times_from(logs):
     """CI's per-check times from its job logs into tools/check-times.tsv; a
     check in more than one log (a SPLIT one) at its longest"""
@@ -1002,6 +1031,13 @@ def main(argv=None):
         env['CHECK_SHARD'] = f'{i}/{n}'
         print(f'check-run: part {i} of {n}: {len(checks)} of {len(whole)} checks'
               + (f' ({", ".join(split)} its own part {i}/{n})' if split else ''), flush=True)
+
+    # A "#@ short" flag is for the check that says it, not for those beside it
+    own_env = {c: env for c in checks}
+    for flag in {decl[c]['short'] for c in checks if 'short' in decl[c]}:
+        for c in checks:
+            if decl[c].get('short') != flag:
+                own_env[c] = without(own_env[c], flag)
 
     # What this run is, said first; and the run it goes on from, held to it
     mine, whole, before_ok, before_skips = this_run(checks, env), list(checks), set(), {}
@@ -1135,7 +1171,7 @@ def main(argv=None):
             began = fullness()
             t0 = time.monotonic()
             with open(LOGS / f'{check}.log', 'wb') as log:
-                p = subprocess.Popen(MAKE + [check], cwd=ROOT, env=check_env(env, decl[check]),
+                p = subprocess.Popen(MAKE + [check], cwd=ROOT, env=check_env(own_env[check], decl[check]),
                                      stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                      start_new_session=True)
                 with lock:
@@ -1171,8 +1207,11 @@ def main(argv=None):
             wait = f'  (waited {wait:.0f} s for a slot)' if wait >= 1 else ''
             why = f'  ({timed_out[check]})' if late else f'  ({beside})' if beside else ''
             if not stopping[0]:
-                print(f'{"FAIL" if rc or late or beside else "ok  "} {check:<{width}} {dt:6.1f} s{wait}{why}',
-                      flush=True)
+                # A failure with its reason as it comes, not at the run's end
+                # alone; the train says both on (tools/merge-train.py)
+                reason = first_said(check) if rc and not late else ''
+                print(f'{"FAIL" if rc or late or beside else "ok  "} {check:<{width}} {dt:6.1f} s{wait}{why}'
+                      + (f'\n     {check}: {reason}' if reason else ''), flush=True)
                 if rc or late or beside:
                     print(f'     {check}: the computer as it began: {began}; as it ended: {fullness()}', flush=True)
 
@@ -1251,10 +1290,12 @@ def main(argv=None):
     # This run's times over the last ones: a run of a few checks keeps the
     # rest's. A timed-out check's last time stays: its limit is no time of
     # its own. The record keeps only passing runs
-    before.update(took)
+    # and a run of a part of a check's work ("#@ short") is no time of it
+    kept = {c: t for c, t in took.items() if not (decl[c].get('short') and flag_set(decl[c]['short']))}
+    before.update(kept)
     try:
         TIMES.write_text(''.join(f'{c}\t{before[c]:.2f}\n' for c in sorted(before)))
-        add_to_record(RECORD_FILE, {c: t for c, t in took.items() if c not in failed})
+        add_to_record(RECORD_FILE, {c: t for c, t in kept.items() if c not in failed})
     except OSError as e:
         print(f'check-run: the times of this run not kept: {e}', flush=True)
     for check in sorted(failed, key=checks.index):

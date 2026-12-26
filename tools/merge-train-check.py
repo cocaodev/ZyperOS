@@ -33,7 +33,8 @@ GitHub, no network):
 - a failed train, PR by PR: the failed check run again on main alone and on
   main with each PR alone (a stand-in for the check here: a word in a file);
   the PR whose tree fails it named and left out; one main fails too, or one
-  no PR fails alone, leaves out nothing
+  no PR fails alone, leaves out nothing; the language pictures asked in
+  English alone when English's own are all that failed, whole otherwise
 - main moved during the gate, the merges on GitHub played here (a bare
   repository for GitHub, a stand-in for gh): moved only in the files
   RECHECKED lists, their checks run on the PRs merged again on the new
@@ -56,6 +57,8 @@ GitHub, no network):
   alone, none with these heads once a gate with them failed after it, and one
   git dropped objects of is passed over
 - two runs of the same PRs started together: a name and refs each
+- a failed check and its reason said by the train while the gate goes on
+- every screen in English before the preflight: a failure ends the gate there
 - the Linux half's jobs: the devices job first (four minutes that fail a
   gate, known before the checks' hour), both run
 - a gate that goes on, once, from one of the same tree that stopped: the
@@ -121,6 +124,7 @@ if multiprocessing.parent_process() is None:
     CALM = tempfile.mkdtemp(prefix='zyperos-mergetrain-calm-')
     os.environ.update(CHECK_TIMING_DIR=CALM + '/timing', CHECK_LIGHT_LOCK=CALM + '/light.lock')
 os.environ.pop('CHECK_TIMING_BOX', None)
+os.environ.pop('SHOTS_ENGLISH', None)       # somebody's shell may have it: the stand-ins ask with it and without
 
 spec = importlib.util.spec_from_file_location('merge_train', ROOT / 'tools' / 'merge-train.py')
 mt = importlib.util.module_from_spec(spec)
@@ -344,6 +348,37 @@ def slot_wait(tmp):
     mt.SLOTS = old[0]
 
 
+def at_once(tmp):
+    """run_group says a check's failure while the run goes on: the stand-in
+    ends well only once it was said"""
+    d = tmp / 'at-once'
+    d.mkdir()
+    script = ('echo "ok   check-a  1.0 s"; echo "FAIL check-b   2.0 s"; echo "     check-b: FAIL the reason"; '
+              'echo "FAIL tour.menu.now: another check\'s own line"; '
+              'i=0; while [ ! -e %s ]; do i=$((i+1)); [ $i -gt 300 ] && exit 3; sleep 0.1; done; '
+              'printf "FAIL check-c   3.0 s\\n     check-c: the last"' % (d / 'said'))
+
+    class Out(io.StringIO):
+        def write(self, text):
+            if 'check-b: FAIL the reason' in text:
+                (d / 'said').write_text('')
+            return super().write(text)
+    want = ['merge train:   FAIL check-b   2.0 s (x.log)', 'merge train:     check-b: FAIL the reason',
+            'merge train:   FAIL check-c   3.0 s (x.log)', 'merge train:     check-c: the last']
+    out = Out()
+    with contextlib.redirect_stdout(out):
+        rc = mt.run_group(['sh', '-c', script], d, d / 'x.log')
+    check(rc == 0 and out.getvalue().splitlines() == want,
+          f'a failed check and why said while the run goes on, the last ones too ({rc}, {out.getvalue()!r})')
+    # The Linux half's log is one file for its jobs, open already
+    (d / 'said').write_text('')
+    out = Out()
+    with contextlib.redirect_stdout(out), open(d / 'x.log', 'w') as f:
+        rcs = [mt.run_group(['sh', '-c', script], d, f), mt.run_group(['sh', '-c', 'exit 4'], d, f)]
+    check(rcs == [0, 4] and out.getvalue().splitlines() == want and
+          (d / 'x.log').read_text().count('FAIL check-b') == 1, f'and from a log two jobs share, once ({rcs})')
+
+
 def bisect(tmp):
     d = tmp / 'bisect'
     d.mkdir()
@@ -363,7 +398,7 @@ def bisect(tmp):
         # The check, stood in: it fails where the word is, and on main too
         # when main_fails
         main_fails = [False]
-        mt.run_checks = lambda tree, tmp_, checks, where: (
+        mt.run_checks = lambda tree, tmp_, checks, where, english=False: (
             {c: main_fails[0] or 'BAD' in (tree / 'docs/building.md').read_text() for c in checks}, None)
         said, bad = mt.culprits(base, prs, 't', tmp, parts)
         check(bad == [2] and any('check-x (macOS) fails with #2 alone' in l for l in said),
@@ -375,10 +410,42 @@ def bisect(tmp):
         check(bad == [] and any('fails on main alone too' in l for l in said),
               f'bisect: a check main fails too leaves out nothing ({said})')
         main_fails[0] = False
-        mt.run_checks = lambda tree, tmp_, checks, where: ({c: False for c in checks}, None)
+        mt.run_checks = lambda tree, tmp_, checks, where, english=False: ({c: False for c in checks}, None)
         said, bad = mt.culprits(base, prs, 't', tmp, parts)
         check(bad == [] and any('a flake, or two PRs together' in l for l in said),
               f'bisect: a check no PR fails alone leaves out nothing ({said})')
+
+        # The language pictures: in English alone when English is all that
+        # failed (each line one a train failed for), whole when not
+        undrawn = ('FAIL tour.menu.now: drawn in no shot and not in tools/i18n-unshot.txt: add a shot to '
+                   'tools/i18n-shots.py (a text of it must be drawn in each language), or list it there with the reason')
+        english = 'FAIL smartpro:en/player2-same: cheevolist.heading: 1 px past its box (x 372..705): 2P'
+        other = 'FAIL pixel2:fr/menu-strength: menu.strength: 4 px past its box (x 372..705): Force'
+        note = 'note r36s:xx/menu-clock: tight: [[abc] 23, 10:08'
+        for what, body, want in (('a string no shot draws', [note, undrawn], True), ('an English shot', [english], True),
+                                 ('both', [undrawn, english, note], True), ('another language\'s shot', [other], False),
+                                 ('English\'s and another\'s', [undrawn, other], False),
+                                 ('no reason in its log', ['Traceback (most recent call last):'], False)):
+            log.write_text('FAIL check-i18n-shots     9.0 s\nFAIL check-x               1.0 s\n\n'
+                           '=== check-i18n-shots (i.log) ===\n%s\n\n=== check-x (x.log) ===\n%s\n\n'
+                           '2 checks in 9.0 s with 2 at a time; slowest: check-i18n-shots 9.0 s\n' % (
+                               '\n'.join(body), other))
+            asked = []
+            mt.run_checks = lambda tree, tmp_, checks, where, english=False: (
+                asked.append(english) or {c: c == mt.SHOTS and 'int a = 2' in (tree / 'src/a.c').read_text()
+                                          for c in checks}, None)
+            said, bad = mt.culprits(base, prs, 't', tmp, parts)
+            check(asked == [want] * 3 and bad == [1] and any('in English alone' in l for l in said) == want,
+                  f'bisect: {what}: main and each PR asked {"in English alone" if want else "whole"} ({asked}, {bad})')
+        # What it runs, a stand-in for the runner saying what it was given
+        mt.run_checks = old[1]
+        tree = tmp / 'english'
+        (tree / 'tools').mkdir(parents=True)
+        (tree / 'tools/check-run.py').write_text('import os, sys\n'
+                                                 'print("given", os.environ.get("SHOTS_ENGLISH"), *sys.argv[1:])\n')
+        got = [mt.run_checks(tree, tmp, ['check-i18n-shots'], 'macOS', prep=False, english=e)[1].read_text().strip()
+               for e in (True, False)]
+        check(got == ['given 1 check-i18n-shots', 'given None check-i18n-shots'], f'bisect: the runner told so ({got})')
     finally:
         mt.ROOT, mt.run_checks = old
 
@@ -987,21 +1054,26 @@ def listed(tmp):
 # says the part it was given, or what its file "says" holds
 SHARED = {
     'Makefile': 'SHOTS_PART ?=\nCHECKS_SKIP ?=\nCHECKS = check-i18n-shots check-one check-two\n'
-                'preflight:\n\t@true\ncheck:\n\t@echo "given:$(SHOTS_PART):"; '
+                'preflight check-prep:\n\t@true\ncheck:\n\t@echo "given:$(SHOTS_PART):"; '
                 'python3 tools/check-run.py $(filter-out $(CHECKS_SKIP),$(CHECKS))\n'
-                'check-i18n-shots:\n\t@python3 tools/i18n-shots.py $(addprefix --part ,$(SHOTS_PART))\n'
+                'check-i18n-shots:\n\t@python3 tools/i18n-shots.py '
+                '$(if $(SHOTS_ENGLISH),--english,$(addprefix --part ,$(SHOTS_PART)))\n'
                 'check-one check-two:\n\t@cat portal/a.js > /dev/null\n',
     'tools/check-run.py': 'import pathlib, shutil, subprocess, sys\nlogs = pathlib.Path("build-native/check-logs")\n'
                           'shutil.rmtree(logs, ignore_errors=True)\nlogs.mkdir(parents=True)\n'
                           'rc = 0\nfor c in sys.argv[1:]:\n'
                           '    with open(logs / (c + ".log"), "w") as f:\n'
-                          '        rc |= subprocess.call(["make", "--no-print-directory", c], stdout=f)\n'
-                          '    print("ok   %s  0.1 s" % c)\n'
+                          '        bad = subprocess.call(["make", "--no-print-directory", c], stdout=f)\n'
+                          '    rc |= bad\n'
+                          '    print("%s %s  1.0 s" % ("FAIL" if bad else "ok  ", c))\n'
+                          '    if bad: print("\\n=== %s (x) ===" % c); print((logs / (c + ".log")).read_text())\n'
                           'print("ran: %d of %d checks" % ((len(sys.argv) - 1,) * 2))\nsys.exit(rc)\n',
     'tools/i18n-shots.py': 'import pathlib, sys\na = sys.argv[1:]\nline = "shots: part %s: the shots of %s, sum ab%s"\n'
                            'says = pathlib.Path("says")\n'
                            'if a[:1] == ["--parts"]:\n'
                            '    for i in (1, 2): print(line % ("%d/2" % i, i, i))\n'
+                           'elif a[:1] == ["--english"]:\n'
+                           '    if pathlib.Path("undrawn").exists(): sys.exit(print("FAIL title: drawn in no shot and not") or 1)\n'
                            'elif says.exists(): print(says.read_text())\n'
                            'elif a: print(line % (a[1], a[1][0], a[1][0]))\n',
     'portal/a.js': 'a\n',
@@ -1043,7 +1115,8 @@ def shared(tmp):
         sh(tree, 'git', 'init', '-q')
         with contextlib.redirect_stdout(io.StringIO()):
             parts = mt.gate(tree, d / 'tmp', 'train-shared', docker)
-        given = [l for l in (d / 'tmp/make-check.log').read_text().splitlines() if l.startswith('given:')]
+        log = d / 'tmp/make-check.log'
+        given = [l for l in log.read_text().splitlines() if l.startswith('given:')] if log.exists() else None
         return parts, [p for p in parts if p[0].startswith(mt.SHOTS_PROOF)], given
 
     old = {k: getattr(mt, k) for k in ('take_slot', 'gblink_core', 'linux_half', 'ci_commands', 'RECHECKED')}
@@ -1059,6 +1132,17 @@ def shared(tmp):
         check(all(ok for _, ok, _, _ in parts) and len(shots) == 1 and given == ['given:2/2:'] and
               'Linux part 1/2: the shots of 1; macOS part 2/2: the shots of 2; together the whole list' in shots[0][0],
               f'each half shoots its own part, and the report says which ({[p[:2] for p in parts]}, {given})')
+        parts, shots, given = gate('english', undrawn='')
+        check([p[1] for p in parts] == [True, False] and parts[-1][0].startswith('make check-i18n-shots') and
+              given is None, f'a string no shot draws: English first fails, the preflight and make check not run ({[p[:2] for p in parts]})')
+        kept, mt.KEPT, mt.FAILURES = (mt.KEPT, mt.FAILURES), top / 'kept', top / 'kept/failures.tsv'
+        try:
+            mt.register('train-shared', parts)
+            row = (top / 'kept/failures.tsv').read_text().splitlines()[-1].split('\t')
+        finally:
+            mt.KEPT, mt.FAILURES = kept
+        check(row[0] == mt.SHOTS and row[3:] == ['macOS English first', 'FAIL title: drawn in no shot and not'] and
+              mt.shots_english(parts[-1][3]), f'put in the register, and its look asked in English alone ({row})')
         parts, shots, given = gate('alone', docker=False)
         check(all(ok for _, ok, _, _ in parts) and not shots and given == ['given::'],
               f'without the Linux half, this one shoots them all ({given})')
@@ -1137,6 +1221,12 @@ mt.ubuntu_image, mt.seccomp_profile = lambda tree: 'ubuntu', lambda tree, tmp: '
 mt.shots_plan = lambda tree: {'Linux': 'x', 'macOS': 'x'}
 mt.ci_commands = lambda tree: [('check-linux', 'make check')]
 mt.reads_script = lambda tree, line, after='': line
+# Every screen in English, shot first (run_checks): this stand-in tree has no
+# language pictures to shoot, and what is said is held here, not the pictures.
+# Every other call is run_checks itself
+run_checks = mt.run_checks
+mt.run_checks = lambda tree, tmp, checks, where, prep=True, english=False: ({c: False for c in checks}, None) \
+    if english else run_checks(tree, tmp, checks, where, prep)
 mt.LINUX_TIMES = here / 'times'
 mt.SAY.off()
 try:
@@ -1259,6 +1349,11 @@ def counted(tmp):
                  'LINUX_TIMES': here / 'times', 'RECHECKED': {'portal/': ('check-a', 'check-ab')},
                  'shots_plan': lambda tree: {'Linux': 'x', 'macOS': 'x'}, 'shots_said': lambda log: 'x',
                  'SAY': mt.calm.Calm('a test', silent=True)}
+    # The gate's look at every screen in English shoots nothing here: this
+    # tree has no language pictures. Every other call is run_checks itself
+    alone = mt.run_checks
+    stand_ins['run_checks'] = lambda tree, tmp, checks, where, prep=True, english=False: (
+        ({c: False for c in checks}, None) if english else alone(tree, tmp, checks, where, prep))
     old, env = {k: getattr(mt, k) for k in stand_ins}, dict(os.environ)
     for k, v in stand_ins.items():
         setattr(mt, k, v)
@@ -1400,7 +1495,8 @@ def went_on(tree, here):
     got, ok, said, _ = gate('two', 'one')
     check(ok and got == ['every check on the list ran (macOS): 4 of 4; 3 of them in the gate this one goes on from, 1 now',
                          'every check on the list ran (Ubuntu): 3 of 3; 1 of them in the gate this one goes on from, 2 now']
-          and 'make preflight passed there, not run again' in said,
+          and 'make preflight passed there, not run again' in said
+          and 'every screen in English passed there, not shot again' in said,
           f'goes on: the check with no verdict runs, the rest is taken from the first; the checks RECHECKED '
           f'lists run again, for the look at who reads their files ({got})')
     got, ok, _, _ = gate('three', 'two')
@@ -1533,6 +1629,7 @@ def main():
         moved(tmp)
         slot_wait(tmp)
         bisect(tmp)
+        at_once(tmp)
         d = repo(tmp)
         a = branch(d, 'alpha', adds('check-alpha', 'alpha\'s row', 'check-one:\n\t@true\n'))
         b = branch(d, 'beta', adds('check-beta', 'beta\'s row', 'check-two:\n\t@echo two\n'))
