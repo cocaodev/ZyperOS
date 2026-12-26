@@ -55,8 +55,8 @@ export const ANSWERS = {
     title: "Adding games",
     url: G + "adding-games-over-wi-fi",
     text:
-      "**Over Wi-Fi:** join a network in **MENU > Wi-Fi**, open **MENU > Wi-Fi File Transfer**, then open `http://zyperos.local` (or the address it shows) in a browser and type the PIN.\n" +
-      "**Over the USB cable:** plug the handheld into a Mac, Linux or Windows 11 computer, choose **File Transfer** when it asks, then open the address it shows in a browser and type the PIN. On the R36S, open **MENU > USB File Transfer** first, then plug the cable in. `http://zyperos.local` works too, but Windows may not open it over the cable: use the address there.\n\n" +
+      "**Over Wi-Fi:** join a network in **MENU > Connections > Wi-Fi**, open **Wi-Fi File Transfer** there, then open `http://zyperos.local` (or the address it shows) in a browser and type the PIN.\n" +
+      "**Over the USB cable:** plug the handheld into a Mac, Linux or Windows 11 computer, choose **File Transfer** when it asks, then open the address it shows in a browser and type the PIN. On the R36S, open **MENU > Connections > USB File Transfer** first, then plug the cable in. `http://zyperos.local` works too, but Windows may not open it over the cable: use the address there.\n\n" +
       "Drag games into their console's folder, albums into `Music`, books into `Audiobooks` and films into `Videos`. They're on the shelf when you leave the screen. A card with no games shows both ways on its home.\n\n" +
       "**Your computer didn't connect?** Unplug the cable and plug it back in: it can take a few tries. A USB-A to USB-C cable, with USB-A at the computer, connects every time.\n\n" +
       "**Card in a card reader on Windows?** ZYPEROS is the large exFAT drive. If Windows asks to format a drive, choose **Cancel**: that's ZyperOS's system. No drive letter? Disk Management, right-click ZYPEROS, **Change Drive Letter and Paths**, **Add**.\n\n" +
