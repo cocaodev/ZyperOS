@@ -899,7 +899,7 @@ def moved_crossed_theirs(tmp):
 
 def moved_crossed_said(tmp):
     m = crossed(tmp, 'crossed-said')
-    rc, out = m.run('1', '2', '3', '--merge', '--no-docker', gate=lambda *a: half('macOS'))
+    rc, out = m.run('1', '2', '3', '--merge', '--no-docker', gate=lambda *a, **k: half('macOS'))
     first = out.find('GitHub finds a conflict')
     check(rc == 0 and m.merged() == ['1', '2', '3'] and 0 <= first < out.find('merged on GitHub'),
           f'one of our own is said before the first merge, and the train merges it ({rc}, {out[-300:]!r})')
