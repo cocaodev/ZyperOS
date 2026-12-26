@@ -2473,9 +2473,11 @@ check-strings:
 # and lists what the pseudo-locale's longer words do not fit. A row the Brick
 # has not (Strength, with no GPU shaders) is said, not failed.
 # CHECK_SHARD=I/N (CI's parts, tools/check-run.py) shoots the I-th of N
-# parts of the screens
+# parts of the screens; so does SHOTS_PART=I/N, which leaves the other
+# checks whole (a merge train's halves, tools/merge-train.py)
+SHOTS_PART ?=
 check-i18n-shots:
-	@python3 tools/i18n-shots.py $(if $(CHECK_SHARD),--part $(CHECK_SHARD))
+	@python3 tools/i18n-shots.py $(addprefix --part ,$(or $(CHECK_SHARD),$(SHOTS_PART)))
 
 # Border's two lists, a system's menu's and a game's, on every handheld
 # (config/handhelds, i18n-shots' DEVICES) and in both themes: each held by

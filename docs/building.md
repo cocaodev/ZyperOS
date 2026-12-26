@@ -72,9 +72,10 @@ Docker's are). `python3 tools/check-run.py check-i18n-shots` runs one heavy
 check under its slots too.
 
 What a check says of itself is a `#@` line in its `mk/checks` file, beside
-its `CHECKS` line: `slots`, `limit: SECONDS`, `handhelds`, and `headless: no`
-(`tools/check-run.py` says each, and stops before running anything on a line
-it cannot read).
+its `CHECKS` line: `slots`, `limit: SECONDS`, `handhelds`, `headless: no`, and
+`skips: mac`, `linux` or both (`tools/check-run.py` says each, and stops before
+running anything on a line it cannot read). A check that says "skipped" in a
+half of a merge train its `#@ skips` line does not name fails the train.
 
 Every check has a time limit: three times the longest of its times on record,
 120 s at least, an hour for one no run has timed, or its own `#@ limit`. A
@@ -303,7 +304,7 @@ something once broke in a way nothing noticed:
 | `check-charging-zees` | the charging screen's z's are Zyper's own pixel z's (DESIGN.md 10.1, 11.25): the real launcher's shot (`--charging 4500`) as the Brick, whose panel is the screen's pixels, in Beard and Salt & Pepper, at a moment the first z shows whole: right of his head, a z of 4 x 4 cells of the beard's white, each cell his head's (6 of the Brick's pixels) and one color, the cell round it his outline; and no z drawn as text |
 | `check-cheats` | A game's cheats with no device (src/cht.h, src/cheats.h): the .cht reader (RetroArch's keys quoted or not, CRLF, a byte-order mark, keys out of order, counts too small and too big, RetroArch's own memory pokes and cheats with no code left out, a long description cut at a character, a text that is no .cht) and the list on a card made of small files (the player's own files first as one group, under NextUI's names too, a game in a subfolder, libretro's files each a group named for its code type, why a game has none, which are on kept as ids that survive a reload and an update, the codes Diatom is handed, the on-first order) |
 | `check-cheatsdl` | The cheats download (src/cheatsdl.h) on a zip the check makes: its end and index are read, only the card's collections kept, a name with a folder in it, a hidden one and one bigger than 4 MB refused; a ROM matches its own name, its name with a code type, then its title and region in libretro's loose rule (`(U)` is `(USA)`), never another game that starts the same; a deflated and a stored entry are inflated, checked against their CRC-32 and written byte for byte where the in-game list reads them, a damaged one is refused; `.none`, files and no folder are told apart; a system is counted from the card, the games a run lists: its system card's, and its second card's only with that card in (src/dlcard2.h), which a run given the card lists after them, their files under the system card's Cheats/<its folder>; the card pulled mid-run, its games are left with nothing written, and the next run given no card lists none; deleting the downloaded ones keeps your own file. No network |
-| `check-checkrun` | make check's runner (`tools/check-run.py`) with stand-in checks: CI's parts (`--shard I/N`) hold every check once and `check-i18n-shots` in each, the same from the list in any order and within the longest check of each other; `check-i18n-shots`' own parts hold every language on every handheld, each with English on its handhelds and the first with English on both, within one Brick run of each other; never more heavy checks at once than `CHECK_HEAVY_SLOTS`, in one run or with another process holding a slot, the light ones going on meanwhile, a slot taken again once its holder dies, the wait said on the check's line; a check that says `#@ slots: all` (`check-i18n-shots`) with every slot and no other heavy check beside it, the light ones beside it, and every slot or none: with one held elsewhere it holds none, a plain heavy check taking the free one meanwhile; what a check says of itself (`#@` lines) read, `if FLAG` heavy only with its flag, a word or value it cannot read stopping the run before anything runs, every real check's read; a check that hangs, silent past its time limit, stopped with its child and a grandchild in a session of its own, failed "timed out after N s, ... (usual M s)", its log kept, the rest of the run going on; one past its limit that still writes going on and passing, one that writes for ever stopped at its hard limit; the limits (three times the longest on record, the floor, one for a check no run has timed, its own) and the record (the last five passing times); the preflight (the checks under the line and the new ones, a planted fast failure found and named with its log, the slow one never started); `--declared handhelds`; no check without a verdict: one that cannot be started, whose log cannot be written, or whose thread died fails the run by name, the rest of it going on, and the end says how many ran of how many; and every check headless (SDL's dummy driver) whatever the run's own environment, `ZYPEROS_HEADLESS` and `SDL_RENDER_DRIVER` left as the run had them, one that says `#@ headless: no` without it, and `make check-checkrun`'s own environment headless from the Makefile |
+| `check-checkrun` | make check's runner (`tools/check-run.py`) with stand-in checks: CI's parts (`--shard I/N`) hold every check once and `check-i18n-shots` in each, the same from the list in any order and within the longest check of each other; `check-i18n-shots`' own parts hold every language on every handheld, each with English on its handhelds and the first with English on both, within one Brick run of each other, a merge train's two halves together every shot, one left out named; never more heavy checks at once than `CHECK_HEAVY_SLOTS`, in one run or with another process holding a slot, the light ones going on meanwhile, a slot taken again once its holder dies, the wait said on the check's line; a check that says `#@ slots: all` (`check-i18n-shots`) with every slot and no other heavy check beside it, the light ones beside it, and every slot or none: with one held elsewhere it holds none, a plain heavy check taking the free one meanwhile; what a check says of itself (`#@` lines) read, `if FLAG` heavy only with its flag, a word or value it cannot read stopping the run before anything runs, every real check's read; a check that hangs, silent past its time limit, stopped with its child and a grandchild in a session of its own, failed "timed out after N s, ... (usual M s)", its log kept, the rest of the run going on; one past its limit that still writes going on and passing, one that writes for ever stopped at its hard limit; the limits (three times the longest on record, the floor, one for a check no run has timed, its own) and the record (the last five passing times); the preflight (the checks under the line and the new ones, a planted fast failure found and named with its log, the slow one never started); `--declared handhelds`; the quiet lane said to others' small jobs (`tools/calm.py`): "off" while the rest runs, "on" before the lane's first check, which starts once the small job has gone, one that stays named on that check, run and failed; what the system refuses there said, every check run; nothing left by a run stopped and nothing that counts by one killed, and the same asked from a container; no check without a verdict: one that cannot be started, whose log cannot be written, or whose thread died fails the run by name, the rest of it going on, and the end says how many ran of how many; and every check headless (SDL's dummy driver) whatever the run's own environment, `ZYPEROS_HEADLESS` and `SDL_RENDER_DRIVER` left as the run had them, one that says `#@ headless: no` without it, and `make check-checkrun`'s own environment headless from the Makefile |
 | `check-checksync` | no check flushes the disks of the computer it runs on: the `sync` its scripts find does nothing (`tools/checkbin/sync`, first in every check's PATH), and the launcher and the updater as a computer builds them have their own (`tools/hostsync.c`); the handhelds' builds have neither (`tools/checksync-check.sh`) |
 | `check-cheevos` | the achievement half: parsing and filtering |
 | `check-cjkface` | a Chinese or Japanese name is drawn in a face that has its characters whatever face it was asked for: home.c's page faces (the top bar's song, the cassette's label, the grid's names) and ui_face_at's measure each line as the Chinese or Japanese cut of their size and weight does, in English, after the faces are opened again, and in 日本語 (skips without SDL2) |
@@ -484,7 +485,7 @@ something once broke in a way nothing noticed:
 | `check-menus` | what each menu CONTAINS in a given state, with no renderer and no device |
 | `check-menushots` | a menu's open, close and swap at their ends as the launcher draws them, byte for byte, and a picture halfway through each (builds the host launcher; skips without SDL2) |
 | `check-menusnap` | a menu's panel kept whole for the next screen to draw it leaving: every row's text copied, its marks kept, nothing past the bounds |
-| `check-mergetrain` | `tools/merge-train.py`'s merges in a scratch repository: two branches that each add a check to the Makefile's `.PHONY` and `CHECKS` and a row here merge with both kept, a name in the middle or at the start of a list too, and a row added beside one the other PR rewrote (both, the rewrite kept); a rule's body of plain words, one row written two ways, prose by the rows and any other file stop the train at that PR, the train as it was; the table written again after the merges (`tools/building-doc.py`, a stand-in); and `--merge`'s step played here: the second PR on a main with the first would not land the train's tree, main merged into its branch with that tree does, a difference outside the lists refused; and the flake register: the checks a gate's logs say failed, each with its log's first FAIL line (a time limit's own words for one stopped there), put in `failures.tsv` with the train and the date, one that failed before within 14 days said "SEEN BEFORE: root-fix required" with the earlier dates; and a check slot waited for, who holds both said while it waits, the train stopped at the wait's end saying who held them; and each half of a gate held to the tree's own list of checks, played with a stand-in for Docker: a half that ends early with 0 fails it with the missing checks' names, a `CHECKS_SKIP` or `CHECK_SHARD` left in the shell is taken out |
+| `check-mergetrain` | `tools/merge-train.py`'s merges in a scratch repository: two branches that each add a check to the Makefile's `.PHONY` and `CHECKS` and a row here merge with both kept, a name in the middle or at the start of a list too, and a row added beside one the other PR rewrote (both, the rewrite kept); a rule's body of plain words, one row written two ways, prose by the rows and any other file stop the train at that PR, the train as it was; the table written again after the merges (`tools/building-doc.py`, a stand-in); and `--merge`'s step played here: the second PR on a main with the first would not land the train's tree, main merged into its branch with that tree does, a difference outside the lists refused; and the flake register: the checks a gate's logs say failed, each with its log's first FAIL line (a time limit's own words for one stopped there), put in `failures.tsv` with the train and the date, one that failed before within 14 days said "SEEN BEFORE: root-fix required" with the earlier dates; and a check slot waited for, who holds both said while it waits, the train stopped at the wait's end saying who held them; and a main that moved during the gate: in the files `RECHECKED` lists alone, the pull requests merged again on it, those files' checks run there and all merged; moved elsewhere, in both, by a rename across the two, or with a listed check failing, refused; and `RECHECKED` itself, each path in the repository and each check in the gate, with the Linux half's look at which other checks read them; a merge with the shared origin/main held by another worktree's fetch, and one that stopped halfway going on with its gate kept, a kept gate without its Linux half or failed since not counted; two runs started together with a name each, one held by a train that was killed free again; and the language pictures shared between a gate's two halves, played with stand-ins for make and Docker: each half given its own part, one that skipped or shot another list failing the train; and when time is measured, said for both halves (`tools/calm.py`), played with a stand-in for Docker: "off" while each half builds, "on" for its timing checks, nothing that counts left by a train killed in them; and each half of a gate held to the tree's own list of checks, played with a stand-in for Docker: a half that ends early with 0 fails it with the missing checks' names, a `CHECKS_SKIP` or `CHECK_SHARD` left in the shell is taken out, a check that skips where its `#@ skips` does not say so fails it, a record that did not count what ran is no gate that passed |
 | `check-mesh` | Private Network's parts that need no handheld (`src/meshrule.c`, `src/meshline.c`): when its program may run (never in a game, never without a network or on a Wi-Fi that has the private network's own addresses, 100.64.0.0/10; under 5% off the charger and while Getting hot it waits: 4% waits, 5% runs) and the row's words for each; its status lines read (one cut anywhere, or of another shape, leaves the last one; more devices than the page keeps, a long name cut between letters); a token as a copy brings it (spaces, line ends, capitals) and what is none; one sealed by the page that the code opened (`src/meshseal.h`), and none that was changed, cut or sealed for another code; after a scan no open one; where a waiting sign-in goes, a new token refused while the known devices connect among them; which hosts the private network carries (a listed device's address while it is up, never a name or a home's address); the devices page's focus, which stays on its device when others come or go; its interface, which stays up through a lost Wi-Fi and a game, is no way to the internet; the log's line on how fast a File Transfer connection was (`src/meshspeed.c`). Its engine (`src/meshd.c`) with a stand-in for the program (`tools/mesh-fake.py`): nothing runs before a sign-in, nor before the launcher's start is over unless the player opens it; stopped at every pass of a game and gone on after it; ended on such a Wi-Fi, turned off, signed out (told first, killed when it answers nothing, its folder gone) and at the launcher's end; a sign-out cut at any step is signed out at the next start, with nothing on the card, and a sign-in cut before it was one leaves nothing there either; not started again pass after pass when it ends by itself; no pass waits for it; no token, name or address on a command line or in the log; the word that names the network (`mesh_network`), the same after a restart and another after each sign-in. And the program and the kernel's tunnel (`CONFIG_TUN`) in every image a release builds whose handheld has a way to a network and a sum for each source it is built from (`tools/mesh-image-check.py`) |
 | `check-mesh-page` | a private network's sign-in on a phone (`res/web/mesh.html`) in headless Chrome over the real routes (`src/hare.c`, `hare_only_mesh`), at a phone's size: the code's link signs in by itself with its PIN and key out of the address at once, an address typed by hand asks for it and a wrong one says how many tries are left; what is no token is answered in words, a good one goes sealed with the code's key, leaves the field and is nowhere on the page after, one Nord refuses can be replaced, and Joined is said once the handheld has; in every language each word its own and nothing cut or wider than the phone, with its pictures, light and dark, in `build-native/portal-shots/mesh-*` (needs Chrome) |
 | `check-mesh-walk` | Private Network's pages under the buttons (`src/mesh_screen.c`), in the real launcher in desk mode's dummy window with a sign-in already on the card and a stand-in for its program: X and A on this handheld are its details, B puts them away and the page is as it was with nothing pressed for it (compared as pictures), Turn Off is Turn On the next time, Sign Out asks from Cancel, keeps the sign-in at B and takes it off the card once it is chosen |
@@ -1001,11 +1002,25 @@ tree fails it, where main's does not, is its cause, said in the report and
 left out, and with `--merge` a train of the rest starts from the beginning,
 the whole gate again (`--no-bisect` leaves this out). A check main fails
 too, or one no pull request fails alone (a flake, or two together), leaves
-out nothing. `check-i18n-shots` and `check-update` are not split into parts:
-`check-i18n-shots` already shoots in a pool of one process a core, so parts
-on the same Mac take the same cores, and both halves of a train keep
-checking every language; `check-update`'s 24 minutes one night were the
-Mac's own `sync`, which it now stands in for.
+out nothing. `check-update` is not split into parts: its 24 minutes one night
+were the Mac's own `sync`, which it now stands in for.
+
+Each language picture is shot once a gate. `check-i18n-shots` was 90 of a
+gate's 150 minutes, every screen in every language on every handheld on the
+Mac and again in Ubuntu (2026-12-24), so the gate gives each half a part of
+them (`SHOTS_PART=I/N`, `SHOTS_PARTS` in `tools/merge-train.py`; the other
+checks stay whole in both). Ubuntu has the first part, with every screen in
+English: the strings no shot draws are read there, and the room on a taller
+canvas is measured there, with Pillow. Each half says what it shot, and the
+gate holds that to the tree's own list (`python3 tools/i18n-shots.py --parts
+2`, which fails unless the parts together are every screen): a half that
+skipped, or shot another list, fails the train. The report says which half
+shot what. What only one of the two systems would show, in a picture the
+other shot, is not seen by the gate; in the 26 gates that shot both whole
+from 2026-12-15 on, the two gave another verdict once, for one pixel in
+English. CI's parts shoot every picture in Ubuntu. `--no-docker` shoots them
+all on the Mac, and a failed check's look for its pull request shoots them
+all too: another tree's list is dealt otherwise.
 
 What it found is kept in `~/Library/Caches/ZyperOS/merge-train/` (the base,
 each head, the train's tree, each part's verdict and time), and the report's
@@ -1016,11 +1031,19 @@ and at the end as "SEEN BEFORE: root-fix required", with the earlier dates:
 its cause is found and fixed, never run again until it passes. Nothing runs
 a check twice. The Docker half keeps its checks' times in a record of its own
 there (`linux-times/`), for their limits, as a check in Ubuntu on the Mac's
-Docker takes longer than on the Mac. `--merge` on the same main with the same heads as a gate
-that passed merges without running it again (`--recheck` runs it anyway),
-so the gate can run beside the test card and the merge come after.
+Docker takes longer than on the Mac. A train whose tree is the one a gate passed on
+is merged without running it again (`--recheck` runs it anyway), so the gate
+can run beside the test card and the merge come after, and a `--merge` that
+stopped between two pull requests goes on with the numbers left. A gate
+without its Linux half (`--no-docker`) has a record of its own and stands only
+for a run without one, and
+a gate that failed hides every earlier one of the same heads. The train
+reads main from a ref of its own (`refs/train/NAME/main`): every worktree
+shares `refs/remotes/origin/main`, and git stops a fetch when another one
+writes it in between, which stopped two trains halfway through their merges
+(2026-12-24).
 `--merge` refuses a draft, a PR whose head moved since the gate, or a main
-that moved; it merges each PR at the head the gate took
+that moved in anything but the Board's files (below); it merges each PR at the head the gate took
 (`--match-head-commit`), and checks after each that main's tree is the
 train's. A PR whose own merge would not land that tree (its lists needed
 joining, or a generated file writing again) first gets main merged into its
@@ -1028,6 +1051,25 @@ branch, with the train's tree, pushed to that branch; a PR from another
 repository that needs this is left to a hand. Nothing else is pushed, and
 never to main. `--no-check` for the merges alone, `--keep` keeps the
 worktree.
+
+The Board (`portal/`), its reporter (`tools/board-report.py`) and its pull
+request workflow (`.github/workflows/pr-board.yml`) may be merged while a
+gate runs. No file of the repository is outside the gate
+(`check-writer-names` reads all its text), but those are read by four quick
+checks alone, a few seconds together: `RECHECKED` in `tools/merge-train.py`
+lists each path and its checks. When main moved in those paths and nothing
+else, `--merge` merges its pull requests again onto the new main, holds the
+result to the tree the gate checked (only listed files may differ, a renamed
+one counted under both its names), runs their checks on it, looks at main
+once more and merges; the report says what moved and what ran. A pull request
+that changes any other file too goes in a train or waits for its end: merged
+during a gate, it stops the train as before. The gate keeps the list true:
+its Linux half runs `make check` without the listed checks, looks at which of
+those files were read all the same (their access times), then runs the listed
+ones; a file another check read fails the train until that check is listed.
+It sees files opened, not names listed (`git ls-files`), and not the checks
+only a Mac runs. A gate without that half (`--no-docker`) proves nothing of
+the list, so any move of main stops its merges.
 
 ## Devices
 

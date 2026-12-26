@@ -45,6 +45,11 @@ that start "#@", beside its CHECKS line and its row of docs/building.md:
     #@ headless: no      it needs a video driver of its own (below)
     #@ quiet             it measures real time: it runs in the quiet lane
                          (below), alone
+    #@ skips: mac        it may say "skipped" (all of it or a part) in a
+                         merge train's half on a Mac, linux in the one in
+                         Ubuntu's container, "mac linux" in both; one that
+                         skips where it does not say so fails the train
+                         (tools/merge-train.py), nobody else's run
 
 A word it does not know, or a value it cannot read, stops the run before
 anything runs (exit 2): a slot asked as "#@ slot: 1" would otherwise be a
@@ -74,7 +79,11 @@ run starts beside it either), with nothing else of the run going on. On a
 loaded Mac those checks failed one night in four ways that each passed alone
 (check-sync, check-gblink, check-libpop, check-usbhang, 2026-12-13); their
 causes are fixed in each check, and the lane keeps the rest of the suite's
-load from being one more.
+load from being one more. The run says when its lane begins and ends, for the
+small jobs of others that may run beside the rest of it (tools/calm.py): they
+stop then, and the lane's first check starts once they have. One that keeps
+its place all the same is named on that check's line: the check runs, and has
+failed, as it was measured beside another job.
 
 A run is green only when every check it was given has its own verdict, passed:
 one that could not be started, or that no thread of the run got to, is a failed
@@ -163,6 +172,9 @@ import sys
 import tempfile
 import threading
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import calm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGS = ROOT / 'build-native' / 'check-logs'
@@ -332,9 +344,12 @@ def declaration_problems(check, decl):
         elif word == 'quiet':
             if value is not True:
                 bad.append(f'{where}: "#@ quiet" takes no value')
+        elif word == 'skips':
+            if value is True or not set(value.split()) <= {'mac', 'linux'}:
+                bad.append(f'{where}: "#@ skips: {value}" is not "mac", "linux" or "mac linux"')
         else:
             bad.append(f'{where}: "#@ {word}" is not something a check says of itself '
-                       f'(slots, limit, handhelds, headless, quiet)')
+                       f'(slots, limit, handhelds, headless, quiet, skips)')
     return bad
 
 
@@ -696,6 +711,7 @@ def main(argv=None):
 
     checks = a.checks
     env = dict(os.environ)
+    env.pop(calm.BOX, None)     # this run's own, not a stand-in run's in a check
     if a.declared:
         checks = [c for c in checks if decl[c].get(a.declared) is True]
         print(f'check-run: the {len(checks)} checks that say "#@ {a.declared}"', flush=True)
@@ -759,7 +775,7 @@ def main(argv=None):
     limits = {c: known.limit(c, decl[c]) for c in checks}
     lock = threading.Condition()
     took, failed, waited, said, timed_out = {}, [], {}, [-60.0], {}
-    running, stopping, active, why_not = {}, [False], [0], {}
+    running, stopping, active, why_not, crowded = {}, [False], [0], {}, {}
     width = max(len(c) for c in checks)
     start = time.monotonic()
 
@@ -810,9 +826,13 @@ def main(argv=None):
             return None, None
 
     def run(check, held):
-        t0 = time.monotonic()
-        late = False
+        late, beside = False, ''
         try:
+            if check in quiet:
+                beside = say.on(lambda: stopping[0])
+                if stopping[0]:
+                    return
+            t0 = time.monotonic()
             with open(LOGS / f'{check}.log', 'wb') as log:
                 p = subprocess.Popen(MAKE + [check], cwd=ROOT, env=check_env(env, decl[check]),
                                      stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
@@ -830,18 +850,24 @@ def main(argv=None):
                 with open(LOGS / f'{check}.log', 'a') as log:
                     log.write(f'\ncheck-run: {check} {timed_out[check]}: its limit is {limits[check]:.0f} s; '
                               f'stopped with every process it started (its process group and those under it)\n')
+            if beside:
+                beside += calm.ALSO if rc else ''
+                with open(LOGS / f'{check}.log', 'a') as log:
+                    log.write(f'\ncheck-run: {check} measured time, and {beside}\n')
         finally:
             slots.give(held)
         with lock:
             if not late:
                 took[check] = dt
-            if rc or late:
+            if rc or late or beside:
                 failed.append(check)
+            if beside:
+                crowded[check] = beside
             wait = t0 - waited.get(check, t0)
             wait = f'  (waited {wait:.0f} s for a slot)' if wait >= 1 else ''
-            why = f'  ({timed_out[check]})' if late else ''
+            why = f'  ({timed_out[check]})' if late else f'  ({beside})' if beside else ''
             if not stopping[0]:
-                print(f'{"ok  " if rc == 0 and not late else "FAIL"} {check:<{width}} {dt:6.1f} s{wait}{why}',
+                print(f'{"FAIL" if rc or late or beside else "ok  "} {check:<{width}} {dt:6.1f} s{wait}{why}',
                       flush=True)
 
     def not_run(check, why):
@@ -879,6 +905,8 @@ def main(argv=None):
     for s in old:
         signal.signal(s, interrupted)
     threads = [threading.Thread(target=worker, daemon=True) for _ in range(max(1, min(a.j, len(checks))))]
+    say = calm.Calm(f'{"a preflight" if a.preflight is not None else "make check"} in {ROOT}', silent=on_ci)
+    say.off()
     try:
         for n, t in enumerate(threads):
             try:
@@ -905,6 +933,7 @@ def main(argv=None):
               file=sys.stderr, flush=True)
         return 130
     finally:
+        say.end()
         for s, h in old.items():
             signal.signal(s, h)
     wall = time.monotonic() - start
@@ -938,11 +967,15 @@ def main(argv=None):
         print(f'{len(skips)} passed but said they skipped (all or a part), so checked less here:')
         for c, said_it in skips:
             print(f'skip {c:<{width}}  {said_it}')
+            half = 'mac' if sys.platform == 'darwin' else 'linux'
+            if a.preflight is not None and half not in str(decl[c].get('skips', '')).split():
+                print(f'     {c}: mk/checks/{c}.mk does not say "#@ skips: {half}": a merge train will fail for it')
     if failed:
         what = 'preflight' if a.preflight is not None else 'check'
         print(f'{len(failed)} {what} failures, each with its log:')
+        reasons = {**crowded, **why_not, **timed_out}
         for c in sorted(failed, key=checks.index):
-            print(f'  {c:<{width}}  {LOGS / (c + ".log")}' + (f'  ({timed_out.get(c) or why_not.get(c)})' if c in timed_out or c in why_not else ''))
+            print(f'  {c:<{width}}  {LOGS / (c + ".log")}' + (f'  ({reasons[c]})' if c in reasons else ''))
         print(f'some checks FAILED: {" ".join(sorted(failed, key=checks.index))}', file=sys.stderr)
         return 1
     print('ok: every check passed')

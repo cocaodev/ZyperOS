@@ -88,7 +88,13 @@ def main(argv):
         for e in env:
             args += ['-e', e]
         print(f'linux-run: {line} in {tag}', flush=True)
-        return subprocess.run(args + [tag, 'bash', '-c', script]).returncode
+        # Its runner measures time at its end; said here for it (tools/calm.py)
+        try:
+            mt.SAY.what = 'a preflight'
+            with mt.SAY.in_box(ROOT) as said:
+                return subprocess.run(args + said + [tag, 'bash', '-c', script]).returncode
+        finally:
+            mt.SAY.end()
 
 
 if __name__ == '__main__':
