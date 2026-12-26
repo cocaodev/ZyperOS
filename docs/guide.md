@@ -934,7 +934,8 @@ under the cursor has and lacks. **A** opens the game's panel: its cover,
 video, names and achievements, each with its value. **A** on the cover or the
 video opens its **Cover and Video** page; **A** on the names or the
 achievements gets them, and **Get What's Missing** gets everything it lacks,
-one after another, each value turning as its file lands.
+one after another, each value turning as its file lands. What the game has
+stays as it is: a game with a cover and no video gets only the video.
 
 **The download** shows one stream: the game it is asking about beside Zyper,
 its system, its kind and its source, a bar and how far (`214 / 573`). What

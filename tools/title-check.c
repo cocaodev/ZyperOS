@@ -31,6 +31,11 @@ bool ss_auth_query(char *out, size_t n) { snprintf(out, n, "test=1"); return tru
 bool art_rom_crc(const char *dir, const char *stem, const char *exts, uint32_t *out)
 { (void)dir; (void)stem; (void)exts; *out = crc; return crc != 0; }
 void art_shrink(const char *path) { (void)path; }
+/* No game here has a cover before it is asked for (title-bulk-check has the
+ * real one) */
+bool art_has_cover(const char *dir, const char *file, const char *stem);
+bool art_has_cover(const char *dir, const char *file, const char *stem)
+{ (void)dir; (void)file; (void)stem; return false; }
 bool net_get_async(const char *url, const char *path, int wait)
 {
 	(void)wait;
