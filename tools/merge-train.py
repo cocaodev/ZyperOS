@@ -17,7 +17,8 @@
     python3 tools/merge-train.py --merge 281 283 284
                     the gate, then each PR merged on GitHub in that order
                     (gh pr merge N --merge), each still at the head the gate
-                    took; a PR that needed its lists joined gets main merged
+                    took; a PR that needed its lists joined, or that GitHub
+                    calls conflicting where git does not, gets main merged
                     into its branch first, as the train joined them, so main
                     ends at the tree the gate checked; stopped between two of
                     them, the same with the numbers left goes on from there,
@@ -1390,10 +1391,63 @@ def plan_update(main, head, target, cwd=None):
 def update_commit(main, head, target, branch, differ, cwd=None):
     """main merged into a PR's branch, its tree the train's: the PR's head
     and main its parents, so the branch moves on and main merges it as it
-    is"""
+    is. With nothing in differ it is git's own merge, for GitHub's sake
+    (github_differs)"""
+    why = ("The check lists joined as tools/merge-train.py joined them (%s)." % ", ".join(differ) if differ else
+           "git merges the two with no conflict; GitHub found one, as they have several common ancestors.")
     return git("commit-tree", target, "-p", head, "-p", main, "-m",
-               "Merge branch 'main' into %s\n\nThe check lists joined as tools/merge-train.py joined "
-               "them (%s)." % (branch, ", ".join(differ)), cwd=cwd).stdout.strip()
+               "Merge branch 'main' into %s\n\n%s" % (branch, why), cwd=cwd).stdout.strip()
+
+
+def is_ours(pr, repo):
+    """Whether pr's branch is in repo itself, so main can be merged into it"""
+    return pr.get("headRepositoryOwner", {}).get("login") == repo.split("/")[0] and \
+        (pr.get("headRepository") or {}).get("name") == repo.split("/")[1]
+
+
+def github_differs(n, base, head):
+    """Whether GitHub finds a conflict in PR n where git, on the base the
+    train has, finds none. Seen on 2026-12-25 with the PRs that have several
+    common ancestors with main, whose merge is a conflict on one of them
+    alone: git takes them all, and GitHub's answer was that of one. The
+    train stopped at the seventh of 25, main then a mix no gate had seen."""
+    if git("merge-tree", "--write-tree", "--no-messages", base, head, check=False).returncode:
+        return False
+    # UNKNOWN until GitHub has worked it out, which being asked starts
+    for attempt in range(10):
+        says = gh_json("pr", "view", str(n), "--json", "mergeable")["mergeable"]
+        if says != "UNKNOWN":
+            break
+        time.sleep(3)
+    else:
+        print("merge train: #%d: GitHub has not said in 30 s whether it merges" % n, flush=True)
+    return says == "CONFLICTING"
+
+
+def look_ahead(prs, after, base, repo):
+    """Before a long gate, and before the first merge: which PRs will need
+    main merged into their branch, each on main as the train has it at its
+    turn, and by GitHub's own answer on main as it is. One whose branch is
+    in another repository stops the train here, with nothing merged.
+    GitHub's answer can still change as main moves on (merge_on_github)."""
+    main = base
+    for pr, train in zip(prs, after):
+        n, head = pr["number"], pr["headRefOid"]
+        try:
+            differ = plan_update(main, head, git("rev-parse", train + "^{tree}").stdout.strip())
+        except Stop as e:
+            raise Stop("#%d %s: not merging it" % (n, e))
+        main = train
+        if differ is None:
+            if not github_differs(n, base, head):
+                continue
+            why = "GitHub finds a conflict where git finds none"
+        else:
+            why = ", ".join(differ)
+        if not is_ours(pr, repo):
+            raise Stop("#%d needs main merged into its branch (%s), which is in another repository: "
+                       "merge it by hand" % (n, why))
+        print("merge train: #%d will get main merged into %s first (%s)" % (n, pr["headRefName"], why), flush=True)
 
 
 def merge_on_github(prs, after, base_tree, repo, name, tmp, listed):
@@ -1402,7 +1456,8 @@ def merge_on_github(prs, after, base_tree, repo, name, tmp, listed):
     proved the list: listed), the PRs left are merged again on it first
     (merge_again), as often as it moves; moved elsewhere, Stop. A PR whose
     own merge would land another tree (its lists needed joining, or the
-    generated files writing again) gets a merge of main into its branch
+    generated files writing again), or in which GitHub finds a conflict that
+    git does not (github_differs), gets a merge of main into its branch
     first whose tree is the train's, pushed to the branch. Lines for the
     report."""
     said = []
@@ -1416,6 +1471,21 @@ def merge_on_github(prs, after, base_tree, repo, name, tmp, listed):
             raise Stop("main (%s) is not the tree the gate checked before #%d: it moved%s; run again" % (
                 main[:12], n, " in " + some(other) if other else
                 ", and this gate did not prove which checks read what moved"))
+
+    def main_into(pr, now, main, target, differ, why):
+        """main merged into pr's branch, its tree the train's, and pushed:
+        the head to merge"""
+        n = pr["number"]
+        if not is_ours(dict(pr, headRepository=now.get("headRepository")), repo):
+            raise Stop("#%d needs main merged into its branch (%s), which is in another repository: "
+                       "merge it by hand" % (n, why))
+        head = update_commit(main, pr["headRefOid"], target, pr["headRefName"], differ)
+        git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
+            "push", "-q", "origin", "%s:refs/heads/%s" % (head, pr["headRefName"]))
+        print("merge train: #%d: main merged into %s (%s), pushed at %s" % (
+            n, pr["headRefName"], why, head[:12]), flush=True)
+        said.append("#%d: main merged into its branch first (%s), at %s" % (n, why, head[:12]))
+        return head
 
     while left:
         pr, train = left[0]
@@ -1440,16 +1510,7 @@ def merge_on_github(prs, after, base_tree, repo, name, tmp, listed):
         except Stop as e:
             raise Stop("#%d %s: not merging it" % (n, e))
         if differ is not None:
-            if (now.get("headRepository") or {}).get("name") != repo.split("/")[1] or \
-                    pr.get("headRepositoryOwner", {}).get("login") != repo.split("/")[0]:
-                raise Stop("#%d needs main merged into its branch (%s), which is in another repository: "
-                           "merge it by hand" % (n, ", ".join(differ)))
-            head = update_commit(main, head, target, pr["headRefName"], differ)
-            git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
-                "push", "-q", "origin", "%s:refs/heads/%s" % (head, pr["headRefName"]))
-            print("merge train: #%d: main merged into %s (%s), pushed at %s" % (
-                n, pr["headRefName"], ", ".join(differ), head[:12]), flush=True)
-            said.append("#%d: main merged into its branch first (%s), at %s" % (n, ", ".join(differ), head[:12]))
+            head = main_into(pr, now, main, target, differ, ", ".join(differ))
         for attempt in range(10):
             r = subprocess.run(["gh", "pr", "merge", str(n), "--merge", "--match-head-commit", head],
                                cwd=ROOT, text=True, capture_output=True)
@@ -1458,6 +1519,11 @@ def merge_on_github(prs, after, base_tree, repo, name, tmp, listed):
             # GitHub takes a pushed head, and works out its mergeability, a
             # moment after the push: until then a merge at that head is refused
             said_now = (r.stderr + r.stdout).lower()
+            if differ is None and ("merge conflicts" in said_now or "cannot be cleanly created" in said_now):
+                # plan_update has just seen git merge it to the train's tree
+                differ = []
+                head = main_into(pr, now, main, target, differ, "GitHub finds a conflict where git finds none")
+                continue
             if differ is None and "not mergeable" not in said_now and "head branch was modified" not in said_now:
                 raise Stop("gh pr merge %d: %s" % (n, r.stderr.strip()))
             time.sleep(6)
@@ -1578,7 +1644,8 @@ def main():
         repo = gh_json("repo", "view", "--json", "nameWithOwner")["nameWithOwner"]
         for n in args.prs:
             pr = gh_json("pr", "view", str(n), "--json",
-                         "number,title,state,isDraft,baseRefName,headRefName,headRefOid,headRepositoryOwner")
+                         "number,title,state,isDraft,baseRefName,headRefName,headRefOid,headRepository,"
+                         "headRepositoryOwner")
             if pr["state"] != "OPEN":
                 raise Stop("#%d is %s" % (n, pr["state"].lower()))
             if pr["baseRefName"] != args.base:
@@ -1606,6 +1673,9 @@ def main():
         tree_sha = git("rev-parse", "HEAD^{tree}", cwd=tree).stdout.strip()
         print("merge train: %d PRs merged in %.0f s; %s at %s" % (len(prs), time.time() - t0, name, head[:12]),
               flush=True)
+
+        if args.merge:
+            look_ahead(prs, after, base, repo)
 
         parts, verdict = [], "not checked (--no-check)"
         kept_from = ""
@@ -1662,6 +1732,7 @@ def main():
             print("merge train: the gate passed: " + "; ".join("%s %.0f s" % (w, s) for w, _, s, _ in parts))
 
         if args.merge:
+            look_ahead(prs, after, base, repo)
             merged = merge_on_github(prs, after, git("rev-parse", base + "^{tree}").stdout.strip(), repo,
                                      name, tmp, proved(parts))
             report = keep(base, prs, name, tree_sha, notes, parts, verdict, merged,
